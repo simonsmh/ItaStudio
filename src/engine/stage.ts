@@ -106,8 +106,8 @@ export class Stage {
     mode = new URLSearchParams(location.search).get('renderer') || 'auto',
   ) {
     this.raycaster.firstHitOnly = true
-    document.addEventListener('visibilitychange', this.visibility)
-    this.reduceMotion.addEventListener('change', this.motionPreference)
+    document.addEventListener('visibilitychange', this.syncWeather)
+    this.reduceMotion.addEventListener('change', this.syncWeather)
     const probe = mode === 'cpu' ? null : document.createElement('canvas').getContext('webgl2')
     const ext = probe?.getExtension('WEBGL_debug_renderer_info')
     const device = ext ? String(probe?.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : ''
@@ -414,26 +414,36 @@ export class Stage {
   }
   // A stationary scene is rendered once. In wet scenes keep motion separate
   // from edits, hit tests, autosave, camera settling and tiled exports.
-  private canAnimate() {
-    return (
-      !this.disposed &&
-      !document.hidden &&
-      !this.hold.size &&
-      !this.reduceMotion.matches &&
-      !this.capturing &&
-      !this.dragging &&
-      !this.pending &&
-      !this.frame &&
-      !this.previewLayer &&
-      this.proj?.scene.weather === 'rain' &&
-      this.proj.scene.scene !== 'studio' &&
-      this.rendered === this.proj &&
-      !!this.parked
+  private prepareWeatherFrame() {
+    if (
+      this.disposed ||
+      document.hidden ||
+      this.hold.size ||
+      this.capturing ||
+      this.dragging ||
+      this.pending ||
+      this.frame ||
+      this.previewLayer ||
+      this.proj?.scene.weather !== 'rain' ||
+      this.proj.scene.scene === 'studio' ||
+      this.rendered !== this.proj ||
+      !this.parked
     )
+      return false
+    if (!this.reduceMotion.matches) return true
+    // A frame can observe reduced motion before a media-query notification.
+    // Restore the inspection buffer whichever path stops the rain first.
+    if (
+      this.rainWidth &&
+      this.rainHeight &&
+      (this.canvas.width !== this.rainWidth || this.canvas.height !== this.rainHeight)
+    )
+      this.invalidate()
+    return false
   }
   private weatherTick = (now: number) => {
     this.animation = 0
-    if (!this.canAnimate()) return
+    if (!this.prepareWeatherFrame()) return
     const dt = this.previousRain ? Math.min(0.1, (now - this.previousRain) / 1000) : 1 / 60
     // Skip surplus refresh slots on 120/144 Hz displays, without halving
     // the rate on panels that report 16.6 instead of 16.7 ms.
@@ -464,28 +474,17 @@ export class Stage {
     }
     this.animation = requestAnimationFrame(this.weatherTick)
   }
-  private motionPreference = () => {
-    this.visibility()
-    if (
-      this.reduceMotion.matches &&
-      this.rainWidth &&
-      this.canvas.width !== this.rainWidth &&
-      !this.previewLayer &&
-      !this.dragging
-    )
-      this.invalidate()
-  }
-  private visibility = () => {
+  private syncWeather = () => {
     if (this.animation) cancelAnimationFrame(this.animation)
     this.animation = this.previousRain = this.rainTime = 0
     this.rainBudget.reset()
-    if (this.canAnimate()) this.animation = requestAnimationFrame(this.weatherTick)
+    if (this.prepareWeatherFrame()) this.animation = requestAnimationFrame(this.weatherTick)
   }
   holdMotion(reason: string, hold: boolean) {
     if (hold === this.hold.has(reason)) return
     if (hold) this.hold.add(reason)
     else this.hold.delete(reason)
-    this.visibility()
+    this.syncWeather()
   }
   // A transform gesture produces a transient render only. The store and its
   // subscribers receive one final change on pointerup, with a single undo.
@@ -531,7 +530,7 @@ export class Stage {
           this.canvas.dispatchEvent(new Event('framepaint'))
           // Start the refinement clock *after* a draft. A slow frame must never queue
           // a full-quality render in the middle of the next pointer move.
-          if (!this.dragging) this.visibility()
+          if (!this.dragging) this.syncWeather()
           if (this.dragging)
             this.finishTimer = window.setTimeout(() => {
               this.invalidate()
@@ -890,7 +889,7 @@ export class Stage {
     this.render()
     this.rendered = this.proj
     this.canvas.dispatchEvent(new Event('framepaint'))
-    this.visibility()
+    this.syncWeather()
   }
   dispose() {
     this.disposed = true
@@ -905,8 +904,8 @@ export class Stage {
     this.prints.dispose()
     this.indexing?.abort()
     cancelAnimationFrame(this.animation)
-    document.removeEventListener('visibilitychange', this.visibility)
-    this.reduceMotion.removeEventListener('change', this.motionPreference)
+    document.removeEventListener('visibilitychange', this.syncWeather)
+    this.reduceMotion.removeEventListener('change', this.syncWeather)
     this.rainGpu?.dispose()
     this.renderer?.dispose()
   }

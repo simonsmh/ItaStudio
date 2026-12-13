@@ -25,6 +25,7 @@ function fixture(t: TestContext) {
   }
   const stage = Object.assign(Object.create(Stage.prototype), state) as typeof state & {
     settled: Stage['settled']
+    prepareWeatherFrame(): boolean
   }
   const globals = {
     document: doc,
@@ -119,5 +120,43 @@ test('stale projects and stalled frame queues never report a hit', async (t) => 
   stage.proj = {} as Project
   paint(1)
   await stale
+  clean()
+})
+
+test('a rain tick restores inspection quality even before the reduced-motion event arrives', (t) => {
+  const { stage, project, doc, clean } = fixture(t)
+  const canvas = Object.assign(stage.canvas, { width: 781, height: 452 })
+  const invalidate = t.mock.fn(() => {
+    stage.frame = 1
+  })
+  Object.assign(project, { scene: { weather: 'rain', scene: 'neon' } })
+  const rain = Object.assign(stage, {
+    rendered: project,
+    frame: 0,
+    parked: {},
+    hold: new Set<string>(),
+    reduceMotion: { matches: false },
+    rainWidth: 1395,
+    rainHeight: 808,
+    invalidate,
+  })
+  assert.equal(rain.prepareWeatherFrame(), true)
+  rain.reduceMotion.matches = true
+  doc.hidden = true
+  assert.equal(rain.prepareWeatherFrame(), false)
+  doc.hidden = false
+  rain.hold.add('transform')
+  assert.equal(rain.prepareWeatherFrame(), false)
+  rain.hold.clear()
+  assert.equal(invalidate.mock.callCount(), 0)
+  assert.equal(rain.prepareWeatherFrame(), false)
+  assert.equal(invalidate.mock.callCount(), 1)
+  // The delayed change event cannot enqueue a second paint.
+  assert.equal(rain.prepareWeatherFrame(), false)
+  stage.frame = 0
+  canvas.width = 1395
+  canvas.height = 808
+  assert.equal(rain.prepareWeatherFrame(), false)
+  assert.equal(invalidate.mock.callCount(), 1)
   clean()
 })

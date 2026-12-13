@@ -65,6 +65,7 @@ try {
   await ready()
   await call('inspect_view')
   const stationary = await design()
+  const staticSize = await canvas.evaluate((c) => [c.width, c.height])
   assert.deepEqual(await change(), stable)
   await motion(true)
   const rain = await change()
@@ -72,6 +73,13 @@ try {
   assert.ok(rain.upper > 40 && rain.road > 40)
   await shot('01-rain')
   await motion(false)
+  // Reduced motion stops the rain and restores the full inspection buffer.
+  // A media query can match before that last high-resolution paint arrives.
+  await page.waitForFunction(([width, height]) => {
+    const c = document.querySelector('.render-canvas')
+    return c?.width === width && c.height === height
+  }, staticSize)
+  await call('inspect_view')
   assert.deepEqual(await change(), stable)
   assert.deepEqual((await design()).layers, stationary.layers)
   assert.deepEqual((await design()).scene, stationary.scene)
