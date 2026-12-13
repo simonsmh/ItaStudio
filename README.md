@@ -1,5 +1,7 @@
 # ItaStudio · 痛车设计工作室
 
+[打开在线工作室](https://itastudio.simonsmh.workers.dev/) · [线上版本](https://itastudio.simonsmh.workers.dev/version.json)
+
 一个可静态托管的中文 Three.js 车身设计器。第一次进入会打开「莉莉 · 霓虹夜行」，以第一代 Tesla Model 3、鸣潮莉莉和雨后霓虹街区为起点。再次进入会尝试恢复这个浏览器上次保存的工程。
 
 ## 先试一次贴图
@@ -86,6 +88,22 @@ python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
 Windows 上可使用 `py -m http.server 3000 --bind 127.0.0.1`。模块、Web Worker、模型和环境贴图需要 HTTP 或 HTTPS，直接用 file:// 打开会触发浏览器的资源访问限制。所有运行时资源随包提供。首次获取后浏览器按缓存头决定何时复用。
+
+### 自动发布到 Cloudflare
+
+使用 Workers Builds 将现有 Worker `itastudio` 连接到 GitHub 的 `simonsmh/ItaStudio`。首次连接由仓库所有者在 Worker「设置 → 构建」里授权，只给此仓库访问权。仓库中不保存 Cloudflare 令牌。
+
+| 设置 | 值 |
+| --- | --- |
+| 生产分支 | `main` |
+| 根目录 | `/` |
+| 构建命令 | `npm run build` |
+| 部署命令 | `npx wrangler deploy` |
+| Node.js | 24，由 `.node-version` 指定 |
+
+连接成功后，推送到 `main` 会触发构建。构建会检查类型、更新素材来源与 WebMCP 清单、打包并检查入口脚本。用 [version.json](https://itastudio.simonsmh.workers.dev/version.json) 的 `revision` 和 Git 提交 SHA 核对生产版本，`sha256` 是入口脚本内容的摘要。在 Worker 的「部署」中可回滚到上个正常版本，再修复或还原仓库提交。非生产分支的预览可在构建设置中关闭。
+
+本地预检用 `npm ci && npm run build && npm run deploy:check`。如需从独立环境手动发布，可先用 Wrangler 在官方页面授权，核对目标账号，再执行 `npm run deploy`。
 
 ### Cloudflare 静态托管
 
