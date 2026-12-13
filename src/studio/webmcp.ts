@@ -3,7 +3,11 @@ import { inspectArtwork } from './inspection'
 import { zonesOn } from './zones'
 import { loadGuide, planningGuide, seams, guideDepth } from '../engine/guides'
 import { carById, cars, heroes, patterns, stickers, supportsSkin } from '../data/library'
-import { allScenes } from '../data/scenes'
+import { brandName, matchVehicle } from '../data/brands'
+import { matchMotifs, motifKits } from '../data/motifs'
+import { allScenes, scenes } from '../data/scenes'
+import { drive, angles, daylight } from './drive'
+import { presets, preparePreset } from './presets'
 import {
   viewFace,
   faces,
@@ -56,7 +60,7 @@ const editSchema = z.strictObject({
   visible: z.boolean().optional(),
   locked: z.boolean().optional(),
 })
-const assetInfo = ({ id, name, game, type, width, height, label, colors, focus }: Asset) => ({
+const assetInfo = ({
   id,
   name,
   game,
@@ -66,6 +70,20 @@ const assetInfo = ({ id, name, game, type, width, height, label, colors, focus }
   label,
   colors,
   focus,
+  variant,
+  motif,
+}: Asset) => ({
+  id,
+  name,
+  game,
+  type,
+  width,
+  height,
+  label,
+  colors,
+  focus,
+  variant,
+  motif,
 })
 const plain = (d: Decal) => ({ ...d })
 const textOf = (error: unknown) => (error instanceof Error ? error.message : '无法执行这项操作')
@@ -133,6 +151,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
       canUndo: store.state.canUndo,
       canRedo: store.state.canRedo,
       camera: stage()?.cameraState,
+      drive: drive.summary(),
       units:
         '图层按从底到顶排序。x、y 是所在面的相对中心，左上角为 0,0，右下角为 1,1。width 是占该面宽度的比例，rotation 为顺时针角度。图层只覆盖可绘制的钣金。',
     }
@@ -154,44 +173,167 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     tool(
       'list_library',
       '查找素材与车型',
-      'List supported cars, scenes and graphic asset IDs. Search by Chinese name, game, label or ID, for example 莉莉 or lily.',
+      'Find actual 3D cars by Chinese or English brand, scenes, recommended kits or graphics. Search by name, game, label or ID. Assets are paged, pass nextOffset as offset to continue. No file contents are returned.',
       z.strictObject({
         query: z.string().max(80).optional(),
-        kind: z.enum(['cars', 'scenes', 'assets', 'all']).optional(),
+        kind: z.enum(['cars', 'scenes', 'assets', 'kits', 'presets', 'all']).optional(),
+        assetType: z.enum(['hero', 'sticker', 'pattern', 'skin', 'custom']).optional(),
+        group: key.optional().describe('Exact work name or sticker category.'),
+        offset: z.number().int().min(0).max(100000).optional(),
+        limit: z.number().int().min(1).max(100).optional(),
       }),
-      ({ query, kind }) => {
+      ({ query, kind, offset = 0, limit = 36, assetType, group }) => {
         const q = query?.trim().toLowerCase() || ''
         const match = (item: object) =>
           Object.values(item).some((v) => typeof v === 'string' && v.toLowerCase().includes(q))
         const all = !kind || kind === 'all'
+        const found =
+          all || kind === 'assets'
+            ? [...heroes, ...stickers, ...patterns, ...store.project.uploads].filter(
+                (a) =>
+                  (!assetType || a.type === assetType) &&
+                  (!group || a.game === group) &&
+                  (!q || match(assetInfo(a))),
+              )
+            : undefined
+        const current = store.mainImage()?.assetId || store.project.hero
         return {
           cars:
             all || kind === 'cars'
               ? [...cars, ...store.project.cars]
+                  .filter((c) => matchVehicle(c, q))
                   .map((c) => ({
                     id: c.id,
                     make: c.make,
+                    brand: brandName(c.make),
                     model: c.model,
                     series: c.series,
                     nativeUV: supportsSkin(c),
                   }))
-                  .filter(match)
               : undefined,
           scenes:
             all || kind === 'scenes'
               ? allScenes(store.project)
-                  .map(({ id, name }) => ({ id, name }))
+                  .map(({ id, name }) => ({
+                    id,
+                    name,
+                    drive: scenes.some((s) => s.id === id) && id !== 'studio',
+                    studio: id === 'studio',
+                  }))
                   .filter(match)
               : undefined,
-          assets:
-            all || kind === 'assets'
-              ? [...heroes, ...stickers, ...patterns, ...store.project.uploads]
-                  .map((a) => assetInfo(store.asset(a.id)))
-                  .filter(match)
+          kits: kind === 'kits' ? motifKits.filter(match) : undefined,
+          presets:
+            kind === 'presets'
+              ? presets.filter((p) => (!group || p.game === group) && match(p))
               : undefined,
+          recommended: kind === 'kits' && current ? matchMotifs(store.asset(current)) : undefined,
+          assets: found?.slice(offset, offset + limit).map((a) => assetInfo(store.asset(a.id))),
+          totalAssets: found?.length,
+          nextOffset: found && found.length > offset + limit ? offset + limit : undefined,
         }
       },
       true,
+    ),
+    tool(
+      'apply_preset',
+      '套用整车方案',
+      'Apply an editable recipe from list_library (kind=presets). Choose wrap for the current vehicle with its current location, manual and locked layers. Choose design only to replace the entire design, vehicle and location. Both actions keep local imports and may be undone in one step.',
+      z.strictObject({ id: key, target: z.enum(['wrap', 'design']) }),
+      async ({ id, target }, signal) => {
+        if (store.state.dialog || drive.state.active || store.drafting)
+          throw Error('请先结束当前操作，返回设计界面')
+        const current = store.project
+        const next = await preparePreset(current, id, target)
+        ensureCurrent(current, signal)
+        if (store.state.dialog || drive.state.active) throw Error('请先返回设计界面')
+        if (target === 'design') {
+          store.replace(next)
+          stage()?.go('free', false)
+        } else store.change(next, null)
+        return inspect()
+      },
+    ),
+    tool(
+      'drive',
+      '三维路试',
+      'Start, change, inspect or stop the full 3D test drive. Uses the current vehicle, wrap and paint. Only park saves the road position, lights and optional trial finish as one undoable edit, then exits. Stop exits without editing. Use get_design for read-only telemetry. Positive steering is left. A driver command switches to manual and is held for at most 3 seconds. Release by setting steer, throttle, reverse or brake to 0.',
+      z.strictObject({
+        action: z.enum(['start', 'set', 'status', 'stop', 'park']),
+        route: key.optional().describe('Built-in scene ID. studio is stationary.'),
+        camera: z.enum(angles).optional(),
+        mode: z.enum(['cruise', 'manual']).optional(),
+        speed: z.number().int().min(10).max(150).optional().describe('Cruise target in km/h'),
+        paused: z.boolean().optional(),
+        time: z.enum(daylight).optional(),
+        weather: z.enum(weathers).optional(),
+        lights: z.boolean().optional(),
+        wetness: pct.optional(),
+        exposure: z.number().min(-2).max(2).optional(),
+        intensity: z.number().min(0.1).max(2).optional(),
+        quality: z.enum(['adaptive', 'high', 'low']).optional(),
+        finish: z
+          .enum(['project', ...finishes])
+          .optional()
+          .describe(
+            'Test a paint finish while driving. Set project to restore the design finish, or park to apply the preview.',
+          ),
+        traffic: z
+          .boolean()
+          .optional()
+          .describe(
+            'Sparse, oncoming background vehicles. Available on WebGL outside the studio and service bay.',
+          ),
+        backgroundBlur: pct.optional().describe('Depth dependent optical background blur.'),
+        input: z
+          .strictObject({
+            steer: z.number().min(-1).max(1).optional(),
+            throttle: pct.optional(),
+            brake: pct.optional(),
+            reverse: pct.optional(),
+            durationMs: z.number().int().min(50).max(3000).optional(),
+          })
+          .optional(),
+      }),
+      ({ action, input, ...patch }, signal) => {
+        if (action === 'stop') drive.stop()
+        if (action === 'park') {
+          if (store.state.dialog || store.drafting) throw Error('请先结束当前编辑或关闭对话框')
+          store.environment(drive.parking(), drive.state.finish)
+          drive.stop()
+        }
+        if (action === 'start' || action === 'set') {
+          if (store.state.dialog || store.drafting) throw Error('请先结束当前编辑或关闭对话框')
+          if (input) {
+            patch.mode = 'manual'
+            patch.paused = false
+          }
+          if (action === 'start') drive.start(store.project, patch)
+          else drive.change(patch)
+          if (input) {
+            const held = {
+              steer: input.steer ?? 0,
+              throttle: input.throttle ?? 0,
+              brake: input.brake ?? 0,
+              reverse: input.reverse ?? 0,
+            }
+            drive.keys = held
+            const clear = () => {
+              if (drive.keys === held) drive.clear()
+            }
+            const timer = setTimeout(clear, input.durationMs ?? 650)
+            signal?.addEventListener(
+              'abort',
+              () => {
+                clearTimeout(timer)
+                clear()
+              },
+              { once: true },
+            )
+          }
+        }
+        return drive.summary()
+      },
     ),
     tool(
       'get_surface',
@@ -422,9 +564,16 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
         avoid: z.boolean().optional(),
         decoration: z.boolean().optional(),
         recolor: z.boolean().optional(),
+        kit: key.optional().describe('auto, classic or a kit ID from list_library with kind=kits'),
+        kitColors: z
+          .boolean()
+          .optional()
+          .describe('Choose the kit palette instead of extracting a palette from the main illustration.'),
       }),
       async ({ assetId, from, ...patch }, signal) => {
         const current = store.project
+        if (patch.kit && !['auto', 'classic', ...motifKits.map((k) => k.id)].includes(patch.kit))
+          throw Error('没有这个装饰套装')
         const a = store.asset(assetId || store.mainImage(from)?.assetId || store.project.hero || 'lily')
         if (!a.image) throw Error('请指定角色或导入图片')
         const [image] = await Promise.all([loadImage(a.image), loadGuide(carById(current))])
@@ -476,9 +625,13 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     tool(
       'set_scene',
       '设置环境',
-      'Change the scene ID and weather, lighting, exposure, road wetness or headlights. For panoramic scenes, rotation is in degrees and cameraHeight in meters. Selecting a new scene loads its defaults before explicit overrides.',
+      'Set the environment. For a fully modeled parked 3D street, use setting=model and choose a built-in scene, time, roadPosition (metres along the loop) and roadLane (lateral metres). For a photographic background, use setting=photo with rotation (degrees) and cameraHeight (metres). Switching scenes applies their lighting defaults before explicit overrides.',
       z.strictObject({
         scene: key.optional(),
+        setting: z.enum(['model', 'photo']).optional(),
+        time: z.enum(daylight).optional(),
+        roadPosition: z.number().min(0).max(384).optional(),
+        roadLane: z.number().min(-5.6).max(5.6).optional(),
         weather: z.enum(weathers).optional(),
         rotation: z.number().min(-180).max(180).optional(),
         backgroundBlur: pct.optional(),

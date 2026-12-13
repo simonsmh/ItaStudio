@@ -13,8 +13,13 @@ const sha =
   process.env.GITHUB_SHA ||
   spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout?.trim()
 const files = readdirSync(root, { recursive: true }).filter((f) => statSync(join(root, f)).isFile())
+const media = JSON.parse(readFileSync('cloudflare/media.json', 'utf8'))
+const ignore = Object.keys(media)
+if (ignore.length) writeFileSync(join(root, '.assetsignore'), ignore.join('\n') + '\n')
 // Direct-upload and remote builds must both fit Workers Static Assets.
-const oversized = files.filter((name) => statSync(join(root, name)).size > 25 * 1024 ** 2)
+const oversized = files.filter(
+  (name) => !media['/' + name.replaceAll('\\', '/')] && statSync(join(root, name)).size > 25 * 1024 ** 2,
+)
 if (oversized.length) throw Error('Static files above 25 MiB: ' + oversized.join(', '))
 for (const file of files) {
   if (/(^|[/\\])(?:\.env(?:\..*)?|\.git|\.wrangler|node_modules)(?:[/\\]|$)/i.test(file)) {

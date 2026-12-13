@@ -455,6 +455,7 @@ export function ProofDialog() {
                   {text}
                 </span>
               ))}
+              {info.resolutionAdvice && <span className="risk">{info.resolutionAdvice}</span>}
             </div>
           )}
           <p className="hint">

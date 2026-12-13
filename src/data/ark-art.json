@@ -1,0 +1,8770 @@
+[
+  {
+    "id": "ak-1035",
+    "name": "维什戴尔",
+    "game": "明日方舟",
+    "width": 1111,
+    "height": 1599,
+    "src": "https://media.prts.wiki/7/70/立绘_维什戴尔_1.png",
+    "variant": "public",
+    "focus": [
+      0.569,
+      0.317,
+      0.229
+    ],
+    "label": "WIS'ADEL",
+    "motif": "ak-logo-babel"
+  },
+  {
+    "id": "ef-908e20",
+    "name": "莱万汀",
+    "game": "明日方舟：终末地",
+    "width": 1800,
+    "height": 1828,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/laevatain.d0ca2837.png",
+    "variant": "official",
+    "focus": [
+      0.463,
+      0.301,
+      0.143
+    ],
+    "label": "LAEVATAIN",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-350",
+    "name": "史尔特尔",
+    "game": "明日方舟",
+    "width": 1985,
+    "height": 1656,
+    "src": "https://media.prts.wiki/0/0c/立绘_史尔特尔_1.png",
+    "variant": "public",
+    "focus": [
+      0.433,
+      0.122,
+      0.162
+    ],
+    "label": "SURTR",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ef-81d2a4",
+    "name": "洛茜",
+    "game": "明日方舟：终末地",
+    "width": 1728,
+    "height": 1681,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/rossi.b7ae95b5.png",
+    "variant": "official",
+    "focus": [
+      0.521,
+      0.368,
+      0.143
+    ],
+    "label": "ROSSI",
+    "motif": "ef-logo-endfield"
+  },
+  {
+    "id": "ak-2023",
+    "name": "令",
+    "game": "明日方舟",
+    "width": 1865,
+    "height": 1778,
+    "src": "https://media.prts.wiki/d/df/立绘_令_1.png",
+    "variant": "public",
+    "focus": [
+      0.516,
+      0.174,
+      0.17
+    ],
+    "label": "LING",
+    "motif": "ak-logo-sui"
+  },
+  {
+    "id": "ef-1347f4",
+    "name": "伊冯",
+    "game": "明日方舟：终末地",
+    "width": 1444,
+    "height": 1667,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/yvonne.a74396e6.png",
+    "variant": "official",
+    "focus": [
+      0.477,
+      0.399,
+      0.19
+    ],
+    "label": "YVONNE",
+    "motif": "ef-logo-endfield"
+  },
+  {
+    "id": "ak-1028",
+    "name": "缄默德克萨斯",
+    "game": "明日方舟",
+    "width": 1486,
+    "height": 1998,
+    "src": "https://media.prts.wiki/6/65/立绘_缄默德克萨斯_1.png",
+    "variant": "public",
+    "focus": [
+      0.496,
+      0.119,
+      0.263
+    ],
+    "label": "TEXAS THE OMERTOSA",
+    "motif": "ak-logo-penguin"
+  },
+  {
+    "id": "ef-sweetpie",
+    "name": "小刻",
+    "game": "明日方舟：终末地",
+    "width": 1652,
+    "height": 1512,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/sweetpie.0995df19.png",
+    "variant": "official",
+    "focus": [
+      0.439,
+      0.323,
+      0.17
+    ],
+    "label": "KAY",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-2015",
+    "name": "夕",
+    "game": "明日方舟",
+    "width": 1819,
+    "height": 1751,
+    "src": "https://media.prts.wiki/6/6a/立绘_夕_1.png",
+    "variant": "public",
+    "focus": [
+      0.461,
+      0.11,
+      0.198
+    ],
+    "label": "DUSK",
+    "motif": "ak-logo-sui"
+  },
+  {
+    "id": "ef-d611cc",
+    "name": "汤汤",
+    "game": "明日方舟：终末地",
+    "width": 1603,
+    "height": 1521,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/tangtang.2602b587.png",
+    "variant": "official",
+    "focus": [
+      0.506,
+      0.371,
+      0.181
+    ],
+    "label": "TANGTANG",
+    "motif": "ef-logo-endfield"
+  },
+  {
+    "id": "ak-2025",
+    "name": "黍",
+    "game": "明日方舟",
+    "width": 1134,
+    "height": 1447,
+    "src": "https://media.prts.wiki/7/7e/立绘_黍_1.png",
+    "variant": "public",
+    "focus": [
+      0.505,
+      0.149,
+      0.216
+    ],
+    "label": "SHU",
+    "motif": "ak-logo-sui"
+  },
+  {
+    "id": "ef-eb8bc3",
+    "name": "庄方宜",
+    "game": "明日方舟：终末地",
+    "width": 1818,
+    "height": 1774,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/zhuangfy.c6750f9c.png",
+    "variant": "official",
+    "focus": [
+      0.458,
+      0.343,
+      0.143
+    ],
+    "label": "ZHUANG FANGYI",
+    "motif": "ef-logo-striker"
+  },
+  {
+    "id": "ak-1038",
+    "name": "荒芜拉普兰德",
+    "game": "明日方舟",
+    "width": 1661,
+    "height": 1431,
+    "src": "https://media.prts.wiki/9/99/立绘_荒芜拉普兰德_1.png",
+    "variant": "public",
+    "focus": [
+      0.504,
+      0.162,
+      0.15
+    ],
+    "label": "LAPPLAND THE DECADENZA",
+    "motif": "ak-logo-siracusa"
+  },
+  {
+    "id": "ef-minghe",
+    "name": "明河",
+    "game": "明日方舟：终末地",
+    "width": 1810,
+    "height": 1877,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/minghe.117b2c1b.png",
+    "variant": "official",
+    "focus": [
+      0.505,
+      0.195,
+      0.143
+    ],
+    "label": "ARGENT FLOW",
+    "motif": "ef-logo-guard"
+  },
+  {
+    "id": "ak-391",
+    "name": "迷迭香",
+    "game": "明日方舟",
+    "width": 1790,
+    "height": 1646,
+    "src": "https://media.prts.wiki/5/59/立绘_迷迭香_1.png",
+    "variant": "public",
+    "focus": [
+      0.556,
+      0.339,
+      0.15
+    ],
+    "label": "ROSMONTIS",
+    "motif": "ak-logo-elite"
+  },
+  {
+    "id": "ef-404e00",
+    "name": "别礼",
+    "game": "明日方舟：终末地",
+    "width": 1874,
+    "height": 1802,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/lastrite.4a02d8bb.png",
+    "variant": "official",
+    "focus": [
+      0.492,
+      0.338,
+      0.146
+    ],
+    "label": "LAST RITE",
+    "motif": "ef-logo-striker"
+  },
+  {
+    "id": "ak-113",
+    "name": "W",
+    "game": "明日方舟",
+    "width": 769,
+    "height": 1229,
+    "src": "https://media.prts.wiki/4/44/立绘_W_1.png",
+    "variant": "public",
+    "focus": [
+      0.481,
+      0.122,
+      0.319
+    ],
+    "label": "W",
+    "motif": "ak-logo-babel"
+  },
+  {
+    "id": "ef-liino",
+    "name": "梨诺",
+    "game": "明日方舟：终末地",
+    "width": 1751,
+    "height": 1686,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/liino.f5676406.png",
+    "variant": "official",
+    "focus": [
+      0.677,
+      0.367,
+      0.157
+    ],
+    "label": "LIINO",
+    "motif": "ef-logo-supporter"
+  },
+  {
+    "id": "ak-10",
+    "name": "陈",
+    "game": "明日方舟",
+    "width": 539,
+    "height": 998,
+    "src": "https://media.prts.wiki/b/bc/立绘_陈_1.png",
+    "variant": "public",
+    "focus": [
+      0.647,
+      0.142,
+      0.35
+    ],
+    "label": "CH'EN",
+    "motif": "ak-logo-lgd"
+  },
+  {
+    "id": "ef-f7853c",
+    "name": "洁尔佩塔",
+    "game": "明日方舟：终末地",
+    "width": 1675,
+    "height": 1612,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/gilberta.92aa17d4.png",
+    "variant": "official",
+    "focus": [
+      0.443,
+      0.331,
+      0.146
+    ],
+    "label": "GILBERTA",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-172",
+    "name": "银灰",
+    "game": "明日方舟",
+    "width": 983,
+    "height": 1431,
+    "src": "https://media.prts.wiki/0/03/立绘_银灰_1.png",
+    "variant": "public",
+    "focus": [
+      0.582,
+      0.098,
+      0.232
+    ],
+    "label": "SILVERASH",
+    "motif": "ak-logo-karlan"
+  },
+  {
+    "id": "ef-14d01d",
+    "name": "骏卫",
+    "game": "明日方舟：终末地",
+    "width": 2051,
+    "height": 1513,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/pogranichnik.6983f122.png",
+    "variant": "official",
+    "focus": [
+      0.452,
+      0.309,
+      0.157
+    ],
+    "label": "POGRANICHNIK",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-140",
+    "name": "拉普兰德",
+    "game": "明日方舟",
+    "width": 718,
+    "height": 985,
+    "src": "https://media.prts.wiki/7/75/立绘_拉普兰德_1.png",
+    "variant": "public",
+    "focus": [
+      0.539,
+      0.111,
+      0.284
+    ],
+    "label": "LAPPLAND",
+    "motif": "ak-logo-siracusa"
+  },
+  {
+    "id": "ef-5ef91c",
+    "name": "余烬",
+    "game": "明日方舟：终末地",
+    "width": 2190,
+    "height": 1604,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/ember.9364370e.png",
+    "variant": "official",
+    "focus": [
+      0.525,
+      0.358,
+      0.143
+    ],
+    "label": "EMBER",
+    "motif": "ef-logo-defender"
+  },
+  {
+    "id": "ak-1012",
+    "name": "浊心斯卡蒂",
+    "game": "明日方舟",
+    "width": 1835,
+    "height": 1936,
+    "src": "https://media.prts.wiki/2/26/立绘_浊心斯卡蒂_1.png",
+    "variant": "public",
+    "focus": [
+      0.465,
+      0.169,
+      0.19
+    ],
+    "label": "SKADI THE CORRUPTING HEART",
+    "motif": "ak-logo-egir"
+  },
+  {
+    "id": "ef-jsspsi",
+    "name": "祀",
+    "game": "明日方舟：终末地",
+    "width": 2143,
+    "height": 2187,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/jsspsi.fea4b0c4.png",
+    "variant": "official",
+    "focus": [
+      0.429,
+      0.307,
+      0.143
+    ],
+    "label": "SI",
+    "motif": "ef-logo-supporter"
+  },
+  {
+    "id": "ak-4087",
+    "name": "伊内丝",
+    "game": "明日方舟",
+    "width": 1290,
+    "height": 1962,
+    "src": "https://media.prts.wiki/0/07/立绘_伊内丝_1.png",
+    "variant": "public",
+    "focus": [
+      0.481,
+      0.108,
+      0.292
+    ],
+    "label": "INES",
+    "motif": "ak-logo-babel"
+  },
+  {
+    "id": "ef-camille",
+    "name": "卡缪",
+    "game": "明日方舟：终末地",
+    "width": 2042,
+    "height": 1829,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/camille.1e2e3447.png",
+    "variant": "official",
+    "focus": [
+      0.506,
+      0.297,
+      0.143
+    ],
+    "label": "CAMILLE",
+    "motif": "ef-logo-vanguard"
+  },
+  {
+    "id": "ak-1041",
+    "name": "新约能天使",
+    "game": "明日方舟",
+    "width": 1186,
+    "height": 1332,
+    "src": "https://media.prts.wiki/5/56/立绘_新约能天使_1.png",
+    "variant": "public",
+    "focus": [
+      0.477,
+      0.14,
+      0.227
+    ],
+    "label": "EXUSIAI THE NEW COVENANT",
+    "motif": "ak-logo-penguin"
+  },
+  {
+    "id": "ef-36a6e0",
+    "name": "诀",
+    "game": "明日方舟：终末地",
+    "width": 1760,
+    "height": 1526,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/lizhiyan.5e6e07c8.png",
+    "variant": "official",
+    "focus": [
+      0.511,
+      0.266,
+      0.143
+    ],
+    "label": "ARCANE",
+    "motif": "ef-logo-caster"
+  },
+  {
+    "id": "ak-2014",
+    "name": "年",
+    "game": "明日方舟",
+    "width": 1939,
+    "height": 1739,
+    "src": "https://media.prts.wiki/c/c9/立绘_年_1.png",
+    "variant": "public",
+    "focus": [
+      0.479,
+      0.128,
+      0.188
+    ],
+    "label": "NIAN",
+    "motif": "ak-logo-sui"
+  },
+  {
+    "id": "ef-04449f",
+    "name": "弭弗",
+    "game": "明日方舟：终末地",
+    "width": 1431,
+    "height": 1543,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/mifu.d7f1f1f6.png",
+    "variant": "official",
+    "focus": [
+      0.532,
+      0.366,
+      0.164
+    ],
+    "label": "MI FU",
+    "motif": "ef-logo-guard"
+  },
+  {
+    "id": "ak-245",
+    "name": "塑心",
+    "game": "明日方舟",
+    "width": 1088,
+    "height": 1334,
+    "src": "https://media.prts.wiki/2/28/立绘_塑心_1.png",
+    "variant": "public",
+    "focus": [
+      0.575,
+      0.143,
+      0.212
+    ],
+    "label": "VIRTUOSA",
+    "motif": "ak-logo-laterano"
+  },
+  {
+    "id": "ef-3dceb6",
+    "name": "黎风",
+    "game": "明日方舟：终末地",
+    "width": 1802,
+    "height": 1759,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/lifeng.7253579c.png",
+    "variant": "official",
+    "focus": [
+      0.49,
+      0.398,
+      0.146
+    ],
+    "label": "LIFENG",
+    "motif": "ef-logo-guard"
+  },
+  {
+    "id": "ak-4133",
+    "name": "逻各斯",
+    "game": "明日方舟",
+    "width": 1139,
+    "height": 1512,
+    "src": "https://media.prts.wiki/b/b9/立绘_逻各斯_1.png",
+    "variant": "public",
+    "focus": [
+      0.445,
+      0.132,
+      0.236
+    ],
+    "label": "LOGOS",
+    "motif": "ak-logo-elite"
+  },
+  {
+    "id": "ef-c95bff",
+    "name": "艾维文娜",
+    "game": "明日方舟：终末地",
+    "width": 1504,
+    "height": 1538,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/avywenna.3346feee.png",
+    "variant": "official",
+    "focus": [
+      0.547,
+      0.362,
+      0.148
+    ],
+    "label": "AVYWENNA",
+    "motif": "ef-logo-striker"
+  },
+  {
+    "id": "ak-1023",
+    "name": "归溟幽灵鲨",
+    "game": "明日方舟",
+    "width": 1627,
+    "height": 1632,
+    "src": "https://media.prts.wiki/f/fc/立绘_归溟幽灵鲨_1.png",
+    "variant": "public",
+    "focus": [
+      0.485,
+      0.154,
+      0.158
+    ],
+    "label": "SPECTER THE UNCHAINED",
+    "motif": "ak-logo-abyssal"
+  },
+  {
+    "id": "ef-2850b4",
+    "name": "弧光",
+    "game": "明日方舟：终末地",
+    "width": 1782,
+    "height": 1405,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/arclight.e46ed671.png",
+    "variant": "official",
+    "focus": [
+      0.5,
+      0.2,
+      0.159
+    ],
+    "label": "ARCLIGHT",
+    "motif": "ef-logo-vanguard"
+  },
+  {
+    "id": "ak-1020",
+    "name": "焰影苇草",
+    "game": "明日方舟",
+    "width": 1652,
+    "height": 2014,
+    "src": "https://media.prts.wiki/7/7c/立绘_焰影苇草_1.png",
+    "variant": "public",
+    "focus": [
+      0.4,
+      0.283,
+      0.176
+    ],
+    "label": "REED THE FLAME SHADOW",
+    "motif": "ak-logo-tara"
+  },
+  {
+    "id": "ef-6571c3",
+    "name": "昼雪",
+    "game": "明日方舟：终末地",
+    "width": 1402,
+    "height": 1454,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/snowshine.1f6d3a0e.png",
+    "variant": "official",
+    "focus": [
+      0.486,
+      0.248,
+      0.179
+    ],
+    "label": "SNOWSHINE",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-437",
+    "name": "水月",
+    "game": "明日方舟",
+    "width": 872,
+    "height": 1794,
+    "src": "https://media.prts.wiki/c/c9/立绘_水月_1.png",
+    "variant": "public",
+    "focus": [
+      0.427,
+      0.13,
+      0.446
+    ],
+    "label": "MIZUKI",
+    "motif": "ak-logo-higashi"
+  },
+  {
+    "id": "ef-typhoea",
+    "name": "提弗洛斯",
+    "game": "明日方舟：终末地",
+    "width": 1836,
+    "height": 1766,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/typhoea.eaa4641f.png",
+    "variant": "official",
+    "focus": [
+      0.422,
+      0.378,
+      0.149
+    ],
+    "label": "TYPHOEUS",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4055",
+    "name": "鸿雪",
+    "game": "明日方舟",
+    "width": 1633,
+    "height": 2020,
+    "src": "https://media.prts.wiki/5/54/立绘_鸿雪_1.png",
+    "variant": "public",
+    "focus": [
+      0.575,
+      0.122,
+      0.212
+    ],
+    "label": "POZEMKA",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ef-mimino",
+    "name": "米米诺",
+    "game": "明日方舟：终末地",
+    "width": 1852,
+    "height": 1589,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/mimino.e1a1685e.png",
+    "variant": "official",
+    "focus": [
+      0.544,
+      0.328,
+      0.169
+    ],
+    "label": "MIMINO",
+    "motif": "ef-logo-supporter"
+  },
+  {
+    "id": "ak-377",
+    "name": "澄闪",
+    "game": "明日方舟",
+    "width": 831,
+    "height": 1804,
+    "src": "https://media.prts.wiki/4/46/立绘_澄闪_1.png",
+    "variant": "public",
+    "focus": [
+      0.552,
+      0.222,
+      0.419
+    ],
+    "label": "GOLDENGLOW",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ef-purrche",
+    "name": "噗切娜",
+    "game": "明日方舟：终末地",
+    "width": 1700,
+    "height": 1629,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/purrche.067adfec.png",
+    "variant": "official",
+    "focus": [
+      0.456,
+      0.38,
+      0.256
+    ],
+    "label": "PURRCHENA",
+    "motif": "ef-logo-defender"
+  },
+  {
+    "id": "ak-180",
+    "name": "艾雅法拉",
+    "game": "明日方舟",
+    "width": 531,
+    "height": 969,
+    "src": "https://media.prts.wiki/c/c0/立绘_艾雅法拉_1.png",
+    "variant": "public",
+    "focus": [
+      0.475,
+      0.125,
+      0.441
+    ],
+    "label": "EYJAFJALLA",
+    "motif": "ak-logo-leithanien"
+  },
+  {
+    "id": "ef-8b32fa",
+    "name": "阿列什",
+    "game": "明日方舟：终末地",
+    "width": 1724,
+    "height": 1525,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/alesh.bfe6a583.png",
+    "variant": "official",
+    "focus": [
+      0.457,
+      0.235,
+      0.143
+    ],
+    "label": "ALESH",
+    "motif": "ef-logo-vanguard"
+  },
+  {
+    "id": "ak-4064",
+    "name": "玛恩纳",
+    "game": "明日方舟",
+    "width": 823,
+    "height": 2030,
+    "src": "https://media.prts.wiki/6/66/立绘_玛恩纳_1.png",
+    "variant": "public",
+    "focus": [
+      0.564,
+      0.093,
+      0.398
+    ],
+    "label": "MLYNAR",
+    "motif": "ak-logo-kazimierz"
+  },
+  {
+    "id": "ef-043f60",
+    "name": "大潘",
+    "game": "明日方舟：终末地",
+    "width": 1568,
+    "height": 1951,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/dapan.8a1d195a.png",
+    "variant": "official",
+    "focus": [
+      0.482,
+      0.335,
+      0.253
+    ],
+    "label": "DA PAN",
+    "motif": "ef-logo-striker"
+  },
+  {
+    "id": "ak-479",
+    "name": "琴柳",
+    "game": "明日方舟",
+    "width": 1546,
+    "height": 1611,
+    "src": "https://media.prts.wiki/3/3c/立绘_琴柳_1.png",
+    "variant": "public",
+    "focus": [
+      0.541,
+      0.239,
+      0.154
+    ],
+    "label": "SAILEACH",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ef-6719e9",
+    "name": "狼卫",
+    "game": "明日方舟：终末地",
+    "width": 1815,
+    "height": 1663,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/wulfgard.53a6686b.png",
+    "variant": "official",
+    "focus": [
+      0.506,
+      0.21,
+      0.143
+    ],
+    "label": "WULFGARD",
+    "motif": "ef-logo-endfield"
+  },
+  {
+    "id": "ak-1014",
+    "name": "耀骑士临光",
+    "game": "明日方舟",
+    "width": 1982,
+    "height": 1869,
+    "src": "https://media.prts.wiki/9/91/立绘_耀骑士临光_1.png",
+    "variant": "public",
+    "focus": [
+      0.608,
+      0.124,
+      0.156
+    ],
+    "label": "NEARL THE RADIANT KNIGHT",
+    "motif": "ak-logo-kazimierz"
+  },
+  {
+    "id": "ef-9ebfc3",
+    "name": "赛希",
+    "game": "明日方舟：终末地",
+    "width": 1758,
+    "height": 1661,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/xaihi.43d608d9.png",
+    "variant": "official",
+    "focus": [
+      0.448,
+      0.339,
+      0.158
+    ],
+    "label": "XAIHI",
+    "motif": "ef-logo-supporter"
+  },
+  {
+    "id": "ak-1013",
+    "name": "假日威龙陈",
+    "game": "明日方舟",
+    "width": 1167,
+    "height": 1758,
+    "src": "https://media.prts.wiki/b/b9/立绘_假日威龙陈_1.png",
+    "variant": "public",
+    "focus": [
+      0.639,
+      0.149,
+      0.286
+    ],
+    "label": "CH'EN THE HOLUNGDAY",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ef-d8b852",
+    "name": "秋栗",
+    "game": "明日方舟：终末地",
+    "width": 1259,
+    "height": 1359,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/akekuri.751608ae.png",
+    "variant": "official",
+    "focus": [
+      0.598,
+      0.282,
+      0.243
+    ],
+    "label": "AKEKURI",
+    "motif": "ef-logo-endfield"
+  },
+  {
+    "id": "ak-1052",
+    "name": "凯尔希·思衡托",
+    "game": "明日方舟",
+    "width": 2167,
+    "height": 2239,
+    "src": "https://media.prts.wiki/d/d9/立绘_凯尔希·思衡托_1.png",
+    "variant": "public",
+    "focus": [
+      0.533,
+      0.384,
+      0.17
+    ],
+    "label": "KAL’TSIT ESPERANTA",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ef-c2b650",
+    "name": "安塔尔",
+    "game": "明日方舟：终末地",
+    "width": 1010,
+    "height": 1357,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/antal.5a3548af.png",
+    "variant": "official",
+    "focus": [
+      0.561,
+      0.189,
+      0.267
+    ],
+    "label": "ANTAL",
+    "motif": "ef-logo-endfield"
+  },
+  {
+    "id": "ak-249",
+    "name": "缪尔赛思",
+    "game": "明日方舟",
+    "width": 1068,
+    "height": 2010,
+    "src": "https://media.prts.wiki/2/24/立绘_缪尔赛思_1.png",
+    "variant": "public",
+    "focus": [
+      0.51,
+      0.116,
+      0.356
+    ],
+    "label": "MUELSYSE",
+    "motif": "ak-logo-rhine"
+  },
+  {
+    "id": "ef-66d9cc",
+    "name": "卡契尔",
+    "game": "明日方舟：终末地",
+    "width": 853,
+    "height": 1437,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/catcher.d4e72ab0.png",
+    "variant": "official",
+    "focus": [
+      0.328,
+      0.25,
+      0.328
+    ],
+    "label": "CATCHER",
+    "motif": "ef-logo-endfield"
+  },
+  {
+    "id": "ak-134",
+    "name": "伊芙利特",
+    "game": "明日方舟",
+    "width": 762,
+    "height": 1005,
+    "src": "https://media.prts.wiki/5/53/立绘_伊芙利特_1.png",
+    "variant": "public",
+    "focus": [
+      0.425,
+      0.118,
+      0.276
+    ],
+    "label": "IFRIT",
+    "motif": "ak-logo-rhine"
+  },
+  {
+    "id": "ef-9d75af",
+    "name": "埃特拉",
+    "game": "明日方舟：终末地",
+    "width": 1100,
+    "height": 1496,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/estella.0c009bcd.png",
+    "variant": "official",
+    "focus": [
+      0.532,
+      0.289,
+      0.212
+    ],
+    "label": "ESTELLA",
+    "motif": "ef-logo-endfield"
+  },
+  {
+    "id": "ak-222",
+    "name": "风笛",
+    "game": "明日方舟",
+    "width": 942,
+    "height": 2038,
+    "src": "https://media.prts.wiki/5/5e/立绘_风笛_1.png",
+    "variant": "public",
+    "focus": [
+      0.566,
+      0.24,
+      0.381
+    ],
+    "label": "BAGPIPE",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ef-39c851",
+    "name": "萤石",
+    "game": "明日方舟：终末地",
+    "width": 1155,
+    "height": 1263,
+    "src": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/fluorite.cf452cf1.png",
+    "variant": "official",
+    "focus": [
+      0.504,
+      0.206,
+      0.236
+    ],
+    "label": "FLUORITE",
+    "motif": "ef-logo-endfield"
+  },
+  {
+    "id": "ak-311",
+    "name": "泥岩",
+    "game": "明日方舟",
+    "width": 458,
+    "height": 903,
+    "src": "https://media.prts.wiki/8/80/立绘_泥岩_1.png",
+    "variant": "public",
+    "focus": [
+      0.427,
+      0.155,
+      0.475
+    ],
+    "label": "MUDROCK",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-136",
+    "name": "星熊",
+    "game": "明日方舟",
+    "width": 874,
+    "height": 1305,
+    "src": "https://media.prts.wiki/d/d4/立绘_星熊_1.png",
+    "variant": "public",
+    "focus": [
+      0.583,
+      0.088,
+      0.3
+    ],
+    "label": "HOSHIGUMA",
+    "motif": "ak-logo-lgd"
+  },
+  {
+    "id": "ak-4193",
+    "name": "蕾缪安",
+    "game": "明日方舟",
+    "width": 779,
+    "height": 1187,
+    "src": "https://media.prts.wiki/7/76/立绘_蕾缪安_1.png",
+    "variant": "public",
+    "focus": [
+      0.402,
+      0.185,
+      0.32
+    ],
+    "label": "LEMUEN",
+    "motif": "ak-logo-laterano"
+  },
+  {
+    "id": "ak-4088",
+    "name": "赫德雷",
+    "game": "明日方舟",
+    "width": 1896,
+    "height": 1960,
+    "src": "https://media.prts.wiki/5/51/立绘_赫德雷_1.png",
+    "variant": "public",
+    "focus": [
+      0.339,
+      0.088,
+      0.183
+    ],
+    "label": "HOEDERER",
+    "motif": "ak-logo-babel"
+  },
+  {
+    "id": "ak-264",
+    "name": "山",
+    "game": "明日方舟",
+    "width": 591,
+    "height": 969,
+    "src": "https://media.prts.wiki/7/74/立绘_山_1.png",
+    "variant": "public",
+    "focus": [
+      0.44,
+      0.071,
+      0.24
+    ],
+    "label": "MOUNTAIN",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-17",
+    "name": "煌",
+    "game": "明日方舟",
+    "width": 1114,
+    "height": 1440,
+    "src": "https://media.prts.wiki/3/38/立绘_煌_1.png",
+    "variant": "public",
+    "focus": [
+      0.373,
+      0.157,
+      0.23
+    ],
+    "label": "BLAZE",
+    "motif": "ak-logo-elite"
+  },
+  {
+    "id": "ak-1024",
+    "name": "濯尘芙蓉",
+    "game": "明日方舟",
+    "width": 1253,
+    "height": 1540,
+    "src": "https://media.prts.wiki/d/dc/立绘_濯尘芙蓉_1.png",
+    "variant": "public",
+    "focus": [
+      0.36,
+      0.096,
+      0.24
+    ],
+    "label": "HIBISCUS THE PURIFIER",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-300",
+    "name": "菲亚梅塔",
+    "game": "明日方舟",
+    "width": 1345,
+    "height": 1853,
+    "src": "https://media.prts.wiki/9/9c/立绘_菲亚梅塔_1.png",
+    "variant": "public",
+    "focus": [
+      0.491,
+      0.145,
+      0.268
+    ],
+    "label": "FIAMMETTA",
+    "motif": "ak-logo-laterano"
+  },
+  {
+    "id": "ak-1016",
+    "name": "纯烬艾雅法拉",
+    "game": "明日方舟",
+    "width": 1569,
+    "height": 1991,
+    "src": "https://media.prts.wiki/5/50/立绘_纯烬艾雅法拉_1.png",
+    "variant": "public",
+    "focus": [
+      0.468,
+      0.179,
+      0.28
+    ],
+    "label": "EYJAFJALLA THE HVIT ASKA",
+    "motif": "ak-logo-leithanien"
+  },
+  {
+    "id": "ak-1026",
+    "name": "百炼嘉维尔",
+    "game": "明日方舟",
+    "width": 1218,
+    "height": 1986,
+    "src": "https://media.prts.wiki/d/d8/立绘_百炼嘉维尔_1.png",
+    "variant": "public",
+    "focus": [
+      0.502,
+      0.233,
+      0.297
+    ],
+    "label": "GAVIAL THE INVINCIBLE",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4098",
+    "name": "薇薇安娜",
+    "game": "明日方舟",
+    "width": 1377,
+    "height": 1715,
+    "src": "https://media.prts.wiki/6/60/立绘_薇薇安娜_1.png",
+    "variant": "public",
+    "focus": [
+      0.549,
+      0.243,
+      0.17
+    ],
+    "label": "VIVIANA",
+    "motif": "ak-logo-leithanien"
+  },
+  {
+    "id": "ak-143",
+    "name": "幽灵鲨",
+    "game": "明日方舟",
+    "width": 799,
+    "height": 962,
+    "src": "https://media.prts.wiki/5/50/立绘_幽灵鲨_1.png",
+    "variant": "public",
+    "focus": [
+      0.659,
+      0.125,
+      0.241
+    ],
+    "label": "SPECTER",
+    "motif": "ak-logo-abyssal"
+  },
+  {
+    "id": "ak-129",
+    "name": "蓝毒",
+    "game": "明日方舟",
+    "width": 439,
+    "height": 958,
+    "src": "https://media.prts.wiki/6/66/立绘_蓝毒_1.png",
+    "variant": "public",
+    "focus": [
+      0.548,
+      0.106,
+      0.488
+    ],
+    "label": "BLUE POISON",
+    "motif": "ak-logo-iberia"
+  },
+  {
+    "id": "ak-400",
+    "name": "温蒂",
+    "game": "明日方舟",
+    "width": 912,
+    "height": 890,
+    "src": "https://media.prts.wiki/2/26/立绘_温蒂_1.png",
+    "variant": "public",
+    "focus": [
+      0.569,
+      0.165,
+      0.215
+    ],
+    "label": "WEEDY",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-378",
+    "name": "石棉",
+    "game": "明日方舟",
+    "width": 704,
+    "height": 949,
+    "src": "https://media.prts.wiki/4/43/立绘_石棉_1.png",
+    "variant": "public",
+    "focus": [
+      0.412,
+      0.123,
+      0.248
+    ],
+    "label": "ASBESTOS",
+    "motif": "ak-logo-rim"
+  },
+  {
+    "id": "ak-101",
+    "name": "空",
+    "game": "明日方舟",
+    "width": 749,
+    "height": 1014,
+    "src": "https://media.prts.wiki/f/f0/立绘_空_1.png",
+    "variant": "public",
+    "focus": [
+      0.496,
+      0.126,
+      0.307
+    ],
+    "label": "SORA",
+    "motif": "ak-logo-penguin"
+  },
+  {
+    "id": "ak-4228",
+    "name": "可露希尔",
+    "game": "明日方舟",
+    "width": 907,
+    "height": 1428,
+    "src": "https://media.prts.wiki/7/7e/立绘_可露希尔_1.png",
+    "variant": "public",
+    "focus": [
+      0.568,
+      0.235,
+      0.276
+    ],
+    "label": "CLOSURE",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-225",
+    "name": "阿",
+    "game": "明日方舟",
+    "width": 367,
+    "height": 980,
+    "src": "https://media.prts.wiki/6/67/立绘_阿_1.png",
+    "variant": "public",
+    "focus": [
+      0.56,
+      0.144,
+      0.485
+    ],
+    "label": "AAK",
+    "motif": "ak-logo-lee"
+  },
+  {
+    "id": "ak-291",
+    "name": "安洁莉娜",
+    "game": "明日方舟",
+    "width": 616,
+    "height": 1007,
+    "src": "https://media.prts.wiki/f/fe/立绘_安洁莉娜_1.png",
+    "variant": "public",
+    "focus": [
+      0.422,
+      0.148,
+      0.366
+    ],
+    "label": "ANGELINA",
+    "motif": "ak-logo-siracusa"
+  },
+  {
+    "id": "ak-1015",
+    "name": "予愿安洁莉娜",
+    "game": "明日方舟",
+    "width": 1119,
+    "height": 1410,
+    "src": "https://media.prts.wiki/d/db/立绘_予愿安洁莉娜_1.png",
+    "variant": "public",
+    "focus": [
+      0.587,
+      0.257,
+      0.237
+    ],
+    "label": "ANGELINA THE MELLOW WISH",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4229",
+    "name": "谬因",
+    "game": "明日方舟",
+    "width": 812,
+    "height": 1293,
+    "src": "https://media.prts.wiki/c/c7/立绘_谬因_1.png",
+    "variant": "public",
+    "focus": [
+      0.561,
+      0.157,
+      0.303
+    ],
+    "label": "APHRISSA",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-332",
+    "name": "空弦",
+    "game": "明日方舟",
+    "width": 768,
+    "height": 970,
+    "src": "https://media.prts.wiki/d/da/立绘_空弦_1.png",
+    "variant": "public",
+    "focus": [
+      0.342,
+      0.148,
+      0.289
+    ],
+    "label": "ARCHETTO",
+    "motif": "ak-logo-laterano"
+  },
+  {
+    "id": "ak-4132",
+    "name": "阿斯卡纶",
+    "game": "明日方舟",
+    "width": 1395,
+    "height": 1362,
+    "src": "https://media.prts.wiki/c/cc/立绘_阿斯卡纶_1.png",
+    "variant": "public",
+    "focus": [
+      0.508,
+      0.127,
+      0.178
+    ],
+    "label": "ASCALON",
+    "motif": "ak-logo-sweep"
+  },
+  {
+    "id": "ak-456",
+    "name": "灰烬",
+    "game": "明日方舟",
+    "width": 688,
+    "height": 1778,
+    "src": "https://media.prts.wiki/3/37/立绘_灰烬_1.png",
+    "variant": "public",
+    "focus": [
+      0.594,
+      0.096,
+      0.5
+    ],
+    "label": "ASH",
+    "motif": "ak-logo-rainbow"
+  },
+  {
+    "id": "ak-1047",
+    "name": "溯光星源",
+    "game": "明日方舟",
+    "width": 1134,
+    "height": 1356,
+    "src": "https://media.prts.wiki/a/a0/立绘_溯光星源_1.png",
+    "variant": "public",
+    "focus": [
+      0.429,
+      0.136,
+      0.226
+    ],
+    "label": "ASTGENNE THE LIGHTCHASER",
+    "motif": "ak-logo-rhine"
+  },
+  {
+    "id": "ak-4037",
+    "name": "贝洛内",
+    "game": "明日方舟",
+    "width": 881,
+    "height": 1578,
+    "src": "https://media.prts.wiki/5/52/立绘_贝洛内_1.png",
+    "variant": "public",
+    "focus": [
+      0.522,
+      0.101,
+      0.311
+    ],
+    "label": "BELLONE",
+    "motif": "ak-logo-siracusa"
+  },
+  {
+    "id": "ak-1040",
+    "name": "烛煌",
+    "game": "明日方舟",
+    "width": 1167,
+    "height": 1482,
+    "src": "https://media.prts.wiki/9/96/立绘_烛煌_1.png",
+    "variant": "public",
+    "focus": [
+      0.629,
+      0.162,
+      0.227
+    ],
+    "label": "BLAZE THE IGNITING SPARK",
+    "motif": "ak-logo-elite"
+  },
+  {
+    "id": "ak-423",
+    "name": "瑕光",
+    "game": "明日方舟",
+    "width": 1217,
+    "height": 1203,
+    "src": "https://media.prts.wiki/c/ce/立绘_瑕光_1.png",
+    "variant": "public",
+    "focus": [
+      0.423,
+      0.143,
+      0.185
+    ],
+    "label": "BLEMISHINE",
+    "motif": "ak-logo-kazimierz"
+  },
+  {
+    "id": "ak-426",
+    "name": "卡涅利安",
+    "game": "明日方舟",
+    "width": 587,
+    "height": 1940,
+    "src": "https://media.prts.wiki/d/d0/立绘_卡涅利安_1.png",
+    "variant": "public",
+    "focus": [
+      0.517,
+      0.133,
+      0.572
+    ],
+    "label": "CARNELIAN",
+    "motif": "ak-logo-leithanien"
+  },
+  {
+    "id": "ak-2013",
+    "name": "刻俄柏",
+    "game": "明日方舟",
+    "width": 877,
+    "height": 1006,
+    "src": "https://media.prts.wiki/3/3d/立绘_刻俄柏_1.png",
+    "variant": "public",
+    "focus": [
+      0.513,
+      0.174,
+      0.241
+    ],
+    "label": "CEOBE",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-1050",
+    "name": "赤刃明霄陈",
+    "game": "明日方舟",
+    "width": 976,
+    "height": 1343,
+    "src": "https://media.prts.wiki/9/96/立绘_赤刃明霄陈_1.png",
+    "variant": "public",
+    "focus": [
+      0.635,
+      0.151,
+      0.268
+    ],
+    "label": "CH'EN THE DAWNSTREAK",
+    "motif": "ak-logo-yan"
+  },
+  {
+    "id": "ak-2024",
+    "name": "重岳",
+    "game": "明日方舟",
+    "width": 1195,
+    "height": 2019,
+    "src": "https://media.prts.wiki/0/04/立绘_重岳_1.png",
+    "variant": "public",
+    "focus": [
+      0.547,
+      0.118,
+      0.335
+    ],
+    "label": "CHONGYUE",
+    "motif": "ak-logo-sui"
+  },
+  {
+    "id": "ak-4134",
+    "name": "魔王",
+    "game": "明日方舟",
+    "width": 749,
+    "height": 1487,
+    "src": "https://media.prts.wiki/a/a8/立绘_魔王_1.png",
+    "variant": "public",
+    "focus": [
+      0.472,
+      0.15,
+      0.337
+    ],
+    "label": "CIVILIGHT ETERNA",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4231",
+    "name": "克莱门莎",
+    "game": "明日方舟",
+    "width": 894,
+    "height": 1473,
+    "src": "https://media.prts.wiki/7/7b/立绘_克莱门莎_1.png",
+    "variant": "public",
+    "focus": [
+      0.423,
+      0.119,
+      0.286
+    ],
+    "label": "CLEMENTIA",
+    "motif": "ak-logo-egir"
+  },
+  {
+    "id": "ak-1502",
+    "name": "弑君者",
+    "game": "明日方舟",
+    "width": 877,
+    "height": 1296,
+    "src": "https://media.prts.wiki/6/69/立绘_弑君者_1.png",
+    "variant": "public",
+    "focus": [
+      0.402,
+      0.099,
+      0.241
+    ],
+    "label": "CROWNSLAYER",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4116",
+    "name": "锏",
+    "game": "明日方舟",
+    "width": 697,
+    "height": 1499,
+    "src": "https://media.prts.wiki/5/58/立绘_锏_1.png",
+    "variant": "public",
+    "focus": [
+      0.49,
+      0.147,
+      0.361
+    ],
+    "label": "DEGENBRECHER",
+    "motif": "ak-logo-karlan"
+  },
+  {
+    "id": "ak-4048",
+    "name": "多萝西",
+    "game": "明日方舟",
+    "width": 1393,
+    "height": 2008,
+    "src": "https://media.prts.wiki/7/7b/立绘_多萝西_1.png",
+    "variant": "public",
+    "focus": [
+      0.427,
+      0.164,
+      0.284
+    ],
+    "label": "DOROTHY",
+    "motif": "ak-logo-rhine"
+  },
+  {
+    "id": "ak-4046",
+    "name": "黑键",
+    "game": "明日方舟",
+    "width": 1607,
+    "height": 2025,
+    "src": "https://media.prts.wiki/8/88/立绘_黑键_1.png",
+    "variant": "public",
+    "focus": [
+      0.491,
+      0.164,
+      0.211
+    ],
+    "label": "EBENHOLZ",
+    "motif": "ak-logo-leithanien"
+  },
+  {
+    "id": "ak-4123",
+    "name": "艾拉",
+    "game": "明日方舟",
+    "width": 622,
+    "height": 1315,
+    "src": "https://media.prts.wiki/6/61/立绘_艾拉_1.png",
+    "variant": "public",
+    "focus": [
+      0.406,
+      0.092,
+      0.381
+    ],
+    "label": "ELA",
+    "motif": "ak-logo-rainbow"
+  },
+  {
+    "id": "ak-4010",
+    "name": "隐德来希",
+    "game": "明日方舟",
+    "width": 1366,
+    "height": 1725,
+    "src": "https://media.prts.wiki/2/2d/立绘_隐德来希_1.png",
+    "variant": "public",
+    "focus": [
+      0.508,
+      0.333,
+      0.183
+    ],
+    "label": "ENTELECHIA",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-416",
+    "name": "森蚺",
+    "game": "明日方舟",
+    "width": 1529,
+    "height": 1940,
+    "src": "https://media.prts.wiki/f/f8/立绘_森蚺_1.png",
+    "variant": "public",
+    "focus": [
+      0.448,
+      0.148,
+      0.242
+    ],
+    "label": "EUNECTES",
+    "motif": "ak-logo-sargon"
+  },
+  {
+    "id": "ak-1032",
+    "name": "圣约送葬人",
+    "game": "明日方舟",
+    "width": 787,
+    "height": 999,
+    "src": "https://media.prts.wiki/7/71/立绘_圣约送葬人_1.png",
+    "variant": "public",
+    "focus": [
+      0.524,
+      0.13,
+      0.211
+    ],
+    "label": "EXECUTOR THE EX FOEDERE",
+    "motif": "ak-logo-laterano"
+  },
+  {
+    "id": "ak-430",
+    "name": "远牙",
+    "game": "明日方舟",
+    "width": 1044,
+    "height": 1579,
+    "src": "https://media.prts.wiki/d/d6/立绘_远牙_1.png",
+    "variant": "public",
+    "focus": [
+      0.552,
+      0.159,
+      0.318
+    ],
+    "label": "FARTOOTH",
+    "motif": "ak-logo-pinus"
+  },
+  {
+    "id": "ak-420",
+    "name": "焰尾",
+    "game": "明日方舟",
+    "width": 610,
+    "height": 888,
+    "src": "https://media.prts.wiki/3/3b/立绘_焰尾_1.png",
+    "variant": "public",
+    "focus": [
+      0.678,
+      0.165,
+      0.302
+    ],
+    "label": "FLAMETAIL",
+    "motif": "ak-logo-pinus"
+  },
+  {
+    "id": "ak-474",
+    "name": "歌蕾蒂娅",
+    "game": "明日方舟",
+    "width": 1465,
+    "height": 1981,
+    "src": "https://media.prts.wiki/8/84/立绘_歌蕾蒂娅_1.png",
+    "variant": "public",
+    "focus": [
+      0.479,
+      0.257,
+      0.178
+    ],
+    "label": "GLADIIA",
+    "motif": "ak-logo-abyssal"
+  },
+  {
+    "id": "ak-206",
+    "name": "灵知",
+    "game": "明日方舟",
+    "width": 1154,
+    "height": 1955,
+    "src": "https://media.prts.wiki/4/4b/立绘_灵知_1.png",
+    "variant": "public",
+    "focus": [
+      0.481,
+      0.082,
+      0.274
+    ],
+    "label": "GNOSIS",
+    "motif": "ak-logo-karlan"
+  },
+  {
+    "id": "ak-4202",
+    "name": "遥",
+    "game": "明日方舟",
+    "width": 932,
+    "height": 1335,
+    "src": "https://media.prts.wiki/a/a0/立绘_遥_1.png",
+    "variant": "public",
+    "focus": [
+      0.337,
+      0.116,
+      0.262
+    ],
+    "label": "HARUKA",
+    "motif": "ak-logo-higashi"
+  },
+  {
+    "id": "ak-188",
+    "name": "赫拉格",
+    "game": "明日方舟",
+    "width": 856,
+    "height": 1490,
+    "src": "https://media.prts.wiki/4/48/立绘_赫拉格_1.png",
+    "variant": "public",
+    "focus": [
+      0.487,
+      0.1,
+      0.231
+    ],
+    "label": "HELLAGUR",
+    "motif": "ak-logo-ursus"
+  },
+  {
+    "id": "ak-4027",
+    "name": "霍尔海雅",
+    "game": "明日方舟",
+    "width": 1364,
+    "height": 2030,
+    "src": "https://media.prts.wiki/4/4f/立绘_霍尔海雅_1.png",
+    "variant": "public",
+    "focus": [
+      0.465,
+      0.182,
+      0.277
+    ],
+    "label": "HO'OLHEYAK",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-4039",
+    "name": "号角",
+    "game": "明日方舟",
+    "width": 1222,
+    "height": 1718,
+    "src": "https://media.prts.wiki/4/49/立绘_号角_1.png",
+    "variant": "public",
+    "focus": [
+      0.505,
+      0.108,
+      0.285
+    ],
+    "label": "HORN",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-1044",
+    "name": "斩业星熊",
+    "game": "明日方舟",
+    "width": 1319,
+    "height": 1582,
+    "src": "https://media.prts.wiki/c/c4/立绘_斩业星熊_1.png",
+    "variant": "public",
+    "focus": [
+      0.556,
+      0.113,
+      0.192
+    ],
+    "label": "HOSHIGUMA THE BREACHER",
+    "motif": "ak-logo-lgd"
+  },
+  {
+    "id": "ak-4009",
+    "name": "艾丽妮",
+    "game": "明日方舟",
+    "width": 1136,
+    "height": 1912,
+    "src": "https://media.prts.wiki/5/55/立绘_艾丽妮_1.png",
+    "variant": "public",
+    "focus": [
+      0.617,
+      0.17,
+      0.368
+    ],
+    "label": "IRENE",
+    "motif": "ak-logo-iberia"
+  },
+  {
+    "id": "ak-1034",
+    "name": "涤火杰西卡",
+    "game": "明日方舟",
+    "width": 982,
+    "height": 1986,
+    "src": "https://media.prts.wiki/3/3b/立绘_涤火杰西卡_1.png",
+    "variant": "public",
+    "focus": [
+      0.543,
+      0.155,
+      0.367
+    ],
+    "label": "JESSICA THE LIBERATED",
+    "motif": "ak-logo-blacksteel"
+  },
+  {
+    "id": "ak-1029",
+    "name": "麒麟R夜刀",
+    "game": "明日方舟",
+    "width": 1315,
+    "height": 2008,
+    "src": "https://media.prts.wiki/f/f4/立绘_麒麟R夜刀_1.png",
+    "variant": "public",
+    "focus": [
+      0.468,
+      0.147,
+      0.278
+    ],
+    "label": "KIRIN R YATO",
+    "motif": "ak-logo-action4"
+  },
+  {
+    "id": "ak-322",
+    "name": "老鲤",
+    "game": "明日方舟",
+    "width": 1206,
+    "height": 1794,
+    "src": "https://media.prts.wiki/5/57/立绘_老鲤_1.png",
+    "variant": "public",
+    "focus": [
+      0.589,
+      0.104,
+      0.266
+    ],
+    "label": "LEE",
+    "motif": "ak-logo-lee"
+  },
+  {
+    "id": "ak-1043",
+    "name": "司霆惊蛰",
+    "game": "明日方舟",
+    "width": 828,
+    "height": 1346,
+    "src": "https://media.prts.wiki/9/9c/立绘_司霆惊蛰_1.png",
+    "variant": "public",
+    "focus": [
+      0.67,
+      0.154,
+      0.272
+    ],
+    "label": "LEIZI THE THUNDERBRINGER",
+    "motif": "ak-logo-yan"
+  },
+  {
+    "id": "ak-4011",
+    "name": "止颂",
+    "game": "明日方舟",
+    "width": 734,
+    "height": 1402,
+    "src": "https://media.prts.wiki/a/ad/立绘_止颂_1.png",
+    "variant": "public",
+    "focus": [
+      0.716,
+      0.171,
+      0.316
+    ],
+    "label": "LESSING",
+    "motif": "ak-logo-leithanien"
+  },
+  {
+    "id": "ak-4080",
+    "name": "林",
+    "game": "明日方舟",
+    "width": 1527,
+    "height": 1953,
+    "src": "https://media.prts.wiki/c/c9/立绘_林_1.png",
+    "variant": "public",
+    "focus": [
+      0.314,
+      0.096,
+      0.26
+    ],
+    "label": "LIN",
+    "motif": "ak-logo-lungmen"
+  },
+  {
+    "id": "ak-4042",
+    "name": "流明",
+    "game": "明日方舟",
+    "width": 1058,
+    "height": 1921,
+    "src": "https://media.prts.wiki/9/96/立绘_流明_1.png",
+    "variant": "public",
+    "focus": [
+      0.675,
+      0.103,
+      0.336
+    ],
+    "label": "LUMEN",
+    "motif": "ak-logo-iberia"
+  },
+  {
+    "id": "ak-248",
+    "name": "麦哲伦",
+    "game": "明日方舟",
+    "width": 464,
+    "height": 1009,
+    "src": "https://media.prts.wiki/9/93/立绘_麦哲伦_1.png",
+    "variant": "public",
+    "focus": [
+      0.392,
+      0.093,
+      0.453
+    ],
+    "label": "MAGALLAN",
+    "motif": "ak-logo-rhine"
+  },
+  {
+    "id": "ak-4217",
+    "name": "结城理",
+    "game": "明日方舟",
+    "width": 455,
+    "height": 1485,
+    "src": "https://media.prts.wiki/b/bd/立绘_结城理_1.png",
+    "variant": "public",
+    "focus": [
+      0.361,
+      0.092,
+      0.588
+    ],
+    "label": "MAKOTO YUKI",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4204",
+    "name": "真言",
+    "game": "明日方舟",
+    "width": 1002,
+    "height": 1487,
+    "src": "https://media.prts.wiki/e/ef/立绘_真言_1.png",
+    "variant": "public",
+    "focus": [
+      0.467,
+      0.082,
+      0.261
+    ],
+    "label": "MANTRA",
+    "motif": "ak-logo-elite"
+  },
+  {
+    "id": "ak-4141",
+    "name": "玛露西尔",
+    "game": "明日方舟",
+    "width": 756,
+    "height": 1254,
+    "src": "https://media.prts.wiki/c/c0/立绘_玛露西尔_1.png",
+    "variant": "public",
+    "focus": [
+      0.544,
+      0.097,
+      0.364
+    ],
+    "label": "MARCILLE",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4230",
+    "name": "机械师",
+    "game": "明日方舟",
+    "width": 891,
+    "height": 1240,
+    "src": "https://media.prts.wiki/e/e3/立绘_机械师_1.png",
+    "variant": "public",
+    "focus": [
+      0.585,
+      0.155,
+      0.34
+    ],
+    "label": "MECHANIST",
+    "motif": "ak-logo-elite"
+  },
+  {
+    "id": "ak-4179",
+    "name": "Mon3tr",
+    "game": "明日方舟",
+    "width": 1125,
+    "height": 1273,
+    "src": "https://media.prts.wiki/d/d7/立绘_Mon3tr_1.png",
+    "variant": "public",
+    "focus": [
+      0.52,
+      0.157,
+      0.216
+    ],
+    "label": "MON3TR",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4152",
+    "name": "莫菲丝",
+    "game": "明日方舟",
+    "width": 1023,
+    "height": 1039,
+    "src": "https://media.prts.wiki/0/0b/立绘_莫菲丝_1.png",
+    "variant": "public",
+    "focus": [
+      0.475,
+      0.149,
+      0.215
+    ],
+    "label": "MORPHEUS",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-213",
+    "name": "莫斯提马",
+    "game": "明日方舟",
+    "width": 654,
+    "height": 955,
+    "src": "https://media.prts.wiki/c/cd/立绘_莫斯提马_1.png",
+    "variant": "public",
+    "focus": [
+      0.531,
+      0.145,
+      0.3
+    ],
+    "label": "MOSTIMA",
+    "motif": "ak-logo-laterano"
+  },
+  {
+    "id": "ak-4138",
+    "name": "娜仁图亚",
+    "game": "明日方舟",
+    "width": 1103,
+    "height": 1416,
+    "src": "https://media.prts.wiki/9/95/立绘_娜仁图亚_1.png",
+    "variant": "public",
+    "focus": [
+      0.482,
+      0.117,
+      0.223
+    ],
+    "label": "NARANTUYA",
+    "motif": "ak-logo-sargon"
+  },
+  {
+    "id": "ak-4212",
+    "name": "娜斯提",
+    "game": "明日方舟",
+    "width": 854,
+    "height": 1453,
+    "src": "https://media.prts.wiki/8/8e/立绘_娜斯提_1.png",
+    "variant": "public",
+    "focus": [
+      0.496,
+      0.109,
+      0.288
+    ],
+    "label": "NASTI",
+    "motif": "ak-logo-rhine"
+  },
+  {
+    "id": "ak-450",
+    "name": "死芒",
+    "game": "明日方舟",
+    "width": 1746,
+    "height": 1860,
+    "src": "https://media.prts.wiki/8/8e/立绘_死芒_1.png",
+    "variant": "public",
+    "focus": [
+      0.593,
+      0.271,
+      0.152
+    ],
+    "label": "NECRASS",
+    "motif": "ak-logo-tara"
+  },
+  {
+    "id": "ak-179",
+    "name": "夜莺",
+    "game": "明日方舟",
+    "width": 733,
+    "height": 1017,
+    "src": "https://media.prts.wiki/6/6f/立绘_夜莺_1.png",
+    "variant": "public",
+    "focus": [
+      0.499,
+      0.239,
+      0.242
+    ],
+    "label": "NIGHTINGALE",
+    "motif": "ak-logo-followers"
+  },
+  {
+    "id": "ak-4146",
+    "name": "妮芙",
+    "game": "明日方舟",
+    "width": 1299,
+    "height": 1311,
+    "src": "https://media.prts.wiki/d/de/立绘_妮芙_1.png",
+    "variant": "public",
+    "focus": [
+      0.452,
+      0.191,
+      0.19
+    ],
+    "label": "NYMPH",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-485",
+    "name": "帕拉斯",
+    "game": "明日方舟",
+    "width": 1712,
+    "height": 1818,
+    "src": "https://media.prts.wiki/e/ef/立绘_帕拉斯_1.png",
+    "variant": "public",
+    "focus": [
+      0.526,
+      0.143,
+      0.198
+    ],
+    "label": "PALLAS",
+    "motif": "ak-logo-minos"
+  },
+  {
+    "id": "ak-472",
+    "name": "异客",
+    "game": "明日方舟",
+    "width": 1480,
+    "height": 1978,
+    "src": "https://media.prts.wiki/1/16/立绘_异客_1.png",
+    "variant": "public",
+    "focus": [
+      0.658,
+      0.115,
+      0.228
+    ],
+    "label": "PASSENGER",
+    "motif": "ak-logo-sargon"
+  },
+  {
+    "id": "ak-4065",
+    "name": "斥罪",
+    "game": "明日方舟",
+    "width": 1269,
+    "height": 1967,
+    "src": "https://media.prts.wiki/7/79/立绘_斥罪_1.png",
+    "variant": "public",
+    "focus": [
+      0.498,
+      0.105,
+      0.302
+    ],
+    "label": "PENANCE",
+    "motif": "ak-logo-siracusa"
+  },
+  {
+    "id": "ak-4058",
+    "name": "佩佩",
+    "game": "明日方舟",
+    "width": 1015,
+    "height": 1345,
+    "src": "https://media.prts.wiki/7/72/立绘_佩佩_1.png",
+    "variant": "public",
+    "focus": [
+      0.459,
+      0.263,
+      0.269
+    ],
+    "label": "PEPE",
+    "motif": "ak-logo-sargon"
+  },
+  {
+    "id": "ak-250",
+    "name": "傀影",
+    "game": "明日方舟",
+    "width": 1503,
+    "height": 1977,
+    "src": "https://media.prts.wiki/3/32/立绘_傀影_1.png",
+    "variant": "public",
+    "focus": [
+      0.486,
+      0.099,
+      0.248
+    ],
+    "label": "PHANTOM",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-1046",
+    "name": "圣聆初雪",
+    "game": "明日方舟",
+    "width": 1272,
+    "height": 1379,
+    "src": "https://media.prts.wiki/2/20/立绘_圣聆初雪_1.png",
+    "variant": "public",
+    "focus": [
+      0.561,
+      0.119,
+      0.194
+    ],
+    "label": "PRAMANIX THE PRERITA",
+    "motif": "ak-logo-karlan"
+  },
+  {
+    "id": "ak-4082",
+    "name": "仇白",
+    "game": "明日方舟",
+    "width": 1393,
+    "height": 2020,
+    "src": "https://media.prts.wiki/6/60/立绘_仇白_1.png",
+    "variant": "public",
+    "focus": [
+      0.467,
+      0.112,
+      0.253
+    ],
+    "label": "QIUBAI",
+    "motif": "ak-logo-yan"
+  },
+  {
+    "id": "ak-4195",
+    "name": "电弧",
+    "game": "明日方舟",
+    "width": 658,
+    "height": 1114,
+    "src": "https://media.prts.wiki/5/5c/立绘_电弧_1.png",
+    "variant": "public",
+    "focus": [
+      0.592,
+      0.157,
+      0.373
+    ],
+    "label": "RAIDIAN",
+    "motif": "ak-logo-elite"
+  },
+  {
+    "id": "ak-4117",
+    "name": "莱伊",
+    "game": "明日方舟",
+    "width": 771,
+    "height": 1462,
+    "src": "https://media.prts.wiki/6/6c/立绘_莱伊_1.png",
+    "variant": "public",
+    "focus": [
+      0.51,
+      0.15,
+      0.338
+    ],
+    "label": "RAY",
+    "motif": "ak-logo-rim"
+  },
+  {
+    "id": "ak-362",
+    "name": "嵯峨",
+    "game": "明日方舟",
+    "width": 1790,
+    "height": 1573,
+    "src": "https://media.prts.wiki/4/40/立绘_嵯峨_1.png",
+    "variant": "public",
+    "focus": [
+      0.558,
+      0.14,
+      0.219
+    ],
+    "label": "SAGA",
+    "motif": "ak-logo-higashi"
+  },
+  {
+    "id": "ak-4194",
+    "name": "信仰搅拌机",
+    "game": "明日方舟",
+    "width": 1664,
+    "height": 1671,
+    "src": "https://media.prts.wiki/0/06/立绘_信仰搅拌机_1.png",
+    "variant": "public",
+    "focus": [
+      0.548,
+      0.115,
+      0.255
+    ],
+    "label": "SANKTA MIKSAPARATO",
+    "motif": "ak-logo-laterano"
+  },
+  {
+    "id": "ak-202",
+    "name": "塞雷娅",
+    "game": "明日方舟",
+    "width": 603,
+    "height": 1009,
+    "src": "https://media.prts.wiki/4/4e/立绘_塞雷娅_1.png",
+    "variant": "public",
+    "focus": [
+      0.55,
+      0.101,
+      0.353
+    ],
+    "label": "SARIA",
+    "motif": "ak-logo-rhine"
+  },
+  {
+    "id": "ak-340",
+    "name": "黑",
+    "game": "明日方舟",
+    "width": 545,
+    "height": 999,
+    "src": "https://media.prts.wiki/7/7b/立绘_黑_1.png",
+    "variant": "public",
+    "focus": [
+      0.439,
+      0.121,
+      0.318
+    ],
+    "label": "SCHWARZ",
+    "motif": "ak-logo-siesta"
+  },
+  {
+    "id": "ak-147",
+    "name": "闪灵",
+    "game": "明日方舟",
+    "width": 420,
+    "height": 966,
+    "src": "https://media.prts.wiki/e/e9/立绘_闪灵_1.png",
+    "variant": "public",
+    "focus": [
+      0.381,
+      0.098,
+      0.404
+    ],
+    "label": "SHINING",
+    "motif": "ak-logo-followers"
+  },
+  {
+    "id": "ak-112",
+    "name": "推进之王",
+    "game": "明日方舟",
+    "width": 499,
+    "height": 974,
+    "src": "https://media.prts.wiki/6/6f/立绘_推进之王_1.png",
+    "variant": "public",
+    "focus": [
+      0.407,
+      0.135,
+      0.363
+    ],
+    "label": "SIEGE",
+    "motif": "ak-logo-glasgow"
+  },
+  {
+    "id": "ak-1031",
+    "name": "淬羽赫默",
+    "game": "明日方舟",
+    "width": 1625,
+    "height": 2018,
+    "src": "https://media.prts.wiki/b/b4/立绘_淬羽赫默_1.png",
+    "variant": "public",
+    "focus": [
+      0.607,
+      0.171,
+      0.243
+    ],
+    "label": "SILENCE THE PARADIGMATIC",
+    "motif": "ak-logo-rhine"
+  },
+  {
+    "id": "ak-1045",
+    "name": "凛御银灰",
+    "game": "明日方舟",
+    "width": 1414,
+    "height": 1532,
+    "src": "https://media.prts.wiki/b/bb/立绘_凛御银灰_1.png",
+    "variant": "public",
+    "focus": [
+      0.446,
+      0.145,
+      0.163
+    ],
+    "label": "SILVERASH THE REIGNFROST",
+    "motif": "ak-logo-karlan"
+  },
+  {
+    "id": "ak-4072",
+    "name": "白铁",
+    "game": "明日方舟",
+    "width": 1348,
+    "height": 2026,
+    "src": "https://media.prts.wiki/2/28/立绘_白铁_1.png",
+    "variant": "public",
+    "focus": [
+      0.53,
+      0.112,
+      0.287
+    ],
+    "label": "STAINLESS",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-358",
+    "name": "铃兰",
+    "game": "明日方舟",
+    "width": 787,
+    "height": 880,
+    "src": "https://media.prts.wiki/f/f5/立绘_铃兰_1.png",
+    "variant": "public",
+    "focus": [
+      0.538,
+      0.166,
+      0.292
+    ],
+    "label": "SUZURAN",
+    "motif": "ak-logo-siracusa"
+  },
+  {
+    "id": "ak-1033",
+    "name": "琳琅诗怀雅",
+    "game": "明日方舟",
+    "width": 1655,
+    "height": 1964,
+    "src": "https://media.prts.wiki/a/a1/立绘_琳琅诗怀雅_1.png",
+    "variant": "public",
+    "focus": [
+      0.443,
+      0.106,
+      0.259
+    ],
+    "label": "SWIRE THE ELEGANT WIT",
+    "motif": "ak-logo-lungmen"
+  },
+  {
+    "id": "ak-4247",
+    "name": "塔露拉",
+    "game": "明日方舟",
+    "width": 1392,
+    "height": 1388,
+    "src": "https://media.prts.wiki/b/b6/立绘_塔露拉_1.png",
+    "variant": "public",
+    "focus": [
+      0.556,
+      0.121,
+      0.181
+    ],
+    "label": "TALULAH",
+    "motif": "ak-logo-ursus"
+  },
+  {
+    "id": "ak-293",
+    "name": "棘刺",
+    "game": "明日方舟",
+    "width": 1285,
+    "height": 1936,
+    "src": "https://media.prts.wiki/e/e2/立绘_棘刺_1.png",
+    "variant": "public",
+    "focus": [
+      0.483,
+      0.093,
+      0.277
+    ],
+    "label": "THORNS",
+    "motif": "ak-logo-iberia"
+  },
+  {
+    "id": "ak-1039",
+    "name": "引星棘刺",
+    "game": "明日方舟",
+    "width": 789,
+    "height": 1304,
+    "src": "https://media.prts.wiki/c/c1/立绘_引星棘刺_1.png",
+    "variant": "public",
+    "focus": [
+      0.604,
+      0.112,
+      0.31
+    ],
+    "label": "THORNS THE LODESTAR",
+    "motif": "ak-logo-iberia"
+  },
+  {
+    "id": "ak-4235",
+    "name": "珊比",
+    "game": "明日方舟",
+    "width": 976,
+    "height": 1111,
+    "src": "https://media.prts.wiki/4/46/立绘_珊比_1.png",
+    "variant": "public",
+    "focus": [
+      0.444,
+      0.157,
+      0.235
+    ],
+    "label": "THUMPY",
+    "motif": "ak-logo-rim"
+  },
+  {
+    "id": "ak-4056",
+    "name": "缇缇",
+    "game": "明日方舟",
+    "width": 986,
+    "height": 1460,
+    "src": "https://media.prts.wiki/c/ca/立绘_缇缇_1.png",
+    "variant": "public",
+    "focus": [
+      0.506,
+      0.194,
+      0.282
+    ],
+    "label": "TITI",
+    "motif": "ak-logo-sargon"
+  },
+  {
+    "id": "ak-4182",
+    "name": "丰川祥子",
+    "game": "明日方舟",
+    "width": 511,
+    "height": 1140,
+    "src": "https://media.prts.wiki/a/aa/立绘_丰川祥子_1.png",
+    "variant": "public",
+    "focus": [
+      0.319,
+      0.104,
+      0.487
+    ],
+    "label": "TOGAWA SAKIKO",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-1042",
+    "name": "酒神",
+    "game": "明日方舟",
+    "width": 1206,
+    "height": 1567,
+    "src": "https://media.prts.wiki/2/23/立绘_酒神_1.png",
+    "variant": "public",
+    "focus": [
+      0.387,
+      0.129,
+      0.208
+    ],
+    "label": "TRAGODIA",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-2012",
+    "name": "提丰",
+    "game": "明日方舟",
+    "width": 2048,
+    "height": 2048,
+    "src": "https://media.prts.wiki/8/8e/立绘_提丰_1.png",
+    "variant": "public",
+    "focus": [
+      0.492,
+      0.315,
+      0.179
+    ],
+    "label": "TYPHON",
+    "motif": "ak-logo-sami"
+  },
+  {
+    "id": "ak-4145",
+    "name": "乌尔比安",
+    "game": "明日方舟",
+    "width": 1292,
+    "height": 1547,
+    "src": "https://media.prts.wiki/1/11/立绘_乌尔比安_1.png",
+    "variant": "public",
+    "focus": [
+      0.518,
+      0.145,
+      0.33
+    ],
+    "label": "ULPIANUS",
+    "motif": "ak-logo-abyssal"
+  },
+  {
+    "id": "ak-427",
+    "name": "伺夜",
+    "game": "明日方舟",
+    "width": 1471,
+    "height": 2000,
+    "src": "https://media.prts.wiki/f/f1/立绘_伺夜_1.png",
+    "variant": "public",
+    "focus": [
+      0.558,
+      0.163,
+      0.216
+    ],
+    "label": "VIGIL",
+    "motif": "ak-logo-siracusa"
+  },
+  {
+    "id": "ak-1019",
+    "name": "维娜·维多利亚",
+    "game": "明日方舟",
+    "width": 1225,
+    "height": 1485,
+    "src": "https://media.prts.wiki/4/4c/立绘_维娜·维多利亚_1.png",
+    "variant": "public",
+    "focus": [
+      0.661,
+      0.133,
+      0.191
+    ],
+    "label": "VINA VICTORIA",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-1048",
+    "name": "焰狐龙梓兰",
+    "game": "明日方舟",
+    "width": 1741,
+    "height": 1571,
+    "src": "https://media.prts.wiki/0/09/立绘_焰狐龙梓兰_1.png",
+    "variant": "public",
+    "focus": [
+      0.485,
+      0.205,
+      0.147
+    ],
+    "label": "VIOLET MIZUTSUNE ORCHID",
+    "motif": "ak-logo-reserve6"
+  },
+  {
+    "id": "ak-4026",
+    "name": "忍冬",
+    "game": "明日方舟",
+    "width": 787,
+    "height": 1339,
+    "src": "https://media.prts.wiki/c/ca/立绘_忍冬_1.png",
+    "variant": "public",
+    "focus": [
+      0.387,
+      0.148,
+      0.288
+    ],
+    "label": "VULPISFOGLIA",
+    "motif": "ak-logo-siracusa"
+  },
+  {
+    "id": "ak-2027",
+    "name": "望",
+    "game": "明日方舟",
+    "width": 1142,
+    "height": 1460,
+    "src": "https://media.prts.wiki/7/7c/立绘_望_1.png",
+    "variant": "public",
+    "focus": [
+      0.615,
+      0.126,
+      0.222
+    ],
+    "label": "WANG",
+    "motif": "ak-logo-sui"
+  },
+  {
+    "id": "ak-2026",
+    "name": "余",
+    "game": "明日方舟",
+    "width": 1066,
+    "height": 1342,
+    "src": "https://media.prts.wiki/5/50/立绘_余_1.png",
+    "variant": "public",
+    "focus": [
+      0.534,
+      0.141,
+      0.237
+    ],
+    "label": "YU",
+    "motif": "ak-logo-sui"
+  },
+  {
+    "id": "ak-1051",
+    "name": "怒潮凛冬",
+    "game": "明日方舟",
+    "width": 1240,
+    "height": 1346,
+    "src": "https://media.prts.wiki/4/42/立绘_怒潮凛冬_1.png",
+    "variant": "public",
+    "focus": [
+      0.408,
+      0.157,
+      0.196
+    ],
+    "label": "ZIMA THE RAGING TIDE",
+    "motif": "ak-logo-student"
+  },
+  {
+    "id": "ak-4121",
+    "name": "左乐",
+    "game": "明日方舟",
+    "width": 836,
+    "height": 1434,
+    "src": "https://media.prts.wiki/6/64/立绘_左乐_1.png",
+    "variant": "public",
+    "focus": [
+      0.474,
+      0.093,
+      0.305
+    ],
+    "label": "ZUO LE",
+    "motif": "ak-logo-yan"
+  },
+  {
+    "id": "ak-4226",
+    "name": "维伊",
+    "game": "明日方舟",
+    "width": 1026,
+    "height": 1685,
+    "src": "https://media.prts.wiki/1/1a/立绘_维伊_1.png",
+    "variant": "public",
+    "focus": [
+      0.584,
+      0.098,
+      0.265
+    ],
+    "label": "VIY",
+    "motif": "ak-logo-ursus"
+  },
+  {
+    "id": "ak-197",
+    "name": "早露",
+    "game": "明日方舟",
+    "width": 1357,
+    "height": 1729,
+    "src": "https://media.prts.wiki/6/6f/立绘_早露_1.png",
+    "variant": "public",
+    "focus": [
+      0.449,
+      0.109,
+      0.236
+    ],
+    "label": "ROSA",
+    "motif": "ak-logo-student"
+  },
+  {
+    "id": "ak-4246",
+    "name": "国度",
+    "game": "明日方舟",
+    "width": 907,
+    "height": 1315,
+    "src": "https://media.prts.wiki/c/ce/立绘_国度_1.png",
+    "variant": "public",
+    "focus": [
+      0.49,
+      0.116,
+      0.235
+    ],
+    "label": "TERRITORY",
+    "motif": "ak-logo-ursus"
+  },
+  {
+    "id": "ak-4244",
+    "name": "冻河",
+    "game": "明日方舟",
+    "width": 1470,
+    "height": 1518,
+    "src": "https://media.prts.wiki/a/ac/立绘_冻河_1.png",
+    "variant": "public",
+    "focus": [
+      0.494,
+      0.081,
+      0.17
+    ],
+    "label": "TOSKA",
+    "motif": "ak-logo-ursus"
+  },
+  {
+    "id": "ak-405",
+    "name": "苦艾",
+    "game": "明日方舟",
+    "width": 555,
+    "height": 927,
+    "src": "https://media.prts.wiki/9/9f/立绘_苦艾_1.png",
+    "variant": "public",
+    "focus": [
+      0.37,
+      0.108,
+      0.372
+    ],
+    "label": "ABSINTHE",
+    "motif": "ak-logo-student"
+  },
+  {
+    "id": "ak-4218",
+    "name": "埃癸斯",
+    "game": "明日方舟",
+    "width": 580,
+    "height": 1386,
+    "src": "https://media.prts.wiki/b/bd/立绘_埃癸斯_1.png",
+    "variant": "public",
+    "focus": [
+      0.49,
+      0.097,
+      0.456
+    ],
+    "label": "AEGIS",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-475",
+    "name": "赤冬",
+    "game": "明日方舟",
+    "width": 914,
+    "height": 1854,
+    "src": "https://media.prts.wiki/b/b2/立绘_赤冬_1.png",
+    "variant": "public",
+    "focus": [
+      0.339,
+      0.165,
+      0.358
+    ],
+    "label": "AKAFUYU",
+    "motif": "ak-logo-higashi"
+  },
+  {
+    "id": "ak-4178",
+    "name": "阿兰娜",
+    "game": "明日方舟",
+    "width": 984,
+    "height": 1318,
+    "src": "https://media.prts.wiki/0/06/立绘_阿兰娜_1.png",
+    "variant": "public",
+    "focus": [
+      0.491,
+      0.089,
+      0.25
+    ],
+    "label": "ALANNA",
+    "motif": "ak-logo-rim"
+  },
+  {
+    "id": "ak-4105",
+    "name": "杏仁",
+    "game": "明日方舟",
+    "width": 1213,
+    "height": 1946,
+    "src": "https://media.prts.wiki/8/88/立绘_杏仁_1.png",
+    "variant": "public",
+    "focus": [
+      0.582,
+      0.137,
+      0.372
+    ],
+    "label": "ALMOND",
+    "motif": "ak-logo-blacksteel"
+  },
+  {
+    "id": "ak-218",
+    "name": "安哲拉",
+    "game": "明日方舟",
+    "width": 586,
+    "height": 928,
+    "src": "https://media.prts.wiki/2/2e/立绘_安哲拉_1.png",
+    "variant": "public",
+    "focus": [
+      0.554,
+      0.105,
+      0.363
+    ],
+    "label": "ANDREANA",
+    "motif": "ak-logo-abyssal"
+  },
+  {
+    "id": "ak-346",
+    "name": "奥斯塔",
+    "game": "明日方舟",
+    "width": 1020,
+    "height": 1463,
+    "src": "https://media.prts.wiki/5/51/立绘_奥斯塔_1.png",
+    "variant": "public",
+    "focus": [
+      0.351,
+      0.116,
+      0.246
+    ],
+    "label": "AOSTA",
+    "motif": "ak-logo-siracusa"
+  },
+  {
+    "id": "ak-365",
+    "name": "四月",
+    "game": "明日方舟",
+    "width": 586,
+    "height": 1000,
+    "src": "https://media.prts.wiki/2/2c/立绘_四月_1.png",
+    "variant": "public",
+    "focus": [
+      0.488,
+      0.218,
+      0.385
+    ],
+    "label": "APRIL",
+    "motif": "ak-logo-rim"
+  },
+  {
+    "id": "ak-446",
+    "name": "阿罗玛",
+    "game": "明日方舟",
+    "width": 845,
+    "height": 1154,
+    "src": "https://media.prts.wiki/4/47/立绘_阿罗玛_1.png",
+    "variant": "public",
+    "focus": [
+      0.539,
+      0.139,
+      0.314
+    ],
+    "label": "AROMA",
+    "motif": "ak-logo-siracusa"
+  },
+  {
+    "id": "ak-431",
+    "name": "灰毫",
+    "game": "明日方舟",
+    "width": 1412,
+    "height": 1988,
+    "src": "https://media.prts.wiki/e/ea/立绘_灰毫_1.png",
+    "variant": "public",
+    "focus": [
+      0.381,
+      0.314,
+      0.184
+    ],
+    "label": "ASHLOCK",
+    "motif": "ak-logo-pinus"
+  },
+  {
+    "id": "ak-274",
+    "name": "星极",
+    "game": "明日方舟",
+    "width": 717,
+    "height": 997,
+    "src": "https://media.prts.wiki/b/bb/立绘_星极_1.png",
+    "variant": "public",
+    "focus": [
+      0.498,
+      0.108,
+      0.294
+    ],
+    "label": "ASTESIA",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-135",
+    "name": "星源",
+    "game": "明日方舟",
+    "width": 698,
+    "height": 1001,
+    "src": "https://media.prts.wiki/a/ad/立绘_星源_1.png",
+    "variant": "public",
+    "focus": [
+      0.522,
+      0.141,
+      0.308
+    ],
+    "label": "ASTGENNE",
+    "motif": "ak-logo-rhine"
+  },
+  {
+    "id": "ak-422",
+    "name": "极光",
+    "game": "明日方舟",
+    "width": 1449,
+    "height": 1784,
+    "src": "https://media.prts.wiki/c/c5/立绘_极光_1.png",
+    "variant": "public",
+    "focus": [
+      0.364,
+      0.113,
+      0.224
+    ],
+    "label": "AURORA",
+    "motif": "ak-logo-karlan"
+  },
+  {
+    "id": "ak-294",
+    "name": "断崖",
+    "game": "明日方舟",
+    "width": 1439,
+    "height": 1768,
+    "src": "https://media.prts.wiki/1/1b/立绘_断崖_1.png",
+    "variant": "public",
+    "focus": [
+      0.43,
+      0.127,
+      0.232
+    ],
+    "label": "AYERSCARPE",
+    "motif": "ak-logo-rim"
+  },
+  {
+    "id": "ak-4109",
+    "name": "深律",
+    "game": "明日方舟",
+    "width": 563,
+    "height": 1235,
+    "src": "https://media.prts.wiki/0/00/立绘_深律_1.png",
+    "variant": "public",
+    "focus": [
+      0.368,
+      0.132,
+      0.44
+    ],
+    "label": "BASSLINE",
+    "motif": "ak-logo-leithanien"
+  },
+  {
+    "id": "ak-344",
+    "name": "蜜蜡",
+    "game": "明日方舟",
+    "width": 743,
+    "height": 1904,
+    "src": "https://media.prts.wiki/3/3d/立绘_蜜蜡_1.png",
+    "variant": "public",
+    "focus": [
+      0.399,
+      0.242,
+      0.438
+    ],
+    "label": "BEESWAX",
+    "motif": "ak-logo-sargon"
+  },
+  {
+    "id": "ak-369",
+    "name": "贝娜",
+    "game": "明日方舟",
+    "width": 794,
+    "height": 805,
+    "src": "https://media.prts.wiki/f/f5/立绘_贝娜_1.png",
+    "variant": "public",
+    "focus": [
+      0.554,
+      0.16,
+      0.289
+    ],
+    "label": "BENA",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-252",
+    "name": "柏喙",
+    "game": "明日方舟",
+    "width": 549,
+    "height": 1016,
+    "src": "https://media.prts.wiki/4/4e/立绘_柏喙_1.png",
+    "variant": "public",
+    "focus": [
+      0.433,
+      0.1,
+      0.374
+    ],
+    "label": "BIBEAK",
+    "motif": "ak-logo-sami"
+  },
+  {
+    "id": "ak-325",
+    "name": "拜松",
+    "game": "明日方舟",
+    "width": 541,
+    "height": 952,
+    "src": "https://media.prts.wiki/8/80/立绘_拜松_1.png",
+    "variant": "public",
+    "focus": [
+      0.447,
+      0.145,
+      0.385
+    ],
+    "label": "BISON",
+    "motif": "ak-logo-lungmen"
+  },
+  {
+    "id": "ak-476",
+    "name": "夜半",
+    "game": "明日方舟",
+    "width": 1054,
+    "height": 1743,
+    "src": "https://media.prts.wiki/a/ac/立绘_夜半_1.png",
+    "variant": "public",
+    "focus": [
+      0.533,
+      0.106,
+      0.357
+    ],
+    "label": "BLACKNIGHT",
+    "motif": "ak-logo-rim"
+  },
+  {
+    "id": "ak-457",
+    "name": "闪击",
+    "game": "明日方舟",
+    "width": 938,
+    "height": 1970,
+    "src": "https://media.prts.wiki/d/df/立绘_闪击_1.png",
+    "variant": "public",
+    "focus": [
+      0.61,
+      0.101,
+      0.379
+    ],
+    "label": "BLITZ",
+    "motif": "ak-logo-rainbow"
+  },
+  {
+    "id": "ak-487",
+    "name": "波卜",
+    "game": "明日方舟",
+    "width": 711,
+    "height": 1336,
+    "src": "https://media.prts.wiki/8/8b/立绘_波卜_1.png",
+    "variant": "public",
+    "focus": [
+      0.335,
+      0.092,
+      0.36
+    ],
+    "label": "BOBBING",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-275",
+    "name": "微风",
+    "game": "明日方舟",
+    "width": 711,
+    "height": 994,
+    "src": "https://media.prts.wiki/e/e7/立绘_微风_1.png",
+    "variant": "public",
+    "focus": [
+      0.517,
+      0.144,
+      0.288
+    ],
+    "label": "BREEZE",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-4177",
+    "name": "水灯心",
+    "game": "明日方舟",
+    "width": 983,
+    "height": 1402,
+    "src": "https://media.prts.wiki/b/b6/立绘_水灯心_1.png",
+    "variant": "public",
+    "focus": [
+      0.503,
+      0.124,
+      0.259
+    ],
+    "label": "BRIGID",
+    "motif": "ak-logo-tara"
+  },
+  {
+    "id": "ak-356",
+    "name": "布洛卡",
+    "game": "明日方舟",
+    "width": 801,
+    "height": 1498,
+    "src": "https://media.prts.wiki/1/1c/立绘_布洛卡_1.png",
+    "variant": "public",
+    "focus": [
+      0.593,
+      0.105,
+      0.309
+    ],
+    "label": "BROCA",
+    "motif": "ak-logo-siracusa"
+  },
+  {
+    "id": "ak-4106",
+    "name": "苍苔",
+    "game": "明日方舟",
+    "width": 834,
+    "height": 2010,
+    "src": "https://media.prts.wiki/a/a8/立绘_苍苔_1.png",
+    "variant": "public",
+    "focus": [
+      0.506,
+      0.102,
+      0.476
+    ],
+    "label": "BRYOPHYTA",
+    "motif": "ak-logo-siesta"
+  },
+  {
+    "id": "ak-4214",
+    "name": "响石",
+    "game": "明日方舟",
+    "width": 1008,
+    "height": 1218,
+    "src": "https://media.prts.wiki/2/29/立绘_响石_1.png",
+    "variant": "public",
+    "focus": [
+      0.497,
+      0.113,
+      0.236
+    ],
+    "label": "CAIRN",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-4169",
+    "name": "镜匠",
+    "game": "明日方舟",
+    "width": 896,
+    "height": 1366,
+    "src": "https://media.prts.wiki/3/3f/立绘_镜匠_1.png",
+    "variant": "public",
+    "focus": [
+      0.468,
+      0.138,
+      0.28
+    ],
+    "label": "CALEIDO",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-497",
+    "name": "晓歌",
+    "game": "明日方舟",
+    "width": 1184,
+    "height": 2006,
+    "src": "https://media.prts.wiki/4/46/立绘_晓歌_1.png",
+    "variant": "public",
+    "focus": [
+      0.577,
+      0.115,
+      0.308
+    ],
+    "label": "CANTABILE",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4162",
+    "name": "凯瑟琳",
+    "game": "明日方舟",
+    "width": 706,
+    "height": 1413,
+    "src": "https://media.prts.wiki/a/ad/立绘_凯瑟琳_1.png",
+    "variant": "public",
+    "focus": [
+      0.536,
+      0.101,
+      0.383
+    ],
+    "label": "CATHERINE",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-464",
+    "name": "洋灰",
+    "game": "明日方舟",
+    "width": 946,
+    "height": 966,
+    "src": "https://media.prts.wiki/8/8f/立绘_洋灰_1.png",
+    "variant": "public",
+    "focus": [
+      0.454,
+      0.126,
+      0.263
+    ],
+    "label": "CEMENT",
+    "motif": "ak-logo-rim"
+  },
+  {
+    "id": "ak-348",
+    "name": "锡兰",
+    "game": "明日方舟",
+    "width": 652,
+    "height": 993,
+    "src": "https://media.prts.wiki/c/c2/立绘_锡兰_1.png",
+    "variant": "public",
+    "focus": [
+      0.403,
+      0.15,
+      0.278
+    ],
+    "label": "CEYLON",
+    "motif": "ak-logo-siesta"
+  },
+  {
+    "id": "ak-349",
+    "name": "贾维",
+    "game": "明日方舟",
+    "width": 1251,
+    "height": 1917,
+    "src": "https://media.prts.wiki/2/2d/立绘_贾维_1.png",
+    "variant": "public",
+    "focus": [
+      0.5,
+      0.107,
+      0.28
+    ],
+    "label": "CHIAVE",
+    "motif": "ak-logo-siracusa"
+  },
+  {
+    "id": "ak-4144",
+    "name": "齐尔查克",
+    "game": "明日方舟",
+    "width": 1163,
+    "height": 1969,
+    "src": "https://media.prts.wiki/1/16/立绘_齐尔查克_1.png",
+    "variant": "public",
+    "focus": [
+      0.517,
+      0.116,
+      0.47
+    ],
+    "label": "CHILCHUCK",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-173",
+    "name": "崖心",
+    "game": "明日方舟",
+    "width": 543,
+    "height": 1010,
+    "src": "https://media.prts.wiki/a/a7/立绘_崖心_1.png",
+    "variant": "public",
+    "focus": [
+      0.385,
+      0.127,
+      0.36
+    ],
+    "label": "CLIFFHEART",
+    "motif": "ak-logo-karlan"
+  },
+  {
+    "id": "ak-4104",
+    "name": "冰酿",
+    "game": "明日方舟",
+    "width": 1064,
+    "height": 2002,
+    "src": "https://media.prts.wiki/7/7e/立绘_冰酿_1.png",
+    "variant": "public",
+    "focus": [
+      0.564,
+      0.176,
+      0.343
+    ],
+    "label": "COLDSHOT",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-489",
+    "name": "蚀清",
+    "game": "明日方舟",
+    "width": 1113,
+    "height": 1858,
+    "src": "https://media.prts.wiki/f/f2/立绘_蚀清_1.png",
+    "variant": "public",
+    "focus": [
+      0.413,
+      0.098,
+      0.316
+    ],
+    "label": "CORROSERUM",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-4225",
+    "name": "裂响",
+    "game": "明日方舟",
+    "width": 1394,
+    "height": 1251,
+    "src": "https://media.prts.wiki/e/e9/立绘_裂响_1.png",
+    "variant": "public",
+    "focus": [
+      0.684,
+      0.18,
+      0.184
+    ],
+    "label": "CRACKBORNE",
+    "motif": "ak-logo-ursus"
+  },
+  {
+    "id": "ak-201",
+    "name": "可颂",
+    "game": "明日方舟",
+    "width": 464,
+    "height": 993,
+    "src": "https://media.prts.wiki/6/62/立绘_可颂_1.png",
+    "variant": "public",
+    "focus": [
+      0.538,
+      0.125,
+      0.551
+    ],
+    "label": "CROISSANT",
+    "motif": "ak-logo-penguin"
+  },
+  {
+    "id": "ak-4047",
+    "name": "车尔尼",
+    "game": "明日方舟",
+    "width": 1273,
+    "height": 1981,
+    "src": "https://media.prts.wiki/8/8a/立绘_车尔尼_1.png",
+    "variant": "public",
+    "focus": [
+      0.602,
+      0.17,
+      0.253
+    ],
+    "label": "CZERNY",
+    "motif": "ak-logo-leithanien"
+  },
+  {
+    "id": "ak-157",
+    "name": "达格达",
+    "game": "明日方舟",
+    "width": 1267,
+    "height": 2014,
+    "src": "https://media.prts.wiki/c/c8/立绘_达格达_1.png",
+    "variant": "public",
+    "focus": [
+      0.324,
+      0.128,
+      0.348
+    ],
+    "label": "DAGDA",
+    "motif": "ak-logo-glasgow"
+  },
+  {
+    "id": "ak-393",
+    "name": "德·托莱多",
+    "game": "明日方舟",
+    "width": 767,
+    "height": 1142,
+    "src": "https://media.prts.wiki/a/a5/立绘_德·托莱多_1.png",
+    "variant": "public",
+    "focus": [
+      0.449,
+      0.252,
+      0.304
+    ],
+    "label": "DE TOLEDO",
+    "motif": "ak-logo-iberia"
+  },
+  {
+    "id": "ak-4110",
+    "name": "戴菲恩",
+    "game": "明日方舟",
+    "width": 1315,
+    "height": 1928,
+    "src": "https://media.prts.wiki/b/bc/立绘_戴菲恩_1.png",
+    "variant": "public",
+    "focus": [
+      0.458,
+      0.117,
+      0.292
+    ],
+    "label": "DELPHINE",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-499",
+    "name": "折光",
+    "game": "明日方舟",
+    "width": 983,
+    "height": 1776,
+    "src": "https://media.prts.wiki/e/e7/立绘_折光_1.png",
+    "variant": "public",
+    "focus": [
+      0.422,
+      0.189,
+      0.267
+    ],
+    "label": "DIAMANTE",
+    "motif": "ak-logo-leithanien"
+  },
+  {
+    "id": "ak-4125",
+    "name": "医生",
+    "game": "明日方舟",
+    "width": 581,
+    "height": 1402,
+    "src": "https://media.prts.wiki/e/e2/立绘_医生_1.png",
+    "variant": "public",
+    "focus": [
+      0.427,
+      0.084,
+      0.475
+    ],
+    "label": "DOC",
+    "motif": "ak-logo-rainbow"
+  },
+  {
+    "id": "ak-401",
+    "name": "极境",
+    "game": "明日方舟",
+    "width": 677,
+    "height": 997,
+    "src": "https://media.prts.wiki/5/5a/立绘_极境_1.png",
+    "variant": "public",
+    "focus": [
+      0.313,
+      0.172,
+      0.255
+    ],
+    "label": "ELYSIUM",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4036",
+    "name": "见行者",
+    "game": "明日方舟",
+    "width": 1310,
+    "height": 2022,
+    "src": "https://media.prts.wiki/5/54/立绘_见行者_1.png",
+    "variant": "public",
+    "focus": [
+      0.448,
+      0.128,
+      0.237
+    ],
+    "label": "ENFORCER",
+    "motif": "ak-logo-laterano"
+  },
+  {
+    "id": "ak-4043",
+    "name": "埃拉托",
+    "game": "明日方舟",
+    "width": 1266,
+    "height": 1864,
+    "src": "https://media.prts.wiki/f/f2/立绘_埃拉托_1.png",
+    "variant": "public",
+    "focus": [
+      0.505,
+      0.23,
+      0.294
+    ],
+    "label": "ERATO",
+    "motif": "ak-logo-minos"
+  },
+  {
+    "id": "ak-279",
+    "name": "送葬人",
+    "game": "明日方舟",
+    "width": 747,
+    "height": 1532,
+    "src": "https://media.prts.wiki/7/76/立绘_送葬人_1.png",
+    "variant": "public",
+    "focus": [
+      0.489,
+      0.107,
+      0.335
+    ],
+    "label": "EXECUTOR",
+    "motif": "ak-logo-laterano"
+  },
+  {
+    "id": "ak-1036",
+    "name": "历阵锐枪芬",
+    "game": "明日方舟",
+    "width": 838,
+    "height": 1259,
+    "src": "https://media.prts.wiki/6/6d/立绘_历阵锐枪芬_1.png",
+    "variant": "public",
+    "focus": [
+      0.535,
+      0.121,
+      0.294
+    ],
+    "label": "FANG THE FIRE-SHARPENED",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-241",
+    "name": "食铁兽",
+    "game": "明日方舟",
+    "width": 654,
+    "height": 985,
+    "src": "https://media.prts.wiki/e/ef/立绘_食铁兽_1.png",
+    "variant": "public",
+    "focus": [
+      0.447,
+      0.176,
+      0.315
+    ],
+    "label": "FEATER",
+    "motif": "ak-logo-lungmen"
+  },
+  {
+    "id": "ak-4155",
+    "name": "裁度",
+    "game": "明日方舟",
+    "width": 687,
+    "height": 1374,
+    "src": "https://media.prts.wiki/1/10/立绘_裁度_1.png",
+    "variant": "public",
+    "focus": [
+      0.478,
+      0.108,
+      0.359
+    ],
+    "label": "FIGURINO",
+    "motif": "ak-logo-siracusa"
+  },
+  {
+    "id": "ak-158",
+    "name": "守林人",
+    "game": "明日方舟",
+    "width": 470,
+    "height": 1013,
+    "src": "https://media.prts.wiki/1/1f/立绘_守林人_1.png",
+    "variant": "public",
+    "focus": [
+      0.473,
+      0.169,
+      0.428
+    ],
+    "label": "FIREWATCH",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-493",
+    "name": "火哨",
+    "game": "明日方舟",
+    "width": 1325,
+    "height": 1971,
+    "src": "https://media.prts.wiki/7/78/立绘_火哨_1.png",
+    "variant": "public",
+    "focus": [
+      0.575,
+      0.097,
+      0.305
+    ],
+    "label": "FIREWHISTLE",
+    "motif": "ak-logo-rim"
+  },
+  {
+    "id": "ak-131",
+    "name": "炎客",
+    "game": "明日方舟",
+    "width": 620,
+    "height": 996,
+    "src": "https://media.prts.wiki/6/64/立绘_炎客_1.png",
+    "variant": "public",
+    "focus": [
+      0.471,
+      0.153,
+      0.235
+    ],
+    "label": "FLAMEBRINGER",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-415",
+    "name": "燧石",
+    "game": "明日方舟",
+    "width": 1347,
+    "height": 1922,
+    "src": "https://media.prts.wiki/2/24/立绘_燧石_1.png",
+    "variant": "public",
+    "focus": [
+      0.396,
+      0.128,
+      0.258
+    ],
+    "label": "FLINT",
+    "motif": "ak-logo-sargon"
+  },
+  {
+    "id": "ak-345",
+    "name": "亚叶",
+    "game": "明日方舟",
+    "width": 700,
+    "height": 926,
+    "src": "https://media.prts.wiki/5/5f/立绘_亚叶_1.png",
+    "variant": "public",
+    "focus": [
+      0.515,
+      0.103,
+      0.259
+    ],
+    "label": "FOLINIC",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-106",
+    "name": "芙兰卡",
+    "game": "明日方舟",
+    "width": 680,
+    "height": 1009,
+    "src": "https://media.prts.wiki/6/6c/立绘_芙兰卡_1.png",
+    "variant": "public",
+    "focus": [
+      0.402,
+      0.138,
+      0.268
+    ],
+    "label": "FRANKA",
+    "motif": "ak-logo-blacksteel"
+  },
+  {
+    "id": "ak-458",
+    "name": "霜华",
+    "game": "明日方舟",
+    "width": 671,
+    "height": 1766,
+    "src": "https://media.prts.wiki/8/82/立绘_霜华_1.png",
+    "variant": "public",
+    "focus": [
+      0.579,
+      0.112,
+      0.486
+    ],
+    "label": "FROST",
+    "motif": "ak-logo-rainbow"
+  },
+  {
+    "id": "ak-4126",
+    "name": "导火索",
+    "game": "明日方舟",
+    "width": 714,
+    "height": 1223,
+    "src": "https://media.prts.wiki/a/ad/立绘_导火索_1.png",
+    "variant": "public",
+    "focus": [
+      0.385,
+      0.118,
+      0.321
+    ],
+    "label": "FUZE",
+    "motif": "ak-logo-rainbow"
+  },
+  {
+    "id": "ak-326",
+    "name": "格劳克斯",
+    "game": "明日方舟",
+    "width": 438,
+    "height": 995,
+    "src": "https://media.prts.wiki/5/52/立绘_格劳克斯_1.png",
+    "variant": "public",
+    "focus": [
+      0.597,
+      0.263,
+      0.444
+    ],
+    "label": "GLAUCUS",
+    "motif": "ak-logo-iberia"
+  },
+  {
+    "id": "ak-4187",
+    "name": "聆音",
+    "game": "明日方舟",
+    "width": 1048,
+    "height": 1304,
+    "src": "https://media.prts.wiki/8/8b/立绘_聆音_1.png",
+    "variant": "public",
+    "focus": [
+      0.476,
+      0.123,
+      0.205
+    ],
+    "label": "GRACEBEARER",
+    "motif": "ak-logo-bolivar"
+  },
+  {
+    "id": "ak-4122",
+    "name": "小满",
+    "game": "明日方舟",
+    "width": 790,
+    "height": 1245,
+    "src": "https://media.prts.wiki/9/92/立绘_小满_1.png",
+    "variant": "public",
+    "focus": [
+      0.445,
+      0.149,
+      0.317
+    ],
+    "label": "GRAIN BUDS",
+    "motif": "ak-logo-yan"
+  },
+  {
+    "id": "ak-220",
+    "name": "格拉尼",
+    "game": "明日方舟",
+    "width": 742,
+    "height": 1000,
+    "src": "https://media.prts.wiki/c/c4/立绘_格拉尼_1.png",
+    "variant": "public",
+    "focus": [
+      0.59,
+      0.164,
+      0.29
+    ],
+    "label": "GRANI",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-367",
+    "name": "灰喉",
+    "game": "明日方舟",
+    "width": 503,
+    "height": 1009,
+    "src": "https://media.prts.wiki/2/23/立绘_灰喉_1.png",
+    "variant": "public",
+    "focus": [
+      0.403,
+      0.122,
+      0.359
+    ],
+    "label": "GREYTHROAT",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-1027",
+    "name": "承曦格雷伊",
+    "game": "明日方舟",
+    "width": 554,
+    "height": 1000,
+    "src": "https://media.prts.wiki/b/b7/立绘_承曦格雷伊_1.png",
+    "variant": "public",
+    "focus": [
+      0.546,
+      0.099,
+      0.349
+    ],
+    "label": "GREYY THE LIGHTNINGBEARER",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-394",
+    "name": "哈蒂娅",
+    "game": "明日方舟",
+    "width": 864,
+    "height": 1424,
+    "src": "https://media.prts.wiki/1/1e/立绘_哈蒂娅_1.png",
+    "variant": "public",
+    "focus": [
+      0.663,
+      0.213,
+      0.271
+    ],
+    "label": "HADIYA",
+    "motif": "ak-logo-sargon"
+  },
+  {
+    "id": "ak-297",
+    "name": "和弦",
+    "game": "明日方舟",
+    "width": 1053,
+    "height": 2002,
+    "src": "https://media.prts.wiki/9/99/立绘_和弦_1.png",
+    "variant": "public",
+    "focus": [
+      0.485,
+      0.137,
+      0.33
+    ],
+    "label": "HARMONIE",
+    "motif": "ak-logo-tara"
+  },
+  {
+    "id": "ak-4114",
+    "name": "哈洛德",
+    "game": "明日方舟",
+    "width": 863,
+    "height": 1598,
+    "src": "https://media.prts.wiki/3/37/立绘_哈洛德_1.png",
+    "variant": "public",
+    "focus": [
+      0.439,
+      0.132,
+      0.304
+    ],
+    "label": "HAROLD",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-304",
+    "name": "暴雨",
+    "game": "明日方舟",
+    "width": 468,
+    "height": 887,
+    "src": "https://media.prts.wiki/c/c4/立绘_暴雨_1.png",
+    "variant": "public",
+    "focus": [
+      0.643,
+      0.124,
+      0.406
+    ],
+    "label": "HEAVYRAIN",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4045",
+    "name": "海蒂",
+    "game": "明日方舟",
+    "width": 984,
+    "height": 1738,
+    "src": "https://media.prts.wiki/6/6a/立绘_海蒂_1.png",
+    "variant": "public",
+    "focus": [
+      0.525,
+      0.177,
+      0.296
+    ],
+    "label": "HEIDI",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-4066",
+    "name": "海沫",
+    "game": "明日方舟",
+    "width": 1611,
+    "height": 1967,
+    "src": "https://media.prts.wiki/d/df/立绘_海沫_1.png",
+    "variant": "public",
+    "focus": [
+      0.623,
+      0.175,
+      0.237
+    ],
+    "label": "HIGHMORE",
+    "motif": "ak-logo-iberia"
+  },
+  {
+    "id": "ak-4232",
+    "name": "旅骨",
+    "game": "明日方舟",
+    "width": 686,
+    "height": 1701,
+    "src": "https://media.prts.wiki/4/45/立绘_旅骨_1.png",
+    "variant": "public",
+    "focus": [
+      0.666,
+      0.189,
+      0.358
+    ],
+    "label": "HOMEBOUND",
+    "motif": "ak-logo-iberia"
+  },
+  {
+    "id": "ak-449",
+    "name": "蜜莓",
+    "game": "明日方舟",
+    "width": 663,
+    "height": 919,
+    "src": "https://media.prts.wiki/f/f3/立绘_蜜莓_1.png",
+    "variant": "public",
+    "focus": [
+      0.366,
+      0.146,
+      0.348
+    ],
+    "label": "HONEYBERRY",
+    "motif": "ak-logo-rim"
+  },
+  {
+    "id": "ak-226",
+    "name": "吽",
+    "game": "明日方舟",
+    "width": 532,
+    "height": 996,
+    "src": "https://media.prts.wiki/e/e4/立绘_吽_1.png",
+    "variant": "public",
+    "focus": [
+      0.367,
+      0.11,
+      0.36
+    ],
+    "label": "HUNG",
+    "motif": "ak-logo-lee"
+  },
+  {
+    "id": "ak-4124",
+    "name": "双月",
+    "game": "明日方舟",
+    "width": 559,
+    "height": 1241,
+    "src": "https://media.prts.wiki/d/dd/立绘_双月_1.png",
+    "variant": "public",
+    "focus": [
+      0.519,
+      0.098,
+      0.421
+    ],
+    "label": "IANA",
+    "motif": "ak-logo-rainbow"
+  },
+  {
+    "id": "ak-155",
+    "name": "因陀罗",
+    "game": "明日方舟",
+    "width": 511,
+    "height": 1008,
+    "src": "https://media.prts.wiki/d/d4/立绘_因陀罗_1.png",
+    "variant": "public",
+    "focus": [
+      0.569,
+      0.09,
+      0.372
+    ],
+    "label": "INDRA",
+    "motif": "ak-logo-glasgow"
+  },
+  {
+    "id": "ak-498",
+    "name": "隐现",
+    "game": "明日方舟",
+    "width": 560,
+    "height": 1002,
+    "src": "https://media.prts.wiki/b/bf/立绘_隐现_1.png",
+    "variant": "public",
+    "focus": [
+      0.53,
+      0.114,
+      0.311
+    ],
+    "label": "INSIDER",
+    "motif": "ak-logo-laterano"
+  },
+  {
+    "id": "ak-338",
+    "name": "爱丽丝",
+    "game": "明日方舟",
+    "width": 1286,
+    "height": 1836,
+    "src": "https://media.prts.wiki/6/62/立绘_爱丽丝_1.png",
+    "variant": "public",
+    "focus": [
+      0.506,
+      0.224,
+      0.298
+    ],
+    "label": "IRIS",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-4237",
+    "name": "嘉辛塔",
+    "game": "明日方舟",
+    "width": 892,
+    "height": 1430,
+    "src": "https://media.prts.wiki/d/d2/立绘_嘉辛塔_1.png",
+    "variant": "public",
+    "focus": [
+      0.524,
+      0.186,
+      0.271
+    ],
+    "label": "JACINTA",
+    "motif": "ak-logo-rim"
+  },
+  {
+    "id": "ak-4078",
+    "name": "截云",
+    "game": "明日方舟",
+    "width": 1079,
+    "height": 1987,
+    "src": "https://media.prts.wiki/5/5b/立绘_截云_1.png",
+    "variant": "public",
+    "focus": [
+      0.674,
+      0.142,
+      0.367
+    ],
+    "label": "JIEYUN",
+    "motif": "ak-logo-yan"
+  },
+  {
+    "id": "ak-4221",
+    "name": "矩",
+    "game": "明日方舟",
+    "width": 1022,
+    "height": 1444,
+    "src": "https://media.prts.wiki/1/13/立绘_矩_1.png",
+    "variant": "public",
+    "focus": [
+      0.595,
+      0.304,
+      0.32
+    ],
+    "label": "JU",
+    "motif": "ak-logo-yan"
+  },
+  {
+    "id": "ak-214",
+    "name": "卡夫卡",
+    "game": "明日方舟",
+    "width": 636,
+    "height": 956,
+    "src": "https://media.prts.wiki/e/ef/立绘_卡夫卡_1.png",
+    "variant": "public",
+    "focus": [
+      0.483,
+      0.159,
+      0.331
+    ],
+    "label": "KAFKA",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-4016",
+    "name": "风丸",
+    "game": "明日方舟",
+    "width": 965,
+    "height": 1936,
+    "src": "https://media.prts.wiki/8/88/立绘_风丸_1.png",
+    "variant": "public",
+    "focus": [
+      0.474,
+      0.127,
+      0.421
+    ],
+    "label": "KAZEMARU",
+    "motif": "ak-logo-higashi"
+  },
+  {
+    "id": "ak-4023",
+    "name": "红隼",
+    "game": "明日方舟",
+    "width": 596,
+    "height": 1181,
+    "src": "https://media.prts.wiki/9/94/立绘_红隼_1.png",
+    "variant": "public",
+    "focus": [
+      0.548,
+      0.111,
+      0.449
+    ],
+    "label": "KESTREL",
+    "motif": "ak-logo-sargon"
+  },
+  {
+    "id": "ak-4203",
+    "name": "吉星",
+    "game": "明日方舟",
+    "width": 914,
+    "height": 1427,
+    "src": "https://media.prts.wiki/2/28/立绘_吉星_1.png",
+    "variant": "public",
+    "focus": [
+      0.604,
+      0.121,
+      0.285
+    ],
+    "label": "KICHISEI",
+    "motif": "ak-logo-higashi"
+  },
+  {
+    "id": "ak-478",
+    "name": "绮良",
+    "game": "明日方舟",
+    "width": 593,
+    "height": 876,
+    "src": "https://media.prts.wiki/7/78/立绘_绮良_1.png",
+    "variant": "public",
+    "focus": [
+      0.483,
+      0.144,
+      0.317
+    ],
+    "label": "KIRARA",
+    "motif": "ak-logo-higashi"
+  },
+  {
+    "id": "ak-4013",
+    "name": "耶拉",
+    "game": "明日方舟",
+    "width": 995,
+    "height": 1716,
+    "src": "https://media.prts.wiki/0/03/立绘_耶拉_1.png",
+    "variant": "public",
+    "focus": [
+      0.558,
+      0.097,
+      0.327
+    ],
+    "label": "KJERA",
+    "motif": "ak-logo-karlan"
+  },
+  {
+    "id": "ak-1021",
+    "name": "寒芒克洛丝",
+    "game": "明日方舟",
+    "width": 1069,
+    "height": 1728,
+    "src": "https://media.prts.wiki/5/51/立绘_寒芒克洛丝_1.png",
+    "variant": "public",
+    "focus": [
+      0.64,
+      0.123,
+      0.379
+    ],
+    "label": "KROOS THE KEEN GLINT",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-421",
+    "name": "羽毛笔",
+    "game": "明日方舟",
+    "width": 1272,
+    "height": 1653,
+    "src": "https://media.prts.wiki/3/37/立绘_羽毛笔_1.png",
+    "variant": "public",
+    "focus": [
+      0.611,
+      0.104,
+      0.262
+    ],
+    "label": "LA PLUMA",
+    "motif": "ak-logo-bolivar"
+  },
+  {
+    "id": "ak-4142",
+    "name": "莱欧斯",
+    "game": "明日方舟",
+    "width": 670,
+    "height": 1385,
+    "src": "https://media.prts.wiki/2/2c/立绘_莱欧斯_1.png",
+    "variant": "public",
+    "focus": [
+      0.401,
+      0.086,
+      0.421
+    ],
+    "label": "LAIOS",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-1011",
+    "name": "炎狱炎熔",
+    "game": "明日方舟",
+    "width": 443,
+    "height": 944,
+    "src": "https://media.prts.wiki/7/79/立绘_炎狱炎熔_1.png",
+    "variant": "public",
+    "focus": [
+      0.574,
+      0.122,
+      0.363
+    ],
+    "label": "LAVA THE PURGATORY",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-306",
+    "name": "惊蛰",
+    "game": "明日方舟",
+    "width": 579,
+    "height": 996,
+    "src": "https://media.prts.wiki/9/9f/立绘_惊蛰_1.png",
+    "variant": "public",
+    "focus": [
+      0.536,
+      0.201,
+      0.311
+    ],
+    "label": "LEIZI",
+    "motif": "ak-logo-yan"
+  },
+  {
+    "id": "ak-373",
+    "name": "莱恩哈特",
+    "game": "明日方舟",
+    "width": 973,
+    "height": 916,
+    "src": "https://media.prts.wiki/b/bf/立绘_莱恩哈特_1.png",
+    "variant": "public",
+    "focus": [
+      0.348,
+      0.17,
+      0.198
+    ],
+    "label": "LEONHARDT",
+    "motif": "ak-logo-rim"
+  },
+  {
+    "id": "ak-107",
+    "name": "雷蛇",
+    "game": "明日方舟",
+    "width": 508,
+    "height": 1001,
+    "src": "https://media.prts.wiki/3/39/立绘_雷蛇_1.png",
+    "variant": "public",
+    "focus": [
+      0.418,
+      0.146,
+      0.423
+    ],
+    "label": "LISKARM",
+    "motif": "ak-logo-blacksteel"
+  },
+  {
+    "id": "ak-4079",
+    "name": "海霓",
+    "game": "明日方舟",
+    "width": 952,
+    "height": 1418,
+    "src": "https://media.prts.wiki/7/77/立绘_海霓_1.png",
+    "variant": "public",
+    "focus": [
+      0.552,
+      0.19,
+      0.259
+    ],
+    "label": "LUCILLA",
+    "motif": "ak-logo-egir"
+  },
+  {
+    "id": "ak-4014",
+    "name": "子月",
+    "game": "明日方舟",
+    "width": 1187,
+    "height": 2029,
+    "src": "https://media.prts.wiki/3/3f/立绘_子月_1.png",
+    "variant": "public",
+    "focus": [
+      0.457,
+      0.335,
+      0.265
+    ],
+    "label": "LUNACUB",
+    "motif": "ak-logo-siracusa"
+  },
+  {
+    "id": "ak-215",
+    "name": "狮蝎",
+    "game": "明日方舟",
+    "width": 662,
+    "height": 1011,
+    "src": "https://media.prts.wiki/9/98/立绘_狮蝎_1.png",
+    "variant": "public",
+    "focus": [
+      0.453,
+      0.229,
+      0.308
+    ],
+    "label": "MANTICORE",
+    "motif": "ak-logo-sargon"
+  },
+  {
+    "id": "ak-4199",
+    "name": "松桐",
+    "game": "明日方舟",
+    "width": 880,
+    "height": 1579,
+    "src": "https://media.prts.wiki/8/87/立绘_松桐_1.png",
+    "variant": "public",
+    "focus": [
+      0.437,
+      0.089,
+      0.296
+    ],
+    "label": "MATSUKIRI",
+    "motif": "ak-logo-higashi"
+  },
+  {
+    "id": "ak-242",
+    "name": "梅尔",
+    "game": "明日方舟",
+    "width": 1016,
+    "height": 839,
+    "src": "https://media.prts.wiki/f/f0/立绘_梅尔_1.png",
+    "variant": "public",
+    "focus": [
+      0.517,
+      0.116,
+      0.184
+    ],
+    "label": "MAYER",
+    "motif": "ak-logo-rhine"
+  },
+  {
+    "id": "ak-4006",
+    "name": "玫拉",
+    "game": "明日方舟",
+    "width": 1549,
+    "height": 1999,
+    "src": "https://media.prts.wiki/c/c3/立绘_玫拉_1.png",
+    "variant": "public",
+    "focus": [
+      0.657,
+      0.094,
+      0.303
+    ],
+    "label": "MELANITE",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-219",
+    "name": "陨星",
+    "game": "明日方舟",
+    "width": 1053,
+    "height": 1208,
+    "src": "https://media.prts.wiki/f/f8/立绘_陨星_1.png",
+    "variant": "public",
+    "focus": [
+      0.441,
+      0.102,
+      0.241
+    ],
+    "label": "METEORITE",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4054",
+    "name": "至简",
+    "game": "明日方舟",
+    "width": 868,
+    "height": 1192,
+    "src": "https://media.prts.wiki/d/d5/立绘_至简_1.png",
+    "variant": "public",
+    "focus": [
+      0.526,
+      0.102,
+      0.289
+    ],
+    "label": "MINIMALIST",
+    "motif": "ak-logo-sargon"
+  },
+  {
+    "id": "ak-388",
+    "name": "薄绿",
+    "game": "明日方舟",
+    "width": 574,
+    "height": 886,
+    "src": "https://media.prts.wiki/d/d8/立绘_薄绿_1.png",
+    "variant": "public",
+    "focus": [
+      0.542,
+      0.11,
+      0.334
+    ],
+    "label": "MINT",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-4198",
+    "name": "Miss.Christine",
+    "game": "明日方舟",
+    "width": 868,
+    "height": 1116,
+    "src": "https://media.prts.wiki/f/f0/立绘_Miss.Christine_1.png",
+    "variant": "public",
+    "focus": [
+      0.615,
+      0.399,
+      0.514
+    ],
+    "label": "MISS.CHRISTINE",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-4184",
+    "name": "三角初华",
+    "game": "明日方舟",
+    "width": 494,
+    "height": 1150,
+    "src": "https://media.prts.wiki/a/af/立绘_三角初华_1.png",
+    "variant": "public",
+    "focus": [
+      0.389,
+      0.105,
+      0.482
+    ],
+    "label": "MISUMI UIKA",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4147",
+    "name": "渡桥",
+    "game": "明日方舟",
+    "width": 1017,
+    "height": 1283,
+    "src": "https://media.prts.wiki/7/74/立绘_渡桥_1.png",
+    "variant": "public",
+    "focus": [
+      0.442,
+      0.123,
+      0.251
+    ],
+    "label": "MITM",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-154",
+    "name": "摩根",
+    "game": "明日方舟",
+    "width": 461,
+    "height": 1004,
+    "src": "https://media.prts.wiki/5/59/立绘_摩根_1.png",
+    "variant": "public",
+    "focus": [
+      0.404,
+      0.127,
+      0.424
+    ],
+    "label": "MORGAN",
+    "motif": "ak-logo-glasgow"
+  },
+  {
+    "id": "ak-455",
+    "name": "乌有",
+    "game": "明日方舟",
+    "width": 1089,
+    "height": 1953,
+    "src": "https://media.prts.wiki/b/bb/立绘_乌有_1.png",
+    "variant": "public",
+    "focus": [
+      0.497,
+      0.095,
+      0.294
+    ],
+    "label": "MR. NOTHING",
+    "motif": "ak-logo-yan"
+  },
+  {
+    "id": "ak-473",
+    "name": "桑葚",
+    "game": "明日方舟",
+    "width": 1261,
+    "height": 1891,
+    "src": "https://media.prts.wiki/2/21/立绘_桑葚_1.png",
+    "variant": "public",
+    "focus": [
+      0.457,
+      0.189,
+      0.28
+    ],
+    "label": "MULBERRY",
+    "motif": "ak-logo-yan"
+  },
+  {
+    "id": "ak-148",
+    "name": "临光",
+    "game": "明日方舟",
+    "width": 976,
+    "height": 1242,
+    "src": "https://media.prts.wiki/e/e4/立绘_临光_1.png",
+    "variant": "public",
+    "focus": [
+      0.356,
+      0.135,
+      0.22
+    ],
+    "label": "NEARL",
+    "motif": "ak-logo-followers"
+  },
+  {
+    "id": "ak-164",
+    "name": "夜魔",
+    "game": "明日方舟",
+    "width": 553,
+    "height": 954,
+    "src": "https://media.prts.wiki/5/50/立绘_夜魔_1.png",
+    "variant": "public",
+    "focus": [
+      0.577,
+      0.178,
+      0.391
+    ],
+    "label": "NIGHTMARE",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-4019",
+    "name": "九色鹿",
+    "game": "明日方舟",
+    "width": 847,
+    "height": 1913,
+    "src": "https://media.prts.wiki/5/5e/立绘_九色鹿_1.png",
+    "variant": "public",
+    "focus": [
+      0.409,
+      0.219,
+      0.405
+    ],
+    "label": "NINE-COLORED DEER",
+    "motif": "ak-logo-yan"
+  },
+  {
+    "id": "ak-4173",
+    "name": "诺威尔",
+    "game": "明日方舟",
+    "width": 826,
+    "height": 1514,
+    "src": "https://media.prts.wiki/4/47/立绘_诺威尔_1.png",
+    "variant": "public",
+    "focus": [
+      0.558,
+      0.106,
+      0.278
+    ],
+    "label": "NOWELL",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-4131",
+    "name": "奥达",
+    "game": "明日方舟",
+    "width": 743,
+    "height": 1272,
+    "src": "https://media.prts.wiki/b/b8/立绘_奥达_1.png",
+    "variant": "public",
+    "focus": [
+      0.605,
+      0.117,
+      0.337
+    ],
+    "label": "ODDA",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4071",
+    "name": "明椒",
+    "game": "明日方舟",
+    "width": 1366,
+    "height": 2020,
+    "src": "https://media.prts.wiki/9/94/立绘_明椒_1.png",
+    "variant": "public",
+    "focus": [
+      0.441,
+      0.112,
+      0.317
+    ],
+    "label": "PAPRIKA",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4139",
+    "name": "莎草",
+    "game": "明日方舟",
+    "width": 732,
+    "height": 1212,
+    "src": "https://media.prts.wiki/5/51/立绘_莎草_1.png",
+    "variant": "public",
+    "focus": [
+      0.387,
+      0.167,
+      0.347
+    ],
+    "label": "PAPYRUS",
+    "motif": "ak-logo-sargon"
+  },
+  {
+    "id": "ak-4234",
+    "name": "佩德洛",
+    "game": "明日方舟",
+    "width": 763,
+    "height": 1322,
+    "src": "https://media.prts.wiki/f/fe/立绘_佩德洛_1.png",
+    "variant": "public",
+    "focus": [
+      0.674,
+      0.108,
+      0.352
+    ],
+    "label": "PEDRO",
+    "motif": "ak-logo-bolivar"
+  },
+  {
+    "id": "ak-1022",
+    "name": "撷英调香师",
+    "game": "明日方舟",
+    "width": 1250,
+    "height": 1208,
+    "src": "https://media.prts.wiki/c/c7/立绘_撷英调香师_1.png",
+    "variant": "public",
+    "focus": [
+      0.513,
+      0.095,
+      0.218
+    ],
+    "label": "PERFUMER THE DISTILLED",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4148",
+    "name": "菲莱",
+    "game": "明日方舟",
+    "width": 908,
+    "height": 1407,
+    "src": "https://media.prts.wiki/4/4d/立绘_菲莱_1.png",
+    "variant": "public",
+    "focus": [
+      0.665,
+      0.128,
+      0.283
+    ],
+    "label": "PHILAE",
+    "motif": "ak-logo-sargon"
+  },
+  {
+    "id": "ak-204",
+    "name": "白金",
+    "game": "明日方舟",
+    "width": 761,
+    "height": 1017,
+    "src": "https://media.prts.wiki/5/56/立绘_白金_1.png",
+    "variant": "public",
+    "focus": [
+      0.493,
+      0.15,
+      0.241
+    ],
+    "label": "PLATINUM",
+    "motif": "ak-logo-kazimierz"
+  },
+  {
+    "id": "ak-488",
+    "name": "青枳",
+    "game": "明日方舟",
+    "width": 1626,
+    "height": 2005,
+    "src": "https://media.prts.wiki/f/f7/立绘_青枳_1.png",
+    "variant": "public",
+    "focus": [
+      0.549,
+      0.142,
+      0.254
+    ],
+    "label": "PONCIRUS",
+    "motif": "ak-logo-siesta"
+  },
+  {
+    "id": "ak-174",
+    "name": "初雪",
+    "game": "明日方舟",
+    "width": 598,
+    "height": 1024,
+    "src": "https://media.prts.wiki/d/de/立绘_初雪_1.png",
+    "variant": "public",
+    "focus": [
+      0.615,
+      0.138,
+      0.352
+    ],
+    "label": "PRAMANIX",
+    "motif": "ak-logo-karlan"
+  },
+  {
+    "id": "ak-144",
+    "name": "红",
+    "game": "明日方舟",
+    "width": 524,
+    "height": 969,
+    "src": "https://media.prts.wiki/c/c4/立绘_红_1.png",
+    "variant": "public",
+    "focus": [
+      0.501,
+      0.125,
+      0.346
+    ],
+    "label": "PROJEKT RED",
+    "motif": "ak-logo-sweep"
+  },
+  {
+    "id": "ak-145",
+    "name": "普罗旺斯",
+    "game": "明日方舟",
+    "width": 675,
+    "height": 993,
+    "src": "https://media.prts.wiki/c/c4/立绘_普罗旺斯_1.png",
+    "variant": "public",
+    "focus": [
+      0.449,
+      0.157,
+      0.276
+    ],
+    "label": "PROVENCE",
+    "motif": "ak-logo-siracusa"
+  },
+  {
+    "id": "ak-4032",
+    "name": "但书",
+    "game": "明日方舟",
+    "width": 1271,
+    "height": 1994,
+    "src": "https://media.prts.wiki/c/c1/立绘_但书_1.png",
+    "variant": "public",
+    "focus": [
+      0.63,
+      0.148,
+      0.295
+    ],
+    "label": "PROVISO",
+    "motif": "ak-logo-kazimierz"
+  },
+  {
+    "id": "ak-128",
+    "name": "白面鸮",
+    "game": "明日方舟",
+    "width": 914,
+    "height": 1240,
+    "src": "https://media.prts.wiki/a/ac/立绘_白面鸮_1.png",
+    "variant": "public",
+    "focus": [
+      0.661,
+      0.101,
+      0.281
+    ],
+    "label": "PTILOPSIS",
+    "motif": "ak-logo-rhine"
+  },
+  {
+    "id": "ak-4017",
+    "name": "谜图",
+    "game": "明日方舟",
+    "width": 1020,
+    "height": 1995,
+    "src": "https://media.prts.wiki/1/1e/立绘_谜图_1.png",
+    "variant": "public",
+    "focus": [
+      0.71,
+      0.109,
+      0.329
+    ],
+    "label": "PUZZLE",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-466",
+    "name": "雪绒",
+    "game": "明日方舟",
+    "width": 1406,
+    "height": 1994,
+    "src": "https://media.prts.wiki/a/ab/立绘_雪绒_1.png",
+    "variant": "public",
+    "focus": [
+      0.365,
+      0.204,
+      0.265
+    ],
+    "label": "QANIPALAAT",
+    "motif": "ak-logo-sami"
+  },
+  {
+    "id": "ak-492",
+    "name": "夏栎",
+    "game": "明日方舟",
+    "width": 1115,
+    "height": 1855,
+    "src": "https://media.prts.wiki/4/4d/立绘_夏栎_1.png",
+    "variant": "public",
+    "focus": [
+      0.476,
+      0.169,
+      0.298
+    ],
+    "label": "QUERCUS",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-1030",
+    "name": "火龙S黑角",
+    "game": "明日方舟",
+    "width": 1042,
+    "height": 1947,
+    "src": "https://media.prts.wiki/d/d2/立绘_火龙S黑角_1.png",
+    "variant": "public",
+    "focus": [
+      0.55,
+      0.139,
+      0.31
+    ],
+    "label": "RATHALOS S NOIR CORNE",
+    "motif": "ak-logo-action4"
+  },
+  {
+    "id": "ak-4196",
+    "name": "录武官",
+    "game": "明日方舟",
+    "width": 823,
+    "height": 1453,
+    "src": "https://media.prts.wiki/b/bf/立绘_录武官_1.png",
+    "variant": "public",
+    "focus": [
+      0.459,
+      0.086,
+      0.284
+    ],
+    "label": "RECORD KEEPER",
+    "motif": "ak-logo-yan"
+  },
+  {
+    "id": "ak-261",
+    "name": "苇草",
+    "game": "明日方舟",
+    "width": 2033,
+    "height": 1727,
+    "src": "https://media.prts.wiki/0/0a/立绘_苇草_1.png",
+    "variant": "public",
+    "focus": [
+      0.425,
+      0.178,
+      0.165
+    ],
+    "label": "REED",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-4241",
+    "name": "初旬",
+    "game": "明日方舟",
+    "width": 1044,
+    "height": 1253,
+    "src": "https://media.prts.wiki/b/bb/立绘_初旬_1.png",
+    "variant": "public",
+    "focus": [
+      0.473,
+      0.107,
+      0.219
+    ],
+    "label": "RENATURE",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-4031",
+    "name": "复奏",
+    "game": "明日方舟",
+    "width": 748,
+    "height": 1340,
+    "src": "https://media.prts.wiki/1/1c/立绘_复奏_1.png",
+    "variant": "public",
+    "focus": [
+      0.419,
+      0.213,
+      0.347
+    ],
+    "label": "RIPRESA",
+    "motif": "ak-logo-siracusa"
+  },
+  {
+    "id": "ak-451",
+    "name": "罗宾",
+    "game": "明日方舟",
+    "width": 478,
+    "height": 908,
+    "src": "https://media.prts.wiki/8/88/立绘_罗宾_1.png",
+    "variant": "public",
+    "focus": [
+      0.597,
+      0.121,
+      0.397
+    ],
+    "label": "ROBIN",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-4040",
+    "name": "洛洛",
+    "game": "明日方舟",
+    "width": 1106,
+    "height": 1941,
+    "src": "https://media.prts.wiki/a/a5/立绘_洛洛_1.png",
+    "variant": "public",
+    "focus": [
+      0.428,
+      0.14,
+      0.358
+    ],
+    "label": "ROCKROCK",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-4240",
+    "name": "罗兰",
+    "game": "明日方舟",
+    "width": 575,
+    "height": 1281,
+    "src": "https://media.prts.wiki/5/59/立绘_罗兰_1.png",
+    "variant": "public",
+    "focus": [
+      0.444,
+      0.165,
+      0.425
+    ],
+    "label": "ROLAND",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-4163",
+    "name": "瑰盐",
+    "game": "明日方舟",
+    "width": 1517,
+    "height": 1998,
+    "src": "https://media.prts.wiki/9/90/立绘_瑰盐_1.png",
+    "variant": "public",
+    "focus": [
+      0.473,
+      0.139,
+      0.364
+    ],
+    "label": "ROSE SALT",
+    "motif": "ak-logo-iberia"
+  },
+  {
+    "id": "ak-4140",
+    "name": "衡沙",
+    "game": "明日方舟",
+    "width": 997,
+    "height": 1240,
+    "src": "https://media.prts.wiki/7/77/立绘_衡沙_1.png",
+    "variant": "public",
+    "focus": [
+      0.662,
+      0.1,
+      0.259
+    ],
+    "label": "SAND RECKONER",
+    "motif": "ak-logo-sargon"
+  },
+  {
+    "id": "ak-341",
+    "name": "寒檀",
+    "game": "明日方舟",
+    "width": 2048,
+    "height": 2048,
+    "src": "https://media.prts.wiki/7/7a/立绘_寒檀_1.png",
+    "variant": "public",
+    "focus": [
+      0.493,
+      0.228,
+      0.175
+    ],
+    "label": "SANTALLA",
+    "motif": "ak-logo-sami"
+  },
+  {
+    "id": "ak-230",
+    "name": "暴行",
+    "game": "明日方舟",
+    "width": 805,
+    "height": 1008,
+    "src": "https://media.prts.wiki/6/6e/立绘_暴行_1.png",
+    "variant": "public",
+    "focus": [
+      0.461,
+      0.217,
+      0.246
+    ],
+    "label": "SAVAGE",
+    "motif": "ak-logo-rim"
+  },
+  {
+    "id": "ak-336",
+    "name": "稀音",
+    "game": "明日方舟",
+    "width": 527,
+    "height": 990,
+    "src": "https://media.prts.wiki/d/dd/立绘_稀音_1.png",
+    "variant": "public",
+    "focus": [
+      0.336,
+      0.123,
+      0.402
+    ],
+    "label": "SCENE",
+    "motif": "ak-logo-sargon"
+  },
+  {
+    "id": "ak-4143",
+    "name": "森西",
+    "game": "明日方舟",
+    "width": 1213,
+    "height": 2020,
+    "src": "https://media.prts.wiki/6/6e/立绘_森西_1.png",
+    "variant": "public",
+    "focus": [
+      0.44,
+      0.16,
+      0.5
+    ],
+    "label": "SENSHI",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-379",
+    "name": "慑砂",
+    "game": "明日方舟",
+    "width": 1564,
+    "height": 1994,
+    "src": "https://media.prts.wiki/0/0b/立绘_慑砂_1.png",
+    "variant": "public",
+    "focus": [
+      0.461,
+      0.176,
+      0.207
+    ],
+    "label": "SESA",
+    "motif": "ak-logo-sargon"
+  },
+  {
+    "id": "ak-4025",
+    "name": "暮落",
+    "game": "明日方舟",
+    "width": 1136,
+    "height": 1920,
+    "src": "https://media.prts.wiki/3/33/立绘_暮落_1.png",
+    "variant": "public",
+    "focus": [
+      0.458,
+      0.087,
+      0.336
+    ],
+    "label": "SHALEM",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-254",
+    "name": "巫恋",
+    "game": "明日方舟",
+    "width": 547,
+    "height": 915,
+    "src": "https://media.prts.wiki/e/e3/立绘_巫恋_1.png",
+    "variant": "public",
+    "focus": [
+      0.495,
+      0.2,
+      0.399
+    ],
+    "label": "SHAMARE",
+    "motif": "ak-logo-siracusa"
+  },
+  {
+    "id": "ak-333",
+    "name": "铸铁",
+    "game": "明日方舟",
+    "width": 565,
+    "height": 920,
+    "src": "https://media.prts.wiki/1/16/立绘_铸铁_1.png",
+    "variant": "public",
+    "focus": [
+      0.638,
+      0.158,
+      0.338
+    ],
+    "label": "SIDEROCA",
+    "motif": "ak-logo-minos"
+  },
+  {
+    "id": "ak-108",
+    "name": "赫默",
+    "game": "明日方舟",
+    "width": 549,
+    "height": 967,
+    "src": "https://media.prts.wiki/7/7f/立绘_赫默_1.png",
+    "variant": "public",
+    "focus": [
+      0.485,
+      0.13,
+      0.356
+    ],
+    "label": "SILENCE",
+    "motif": "ak-logo-rhine"
+  },
+  {
+    "id": "ak-4213",
+    "name": "天空盒",
+    "game": "明日方舟",
+    "width": 1169,
+    "height": 1351,
+    "src": "https://media.prts.wiki/7/76/立绘_天空盒_1.png",
+    "variant": "public",
+    "focus": [
+      0.39,
+      0.15,
+      0.3
+    ],
+    "label": "SKYBOX",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-166",
+    "name": "天火",
+    "game": "明日方舟",
+    "width": 765,
+    "height": 1009,
+    "src": "https://media.prts.wiki/c/c2/立绘_天火_1.png",
+    "variant": "public",
+    "focus": [
+      0.635,
+      0.115,
+      0.287
+    ],
+    "label": "SKYFIRE",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-4211",
+    "name": "雪猎",
+    "game": "明日方舟",
+    "width": 677,
+    "height": 1315,
+    "src": "https://media.prts.wiki/2/27/立绘_雪猎_1.png",
+    "variant": "public",
+    "focus": [
+      0.572,
+      0.136,
+      0.397
+    ],
+    "label": "SNOW HUNTER",
+    "motif": "ak-logo-karlan"
+  },
+  {
+    "id": "ak-383",
+    "name": "雪雉",
+    "game": "明日方舟",
+    "width": 566,
+    "height": 999,
+    "src": "https://media.prts.wiki/8/89/立绘_雪雉_1.png",
+    "variant": "public",
+    "focus": [
+      0.471,
+      0.121,
+      0.406
+    ],
+    "label": "SNOWSANT",
+    "motif": "ak-logo-lungmen"
+  },
+  {
+    "id": "ak-4015",
+    "name": "空构",
+    "game": "明日方舟",
+    "width": 642,
+    "height": 1001,
+    "src": "https://media.prts.wiki/2/2d/立绘_空构_1.png",
+    "variant": "public",
+    "focus": [
+      0.481,
+      0.158,
+      0.297
+    ],
+    "label": "SPURIA",
+    "motif": "ak-logo-laterano"
+  },
+  {
+    "id": "ak-4052",
+    "name": "寻澜",
+    "game": "明日方舟",
+    "width": 622,
+    "height": 1274,
+    "src": "https://media.prts.wiki/d/d5/立绘_寻澜_1.png",
+    "variant": "public",
+    "focus": [
+      0.532,
+      0.185,
+      0.364
+    ],
+    "label": "SURFER",
+    "motif": "ak-logo-blacksteel"
+  },
+  {
+    "id": "ak-308",
+    "name": "诗怀雅",
+    "game": "明日方舟",
+    "width": 656,
+    "height": 1008,
+    "src": "https://media.prts.wiki/b/bc/立绘_诗怀雅_1.png",
+    "variant": "public",
+    "focus": [
+      0.436,
+      0.117,
+      0.334
+    ],
+    "label": "SWIRE",
+    "motif": "ak-logo-lgd"
+  },
+  {
+    "id": "ak-459",
+    "name": "战车",
+    "game": "明日方舟",
+    "width": 507,
+    "height": 947,
+    "src": "https://media.prts.wiki/7/7b/立绘_战车_1.png",
+    "variant": "public",
+    "focus": [
+      0.397,
+      0.116,
+      0.39
+    ],
+    "label": "TACHANKA",
+    "motif": "ak-logo-rainbow"
+  },
+  {
+    "id": "ak-4222",
+    "name": "风絮",
+    "game": "明日方舟",
+    "width": 900,
+    "height": 1253,
+    "src": "https://media.prts.wiki/d/d4/立绘_风絮_1.png",
+    "variant": "public",
+    "focus": [
+      0.496,
+      0.116,
+      0.274
+    ],
+    "label": "TARAXACUM",
+    "motif": "ak-logo-yan"
+  },
+  {
+    "id": "ak-4164",
+    "name": "特克诺",
+    "game": "明日方舟",
+    "width": 517,
+    "height": 1037,
+    "src": "https://media.prts.wiki/5/5e/立绘_特克诺_1.png",
+    "variant": "public",
+    "focus": [
+      0.614,
+      0.16,
+      0.482
+    ],
+    "label": "TECNO",
+    "motif": "ak-logo-bolivar"
+  },
+  {
+    "id": "ak-486",
+    "name": "龙舌兰",
+    "game": "明日方舟",
+    "width": 982,
+    "height": 1856,
+    "src": "https://media.prts.wiki/4/41/立绘_龙舌兰_1.png",
+    "variant": "public",
+    "focus": [
+      0.461,
+      0.108,
+      0.347
+    ],
+    "label": "TEQUILA",
+    "motif": "ak-logo-bolivar"
+  },
+  {
+    "id": "ak-4236",
+    "name": "时隙",
+    "game": "明日方舟",
+    "width": 621,
+    "height": 1158,
+    "src": "https://media.prts.wiki/d/d3/立绘_时隙_1.png",
+    "variant": "public",
+    "focus": [
+      0.379,
+      0.132,
+      0.417
+    ],
+    "label": "TIMESLOT",
+    "motif": "ak-logo-rim"
+  },
+  {
+    "id": "ak-4151",
+    "name": "锡人",
+    "game": "明日方舟",
+    "width": 946,
+    "height": 1531,
+    "src": "https://media.prts.wiki/a/a7/立绘_锡人_1.png",
+    "variant": "public",
+    "focus": [
+      0.48,
+      0.101,
+      0.295
+    ],
+    "label": "TIN MAN",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-4191",
+    "name": "蒂比",
+    "game": "明日方舟",
+    "width": 868,
+    "height": 1289,
+    "src": "https://media.prts.wiki/c/cb/立绘_蒂比_1.png",
+    "variant": "public",
+    "focus": [
+      0.445,
+      0.102,
+      0.32
+    ],
+    "label": "TIPPI",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-363",
+    "name": "熔泉",
+    "game": "明日方舟",
+    "width": 665,
+    "height": 997,
+    "src": "https://media.prts.wiki/1/14/立绘_熔泉_1.png",
+    "variant": "public",
+    "focus": [
+      0.608,
+      0.216,
+      0.331
+    ],
+    "label": "TODDIFONS",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-411",
+    "name": "特米米",
+    "game": "明日方舟",
+    "width": 1121,
+    "height": 2005,
+    "src": "https://media.prts.wiki/0/0a/立绘_特米米_1.png",
+    "variant": "public",
+    "focus": [
+      0.433,
+      0.283,
+      0.311
+    ],
+    "label": "TOMIMI",
+    "motif": "ak-logo-sargon"
+  },
+  {
+    "id": "ak-343",
+    "name": "月禾",
+    "game": "明日方舟",
+    "width": 571,
+    "height": 972,
+    "src": "https://media.prts.wiki/8/8f/立绘_月禾_1.png",
+    "variant": "public",
+    "focus": [
+      0.487,
+      0.179,
+      0.35
+    ],
+    "label": "TSUKINOGI",
+    "motif": "ak-logo-higashi"
+  },
+  {
+    "id": "ak-402",
+    "name": "图耶",
+    "game": "明日方舟",
+    "width": 1446,
+    "height": 1807,
+    "src": "https://media.prts.wiki/8/8a/立绘_图耶_1.png",
+    "variant": "public",
+    "focus": [
+      0.472,
+      0.143,
+      0.3
+    ],
+    "label": "TUYE",
+    "motif": "ak-logo-sargon"
+  },
+  {
+    "id": "ak-4137",
+    "name": "深巡",
+    "game": "明日方舟",
+    "width": 914,
+    "height": 1366,
+    "src": "https://media.prts.wiki/1/1f/立绘_深巡_1.png",
+    "variant": "public",
+    "focus": [
+      0.501,
+      0.118,
+      0.269
+    ],
+    "label": "UNDERFLOW",
+    "motif": "ak-logo-egir"
+  },
+  {
+    "id": "ak-4102",
+    "name": "凛视",
+    "game": "明日方舟",
+    "width": 1186,
+    "height": 1975,
+    "src": "https://media.prts.wiki/0/03/立绘_凛视_1.png",
+    "variant": "public",
+    "focus": [
+      0.495,
+      0.094,
+      0.321
+    ],
+    "label": "VALARQVIN",
+    "motif": "ak-logo-sami"
+  },
+  {
+    "id": "ak-4166",
+    "name": "摆渡人",
+    "game": "明日方舟",
+    "width": 1953,
+    "height": 1795,
+    "src": "https://media.prts.wiki/9/9a/立绘_摆渡人_1.png",
+    "variant": "public",
+    "focus": [
+      0.48,
+      0.16,
+      0.204
+    ],
+    "label": "VARKARIS",
+    "motif": "ak-logo-minos"
+  },
+  {
+    "id": "ak-494",
+    "name": "刺玫",
+    "game": "明日方舟",
+    "width": 1288,
+    "height": 1973,
+    "src": "https://media.prts.wiki/e/e3/立绘_刺玫_1.png",
+    "variant": "public",
+    "focus": [
+      0.623,
+      0.135,
+      0.323
+    ],
+    "label": "VENDELA",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-163",
+    "name": "火神",
+    "game": "明日方舟",
+    "width": 610,
+    "height": 1014,
+    "src": "https://media.prts.wiki/9/92/立绘_火神_1.png",
+    "variant": "public",
+    "focus": [
+      0.382,
+      0.114,
+      0.32
+    ],
+    "label": "VULCAN",
+    "motif": "ak-logo-minos"
+  },
+  {
+    "id": "ak-243",
+    "name": "槐琥",
+    "game": "明日方舟",
+    "width": 485,
+    "height": 1012,
+    "src": "https://media.prts.wiki/a/ae/立绘_槐琥_1.png",
+    "variant": "public",
+    "focus": [
+      0.551,
+      0.132,
+      0.476
+    ],
+    "label": "WAAI FU",
+    "motif": "ak-logo-lee"
+  },
+  {
+    "id": "ak-4183",
+    "name": "若叶睦",
+    "game": "明日方舟",
+    "width": 515,
+    "height": 1133,
+    "src": "https://media.prts.wiki/c/c3/立绘_若叶睦_1.png",
+    "variant": "public",
+    "focus": [
+      0.435,
+      0.109,
+      0.47
+    ],
+    "label": "WAKABA MUTSUMI",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4119",
+    "name": "万顷",
+    "game": "明日方舟",
+    "width": 777,
+    "height": 1279,
+    "src": "https://media.prts.wiki/7/76/立绘_万顷_1.png",
+    "variant": "public",
+    "focus": [
+      0.5,
+      0.106,
+      0.355
+    ],
+    "label": "WANQING",
+    "motif": "ak-logo-yan"
+  },
+  {
+    "id": "ak-171",
+    "name": "华法琳",
+    "game": "明日方舟",
+    "width": 800,
+    "height": 992,
+    "src": "https://media.prts.wiki/e/ee/立绘_华法琳_1.png",
+    "variant": "public",
+    "focus": [
+      0.64,
+      0.105,
+      0.263
+    ],
+    "label": "WARFARIN",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4081",
+    "name": "温米",
+    "game": "明日方舟",
+    "width": 685,
+    "height": 1163,
+    "src": "https://media.prts.wiki/1/15/立绘_温米_1.png",
+    "variant": "public",
+    "focus": [
+      0.47,
+      0.22,
+      0.376
+    ],
+    "label": "WARMY",
+    "motif": "ak-logo-rim"
+  },
+  {
+    "id": "ak-265",
+    "name": "鞭刃",
+    "game": "明日方舟",
+    "width": 373,
+    "height": 995,
+    "src": "https://media.prts.wiki/7/7a/立绘_鞭刃_1.png",
+    "variant": "public",
+    "focus": [
+      0.498,
+      0.144,
+      0.521
+    ],
+    "label": "WHISLASH",
+    "motif": "ak-logo-kazimierz"
+  },
+  {
+    "id": "ak-436",
+    "name": "絮雨",
+    "game": "明日方舟",
+    "width": 1354,
+    "height": 1810,
+    "src": "https://media.prts.wiki/3/38/立绘_絮雨_1.png",
+    "variant": "public",
+    "focus": [
+      0.482,
+      0.119,
+      0.253
+    ],
+    "label": "WHISPERAIN",
+    "motif": "ak-logo-iberia"
+  },
+  {
+    "id": "ak-496",
+    "name": "野鬃",
+    "game": "明日方舟",
+    "width": 1344,
+    "height": 1846,
+    "src": "https://media.prts.wiki/b/bc/立绘_野鬃_1.png",
+    "variant": "public",
+    "focus": [
+      0.499,
+      0.311,
+      0.219
+    ],
+    "label": "WILD MANE",
+    "motif": "ak-logo-pinus"
+  },
+  {
+    "id": "ak-4083",
+    "name": "铎铃",
+    "game": "明日方舟",
+    "width": 1077,
+    "height": 1969,
+    "src": "https://media.prts.wiki/9/96/立绘_铎铃_1.png",
+    "variant": "public",
+    "focus": [
+      0.445,
+      0.135,
+      0.305
+    ],
+    "label": "WIND CHIMES",
+    "motif": "ak-logo-yan"
+  },
+  {
+    "id": "ak-433",
+    "name": "掠风",
+    "game": "明日方舟",
+    "width": 1009,
+    "height": 1928,
+    "src": "https://media.prts.wiki/0/05/立绘_掠风_1.png",
+    "variant": "public",
+    "focus": [
+      0.5,
+      0.111,
+      0.376
+    ],
+    "label": "WINDFLIT",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-4171",
+    "name": "钼铅",
+    "game": "明日方舟",
+    "width": 650,
+    "height": 1006,
+    "src": "https://media.prts.wiki/a/af/立绘_钼铅_1.png",
+    "variant": "public",
+    "focus": [
+      0.547,
+      0.133,
+      0.371
+    ],
+    "label": "WULFENITE",
+    "motif": "ak-logo-sargon"
+  },
+  {
+    "id": "ak-4172",
+    "name": "行箸",
+    "game": "明日方舟",
+    "width": 804,
+    "height": 1310,
+    "src": "https://media.prts.wiki/a/a3/立绘_行箸_1.png",
+    "variant": "public",
+    "focus": [
+      0.52,
+      0.132,
+      0.305
+    ],
+    "label": "XINGZHU",
+    "motif": "ak-logo-yan"
+  },
+  {
+    "id": "ak-4186",
+    "name": "八幡海铃",
+    "game": "明日方舟",
+    "width": 489,
+    "height": 1172,
+    "src": "https://media.prts.wiki/6/64/立绘_八幡海铃_1.png",
+    "variant": "public",
+    "focus": [
+      0.333,
+      0.099,
+      0.54
+    ],
+    "label": "YAHATA UMIRI",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4219",
+    "name": "岳羽由加莉",
+    "game": "明日方舟",
+    "width": 556,
+    "height": 1357,
+    "src": "https://media.prts.wiki/a/a4/立绘_岳羽由加莉_1.png",
+    "variant": "public",
+    "focus": [
+      0.579,
+      0.091,
+      0.477
+    ],
+    "label": "YUKARI TAKEBA",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4185",
+    "name": "祐天寺若麦",
+    "game": "明日方舟",
+    "width": 321,
+    "height": 1161,
+    "src": "https://media.prts.wiki/5/5b/立绘_祐天寺若麦_1.png",
+    "variant": "public",
+    "focus": [
+      0.436,
+      0.102,
+      0.781
+    ],
+    "label": "YUTENJI NYAMU",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-1049",
+    "name": "雷狼龙S空爆",
+    "game": "明日方舟",
+    "width": 916,
+    "height": 1320,
+    "src": "https://media.prts.wiki/0/08/立绘_雷狼龙S空爆_1.png",
+    "variant": "public",
+    "focus": [
+      0.489,
+      0.168,
+      0.282
+    ],
+    "label": "ZINOGRE S CATAPULT",
+    "motif": "ak-logo-reserve6"
+  },
+  {
+    "id": "ak-4223",
+    "name": "伯塔尼",
+    "game": "明日方舟",
+    "width": 668,
+    "height": 1464,
+    "src": "https://media.prts.wiki/3/3b/立绘_伯塔尼_1.png",
+    "variant": "public",
+    "focus": [
+      0.375,
+      0.256,
+      0.324
+    ],
+    "label": "BOTANI",
+    "motif": "ak-logo-ursus"
+  },
+  {
+    "id": "ak-4207",
+    "name": "折桠",
+    "game": "明日方舟",
+    "width": 886,
+    "height": 1150,
+    "src": "https://media.prts.wiki/7/75/立绘_折桠_1.png",
+    "variant": "public",
+    "focus": [
+      0.414,
+      0.112,
+      0.264
+    ],
+    "label": "VETOCHKI",
+    "motif": "ak-logo-ursus"
+  },
+  {
+    "id": "ak-115",
+    "name": "凛冬",
+    "game": "明日方舟",
+    "width": 697,
+    "height": 1229,
+    "src": "https://media.prts.wiki/6/6e/立绘_凛冬_1.png",
+    "variant": "public",
+    "focus": [
+      0.417,
+      0.124,
+      0.395
+    ],
+    "label": "ZIMA",
+    "motif": "ak-logo-student"
+  },
+  {
+    "id": "ak-195",
+    "name": "真理",
+    "game": "明日方舟",
+    "width": 439,
+    "height": 941,
+    "src": "https://media.prts.wiki/1/19/立绘_真理_1.png",
+    "variant": "public",
+    "focus": [
+      0.527,
+      0.139,
+      0.467
+    ],
+    "label": "ISTINA",
+    "motif": "ak-logo-student"
+  },
+  {
+    "id": "ak-194",
+    "name": "烈夏",
+    "game": "明日方舟",
+    "width": 864,
+    "height": 1280,
+    "src": "https://media.prts.wiki/f/fa/立绘_烈夏_1.png",
+    "variant": "public",
+    "focus": [
+      0.489,
+      0.19,
+      0.291
+    ],
+    "label": "LETO",
+    "motif": "ak-logo-student"
+  },
+  {
+    "id": "ak-4245",
+    "name": "奥尔佳",
+    "game": "明日方舟",
+    "width": 936,
+    "height": 1279,
+    "src": "https://media.prts.wiki/b/bd/立绘_奥尔佳_1.png",
+    "variant": "public",
+    "focus": [
+      0.464,
+      0.113,
+      0.263
+    ],
+    "label": "OLGA",
+    "motif": "ak-logo-ursus"
+  },
+  {
+    "id": "ak-4224",
+    "name": "乌啾",
+    "game": "明日方舟",
+    "width": 749,
+    "height": 1170,
+    "src": "https://media.prts.wiki/9/90/立绘_乌啾_1.png",
+    "variant": "public",
+    "focus": [
+      0.56,
+      0.145,
+      0.334
+    ],
+    "label": "UKUSIK",
+    "motif": "ak-logo-ursus"
+  },
+  {
+    "id": "ak-366",
+    "name": "酸糖",
+    "game": "明日方舟",
+    "width": 577,
+    "height": 988,
+    "src": "https://media.prts.wiki/b/bd/立绘_酸糖_1.png",
+    "variant": "public",
+    "focus": [
+      0.468,
+      0.136,
+      0.431
+    ],
+    "label": "ACIDDROP",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-4051",
+    "name": "协律",
+    "game": "明日方舟",
+    "width": 816,
+    "height": 1294,
+    "src": "https://media.prts.wiki/8/8e/立绘_协律_1.png",
+    "variant": "public",
+    "focus": [
+      0.547,
+      0.171,
+      0.282
+    ],
+    "label": "AKKORD",
+    "motif": "ak-logo-leithanien"
+  },
+  {
+    "id": "ak-302",
+    "name": "安比尔",
+    "game": "明日方舟",
+    "width": 588,
+    "height": 1000,
+    "src": "https://media.prts.wiki/3/3e/立绘_安比尔_1.png",
+    "variant": "public",
+    "focus": [
+      0.384,
+      0.146,
+      0.32
+    ],
+    "label": "AMBRIEL",
+    "motif": "ak-logo-laterano"
+  },
+  {
+    "id": "ak-271",
+    "name": "芳汀",
+    "game": "明日方舟",
+    "width": 872,
+    "height": 1387,
+    "src": "https://media.prts.wiki/6/6c/立绘_芳汀_1.png",
+    "variant": "public",
+    "focus": [
+      0.492,
+      0.14,
+      0.295
+    ],
+    "label": "ARENE",
+    "motif": "ak-logo-laterano"
+  },
+  {
+    "id": "ak-452",
+    "name": "豆苗",
+    "game": "明日方舟",
+    "width": 589,
+    "height": 978,
+    "src": "https://media.prts.wiki/4/4b/立绘_豆苗_1.png",
+    "variant": "public",
+    "focus": [
+      0.403,
+      0.145,
+      0.39
+    ],
+    "label": "BEANSTALK",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-137",
+    "name": "猎蜂",
+    "game": "明日方舟",
+    "width": 345,
+    "height": 1007,
+    "src": "https://media.prts.wiki/f/f8/立绘_猎蜂_1.png",
+    "variant": "public",
+    "focus": [
+      0.474,
+      0.105,
+      0.618
+    ],
+    "label": "BEEHUNTER",
+    "motif": "ak-logo-ursus"
+  },
+  {
+    "id": "ak-381",
+    "name": "泡泡",
+    "game": "明日方舟",
+    "width": 732,
+    "height": 737,
+    "src": "https://media.prts.wiki/3/39/立绘_泡泡_1.png",
+    "variant": "public",
+    "focus": [
+      0.16,
+      0.221,
+      0.276
+    ],
+    "label": "BUBBLE",
+    "motif": "ak-logo-sargon"
+  },
+  {
+    "id": "ak-4100",
+    "name": "跃跃",
+    "game": "明日方舟",
+    "width": 721,
+    "height": 1241,
+    "src": "https://media.prts.wiki/d/d6/立绘_跃跃_1.png",
+    "variant": "public",
+    "focus": [
+      0.463,
+      0.212,
+      0.353
+    ],
+    "label": "CAPER",
+    "motif": "ak-logo-bolivar"
+  },
+  {
+    "id": "ak-4041",
+    "name": "褐果",
+    "game": "明日方舟",
+    "width": 796,
+    "height": 1738,
+    "src": "https://media.prts.wiki/0/04/立绘_褐果_1.png",
+    "variant": "public",
+    "focus": [
+      0.587,
+      0.234,
+      0.433
+    ],
+    "label": "CHESTNUT",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-328",
+    "name": "卡达",
+    "game": "明日方舟",
+    "width": 622,
+    "height": 890,
+    "src": "https://media.prts.wiki/1/1a/立绘_卡达_1.png",
+    "variant": "public",
+    "focus": [
+      0.63,
+      0.158,
+      0.383
+    ],
+    "label": "CLICK",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4165",
+    "name": "云迹",
+    "game": "明日方舟",
+    "width": 786,
+    "height": 1183,
+    "src": "https://media.prts.wiki/c/ca/立绘_云迹_1.png",
+    "variant": "public",
+    "focus": [
+      0.402,
+      0.107,
+      0.307
+    ],
+    "label": "CONTRAIL",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-159",
+    "name": "断罪者",
+    "game": "明日方舟",
+    "width": 1009,
+    "height": 973,
+    "src": "https://media.prts.wiki/e/e2/立绘_断罪者_1.png",
+    "variant": "public",
+    "focus": [
+      0.476,
+      0.179,
+      0.252
+    ],
+    "label": "CONVICTION",
+    "motif": "ak-logo-minos"
+  },
+  {
+    "id": "ak-198",
+    "name": "讯使",
+    "game": "明日方舟",
+    "width": 541,
+    "height": 1010,
+    "src": "https://media.prts.wiki/1/16/立绘_讯使_1.png",
+    "variant": "public",
+    "focus": [
+      0.509,
+      0.101,
+      0.347
+    ],
+    "label": "COURIER",
+    "motif": "ak-logo-karlan"
+  },
+  {
+    "id": "ak-150",
+    "name": "蛇屠箱",
+    "game": "明日方舟",
+    "width": 747,
+    "height": 982,
+    "src": "https://media.prts.wiki/c/c7/立绘_蛇屠箱_1.png",
+    "variant": "public",
+    "focus": [
+      0.606,
+      0.138,
+      0.294
+    ],
+    "label": "CUORA",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-301",
+    "name": "刻刀",
+    "game": "明日方舟",
+    "width": 916,
+    "height": 960,
+    "src": "https://media.prts.wiki/5/51/立绘_刻刀_1.png",
+    "variant": "public",
+    "focus": [
+      0.38,
+      0.14,
+      0.228
+    ],
+    "label": "CUTTER",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-110",
+    "name": "深海色",
+    "game": "明日方舟",
+    "width": 533,
+    "height": 980,
+    "src": "https://media.prts.wiki/5/52/立绘_深海色_1.png",
+    "variant": "public",
+    "focus": [
+      0.461,
+      0.132,
+      0.433
+    ],
+    "label": "DEEPCOLOR",
+    "motif": "ak-logo-egir"
+  },
+  {
+    "id": "ak-130",
+    "name": "杜宾",
+    "game": "明日方舟",
+    "width": 402,
+    "height": 987,
+    "src": "https://media.prts.wiki/2/25/立绘_杜宾_1.png",
+    "variant": "public",
+    "focus": [
+      0.478,
+      0.142,
+      0.527
+    ],
+    "label": "DOBERMANN",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-260",
+    "name": "坚雷",
+    "game": "明日方舟",
+    "width": 617,
+    "height": 1014,
+    "src": "https://media.prts.wiki/9/9c/立绘_坚雷_1.png",
+    "variant": "public",
+    "focus": [
+      0.423,
+      0.154,
+      0.353
+    ],
+    "label": "DUR-NAR",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-183",
+    "name": "地灵",
+    "game": "明日方舟",
+    "width": 506,
+    "height": 1008,
+    "src": "https://media.prts.wiki/1/15/立绘_地灵_1.png",
+    "variant": "public",
+    "focus": [
+      0.615,
+      0.186,
+      0.37
+    ],
+    "label": "EARTHSPIRIT",
+    "motif": "ak-logo-leithanien"
+  },
+  {
+    "id": "ak-127",
+    "name": "艾丝黛尔",
+    "game": "明日方舟",
+    "width": 644,
+    "height": 1004,
+    "src": "https://media.prts.wiki/a/a3/立绘_艾丝黛尔_1.png",
+    "variant": "public",
+    "focus": [
+      0.289,
+      0.221,
+      0.384
+    ],
+    "label": "ESTELLE",
+    "motif": "ak-logo-sargon"
+  },
+  {
+    "id": "ak-355",
+    "name": "伊桑",
+    "game": "明日方舟",
+    "width": 598,
+    "height": 964,
+    "src": "https://media.prts.wiki/e/e0/立绘_伊桑_1.png",
+    "variant": "public",
+    "focus": [
+      0.359,
+      0.104,
+      0.409
+    ],
+    "label": "ETHAN",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-193",
+    "name": "霜叶",
+    "game": "明日方舟",
+    "width": 451,
+    "height": 999,
+    "src": "https://media.prts.wiki/5/50/立绘_霜叶_1.png",
+    "variant": "public",
+    "focus": [
+      0.459,
+      0.293,
+      0.428
+    ],
+    "label": "FROSTLEAF",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-187",
+    "name": "嘉维尔",
+    "game": "明日方舟",
+    "width": 679,
+    "height": 996,
+    "src": "https://media.prts.wiki/f/f0/立绘_嘉维尔_1.png",
+    "variant": "public",
+    "focus": [
+      0.594,
+      0.149,
+      0.33
+    ],
+    "label": "GAVIAL",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-109",
+    "name": "远山",
+    "game": "明日方舟",
+    "width": 510,
+    "height": 997,
+    "src": "https://media.prts.wiki/4/4a/立绘_远山_1.png",
+    "variant": "public",
+    "focus": [
+      0.516,
+      0.129,
+      0.357
+    ],
+    "label": "GITANO",
+    "motif": "ak-logo-sami"
+  },
+  {
+    "id": "ak-237",
+    "name": "砾",
+    "game": "明日方舟",
+    "width": 758,
+    "height": 960,
+    "src": "https://media.prts.wiki/3/38/立绘_砾_1.png",
+    "variant": "public",
+    "focus": [
+      0.469,
+      0.11,
+      0.258
+    ],
+    "label": "GRAVEL",
+    "motif": "ak-logo-kazimierz"
+  },
+  {
+    "id": "ak-253",
+    "name": "格雷伊",
+    "game": "明日方舟",
+    "width": 774,
+    "height": 1014,
+    "src": "https://media.prts.wiki/9/93/立绘_格雷伊_1.png",
+    "variant": "public",
+    "focus": [
+      0.379,
+      0.138,
+      0.32
+    ],
+    "label": "GREYY",
+    "motif": "ak-logo-bolivar"
+  },
+  {
+    "id": "ak-141",
+    "name": "夜烟",
+    "game": "明日方舟",
+    "width": 573,
+    "height": 994,
+    "src": "https://media.prts.wiki/a/a0/立绘_夜烟_1.png",
+    "variant": "public",
+    "focus": [
+      0.535,
+      0.166,
+      0.381
+    ],
+    "label": "HAZE",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-4170",
+    "name": "行铃",
+    "game": "明日方舟",
+    "width": 939,
+    "height": 947,
+    "src": "https://media.prts.wiki/4/40/立绘_行铃_1.png",
+    "variant": "public",
+    "focus": [
+      0.489,
+      0.22,
+      0.246
+    ],
+    "label": "HERDBELLS",
+    "motif": "ak-logo-minos"
+  },
+  {
+    "id": "ak-491",
+    "name": "休谟斯",
+    "game": "明日方舟",
+    "width": 1457,
+    "height": 1990,
+    "src": "https://media.prts.wiki/2/29/立绘_休谟斯_1.png",
+    "variant": "public",
+    "focus": [
+      0.485,
+      0.184,
+      0.231
+    ],
+    "label": "HUMUS",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-469",
+    "name": "深靛",
+    "game": "明日方舟",
+    "width": 468,
+    "height": 974,
+    "src": "https://media.prts.wiki/a/a1/立绘_深靛_1.png",
+    "variant": "public",
+    "focus": [
+      0.446,
+      0.191,
+      0.37
+    ],
+    "label": "INDIGO",
+    "motif": "ak-logo-iberia"
+  },
+  {
+    "id": "ak-347",
+    "name": "杰克",
+    "game": "明日方舟",
+    "width": 423,
+    "height": 944,
+    "src": "https://media.prts.wiki/1/1d/立绘_杰克_1.png",
+    "variant": "public",
+    "focus": [
+      0.376,
+      0.115,
+      0.503
+    ],
+    "label": "JACKIE",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-272",
+    "name": "孑",
+    "game": "明日方舟",
+    "width": 355,
+    "height": 832,
+    "src": "https://media.prts.wiki/3/37/立绘_孑_1.png",
+    "variant": "public",
+    "focus": [
+      0.48,
+      0.099,
+      0.489
+    ],
+    "label": "JAYE",
+    "motif": "ak-logo-lungmen"
+  },
+  {
+    "id": "ak-235",
+    "name": "杰西卡",
+    "game": "明日方舟",
+    "width": 326,
+    "height": 1006,
+    "src": "https://media.prts.wiki/9/96/立绘_杰西卡_1.png",
+    "variant": "public",
+    "focus": [
+      0.483,
+      0.136,
+      0.588
+    ],
+    "label": "JESSICA",
+    "motif": "ak-logo-blacksteel"
+  },
+  {
+    "id": "ak-4067",
+    "name": "罗小黑",
+    "game": "明日方舟",
+    "width": 658,
+    "height": 995,
+    "src": "https://media.prts.wiki/5/5b/立绘_罗小黑_1.png",
+    "variant": "public",
+    "focus": [
+      0.418,
+      0.366,
+      0.49
+    ],
+    "label": "LUO XIAOHEI",
+    "motif": "ak-logo-yan"
+  },
+  {
+    "id": "ak-4130",
+    "name": "露托",
+    "game": "明日方舟",
+    "width": 854,
+    "height": 1232,
+    "src": "https://media.prts.wiki/e/ec/立绘_露托_1.png",
+    "variant": "public",
+    "focus": [
+      0.412,
+      0.121,
+      0.271
+    ],
+    "label": "LUTONADA",
+    "motif": "ak-logo-bolivar"
+  },
+  {
+    "id": "ak-289",
+    "name": "缠丸",
+    "game": "明日方舟",
+    "width": 1012,
+    "height": 971,
+    "src": "https://media.prts.wiki/1/11/立绘_缠丸_1.png",
+    "variant": "public",
+    "focus": [
+      0.545,
+      0.141,
+      0.186
+    ],
+    "label": "MATOIMARU",
+    "motif": "ak-logo-higashi"
+  },
+  {
+    "id": "ak-199",
+    "name": "角峰",
+    "game": "明日方舟",
+    "width": 571,
+    "height": 1011,
+    "src": "https://media.prts.wiki/6/6c/立绘_角峰_1.png",
+    "variant": "public",
+    "focus": [
+      0.436,
+      0.121,
+      0.343
+    ],
+    "label": "MATTERHORN",
+    "motif": "ak-logo-karlan"
+  },
+  {
+    "id": "ak-133",
+    "name": "梅",
+    "game": "明日方舟",
+    "width": 586,
+    "height": 962,
+    "src": "https://media.prts.wiki/a/a4/立绘_梅_1.png",
+    "variant": "public",
+    "focus": [
+      0.321,
+      0.143,
+      0.417
+    ],
+    "label": "MAY",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-126",
+    "name": "流星",
+    "game": "明日方舟",
+    "width": 400,
+    "height": 957,
+    "src": "https://media.prts.wiki/b/be/立绘_流星_1.png",
+    "variant": "public",
+    "focus": [
+      0.58,
+      0.12,
+      0.504
+    ],
+    "label": "METEOR",
+    "motif": "ak-logo-kazimierz"
+  },
+  {
+    "id": "ak-185",
+    "name": "慕斯",
+    "game": "明日方舟",
+    "width": 447,
+    "height": 964,
+    "src": "https://media.prts.wiki/c/c5/立绘_慕斯_1.png",
+    "variant": "public",
+    "focus": [
+      0.478,
+      0.117,
+      0.51
+    ],
+    "label": "MOUSSE",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-117",
+    "name": "末药",
+    "game": "明日方舟",
+    "width": 432,
+    "height": 958,
+    "src": "https://media.prts.wiki/e/e4/立绘_末药_1.png",
+    "variant": "public",
+    "focus": [
+      0.604,
+      0.14,
+      0.557
+    ],
+    "label": "MYRRH",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-151",
+    "name": "桃金娘",
+    "game": "明日方舟",
+    "width": 604,
+    "height": 999,
+    "src": "https://media.prts.wiki/4/42/立绘_桃金娘_1.png",
+    "variant": "public",
+    "focus": [
+      0.5,
+      0.29,
+      0.312
+    ],
+    "label": "MYRTLE",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-181",
+    "name": "调香师",
+    "game": "明日方舟",
+    "width": 955,
+    "height": 998,
+    "src": "https://media.prts.wiki/5/5c/立绘_调香师_1.png",
+    "variant": "public",
+    "focus": [
+      0.579,
+      0.167,
+      0.25
+    ],
+    "label": "PERFUMER",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-440",
+    "name": "松果",
+    "game": "明日方舟",
+    "width": 601,
+    "height": 910,
+    "src": "https://media.prts.wiki/d/de/立绘_松果_1.png",
+    "variant": "public",
+    "focus": [
+      0.5,
+      0.143,
+      0.349
+    ],
+    "label": "PINECONE",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-258",
+    "name": "波登可",
+    "game": "明日方舟",
+    "width": 516,
+    "height": 1001,
+    "src": "https://media.prts.wiki/5/56/立绘_波登可_1.png",
+    "variant": "public",
+    "focus": [
+      0.512,
+      0.145,
+      0.461
+    ],
+    "label": "PODENCO",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4004",
+    "name": "布丁",
+    "game": "明日方舟",
+    "width": 535,
+    "height": 1250,
+    "src": "https://media.prts.wiki/3/30/立绘_布丁_1.png",
+    "variant": "public",
+    "focus": [
+      0.519,
+      0.224,
+      0.42
+    ],
+    "label": "PUDDING",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-385",
+    "name": "清流",
+    "game": "明日方舟",
+    "width": 512,
+    "height": 990,
+    "src": "https://media.prts.wiki/f/f3/立绘_清流_1.png",
+    "variant": "public",
+    "focus": [
+      0.387,
+      0.171,
+      0.413
+    ],
+    "label": "PURESTREAM",
+    "motif": "ak-logo-yan"
+  },
+  {
+    "id": "ak-4063",
+    "name": "石英",
+    "game": "明日方舟",
+    "width": 932,
+    "height": 1994,
+    "src": "https://media.prts.wiki/d/da/立绘_石英_1.png",
+    "variant": "public",
+    "focus": [
+      0.505,
+      0.138,
+      0.37
+    ],
+    "label": "QUARTZ",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-484",
+    "name": "罗比菈塔",
+    "game": "明日方舟",
+    "width": 951,
+    "height": 1897,
+    "src": "https://media.prts.wiki/9/9d/立绘_罗比菈塔_1.png",
+    "variant": "public",
+    "focus": [
+      0.503,
+      0.099,
+      0.456
+    ],
+    "label": "ROBERTA",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-236",
+    "name": "暗索",
+    "game": "明日方舟",
+    "width": 527,
+    "height": 991,
+    "src": "https://media.prts.wiki/0/00/立绘_暗索_1.png",
+    "variant": "public",
+    "focus": [
+      0.489,
+      0.174,
+      0.37
+    ],
+    "label": "ROPE",
+    "motif": "ak-logo-lungmen"
+  },
+  {
+    "id": "ak-149",
+    "name": "清道夫",
+    "game": "明日方舟",
+    "width": 1025,
+    "height": 1344,
+    "src": "https://media.prts.wiki/3/3a/立绘_清道夫_1.png",
+    "variant": "public",
+    "focus": [
+      0.718,
+      0.102,
+      0.254
+    ],
+    "label": "SCAVENGER",
+    "motif": "ak-logo-sweep"
+  },
+  {
+    "id": "ak-277",
+    "name": "阿消",
+    "game": "明日方舟",
+    "width": 704,
+    "height": 976,
+    "src": "https://media.prts.wiki/c/c6/立绘_阿消_1.png",
+    "variant": "public",
+    "focus": [
+      0.471,
+      0.19,
+      0.392
+    ],
+    "label": "SHAW",
+    "motif": "ak-logo-lungmen"
+  },
+  {
+    "id": "ak-118",
+    "name": "白雪",
+    "game": "明日方舟",
+    "width": 538,
+    "height": 951,
+    "src": "https://media.prts.wiki/1/10/立绘_白雪_1.png",
+    "variant": "public",
+    "focus": [
+      0.184,
+      0.112,
+      0.404
+    ],
+    "label": "SHIRAYUKI",
+    "motif": "ak-logo-higashi"
+  },
+  {
+    "id": "ak-298",
+    "name": "苏苏洛",
+    "game": "明日方舟",
+    "width": 897,
+    "height": 969,
+    "src": "https://media.prts.wiki/1/1c/立绘_苏苏洛_1.png",
+    "variant": "public",
+    "focus": [
+      0.446,
+      0.148,
+      0.274
+    ],
+    "label": "SUSSURRO",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4062",
+    "name": "铅踝",
+    "game": "明日方舟",
+    "width": 1301,
+    "height": 2016,
+    "src": "https://media.prts.wiki/4/42/立绘_铅踝_1.png",
+    "variant": "public",
+    "focus": [
+      0.5,
+      0.083,
+      0.268
+    ],
+    "label": "TOTTER",
+    "motif": "ak-logo-sargon"
+  },
+  {
+    "id": "ak-337",
+    "name": "宴",
+    "game": "明日方舟",
+    "width": 535,
+    "height": 1014,
+    "src": "https://media.prts.wiki/d/de/立绘_宴_1.png",
+    "variant": "public",
+    "focus": [
+      0.465,
+      0.137,
+      0.441
+    ],
+    "label": "UTAGE",
+    "motif": "ak-logo-higashi"
+  },
+  {
+    "id": "ak-4107",
+    "name": "维荻",
+    "game": "明日方舟",
+    "width": 1093,
+    "height": 2023,
+    "src": "https://media.prts.wiki/e/e6/立绘_维荻_1.png",
+    "variant": "public",
+    "focus": [
+      0.591,
+      0.121,
+      0.393
+    ],
+    "label": "VERDANT",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-190",
+    "name": "红云",
+    "game": "明日方舟",
+    "width": 784,
+    "height": 991,
+    "src": "https://media.prts.wiki/3/3d/立绘_红云_1.png",
+    "variant": "public",
+    "focus": [
+      0.453,
+      0.176,
+      0.332
+    ],
+    "label": "VERMEIL",
+    "motif": "ak-logo-siracusa"
+  },
+  {
+    "id": "ak-290",
+    "name": "红豆",
+    "game": "明日方舟",
+    "width": 1004,
+    "height": 950,
+    "src": "https://media.prts.wiki/7/70/立绘_红豆_1.png",
+    "variant": "public",
+    "focus": [
+      0.418,
+      0.152,
+      0.208
+    ],
+    "label": "VIGNA",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-445",
+    "name": "骋风",
+    "game": "明日方舟",
+    "width": 754,
+    "height": 1376,
+    "src": "https://media.prts.wiki/2/23/立绘_骋风_1.png",
+    "variant": "public",
+    "focus": [
+      0.513,
+      0.095,
+      0.346
+    ],
+    "label": "WINDSCOOT",
+    "motif": "ak-logo-yan"
+  },
+  {
+    "id": "ak-196",
+    "name": "古米",
+    "game": "明日方舟",
+    "width": 614,
+    "height": 1001,
+    "src": "https://media.prts.wiki/1/16/立绘_古米_1.png",
+    "variant": "public",
+    "focus": [
+      0.504,
+      0.128,
+      0.419
+    ],
+    "label": "GUMMY",
+    "motif": "ak-logo-student"
+  },
+  {
+    "id": "ak-4208",
+    "name": "冬时",
+    "game": "明日方舟",
+    "width": 623,
+    "height": 1294,
+    "src": "https://media.prts.wiki/5/56/立绘_冬时_1.png",
+    "variant": "public",
+    "focus": [
+      0.562,
+      0.088,
+      0.389
+    ],
+    "label": "SNEGUROCHKA",
+    "motif": "ak-logo-ursus"
+  },
+  {
+    "id": "ak-211",
+    "name": "安德切尔",
+    "game": "明日方舟",
+    "width": 418,
+    "height": 1000,
+    "src": "https://media.prts.wiki/9/94/立绘_安德切尔_1.png",
+    "variant": "public",
+    "focus": [
+      0.544,
+      0.162,
+      0.473
+    ],
+    "label": "ADNACHIEL",
+    "motif": "ak-logo-reserve4"
+  },
+  {
+    "id": "ak-212",
+    "name": "安赛尔",
+    "game": "明日方舟",
+    "width": 325,
+    "height": 946,
+    "src": "https://media.prts.wiki/e/e4/立绘_安赛尔_1.png",
+    "variant": "public",
+    "focus": [
+      0.445,
+      0.098,
+      0.583
+    ],
+    "label": "ANSEL",
+    "motif": "ak-logo-reserve4"
+  },
+  {
+    "id": "ak-122",
+    "name": "米格鲁",
+    "game": "明日方舟",
+    "width": 772,
+    "height": 980,
+    "src": "https://media.prts.wiki/4/44/立绘_米格鲁_1.png",
+    "variant": "public",
+    "focus": [
+      0.468,
+      0.142,
+      0.336
+    ],
+    "label": "BEAGLE",
+    "motif": "ak-logo-reserve1"
+  },
+  {
+    "id": "ak-209",
+    "name": "卡缇",
+    "game": "明日方舟",
+    "width": 516,
+    "height": 1007,
+    "src": "https://media.prts.wiki/f/f6/立绘_卡缇_1.png",
+    "variant": "public",
+    "focus": [
+      0.465,
+      0.145,
+      0.413
+    ],
+    "label": "CARDIGAN",
+    "motif": "ak-logo-reserve4"
+  },
+  {
+    "id": "ak-282",
+    "name": "空爆",
+    "game": "明日方舟",
+    "width": 534,
+    "height": 985,
+    "src": "https://media.prts.wiki/8/87/立绘_空爆_1.png",
+    "variant": "public",
+    "focus": [
+      0.552,
+      0.135,
+      0.343
+    ],
+    "label": "CATAPULT",
+    "motif": "ak-logo-reserve6"
+  },
+  {
+    "id": "ak-123",
+    "name": "芬",
+    "game": "明日方舟",
+    "width": 700,
+    "height": 945,
+    "src": "https://media.prts.wiki/a/af/立绘_芬_1.png",
+    "variant": "public",
+    "focus": [
+      0.576,
+      0.123,
+      0.293
+    ],
+    "label": "FANG",
+    "motif": "ak-logo-reserve1"
+  },
+  {
+    "id": "ak-120",
+    "name": "芙蓉",
+    "game": "明日方舟",
+    "width": 345,
+    "height": 990,
+    "src": "https://media.prts.wiki/b/b9/立绘_芙蓉_1.png",
+    "variant": "public",
+    "focus": [
+      0.498,
+      0.131,
+      0.66
+    ],
+    "label": "HIBISCUS",
+    "motif": "ak-logo-reserve1"
+  },
+  {
+    "id": "ak-124",
+    "name": "克洛丝",
+    "game": "明日方舟",
+    "width": 582,
+    "height": 1007,
+    "src": "https://media.prts.wiki/b/ba/立绘_克洛丝_1.png",
+    "variant": "public",
+    "focus": [
+      0.33,
+      0.16,
+      0.378
+    ],
+    "label": "KROOS",
+    "motif": "ak-logo-reserve1"
+  },
+  {
+    "id": "ak-121",
+    "name": "炎熔",
+    "game": "明日方舟",
+    "width": 379,
+    "height": 977,
+    "src": "https://media.prts.wiki/8/80/立绘_炎熔_1.png",
+    "variant": "public",
+    "focus": [
+      0.397,
+      0.133,
+      0.582
+    ],
+    "label": "LAVA",
+    "motif": "ak-logo-reserve1"
+  },
+  {
+    "id": "ak-208",
+    "name": "玫兰莎",
+    "game": "明日方舟",
+    "width": 559,
+    "height": 992,
+    "src": "https://media.prts.wiki/0/09/立绘_玫兰莎_1.png",
+    "variant": "public",
+    "focus": [
+      0.39,
+      0.137,
+      0.363
+    ],
+    "label": "MELANTHA",
+    "motif": "ak-logo-reserve4"
+  },
+  {
+    "id": "ak-283",
+    "name": "月见夜",
+    "game": "明日方舟",
+    "width": 538,
+    "height": 1229,
+    "src": "https://media.prts.wiki/0/02/立绘_月见夜_1.png",
+    "variant": "public",
+    "focus": [
+      0.602,
+      0.1,
+      0.446
+    ],
+    "label": "MIDNIGHT",
+    "motif": "ak-logo-reserve6"
+  },
+  {
+    "id": "ak-278",
+    "name": "梓兰",
+    "game": "明日方舟",
+    "width": 415,
+    "height": 983,
+    "src": "https://media.prts.wiki/b/bb/立绘_梓兰_1.png",
+    "variant": "public",
+    "focus": [
+      0.471,
+      0.111,
+      0.458
+    ],
+    "label": "ORCHID",
+    "motif": "ak-logo-reserve6"
+  },
+  {
+    "id": "ak-192",
+    "name": "翎羽",
+    "game": "明日方舟",
+    "width": 626,
+    "height": 1016,
+    "src": "https://media.prts.wiki/8/84/立绘_翎羽_1.png",
+    "variant": "public",
+    "focus": [
+      0.461,
+      0.237,
+      0.294
+    ],
+    "label": "PLUME",
+    "motif": "ak-logo-laterano"
+  },
+  {
+    "id": "ak-281",
+    "name": "泡普卡",
+    "game": "明日方舟",
+    "width": 825,
+    "height": 998,
+    "src": "https://media.prts.wiki/5/5d/立绘_泡普卡_1.png",
+    "variant": "public",
+    "focus": [
+      0.697,
+      0.159,
+      0.327
+    ],
+    "label": "POPUKAR",
+    "motif": "ak-logo-reserve6"
+  },
+  {
+    "id": "ak-284",
+    "name": "斑点",
+    "game": "明日方舟",
+    "width": 662,
+    "height": 996,
+    "src": "https://media.prts.wiki/8/8a/立绘_斑点_1.png",
+    "variant": "public",
+    "focus": [
+      0.47,
+      0.121,
+      0.42
+    ],
+    "label": "SPOT",
+    "motif": "ak-logo-reserve6"
+  },
+  {
+    "id": "ak-210",
+    "name": "史都华德",
+    "game": "明日方舟",
+    "width": 360,
+    "height": 969,
+    "src": "https://media.prts.wiki/4/44/立绘_史都华德_1.png",
+    "variant": "public",
+    "focus": [
+      0.591,
+      0.119,
+      0.554
+    ],
+    "label": "STEWARD",
+    "motif": "ak-logo-reserve4"
+  },
+  {
+    "id": "ak-240",
+    "name": "香草",
+    "game": "明日方舟",
+    "width": 771,
+    "height": 1020,
+    "src": "https://media.prts.wiki/a/a0/立绘_香草_1.png",
+    "variant": "public",
+    "focus": [
+      0.746,
+      0.091,
+      0.258
+    ],
+    "label": "VANILLA",
+    "motif": "ak-logo-blacksteel"
+  },
+  {
+    "id": "ak-9",
+    "name": "12F",
+    "game": "明日方舟",
+    "width": 456,
+    "height": 990,
+    "src": "https://media.prts.wiki/6/61/立绘_12F_1.png",
+    "variant": "public",
+    "focus": [
+      0.48,
+      0.112,
+      0.539
+    ],
+    "label": "12F",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-501",
+    "name": "杜林",
+    "game": "明日方舟",
+    "width": 445,
+    "height": 934,
+    "src": "https://media.prts.wiki/f/f7/立绘_杜林_1.png",
+    "variant": "public",
+    "focus": [
+      0.596,
+      0.136,
+      0.517
+    ],
+    "label": "DURIN",
+    "motif": "ak-logo-action4"
+  },
+  {
+    "id": "ak-500",
+    "name": "黑角",
+    "game": "明日方舟",
+    "width": 487,
+    "height": 993,
+    "src": "https://media.prts.wiki/d/dc/立绘_黑角_1.png",
+    "variant": "public",
+    "focus": [
+      0.573,
+      0.105,
+      0.297
+    ],
+    "label": "NOIR CORNE",
+    "motif": "ak-logo-action4"
+  },
+  {
+    "id": "ak-503",
+    "name": "巡林者",
+    "game": "明日方舟",
+    "width": 604,
+    "height": 1000,
+    "src": "https://media.prts.wiki/c/c8/立绘_巡林者_1.png",
+    "variant": "public",
+    "focus": [
+      0.338,
+      0.081,
+      0.32
+    ],
+    "label": "RANGERS",
+    "motif": "ak-logo-action4"
+  },
+  {
+    "id": "ak-502",
+    "name": "夜刀",
+    "game": "明日方舟",
+    "width": 482,
+    "height": 1007,
+    "src": "https://media.prts.wiki/a/ad/立绘_夜刀_1.png",
+    "variant": "public",
+    "focus": [
+      0.572,
+      0.142,
+      0.373
+    ],
+    "label": "YATO",
+    "motif": "ak-logo-action4"
+  },
+  {
+    "id": "ak-4000",
+    "name": "正义骑士号",
+    "game": "明日方舟",
+    "width": 648,
+    "height": 716,
+    "src": "https://media.prts.wiki/e/e2/立绘_正义骑士号_1.png",
+    "variant": "public",
+    "focus": [
+      0.36,
+      0.376,
+      0.64
+    ],
+    "label": "\"JUSTICE KNIGHT\"",
+    "motif": "ak-logo-pinus"
+  },
+  {
+    "id": "ak-286",
+    "name": "Castle-3",
+    "game": "明日方舟",
+    "width": 850,
+    "height": 992,
+    "src": "https://media.prts.wiki/9/95/立绘_Castle-3_1.png",
+    "variant": "public",
+    "focus": [
+      0.56,
+      0.205,
+      0.575
+    ],
+    "label": "CASTLE-3",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4188",
+    "name": "CONFESS-47",
+    "game": "明日方舟",
+    "width": 2014,
+    "height": 1742,
+    "src": "https://media.prts.wiki/d/d0/立绘_CONFESS-47_1.png",
+    "variant": "public",
+    "focus": [
+      0.594,
+      0.323,
+      0.5
+    ],
+    "label": "CONFESS-47",
+    "motif": "ak-logo-laterano"
+  },
+  {
+    "id": "ak-4093",
+    "name": "Friston-3",
+    "game": "明日方舟",
+    "width": 1558,
+    "height": 1507,
+    "src": "https://media.prts.wiki/4/46/立绘_Friston-3_1.png",
+    "variant": "public",
+    "focus": [
+      0.378,
+      0.293,
+      0.54
+    ],
+    "label": "FRISTON-3",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4227",
+    "name": "GALLUS²",
+    "game": "明日方舟",
+    "width": 770,
+    "height": 1016,
+    "src": "https://media.prts.wiki/1/1f/立绘_GALLUS²_1.png",
+    "variant": "public",
+    "focus": [
+      0.48,
+      0.192,
+      0.46
+    ],
+    "label": "GALLUS²",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4220",
+    "name": "虎狼丸",
+    "game": "明日方舟",
+    "width": 597,
+    "height": 776,
+    "src": "https://media.prts.wiki/d/dd/立绘_虎狼丸_1.png",
+    "variant": "public",
+    "focus": [
+      0.407,
+      0.192,
+      0.553
+    ],
+    "label": "KOROMARU",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-285",
+    "name": "Lancet-2",
+    "game": "明日方舟",
+    "width": 953,
+    "height": 997,
+    "src": "https://media.prts.wiki/8/8e/立绘_Lancet-2_1.png",
+    "variant": "public",
+    "focus": [
+      0.427,
+      0.258,
+      0.6
+    ],
+    "label": "LANCET-2",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4136",
+    "name": "PhonoR-0",
+    "game": "明日方舟",
+    "width": 710,
+    "height": 904,
+    "src": "https://media.prts.wiki/8/85/立绘_PhonoR-0_1.png",
+    "variant": "public",
+    "focus": [
+      0.49,
+      0.387,
+      0.535
+    ],
+    "label": "PHONOR-0",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4215",
+    "name": "罗德岛隐秘队",
+    "game": "明日方舟",
+    "width": 1071,
+    "height": 1179,
+    "src": "https://media.prts.wiki/1/1c/立绘_罗德岛隐秘队_1.png",
+    "variant": "public",
+    "focus": [
+      0.424,
+      0.342,
+      0.224
+    ],
+    "label": "RHODES ISLAND RECON",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4077",
+    "name": "泰拉大陆调查团",
+    "game": "明日方舟",
+    "width": 1262,
+    "height": 1782,
+    "src": "https://media.prts.wiki/8/88/立绘_泰拉大陆调查团_1.png",
+    "variant": "public",
+    "focus": [
+      0.592,
+      0.423,
+      0.378
+    ],
+    "label": "TERRA RESEARCH COMMISSION",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-376",
+    "name": "THRM-EX",
+    "game": "明日方舟",
+    "width": 718,
+    "height": 830,
+    "src": "https://media.prts.wiki/8/8a/立绘_THRM-EX_1.png",
+    "variant": "public",
+    "focus": [
+      0.5,
+      0.26,
+      0.545
+    ],
+    "label": "THRM-EX",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-4091",
+    "name": "U-Official",
+    "game": "明日方舟",
+    "width": 1224,
+    "height": 1953,
+    "src": "https://media.prts.wiki/7/74/立绘_U-Official_1.png",
+    "variant": "public",
+    "focus": [
+      0.477,
+      0.221,
+      0.356
+    ],
+    "label": "U-OFFICIAL",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-e2-2",
+    "name": "阿米娅 · 精二",
+    "game": "明日方舟",
+    "width": 1886,
+    "height": 2032,
+    "src": "https://media.prts.wiki/3/3f/立绘_阿米娅_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.511,
+      0.444,
+      0.119
+    ],
+    "label": "AMIYA",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-e2-102",
+    "name": "德克萨斯 · 精二",
+    "game": "明日方舟",
+    "width": 1050,
+    "height": 1317,
+    "src": "https://media.prts.wiki/f/fc/立绘_德克萨斯_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.442,
+      0.144,
+      0.304
+    ],
+    "label": "TEXAS",
+    "motif": "ak-logo-penguin"
+  },
+  {
+    "id": "ak-e2-103",
+    "name": "能天使 · 精二",
+    "game": "明日方舟",
+    "width": 868,
+    "height": 1001,
+    "src": "https://media.prts.wiki/1/19/立绘_能天使_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.496,
+      0.203,
+      0.278
+    ],
+    "label": "EXUSIAI",
+    "motif": "ak-logo-penguin"
+  },
+  {
+    "id": "ak-e2-263",
+    "name": "斯卡蒂 · 精二",
+    "game": "明日方舟",
+    "width": 2022,
+    "height": 1860,
+    "src": "https://media.prts.wiki/b/b8/立绘_斯卡蒂_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.488,
+      0.405,
+      0.237
+    ],
+    "label": "SKADI",
+    "motif": "ak-logo-abyssal"
+  },
+  {
+    "id": "ak-e2-3",
+    "name": "凯尔希 · 精二",
+    "game": "明日方舟",
+    "width": 2377,
+    "height": 2537,
+    "src": "https://media.prts.wiki/6/65/立绘_凯尔希_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.545,
+      0.603,
+      0.119
+    ],
+    "label": "KAL'TSIT",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-e2-10",
+    "name": "陈 · 精二",
+    "game": "明日方舟",
+    "width": 1757,
+    "height": 2026,
+    "src": "https://media.prts.wiki/d/d0/立绘_陈_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.476,
+      0.4,
+      0.156
+    ],
+    "label": "CH'EN",
+    "motif": "ak-logo-lgd"
+  },
+  {
+    "id": "ak-e2-1028",
+    "name": "缄默德克萨斯 · 精二",
+    "game": "明日方舟",
+    "width": 2038,
+    "height": 1251,
+    "src": "https://media.prts.wiki/f/f2/立绘_缄默德克萨斯_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.488,
+      0.363,
+      0.119
+    ],
+    "label": "TEXAS THE OMERTOSA",
+    "motif": "ak-logo-penguin"
+  },
+  {
+    "id": "ak-e2-1035",
+    "name": "维什戴尔 · 精二",
+    "game": "明日方舟",
+    "width": 2483,
+    "height": 2109,
+    "src": "https://media.prts.wiki/9/94/立绘_维什戴尔_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.444,
+      0.397,
+      0.119
+    ],
+    "label": "WIS'ADEL",
+    "motif": "ak-logo-babel"
+  },
+  {
+    "id": "ak-e2-113",
+    "name": "W · 精二",
+    "game": "明日方舟",
+    "width": 1983,
+    "height": 1702,
+    "src": "https://media.prts.wiki/3/39/立绘_W_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.426,
+      0.315,
+      0.134
+    ],
+    "label": "W",
+    "motif": "ak-logo-babel"
+  },
+  {
+    "id": "ak-e2-2023",
+    "name": "令 · 精二",
+    "game": "明日方舟",
+    "width": 1980,
+    "height": 1846,
+    "src": "https://media.prts.wiki/a/a3/立绘_令_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.468,
+      0.399,
+      0.119
+    ],
+    "label": "LING",
+    "motif": "ak-logo-sui"
+  },
+  {
+    "id": "ak-e2-2015",
+    "name": "夕 · 精二",
+    "game": "明日方舟",
+    "width": 1646,
+    "height": 1993,
+    "src": "https://media.prts.wiki/0/0a/立绘_夕_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.479,
+      0.334,
+      0.133
+    ],
+    "label": "DUSK",
+    "motif": "ak-logo-sui"
+  },
+  {
+    "id": "ak-e2-2014",
+    "name": "年 · 精二",
+    "game": "明日方舟",
+    "width": 1932,
+    "height": 1526,
+    "src": "https://media.prts.wiki/1/15/立绘_年_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.483,
+      0.313,
+      0.119
+    ],
+    "label": "NIAN",
+    "motif": "ak-logo-sui"
+  },
+  {
+    "id": "ak-e2-2025",
+    "name": "黍 · 精二",
+    "game": "明日方舟",
+    "width": 2001,
+    "height": 2013,
+    "src": "https://media.prts.wiki/c/cf/立绘_黍_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.524,
+      0.407,
+      0.133
+    ],
+    "label": "SHU",
+    "motif": "ak-logo-sui"
+  },
+  {
+    "id": "ak-e2-1012",
+    "name": "浊心斯卡蒂 · 精二",
+    "game": "明日方舟",
+    "width": 2427,
+    "height": 2005,
+    "src": "https://media.prts.wiki/b/b3/立绘_浊心斯卡蒂_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.482,
+      0.416,
+      0.119
+    ],
+    "label": "SKADI THE CORRUPTING HEART",
+    "motif": "ak-logo-egir"
+  },
+  {
+    "id": "ak-e2-4087",
+    "name": "伊内丝 · 精二",
+    "game": "明日方舟",
+    "width": 2323,
+    "height": 2441,
+    "src": "https://media.prts.wiki/3/35/立绘_伊内丝_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.436,
+      0.374,
+      0.131
+    ],
+    "label": "INES",
+    "motif": "ak-logo-babel"
+  },
+  {
+    "id": "ak-e2-350",
+    "name": "史尔特尔 · 精二",
+    "game": "明日方舟",
+    "width": 1895,
+    "height": 1624,
+    "src": "https://media.prts.wiki/2/2e/立绘_史尔特尔_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.568,
+      0.3,
+      0.155
+    ],
+    "label": "SURTR",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-e2-172",
+    "name": "银灰 · 精二",
+    "game": "明日方舟",
+    "width": 2003,
+    "height": 1840,
+    "src": "https://media.prts.wiki/5/5f/立绘_银灰_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.547,
+      0.242,
+      0.142
+    ],
+    "label": "SILVERASH",
+    "motif": "ak-logo-karlan"
+  },
+  {
+    "id": "ak-e2-140",
+    "name": "拉普兰德 · 精二",
+    "game": "明日方舟",
+    "width": 2011,
+    "height": 1604,
+    "src": "https://media.prts.wiki/f/fe/立绘_拉普兰德_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.438,
+      0.21,
+      0.178
+    ],
+    "label": "LAPPLAND",
+    "motif": "ak-logo-siracusa"
+  },
+  {
+    "id": "ak-e2-1038",
+    "name": "荒芜拉普兰德 · 精二",
+    "game": "明日方舟",
+    "width": 2550,
+    "height": 2075,
+    "src": "https://media.prts.wiki/0/0b/立绘_荒芜拉普兰德_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.488,
+      0.403,
+      0.119
+    ],
+    "label": "LAPPLAND THE DECADENZA",
+    "motif": "ak-logo-siracusa"
+  },
+  {
+    "id": "ak-e2-1041",
+    "name": "新约能天使 · 精二",
+    "game": "明日方舟",
+    "width": 2540,
+    "height": 2489,
+    "src": "https://media.prts.wiki/0/07/立绘_新约能天使_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.524,
+      0.376,
+      0.119
+    ],
+    "label": "EXUSIAI THE NEW COVENANT",
+    "motif": "ak-logo-penguin"
+  },
+  {
+    "id": "ak-e2-391",
+    "name": "迷迭香 · 精二",
+    "game": "明日方舟",
+    "width": 1751,
+    "height": 2041,
+    "src": "https://media.prts.wiki/0/07/立绘_迷迭香_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.349,
+      0.468,
+      0.133
+    ],
+    "label": "ROSMONTIS",
+    "motif": "ak-logo-elite"
+  },
+  {
+    "id": "ak-e2-180",
+    "name": "艾雅法拉 · 精二",
+    "game": "明日方舟",
+    "width": 1654,
+    "height": 2048,
+    "src": "https://media.prts.wiki/2/21/立绘_艾雅法拉_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.576,
+      0.214,
+      0.236
+    ],
+    "label": "EYJAFJALLA",
+    "motif": "ak-logo-leithanien"
+  },
+  {
+    "id": "ak-e2-1016",
+    "name": "纯烬艾雅法拉 · 精二",
+    "game": "明日方舟",
+    "width": 2488,
+    "height": 2396,
+    "src": "https://media.prts.wiki/0/04/立绘_纯烬艾雅法拉_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.503,
+      0.371,
+      0.136
+    ],
+    "label": "EYJAFJALLA THE HVIT ASKA",
+    "motif": "ak-logo-leithanien"
+  },
+  {
+    "id": "ak-e2-479",
+    "name": "琴柳 · 精二",
+    "game": "明日方舟",
+    "width": 2107,
+    "height": 1871,
+    "src": "https://media.prts.wiki/0/09/立绘_琴柳_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.508,
+      0.399,
+      0.12
+    ],
+    "label": "SAILEACH",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-e2-437",
+    "name": "水月 · 精二",
+    "game": "明日方舟",
+    "width": 1712,
+    "height": 1979,
+    "src": "https://media.prts.wiki/0/09/立绘_水月_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.483,
+      0.419,
+      0.142
+    ],
+    "label": "MIZUKI",
+    "motif": "ak-logo-higashi"
+  },
+  {
+    "id": "ak-e2-4133",
+    "name": "逻各斯 · 精二",
+    "game": "明日方舟",
+    "width": 2507,
+    "height": 2515,
+    "src": "https://media.prts.wiki/5/5f/立绘_逻各斯_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.639,
+      0.332,
+      0.119
+    ],
+    "label": "LOGOS",
+    "motif": "ak-logo-elite"
+  },
+  {
+    "id": "ak-e2-245",
+    "name": "塑心 · 精二",
+    "game": "明日方舟",
+    "width": 2268,
+    "height": 2000,
+    "src": "https://media.prts.wiki/b/b2/立绘_塑心_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.511,
+      0.454,
+      0.119
+    ],
+    "label": "VIRTUOSA",
+    "motif": "ak-logo-laterano"
+  },
+  {
+    "id": "ak-e2-249",
+    "name": "缪尔赛思 · 精二",
+    "game": "明日方舟",
+    "width": 2493,
+    "height": 2349,
+    "src": "https://media.prts.wiki/c/c7/立绘_缪尔赛思_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.663,
+      0.335,
+      0.12
+    ],
+    "label": "MUELSYSE",
+    "motif": "ak-logo-rhine"
+  },
+  {
+    "id": "ak-e2-1023",
+    "name": "归溟幽灵鲨 · 精二",
+    "game": "明日方舟",
+    "width": 2205,
+    "height": 1722,
+    "src": "https://media.prts.wiki/1/16/立绘_归溟幽灵鲨_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.491,
+      0.366,
+      0.124
+    ],
+    "label": "SPECTER THE UNCHAINED",
+    "motif": "ak-logo-abyssal"
+  },
+  {
+    "id": "ak-e2-1020",
+    "name": "焰影苇草 · 精二",
+    "game": "明日方舟",
+    "width": 2499,
+    "height": 1635,
+    "src": "https://media.prts.wiki/d/d3/立绘_焰影苇草_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.485,
+      0.419,
+      0.125
+    ],
+    "label": "REED THE FLAME SHADOW",
+    "motif": "ak-logo-tara"
+  },
+  {
+    "id": "ak-e2-1014",
+    "name": "耀骑士临光 · 精二",
+    "game": "明日方舟",
+    "width": 2342,
+    "height": 2149,
+    "src": "https://media.prts.wiki/e/ec/立绘_耀骑士临光_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.471,
+      0.401,
+      0.128
+    ],
+    "label": "NEARL THE RADIANT KNIGHT",
+    "motif": "ak-logo-kazimierz"
+  },
+  {
+    "id": "ak-e2-1044",
+    "name": "斩业星熊 · 精二",
+    "game": "明日方舟",
+    "width": 2417,
+    "height": 2545,
+    "src": "https://media.prts.wiki/6/6b/立绘_斩业星熊_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.501,
+      0.357,
+      0.119
+    ],
+    "label": "HOSHIGUMA THE BREACHER",
+    "motif": "ak-logo-lgd"
+  },
+  {
+    "id": "ak-e2-213",
+    "name": "莫斯提马 · 精二",
+    "game": "明日方舟",
+    "width": 2210,
+    "height": 1742,
+    "src": "https://media.prts.wiki/8/85/立绘_莫斯提马_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.568,
+      0.441,
+      0.119
+    ],
+    "label": "MOSTIMA",
+    "motif": "ak-logo-laterano"
+  },
+  {
+    "id": "ak-e2-4055",
+    "name": "鸿雪 · 精二",
+    "game": "明日方舟",
+    "width": 2095,
+    "height": 2332,
+    "src": "https://media.prts.wiki/0/0f/立绘_鸿雪_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.627,
+      0.35,
+      0.132
+    ],
+    "label": "POZEMKA",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-e2-1013",
+    "name": "假日威龙陈 · 精二",
+    "game": "明日方舟",
+    "width": 1954,
+    "height": 1554,
+    "src": "https://media.prts.wiki/4/4e/立绘_假日威龙陈_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.452,
+      0.406,
+      0.157
+    ],
+    "label": "CH'EN THE HOLUNGDAY",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-e2-377",
+    "name": "澄闪 · 精二",
+    "game": "明日方舟",
+    "width": 1735,
+    "height": 1909,
+    "src": "https://media.prts.wiki/d/d0/立绘_澄闪_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.503,
+      0.463,
+      0.21
+    ],
+    "label": "GOLDENGLOW",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-e2-134",
+    "name": "伊芙利特 · 精二",
+    "game": "明日方舟",
+    "width": 1999,
+    "height": 2005,
+    "src": "https://media.prts.wiki/f/f2/立绘_伊芙利特_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.44,
+      0.371,
+      0.189
+    ],
+    "label": "IFRIT",
+    "motif": "ak-logo-rhine"
+  },
+  {
+    "id": "ak-e2-2026",
+    "name": "余 · 精二",
+    "game": "明日方舟",
+    "width": 2466,
+    "height": 2533,
+    "src": "https://media.prts.wiki/1/1a/立绘_余_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.546,
+      0.365,
+      0.128
+    ],
+    "label": "YU",
+    "motif": "ak-logo-sui"
+  },
+  {
+    "id": "ak-e2-4247",
+    "name": "塔露拉 · 精二",
+    "game": "明日方舟",
+    "width": 3258,
+    "height": 2688,
+    "src": "https://media.prts.wiki/c/c4/立绘_塔露拉_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.464,
+      0.504,
+      0.119
+    ],
+    "label": "TALULAH",
+    "motif": "ak-logo-ursus"
+  },
+  {
+    "id": "ak-e2-4134",
+    "name": "魔王 · 精二",
+    "game": "明日方舟",
+    "width": 2180,
+    "height": 2545,
+    "src": "https://media.prts.wiki/6/60/立绘_魔王_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.481,
+      0.312,
+      0.119
+    ],
+    "label": "CIVILIGHT ETERNA",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-e2-1052",
+    "name": "凯尔希·思衡托 · 精二",
+    "game": "明日方舟",
+    "width": 2530,
+    "height": 2396,
+    "src": "https://media.prts.wiki/5/57/立绘_凯尔希·思衡托_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.505,
+      0.402,
+      0.119
+    ],
+    "label": "KAL’TSIT ESPERANTA",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-e2-311",
+    "name": "泥岩 · 精二",
+    "game": "明日方舟",
+    "width": 1764,
+    "height": 1725,
+    "src": "https://media.prts.wiki/7/72/立绘_泥岩_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.483,
+      0.42,
+      0.145
+    ],
+    "label": "MUDROCK",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-e2-4064",
+    "name": "玛恩纳 · 精二",
+    "game": "明日方舟",
+    "width": 1993,
+    "height": 1947,
+    "src": "https://media.prts.wiki/f/f0/立绘_玛恩纳_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.492,
+      0.35,
+      0.14
+    ],
+    "label": "MLYNAR",
+    "motif": "ak-logo-kazimierz"
+  },
+  {
+    "id": "ak-e2-293",
+    "name": "棘刺 · 精二",
+    "game": "明日方舟",
+    "width": 1929,
+    "height": 1750,
+    "src": "https://media.prts.wiki/4/41/立绘_棘刺_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.477,
+      0.088,
+      0.179
+    ],
+    "label": "THORNS",
+    "motif": "ak-logo-iberia"
+  },
+  {
+    "id": "ak-e2-2013",
+    "name": "刻俄柏 · 精二",
+    "game": "明日方舟",
+    "width": 2014,
+    "height": 1842,
+    "src": "https://media.prts.wiki/6/6d/立绘_刻俄柏_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.455,
+      0.315,
+      0.199
+    ],
+    "label": "CEOBE",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-e2-136",
+    "name": "星熊 · 精二",
+    "game": "明日方舟",
+    "width": 1976,
+    "height": 1840,
+    "src": "https://media.prts.wiki/0/0a/立绘_星熊_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.506,
+      0.379,
+      0.176
+    ],
+    "label": "HOSHIGUMA",
+    "motif": "ak-logo-lgd"
+  },
+  {
+    "id": "ak-e2-358",
+    "name": "铃兰 · 精二",
+    "game": "明日方舟",
+    "width": 1990,
+    "height": 1973,
+    "src": "https://media.prts.wiki/8/87/立绘_铃兰_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.471,
+      0.436,
+      0.145
+    ],
+    "label": "SUZURAN",
+    "motif": "ak-logo-siracusa"
+  },
+  {
+    "id": "ak-e2-143",
+    "name": "幽灵鲨 · 精二",
+    "game": "明日方舟",
+    "width": 2013,
+    "height": 1860,
+    "src": "https://media.prts.wiki/d/d3/立绘_幽灵鲨_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.451,
+      0.267,
+      0.157
+    ],
+    "label": "SPECTER",
+    "motif": "ak-logo-abyssal"
+  },
+  {
+    "id": "ak-e2-322",
+    "name": "老鲤 · 精二",
+    "game": "明日方舟",
+    "width": 1966,
+    "height": 1965,
+    "src": "https://media.prts.wiki/1/1f/立绘_老鲤_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.64,
+      0.273,
+      0.165
+    ],
+    "label": "LEE",
+    "motif": "ak-logo-lee"
+  },
+  {
+    "id": "ak-e2-2024",
+    "name": "重岳 · 精二",
+    "game": "明日方舟",
+    "width": 1959,
+    "height": 2441,
+    "src": "https://media.prts.wiki/a/a8/立绘_重岳_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.501,
+      0.349,
+      0.16
+    ],
+    "label": "CHONGYUE",
+    "motif": "ak-logo-sui"
+  },
+  {
+    "id": "ak-e2-2027",
+    "name": "望 · 精二",
+    "game": "明日方舟",
+    "width": 2517,
+    "height": 2076,
+    "src": "https://media.prts.wiki/3/35/立绘_望_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.495,
+      0.323,
+      0.119
+    ],
+    "label": "WANG",
+    "motif": "ak-logo-sui"
+  },
+  {
+    "id": "ak-e2-4146",
+    "name": "妮芙 · 精二",
+    "game": "明日方舟",
+    "width": 2523,
+    "height": 2223,
+    "src": "https://media.prts.wiki/d/db/立绘_妮芙_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.494,
+      0.358,
+      0.128
+    ],
+    "label": "NYMPH",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-e2-1050",
+    "name": "赤刃明霄陈 · 精二",
+    "game": "明日方舟",
+    "width": 2511,
+    "height": 1758,
+    "src": "https://media.prts.wiki/1/12/立绘_赤刃明霄陈_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.479,
+      0.425,
+      0.119
+    ],
+    "label": "CH'EN THE DAWNSTREAK",
+    "motif": "ak-logo-yan"
+  },
+  {
+    "id": "ak-e2-1045",
+    "name": "凛御银灰 · 精二",
+    "game": "明日方舟",
+    "width": 2532,
+    "height": 2165,
+    "src": "https://media.prts.wiki/b/b2/立绘_凛御银灰_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.483,
+      0.325,
+      0.119
+    ],
+    "label": "SILVERASH THE REIGNFROST",
+    "motif": "ak-logo-karlan"
+  },
+  {
+    "id": "ak-e2-4132",
+    "name": "阿斯卡纶 · 精二",
+    "game": "明日方舟",
+    "width": 2533,
+    "height": 2140,
+    "src": "https://media.prts.wiki/f/f9/立绘_阿斯卡纶_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.539,
+      0.287,
+      0.119
+    ],
+    "label": "ASCALON",
+    "motif": "ak-logo-sweep"
+  },
+  {
+    "id": "ak-e2-17",
+    "name": "煌 · 精二",
+    "game": "明日方舟",
+    "width": 2021,
+    "height": 1974,
+    "src": "https://media.prts.wiki/4/40/立绘_煌_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.489,
+      0.487,
+      0.125
+    ],
+    "label": "BLAZE",
+    "motif": "ak-logo-elite"
+  },
+  {
+    "id": "ak-e2-4088",
+    "name": "赫德雷 · 精二",
+    "game": "明日方舟",
+    "width": 2494,
+    "height": 1740,
+    "src": "https://media.prts.wiki/1/1d/立绘_赫德雷_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.511,
+      0.359,
+      0.119
+    ],
+    "label": "HOEDERER",
+    "motif": "ak-logo-babel"
+  },
+  {
+    "id": "ak-e2-222",
+    "name": "风笛 · 精二",
+    "game": "明日方舟",
+    "width": 1841,
+    "height": 2009,
+    "src": "https://media.prts.wiki/9/9d/立绘_风笛_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.512,
+      0.304,
+      0.196
+    ],
+    "label": "BAGPIPE",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-e2-423",
+    "name": "瑕光 · 精二",
+    "game": "明日方舟",
+    "width": 2172,
+    "height": 1585,
+    "src": "https://media.prts.wiki/2/2e/立绘_瑕光_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.497,
+      0.413,
+      0.119
+    ],
+    "label": "BLEMISHINE",
+    "motif": "ak-logo-kazimierz"
+  },
+  {
+    "id": "ak-e2-1032",
+    "name": "圣约送葬人 · 精二",
+    "game": "明日方舟",
+    "width": 2457,
+    "height": 2269,
+    "src": "https://media.prts.wiki/9/94/立绘_圣约送葬人_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.498,
+      0.393,
+      0.121
+    ],
+    "label": "EXECUTOR THE EX FOEDERE",
+    "motif": "ak-logo-laterano"
+  },
+  {
+    "id": "ak-e2-2012",
+    "name": "提丰 · 精二",
+    "game": "明日方舟",
+    "width": 2048,
+    "height": 2048,
+    "src": "https://media.prts.wiki/9/9f/立绘_提丰_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.524,
+      0.3,
+      0.169
+    ],
+    "label": "TYPHON",
+    "motif": "ak-logo-sami"
+  },
+  {
+    "id": "ak-e2-300",
+    "name": "菲亚梅塔 · 精二",
+    "game": "明日方舟",
+    "width": 2485,
+    "height": 1965,
+    "src": "https://media.prts.wiki/4/47/立绘_菲亚梅塔_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.515,
+      0.273,
+      0.119
+    ],
+    "label": "FIAMMETTA",
+    "motif": "ak-logo-laterano"
+  },
+  {
+    "id": "ak-e2-340",
+    "name": "黑 · 精二",
+    "game": "明日方舟",
+    "width": 2039,
+    "height": 1947,
+    "src": "https://media.prts.wiki/d/db/立绘_黑_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.448,
+      0.334,
+      0.14
+    ],
+    "label": "SCHWARZ",
+    "motif": "ak-logo-siesta"
+  },
+  {
+    "id": "ak-e2-4098",
+    "name": "薇薇安娜 · 精二",
+    "game": "明日方舟",
+    "width": 2431,
+    "height": 2524,
+    "src": "https://media.prts.wiki/6/62/立绘_薇薇安娜_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.524,
+      0.34,
+      0.119
+    ],
+    "label": "VIVIANA",
+    "motif": "ak-logo-leithanien"
+  },
+  {
+    "id": "ak-e2-4082",
+    "name": "仇白 · 精二",
+    "game": "明日方舟",
+    "width": 2468,
+    "height": 2323,
+    "src": "https://media.prts.wiki/4/4e/立绘_仇白_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.583,
+      0.324,
+      0.119
+    ],
+    "label": "QIUBAI",
+    "motif": "ak-logo-yan"
+  },
+  {
+    "id": "ak-e2-4042",
+    "name": "流明 · 精二",
+    "game": "明日方舟",
+    "width": 1942,
+    "height": 1681,
+    "src": "https://media.prts.wiki/a/ae/立绘_流明_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.423,
+      0.409,
+      0.149
+    ],
+    "label": "LUMEN",
+    "motif": "ak-logo-iberia"
+  },
+  {
+    "id": "ak-e2-4080",
+    "name": "林 · 精二",
+    "game": "明日方舟",
+    "width": 2006,
+    "height": 2035,
+    "src": "https://media.prts.wiki/9/9d/立绘_林_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.588,
+      0.403,
+      0.133
+    ],
+    "label": "LIN",
+    "motif": "ak-logo-lungmen"
+  },
+  {
+    "id": "ak-e2-4027",
+    "name": "霍尔海雅 · 精二",
+    "game": "明日方舟",
+    "width": 2167,
+    "height": 2222,
+    "src": "https://media.prts.wiki/2/27/立绘_霍尔海雅_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.368,
+      0.268,
+      0.133
+    ],
+    "label": "HO'OLHEYAK",
+    "motif": "ak-logo-columbia"
+  },
+  {
+    "id": "ak-e2-1019",
+    "name": "维娜·维多利亚 · 精二",
+    "game": "明日方舟",
+    "width": 1912,
+    "height": 2031,
+    "src": "https://media.prts.wiki/8/8e/立绘_维娜·维多利亚_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.453,
+      0.292,
+      0.135
+    ],
+    "label": "VINA VICTORIA",
+    "motif": "ak-logo-victoria"
+  },
+  {
+    "id": "ak-e2-4121",
+    "name": "左乐 · 精二",
+    "game": "明日方舟",
+    "width": 2381,
+    "height": 2282,
+    "src": "https://media.prts.wiki/7/7a/立绘_左乐_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.489,
+      0.262,
+      0.131
+    ],
+    "label": "ZUO LE",
+    "motif": "ak-logo-yan"
+  },
+  {
+    "id": "ak-e2-4116",
+    "name": "锏 · 精二",
+    "game": "明日方舟",
+    "width": 2470,
+    "height": 2134,
+    "src": "https://media.prts.wiki/9/95/立绘_锏_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.496,
+      0.409,
+      0.119
+    ],
+    "label": "DEGENBRECHER",
+    "motif": "ak-logo-karlan"
+  },
+  {
+    "id": "ak-e2-450",
+    "name": "死芒 · 精二",
+    "game": "明日方舟",
+    "width": 2540,
+    "height": 1824,
+    "src": "https://media.prts.wiki/9/93/立绘_死芒_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.483,
+      0.439,
+      0.119
+    ],
+    "label": "NECRASS",
+    "motif": "ak-logo-tara"
+  },
+  {
+    "id": "ak-e2-1033",
+    "name": "琳琅诗怀雅 · 精二",
+    "game": "明日方舟",
+    "width": 2497,
+    "height": 2026,
+    "src": "https://media.prts.wiki/0/0f/立绘_琳琅诗怀雅_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.591,
+      0.399,
+      0.142
+    ],
+    "label": "SWIRE THE ELEGANT WIT",
+    "motif": "ak-logo-lungmen"
+  },
+  {
+    "id": "ak-e2-1051",
+    "name": "怒潮凛冬 · 精二",
+    "game": "明日方舟",
+    "width": 2505,
+    "height": 2308,
+    "src": "https://media.prts.wiki/5/56/立绘_怒潮凛冬_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.471,
+      0.376,
+      0.119
+    ],
+    "label": "ZIMA THE RAGING TIDE",
+    "motif": "ak-logo-student"
+  },
+  {
+    "id": "ak-e2-128",
+    "name": "白面鸮 · 精二",
+    "game": "明日方舟",
+    "width": 1406,
+    "height": 1498,
+    "src": "https://media.prts.wiki/a/a2/立绘_白面鸮_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.484,
+      0.252,
+      0.193
+    ],
+    "label": "PTILOPSIS",
+    "motif": "ak-logo-rhine"
+  },
+  {
+    "id": "ak-e2-101",
+    "name": "空 · 精二",
+    "game": "明日方舟",
+    "width": 1450,
+    "height": 1188,
+    "src": "https://media.prts.wiki/4/46/立绘_空_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.44,
+      0.301,
+      0.22
+    ],
+    "label": "SORA",
+    "motif": "ak-logo-penguin"
+  },
+  {
+    "id": "ak-e2-421",
+    "name": "羽毛笔 · 精二",
+    "game": "明日方舟",
+    "width": 1911,
+    "height": 1716,
+    "src": "https://media.prts.wiki/b/be/立绘_羽毛笔_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.466,
+      0.438,
+      0.151
+    ],
+    "label": "LA PLUMA",
+    "motif": "ak-logo-bolivar"
+  },
+  {
+    "id": "ak-e2-308",
+    "name": "诗怀雅 · 精二",
+    "game": "明日方舟",
+    "width": 2020,
+    "height": 1626,
+    "src": "https://media.prts.wiki/b/b8/立绘_诗怀雅_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.555,
+      0.353,
+      0.136
+    ],
+    "label": "SWIRE",
+    "motif": "ak-logo-lgd"
+  },
+  {
+    "id": "ak-e2-171",
+    "name": "华法琳 · 精二",
+    "game": "明日方舟",
+    "width": 2023,
+    "height": 1432,
+    "src": "https://media.prts.wiki/7/77/立绘_华法琳_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.524,
+      0.22,
+      0.153
+    ],
+    "label": "WARFARIN",
+    "motif": "ak-logo-rhodes"
+  },
+  {
+    "id": "ak-e2-326",
+    "name": "格劳克斯 · 精二",
+    "game": "明日方舟",
+    "width": 2066,
+    "height": 2246,
+    "src": "https://media.prts.wiki/4/45/立绘_格劳克斯_2.png",
+    "variant": "elite2",
+    "focus": [
+      0.519,
+      0.343,
+      0.159
+    ],
+    "label": "GLAUCUS",
+    "motif": "ak-logo-iberia"
+  }
+]

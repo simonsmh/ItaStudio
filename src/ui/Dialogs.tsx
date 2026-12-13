@@ -41,8 +41,10 @@ import { panelWidth } from '../studio/inspection'
 import { makeLayer } from '../studio/layout'
 import { FaceSelect, Head, IconButton, Segments, Select, Spinner, Toggle } from './Common'
 import { go, preserveFace, useStudio, viewport } from './session'
+import { PresetsDialog } from './Presets'
 
 const titles: Record<Dialog, string> = {
+  presets: '整车方案库',
   export: '导出设计',
   import: '导入素材',
   vehicleImport: '导入车辆',
@@ -788,6 +790,7 @@ function NewDialog() {
   )
 }
 const components: Partial<Record<Dialog, React.ComponentType<Props>>> = {
+  presets: PresetsDialog,
   proof: ProofDialog,
   compare: CompareDialog,
   sceneImport: SceneImportDialog,
@@ -824,7 +827,7 @@ function Surface({ kind }: { kind: Dialog }) {
     wait(true)
     void fn(handle.signal)
       .catch((e) => {
-        if (handle.signal.aborted) studio.notify('已取消导出')
+        if (handle.signal.aborted) studio.notify(kind === 'presets' ? '已取消载入' : '已取消导出')
         else warn(e instanceof Error ? e.message : '处理失败，请检查文件内容并重试')
       })
       .finally(() => {
@@ -860,7 +863,7 @@ function Surface({ kind }: { kind: Dialog }) {
         </fieldset>
         {busy && task.current && (
           <button type="button" className="subtle wide" onClick={() => task.current?.abort()}>
-            取消导出
+            {kind === 'presets' ? '取消载入' : '取消导出'}
           </button>
         )}
         {busy && kind === 'import' && (

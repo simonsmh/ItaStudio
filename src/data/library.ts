@@ -1,4 +1,11 @@
+import legacyMotifs from './legacy-motifs.json'
 import raw from './art.json'
+import arkArt from './ark-art.json'
+import seriesArt from './series-art.json'
+import arkStickers from './ark-stickers.json'
+import seriesStickers from './series-stickers.json'
+import { extraPatterns, extraStickers } from './motifs'
+import tones from './motifs/tones.json'
 import vehicles from './cars.json'
 import type { Asset, Car, Project, Focus } from '../studio/types'
 export const gameLabels: Record<string, string> = {
@@ -10,13 +17,31 @@ export const gameLabels: Record<string, string> = {
   明日方舟: 'ARKNIGHTS',
   '明日方舟：终末地': 'ARKNIGHTS / ENDFIELD',
 }
-export const heroes: Asset[] = raw.map((i) => ({
+const archiveMotifs: Record<string, string> = {
+  ...legacyMotifs,
+  texas: 'ak-logo-penguin',
+  amiya: 'ak-logo-rhodes',
+  exusiai: 'ak-logo-penguin',
+  skadi: 'ak-logo-abyssal',
+  kaltsit: 'ak-logo-rhodes',
+  perlica: 'ef-logo-endfield',
+  chen: 'ef-logo-endfield',
+  endmin: 'ef-logo-endfield',
+  ardelia: 'ak-logo-rhodes',
+}
+type Entry = Omit<Asset, 'type' | 'image' | 'thumb'>
+const colors: Record<string, string[]> = tones
+const artwork: Entry[] = [...raw, ...seriesArt, ...arkArt]
+const emblems: Entry[] = [...seriesStickers, ...arkStickers]
+export const heroes: Asset[] = artwork.map((i) => ({
   ...i,
+  colors: i.colors ?? colors[i.id],
+  motif: i.motif ?? archiveMotifs[i.id],
   type: 'hero',
   image: './art/' + i.id + '.webp',
   thumb: './art/thumbs/' + i.id + '.webp',
 }))
-export const stickers: Asset[] = (
+const originalStickers: Asset[] = (
   [
     ['lily-chibi', '莉莉 · 花语', '鸣潮', 479, 504],
     ['flower', '白百合', '花卉', 1268, 1240],
@@ -36,7 +61,17 @@ export const stickers: Asset[] = (
   image: './stickers/' + id + '.webp',
   thumb: './stickers/' + id + '.webp',
 }))
-export const patterns: Asset[] = (
+export const stickers: Asset[] = [
+  ...originalStickers,
+  ...extraStickers,
+  ...emblems.map<Asset>((item) => ({
+    ...item,
+    type: 'sticker',
+    image: './stickers/' + item.id + '.webp',
+    thumb: './stickers/thumbs/' + item.id + '.webp',
+  })),
+]
+const originalPatterns: Asset[] = (
   [
     ['shards', '棱镜', '速度线', 4],
     ['ribbon', '极光', '流线', 4],
@@ -57,7 +92,9 @@ export const patterns: Asset[] = (
   image: '',
   thumb: '',
 }))
+export const patterns: Asset[] = [...originalPatterns, ...extraPatterns]
 export const cars: Car[] = vehicles
+for (const sticker of stickers) sticker.colors ??= colors[sticker.id]
 const index = new Map([...heroes, ...stickers, ...patterns].map((a) => [a.id, a]))
 // Preserve early private-preview projects after correcting a catalog key.
 index.set('chixia', index.get('sirin')!)
@@ -75,5 +112,5 @@ export function assetById(id: string, p?: Pick<Project, 'uploads' | 'focuses'>) 
 export const carById = (p: Pick<Project, 'carId' | 'cars'>) =>
   cars.find((c) => c.id === p.carId) ?? p.cars.find((c) => c.id === p.carId) ?? cars[0]
 export function supportsSkin(car: Car) {
-  return car.source ? car.nativeUV !== false : !['nsx', 'amg', 'r8', 'taycan'].includes(car.id)
+  return car.nativeUV ?? !['nsx', 'amg', 'r8', 'taycan'].includes(car.id)
 }

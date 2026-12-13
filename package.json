@@ -1,7 +1,7 @@
 {
   "name": "itastudio",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3000",
@@ -13,7 +13,12 @@
     "test:webgl": "node tests/suite.mjs --webgl",
     "postbuild": "node tools/release.mjs",
     "deploy": "wrangler deploy",
-    "deploy:check": "wrangler deploy --dry-run"
+    "deploy:check": "wrangler deploy --dry-run",
+    "media:push": "node tools/media.mjs push",
+    "media:pull": "node tools/media.mjs pull",
+    "media:check": "node tools/media.mjs check",
+    "build:standalone": "npm run media:pull && npm run build",
+    "test:matrix": "tsx tests/placement.test.ts --matrix"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",

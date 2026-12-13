@@ -40,6 +40,7 @@ export type Layout = (typeof layouts)[number]
 export type Panel =
   'library' | 'layers' | 'text' | 'paint' | 'scene' | 'vehicles' | 'auto' | 'agent' | 'credits' | 'help'
 export type Dialog =
+  | 'presets'
   | 'export'
   | 'import'
   | 'new'
@@ -64,6 +65,7 @@ export interface Asset {
   focus?: number[]
   colors?: string[]
   variant?: string
+  motif?: string
 }
 export interface Paint {
   base: string
@@ -85,6 +87,10 @@ export interface Panorama {
   thumb: string
 }
 export interface Environment {
+  setting?: 'model' | 'photo'
+  time?: 'day' | 'night' | 'dawn'
+  roadPosition?: number
+  roadLane?: number
   rotation?: number
   backgroundBlur?: number
   cameraHeight?: number
@@ -139,6 +145,8 @@ export interface Car {
   nativeUV?: boolean
 }
 export interface Settings {
+  kit?: string
+  kitColors?: boolean
   mode: Layout
   scheme: Scheme
   mirror: boolean

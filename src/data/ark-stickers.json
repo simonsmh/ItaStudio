@@ -1,0 +1,1037 @@
+[
+  {
+    "id": "ak-logo-rhodes",
+    "name": "罗德岛 · 徽记",
+    "label": "RHODES ISLAND",
+    "game": "明日方舟",
+    "width": 458,
+    "height": 387,
+    "src": "https://media.prts.wiki/4/41/Logo_%E7%BD%97%E5%BE%B7%E5%B2%9B.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-penguin",
+    "name": "企鹅物流 · 徽记",
+    "label": "PENGUIN LOGISTICS",
+    "game": "明日方舟",
+    "width": 311,
+    "height": 436,
+    "src": "https://media.prts.wiki/2/2b/Logo_%E4%BC%81%E9%B9%85%E7%89%A9%E6%B5%81.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-abyssal",
+    "name": "深海猎人 · 徽记",
+    "label": "ABYSSAL HUNTERS",
+    "game": "明日方舟",
+    "width": 421,
+    "height": 375,
+    "src": "https://media.prts.wiki/c/cf/Logo_%E6%B7%B1%E6%B5%B7%E7%8C%8E%E4%BA%BA.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-rhine",
+    "name": "莱茵生命 · 徽记",
+    "label": "RHINE LAB",
+    "game": "明日方舟",
+    "width": 451,
+    "height": 257,
+    "src": "https://media.prts.wiki/b/b4/Logo_%E8%8E%B1%E8%8C%B5%E7%94%9F%E5%91%BD.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-babel",
+    "name": "巴别塔 · 徽记",
+    "label": "BABEL",
+    "game": "明日方舟",
+    "width": 448,
+    "height": 389,
+    "src": "https://media.prts.wiki/b/b9/Logo_%E5%B7%B4%E5%88%AB%E5%A1%94.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ef-logo-endfield",
+    "name": "终末地工业 · 徽记",
+    "label": "ENDFIELD INDUSTRIES",
+    "game": "明日方舟：终末地",
+    "width": 430,
+    "height": 372,
+    "src": "https://media.prts.wiki/8/8d/Logo_%E7%BB%88%E6%9C%AB%E5%9C%B0%E5%B7%A5%E4%B8%9A.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ef-logo-wordmark",
+    "name": "终末地 · 徽记",
+    "label": "ARKNIGHTS ENDFIELD",
+    "game": "明日方舟：终末地",
+    "width": 524,
+    "height": 163,
+    "src": "https://media.prts.wiki/9/9f/Logo_%E6%98%8E%E6%97%A5%E6%96%B9%E8%88%9F%E7%BB%88%E6%9C%AB%E5%9C%B0.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-sui",
+    "name": "岁 · 徽记",
+    "label": "SUI",
+    "game": "明日方舟",
+    "width": 456,
+    "height": 400,
+    "src": "https://media.prts.wiki/a/af/Logo_%E7%82%8E-%E5%B2%81.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-lgd",
+    "name": "龙门近卫局 · 徽记",
+    "label": "L.G.D.",
+    "game": "明日方舟",
+    "width": 260,
+    "height": 435,
+    "src": "https://media.prts.wiki/c/c3/Logo_%E9%BE%99%E9%97%A8%E8%BF%91%E5%8D%AB%E5%B1%80.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-siracusa",
+    "name": "叙拉古 · 徽记",
+    "label": "SIRACUSA",
+    "game": "明日方舟",
+    "width": 391,
+    "height": 423,
+    "src": "https://media.prts.wiki/0/03/Logo_%E5%8F%99%E6%8B%89%E5%8F%A4.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-laterano",
+    "name": "拉特兰 · 徽记",
+    "label": "LATERANO",
+    "game": "明日方舟",
+    "width": 454,
+    "height": 436,
+    "src": "https://media.prts.wiki/e/e9/Logo_%E6%8B%89%E7%89%B9%E5%85%B0.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-kazimierz",
+    "name": "卡西米尔 · 徽记",
+    "label": "KAZIMIERZ",
+    "game": "明日方舟",
+    "width": 260,
+    "height": 456,
+    "src": "https://media.prts.wiki/5/5f/Logo_%E5%8D%A1%E8%A5%BF%E7%B1%B3%E5%B0%94.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-egir",
+    "name": "阿戈尔 · 徽记",
+    "label": "AEGIR",
+    "game": "明日方舟",
+    "width": 459,
+    "height": 441,
+    "src": "https://media.prts.wiki/5/5e/Logo_%E9%98%BF%E6%88%88%E5%B0%94.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-lungmen",
+    "name": "龙门 · 徽记",
+    "label": "LUNGMEN",
+    "game": "明日方舟",
+    "width": 382,
+    "height": 442,
+    "src": "https://media.prts.wiki/f/f8/Logo_%E7%82%8E-%E9%BE%99%E9%97%A8.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-ursus",
+    "name": "乌萨斯 · 徽记",
+    "label": "URSUS",
+    "game": "明日方舟",
+    "width": 464,
+    "height": 332,
+    "src": "https://media.prts.wiki/d/d8/Logo_%E4%B9%8C%E8%90%A8%E6%96%AF.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-yan",
+    "name": "炎 · 徽记",
+    "label": "YAN",
+    "game": "明日方舟",
+    "width": 381,
+    "height": 442,
+    "src": "https://media.prts.wiki/0/0c/Logo_%E7%82%8E.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-glasgow",
+    "name": "格拉斯哥帮 · 徽记",
+    "label": "GLASGOW",
+    "game": "明日方舟",
+    "width": 456,
+    "height": 384,
+    "src": "https://media.prts.wiki/7/70/Logo_%E6%A0%BC%E6%8B%89%E6%96%AF%E5%93%A5%E5%B8%AE.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-columbia",
+    "name": "哥伦比亚 · 徽记",
+    "label": "COLUMBIA",
+    "game": "明日方舟",
+    "width": 441,
+    "height": 426,
+    "src": "https://media.prts.wiki/3/3c/Logo_%E5%93%A5%E4%BC%A6%E6%AF%94%E4%BA%9A.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-victoria",
+    "name": "维多利亚 · 徽记",
+    "label": "VICTORIA",
+    "game": "明日方舟",
+    "width": 456,
+    "height": 355,
+    "src": "https://media.prts.wiki/1/14/Logo_%E7%BB%B4%E5%A4%9A%E5%88%A9%E4%BA%9A.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-iberia",
+    "name": "伊比利亚 · 徽记",
+    "label": "IBERIA",
+    "game": "明日方舟",
+    "width": 466,
+    "height": 280,
+    "src": "https://media.prts.wiki/b/b6/Logo_%E4%BC%8A%E6%AF%94%E5%88%A9%E4%BA%9A.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-leithanien",
+    "name": "莱塔尼亚 · 徽记",
+    "label": "LEITHANIEN",
+    "game": "明日方舟",
+    "width": 461,
+    "height": 366,
+    "src": "https://media.prts.wiki/3/32/Logo_%E8%8E%B1%E5%A1%94%E5%B0%BC%E4%BA%9A.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-student",
+    "name": "乌萨斯学生自治团 · 徽记",
+    "label": "URSUS STUDENT",
+    "game": "明日方舟",
+    "width": 374,
+    "height": 374,
+    "src": "https://media.prts.wiki/3/3a/Logo_%E4%B9%8C%E8%90%A8%E6%96%AF%E5%AD%A6%E7%94%9F%E8%87%AA%E6%B2%BB%E5%9B%A2.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-followers",
+    "name": "使徒 · 徽记",
+    "label": "FOLLOWERS",
+    "game": "明日方舟",
+    "width": 241,
+    "height": 435,
+    "src": "https://media.prts.wiki/3/38/Logo_%E4%BD%BF%E5%BE%92.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-karlan",
+    "name": "喀兰贸易 · 徽记",
+    "label": "KARLAN TRADE",
+    "game": "明日方舟",
+    "width": 392,
+    "height": 430,
+    "src": "https://media.prts.wiki/a/a0/Logo_%E5%96%80%E5%85%B0%E8%B4%B8%E6%98%93.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-tara",
+    "name": "塔拉 · 徽记",
+    "label": "TARA",
+    "game": "明日方舟",
+    "width": 423,
+    "height": 388,
+    "src": "https://media.prts.wiki/c/cb/Logo_%E5%A1%94%E6%8B%89.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-rainbow",
+    "name": "彩虹小队 · 徽记",
+    "label": "TEAM RAINBOW",
+    "game": "明日方舟",
+    "width": 431,
+    "height": 431,
+    "src": "https://media.prts.wiki/7/76/Logo_%E5%BD%A9%E8%99%B9%E5%B0%8F%E9%98%9F.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-higashi",
+    "name": "东 · 徽记",
+    "label": "HIGASHI",
+    "game": "明日方舟",
+    "width": 294,
+    "height": 426,
+    "src": "https://media.prts.wiki/c/c5/Logo_%E4%B8%9C.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-sweep",
+    "name": "S.W.E.E.P. · 徽记",
+    "label": "S.W.E.E.P.",
+    "game": "明日方舟",
+    "width": 391,
+    "height": 425,
+    "src": "https://media.prts.wiki/e/e0/Logo_S.W.E.E.P..png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-siesta",
+    "name": "汐斯塔 · 徽记",
+    "label": "SIESTA",
+    "game": "明日方舟",
+    "width": 433,
+    "height": 370,
+    "src": "https://media.prts.wiki/2/2d/Logo_%E6%B1%90%E6%96%AF%E5%A1%94.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-bolivar",
+    "name": "玻利瓦尔 · 徽记",
+    "label": "BOLIVAR",
+    "game": "明日方舟",
+    "width": 462,
+    "height": 462,
+    "src": "https://media.prts.wiki/5/5a/Logo_%E7%8E%BB%E5%88%A9%E7%93%A6%E5%B0%94.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-minos",
+    "name": "米诺斯 · 徽记",
+    "label": "MINOS",
+    "game": "明日方舟",
+    "width": 426,
+    "height": 401,
+    "src": "https://media.prts.wiki/7/72/Logo_%E7%B1%B3%E8%AF%BA%E6%96%AF.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-pinus",
+    "name": "红松骑士团 · 徽记",
+    "label": "PINUS SYLVESTRIS",
+    "game": "明日方舟",
+    "width": 205,
+    "height": 451,
+    "src": "https://media.prts.wiki/7/7b/Logo_%E7%BA%A2%E6%9D%BE%E9%AA%91%E5%A3%AB%E5%9B%A2.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-elite",
+    "name": "精英干员 · 徽记",
+    "label": "ELITE OPERATOR",
+    "game": "明日方舟",
+    "width": 422,
+    "height": 424,
+    "src": "https://media.prts.wiki/0/0f/Logo_%E7%BD%97%E5%BE%B7%E5%B2%9B-%E7%B2%BE%E8%8B%B1%E5%B9%B2%E5%91%98.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-sargon",
+    "name": "萨尔贡 · 徽记",
+    "label": "SARGON",
+    "game": "明日方舟",
+    "width": 461,
+    "height": 373,
+    "src": "https://media.prts.wiki/8/8e/Logo_%E8%90%A8%E5%B0%94%E8%B4%A1.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-sami",
+    "name": "萨米 · 徽记",
+    "label": "SAMI",
+    "game": "明日方舟",
+    "width": 418,
+    "height": 419,
+    "src": "https://media.prts.wiki/6/60/Logo_%E8%90%A8%E7%B1%B3.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-action4",
+    "name": "行动组A4 · 徽记",
+    "label": "OP TEAM A4",
+    "game": "明日方舟",
+    "width": 425,
+    "height": 424,
+    "src": "https://media.prts.wiki/d/db/Logo_%E8%A1%8C%E5%8A%A8%E7%BB%84A4.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-reserve1",
+    "name": "行动预备组A1 · 徽记",
+    "label": "OP RESERVE A1",
+    "game": "明日方舟",
+    "width": 427,
+    "height": 384,
+    "src": "https://media.prts.wiki/4/4d/Logo_%E8%A1%8C%E5%8A%A8%E9%A2%84%E5%A4%87%E7%BB%84A1.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-reserve4",
+    "name": "行动预备组A4 · 徽记",
+    "label": "OP RESERVE A4",
+    "game": "明日方舟",
+    "width": 426,
+    "height": 384,
+    "src": "https://media.prts.wiki/b/b4/Logo_%E8%A1%8C%E5%8A%A8%E9%A2%84%E5%A4%87%E7%BB%84A4.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-reserve6",
+    "name": "行动预备组A6 · 徽记",
+    "label": "OP RESERVE A6",
+    "game": "明日方舟",
+    "width": 426,
+    "height": 384,
+    "src": "https://media.prts.wiki/4/48/Logo_%E8%A1%8C%E5%8A%A8%E9%A2%84%E5%A4%87%E7%BB%84A6.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-rim",
+    "name": "雷姆必拓 · 徽记",
+    "label": "RIM BILLITON",
+    "game": "明日方舟",
+    "width": 449,
+    "height": 171,
+    "src": "https://media.prts.wiki/e/ee/Logo_%E9%9B%B7%E5%A7%86%E5%BF%85%E6%8B%93.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-lee",
+    "name": "鲤氏侦探事务所 · 徽记",
+    "label": "LEE DETECTIVE AGENCY",
+    "game": "明日方舟",
+    "width": 296,
+    "height": 384,
+    "src": "https://media.prts.wiki/6/6d/Logo_%E9%B2%A4%E6%B0%8F%E4%BE%A6%E6%8E%A2%E4%BA%8B%E5%8A%A1%E6%89%80.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-logo-blacksteel",
+    "name": "黑钢国际 · 徽记",
+    "label": "BLACKSTEEL",
+    "game": "明日方舟",
+    "width": 430,
+    "height": 303,
+    "src": "https://media.prts.wiki/8/8f/Logo_%E9%BB%91%E9%92%A2%E5%9B%BD%E9%99%85.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ef-logo-vanguard",
+    "name": "先锋 · 职业徽记",
+    "label": "VANGUARD",
+    "game": "明日方舟：终末地",
+    "width": 244,
+    "height": 244,
+    "src": "https://patchwiki.biligame.com/images/zmd/b/b4/2nw07gabqaxnk16phyrbd2kveua3uni.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ef-logo-guard",
+    "name": "近卫 · 职业徽记",
+    "label": "GUARD",
+    "game": "明日方舟：终末地",
+    "width": 204,
+    "height": 203,
+    "src": "https://patchwiki.biligame.com/images/zmd/9/91/679t4w2hhj85diycxhop4ss5p4q1mru.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ef-logo-caster",
+    "name": "术师 · 职业徽记",
+    "label": "CASTER",
+    "game": "明日方舟：终末地",
+    "width": 201,
+    "height": 204,
+    "src": "https://patchwiki.biligame.com/images/zmd/7/75/c35ak9rff9ge7ws2rx96m43euzliv18.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ef-logo-striker",
+    "name": "突击 · 职业徽记",
+    "label": "STRIKER",
+    "game": "明日方舟：终末地",
+    "width": 233,
+    "height": 231,
+    "src": "https://patchwiki.biligame.com/images/zmd/d/dd/0j5ieo9ucjg7f9ilajp36esiotp82ne.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ef-logo-supporter",
+    "name": "辅助 · 职业徽记",
+    "label": "SUPPORTER",
+    "game": "明日方舟：终末地",
+    "width": 200,
+    "height": 201,
+    "src": "https://patchwiki.biligame.com/images/zmd/0/0a/lpah5j724kc2sfiji1xunrbb369bntc.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ef-logo-defender",
+    "name": "重装 · 职业徽记",
+    "label": "DEFENDER",
+    "game": "明日方舟：终末地",
+    "width": 183,
+    "height": 193,
+    "src": "https://patchwiki.biligame.com/images/zmd/3/39/qlhrypbgeacpc96bigpmo3urhjst1q4.png",
+    "variant": "emblem",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-mini-amiya-97",
+    "name": "阿米娅 · 鼓劲",
+    "label": "AMIYA",
+    "game": "明日方舟",
+    "width": 106,
+    "height": 113,
+    "src": "https://media.prts.wiki/6/63/%E8%A1%A8%E6%83%85%E5%A5%97%E7%BB%84_%E7%B1%B3%E7%B1%B3%E5%AD%90_1.png",
+    "variant": "chibi",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-mini-amiya-98",
+    "name": "阿米娅 · 墨镜",
+    "label": "AMIYA",
+    "game": "明日方舟",
+    "width": 106,
+    "height": 113,
+    "src": "https://media.prts.wiki/a/aa/%E8%A1%A8%E6%83%85%E5%A5%97%E7%BB%84_%E7%B1%B3%E7%B1%B3%E5%AD%90_2.png",
+    "variant": "chibi",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-mini-amiya-100",
+    "name": "阿米娅 · 笑颜",
+    "label": "AMIYA",
+    "game": "明日方舟",
+    "width": 106,
+    "height": 113,
+    "src": "https://media.prts.wiki/4/47/%E8%A1%A8%E6%83%85%E5%A5%97%E7%BB%84_%E7%B1%B3%E7%B1%B3%E5%AD%90_4.png",
+    "variant": "chibi",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-mini-amiya-101",
+    "name": "阿米娅 · 生气",
+    "label": "AMIYA",
+    "game": "明日方舟",
+    "width": 113,
+    "height": 113,
+    "src": "https://media.prts.wiki/4/43/%E8%A1%A8%E6%83%85%E5%A5%97%E7%BB%84_%E7%B1%B3%E7%B1%B3%E5%AD%90_5.png",
+    "variant": "chibi",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-mini-amiya-102",
+    "name": "阿米娅 · 调皮",
+    "label": "AMIYA",
+    "game": "明日方舟",
+    "width": 106,
+    "height": 113,
+    "src": "https://media.prts.wiki/f/fd/%E8%A1%A8%E6%83%85%E5%A5%97%E7%BB%84_%E7%B1%B3%E7%B1%B3%E5%AD%90_6.png",
+    "variant": "chibi",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-mini-w-103",
+    "name": "维维美 · 得意",
+    "label": "W",
+    "game": "明日方舟",
+    "width": 108,
+    "height": 111,
+    "src": "https://media.prts.wiki/e/ec/%E8%A1%A8%E6%83%85%E5%A5%97%E7%BB%84_%E7%BB%B4%E7%BB%B4%E7%BE%8E_1.png",
+    "variant": "chibi",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-mini-w-104",
+    "name": "维维美 · 微笑",
+    "label": "W",
+    "game": "明日方舟",
+    "width": 108,
+    "height": 111,
+    "src": "https://media.prts.wiki/3/3c/%E8%A1%A8%E6%83%85%E5%A5%97%E7%BB%84_%E7%BB%B4%E7%BB%B4%E7%BE%8E_2.png",
+    "variant": "chibi",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-mini-w-105",
+    "name": "维维美 · 生气",
+    "label": "W",
+    "game": "明日方舟",
+    "width": 108,
+    "height": 111,
+    "src": "https://media.prts.wiki/d/d3/%E8%A1%A8%E6%83%85%E5%A5%97%E7%BB%84_%E7%BB%B4%E7%BB%B4%E7%BE%8E_3.png",
+    "variant": "chibi",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-mini-w-106",
+    "name": "维维美 · 惊讶",
+    "label": "W",
+    "game": "明日方舟",
+    "width": 108,
+    "height": 111,
+    "src": "https://media.prts.wiki/3/35/%E8%A1%A8%E6%83%85%E5%A5%97%E7%BB%84_%E7%BB%B4%E7%BB%B4%E7%BE%8E_4.png",
+    "variant": "chibi",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-mini-doctor-72",
+    "name": "博士 · 叹气",
+    "label": "DOCTOR",
+    "game": "明日方舟",
+    "width": 110,
+    "height": 110,
+    "src": "https://media.prts.wiki/6/67/%E8%A1%A8%E6%83%85%E5%A5%97%E7%BB%84_%E5%8D%9A%E5%A3%AB%E5%A3%AB_1.png",
+    "variant": "chibi",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-mini-doctor-73",
+    "name": "博士 · 注意",
+    "label": "DOCTOR",
+    "game": "明日方舟",
+    "width": 110,
+    "height": 112,
+    "src": "https://media.prts.wiki/1/1e/%E8%A1%A8%E6%83%85%E5%A5%97%E7%BB%84_%E5%8D%9A%E5%A3%AB%E5%A3%AB_2.png",
+    "variant": "chibi",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-mini-doctor-76",
+    "name": "博士 · 心动",
+    "label": "DOCTOR",
+    "game": "明日方舟",
+    "width": 112,
+    "height": 113,
+    "src": "https://media.prts.wiki/6/60/%E8%A1%A8%E6%83%85%E5%A5%97%E7%BB%84_%E5%8D%9A%E5%A3%AB%E5%A3%AB_6.png",
+    "variant": "chibi",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-mini-doctor-77",
+    "name": "博士 · 疑问",
+    "label": "DOCTOR",
+    "game": "明日方舟",
+    "width": 111,
+    "height": 113,
+    "src": "https://media.prts.wiki/5/5c/%E8%A1%A8%E6%83%85%E5%A5%97%E7%BB%84_%E5%8D%9A%E5%A3%AB%E5%A3%AB_8.png",
+    "variant": "chibi",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-mini-cat-91",
+    "name": "奇象黑猫 · 出发",
+    "label": "BLACK CAT",
+    "game": "明日方舟",
+    "width": 114,
+    "height": 101,
+    "src": "https://media.prts.wiki/3/36/%E8%A1%A8%E6%83%85%E5%A5%97%E7%BB%84_%E5%A5%87%E8%B1%A1%E5%B7%A1%E5%B1%95%E4%B8%93%E7%94%A8_battle.png",
+    "variant": "chibi",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-mini-cat-92",
+    "name": "奇象黑猫 · 闪亮",
+    "label": "BLACK CAT",
+    "game": "明日方舟",
+    "width": 113,
+    "height": 110,
+    "src": "https://media.prts.wiki/b/b6/%E8%A1%A8%E6%83%85%E5%A5%97%E7%BB%84_%E5%A5%87%E8%B1%A1%E5%B7%A1%E5%B1%95%E4%B8%93%E7%94%A8_glamour.png",
+    "variant": "chibi",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-mini-cat-94",
+    "name": "奇象黑猫 · 探头",
+    "label": "BLACK CAT",
+    "game": "明日方舟",
+    "width": 120,
+    "height": 90,
+    "src": "https://media.prts.wiki/7/7b/%E8%A1%A8%E6%83%85%E5%A5%97%E7%BB%84_%E5%A5%87%E8%B1%A1%E5%B7%A1%E5%B1%95%E4%B8%93%E7%94%A8_peek.png",
+    "variant": "chibi",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-mini-cat-95",
+    "name": "奇象黑猫 · 摸摸",
+    "label": "BLACK CAT",
+    "game": "明日方舟",
+    "width": 112,
+    "height": 117,
+    "src": "https://media.prts.wiki/0/08/%E8%A1%A8%E6%83%85%E5%A5%97%E7%BB%84_%E5%A5%87%E8%B1%A1%E5%B7%A1%E5%B1%95%E4%B8%93%E7%94%A8_pet_cat.png",
+    "variant": "chibi",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-mini-slug-112",
+    "name": "源石虫 · 心动",
+    "label": "SLUG",
+    "game": "明日方舟",
+    "width": 99,
+    "height": 86,
+    "src": "https://media.prts.wiki/e/e8/%E8%A1%A8%E6%83%85%E5%A5%97%E7%BB%84_%E8%99%AB%E5%8A%A8_%E5%90%88%E4%BD%9C%E6%84%89%E5%BF%AB%EF%BC%81.png",
+    "variant": "chibi",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-mini-slug-114",
+    "name": "源石虫 · 加载中",
+    "label": "SLUG",
+    "game": "明日方舟",
+    "width": 106,
+    "height": 82,
+    "src": "https://media.prts.wiki/4/4b/%E8%A1%A8%E6%83%85%E5%A5%97%E7%BB%84_%E8%99%AB%E5%8A%A8_%E5%BE%88%E5%BF%AB%E5%B0%B1%E5%A5%BD%EF%BC%81.png",
+    "variant": "chibi",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-mini-slug-117",
+    "name": "源石虫 · 跳跃",
+    "label": "SLUG",
+    "game": "明日方舟",
+    "width": 99,
+    "height": 112,
+    "src": "https://media.prts.wiki/b/b4/%E8%A1%A8%E6%83%85%E5%A5%97%E7%BB%84_%E8%99%AB%E5%8A%A8_%E8%A6%81%E4%B8%8A%E5%95%A6%EF%BC%81.png",
+    "variant": "chibi",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  },
+  {
+    "id": "ak-mini-slug-118",
+    "name": "源石虫 · 怒火",
+    "label": "SLUG",
+    "game": "明日方舟",
+    "width": 111,
+    "height": 82,
+    "src": "https://media.prts.wiki/7/72/%E8%A1%A8%E6%83%85%E5%A5%97%E7%BB%84_%E8%99%AB%E5%8A%A8_%E8%AF%B7%E5%BF%AB%E4%BA%9B%EF%BC%81.png",
+    "variant": "chibi",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ]
+  }
+]

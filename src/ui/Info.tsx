@@ -59,6 +59,11 @@ export function AgentPanel() {
           工具与手工操作共享历史。打开工程后，先用读取工具取得最新的图层
           ID。工具只返回素材信息，不包含上传的图片和模型原文件。
         </p>
+        <p>
+          用 itasha_list_library 分页筛选品牌、作品和套装。itasha_drive
+          可沿用当前设计路试、切换镜头和控制巡航。路试状态可从 itasha_get_design 读取。用 park 保存取景或
+          stop 直接返回。
+        </p>
         <button disabled={!enabled || busy} className="primary wide" onClick={() => void check()}>
           {busy ? '检测中…' : '检测协议并读取当前设计'}
         </button>
@@ -122,6 +127,9 @@ export function HelpPanel() {
           车身设计
         </Head>
         <p>
+          点击素材库顶部的图册图标打开「整车方案库」。可以将喜欢的涂装套用到你的车，也可以带着示例车和街景一起新建。
+        </p>
+        <p>
           点选立绘可替换主图。将角色、装饰贴纸或电脑中的透明 PNG
           拖到车身，即可单独添加。手机上长按素材再拖动，也可以先选中车面再点选素材。你也可以从剪贴板粘贴图片。
         </p>
@@ -164,6 +172,24 @@ export function HelpPanel() {
         </p>
       </section>
       <section>
+        <Head>三维路试</Head>
+        <p>
+          在「场景 →
+          三维场景」中移动停车点，比较不同位置的灯光和倒影。切换到「摄影背景」可选实拍全景或导入自己的环境。
+        </p>
+        <p>
+          在路试中点「在此处设计」会将当前位置、天气、光照和试漆一起写回工程，可撤销。「返回设计」保留出发前的设置。
+        </p>
+        <p>
+          点击车型和场景旁的「路试」，带着当前车贴巡航。按 W 加速、S 减速或倒车、A 和 D
+          转向，空格刹车。方向键和触屏踏板也可以接管驾驶。
+        </p>
+        <p>
+          按 C 更换镜头、H 切换车灯、P 暂停、V 隐藏界面。拖动绕车、滚轮或双指缩放，双击复位。Esc
+          返回设计。摄影棚用于停放检查，导入的全景图片仅用于编辑。
+        </p>
+      </section>
+      <section>
         <Head>
           <Keyboard size={18} />
           快捷操作
@@ -194,6 +220,11 @@ function Link({ url, name }: { url: string; name: string }) {
   )
 }
 export function CreditsPanel() {
+  const [query, filter] = useState('')
+  const media = [...heroes, ...stickers].filter(
+    (h) =>
+      h.src && [h.name, h.id, h.game, h.label].join(' ').toLowerCase().includes(query.trim().toLowerCase()),
+  )
   return (
     <div className="sections details-panel credits">
       <section>
@@ -216,8 +247,13 @@ export function CreditsPanel() {
       <section>
         <Head>环境与渲染</Head>
         <p>
-          霓虹街区为生成式街景背景，搭配车身实时照明和湿地反射。其余全景与 HDR 环境贴图由 Poly Haven 按 CC0
-          提供。
+          路试由实体建筑、道路、植被与高程网格组成。编辑器中的霓虹街区为生成式街景背景。其余全景与 HDR
+          环境贴图由 Poly Haven 按 CC0 提供。
+        </p>
+        <p>
+          <Link url="./roads/city/credits.txt" name="城市材质" />　
+          <Link url="./roads/scenery/credits.md" name="山海与高程" />　
+          <Link url="./roads/traffic/credits.txt" name="对向车辆" />
         </p>
         {scenes
           .filter((l) => l.source)
@@ -239,7 +275,17 @@ export function CreditsPanel() {
         </p>
         <details>
           <summary>查看图片来源与参考</summary>
-          {heroes.map((h) => (
+          <label className="credit-query">
+            <input
+              placeholder="搜索作品、角色或贴纸"
+              type="search"
+              aria-label="搜索素材来源"
+              value={query}
+              onChange={(e) => filter(e.target.value)}
+            />
+            <small>{media.length} 项</small>
+          </label>
+          {media.slice(0, 50).map((h) => (
             <p key={h.id}>
               {h.src && (
                 <Link
@@ -249,6 +295,7 @@ export function CreditsPanel() {
               )}
             </p>
           ))}
+          {media.length > 50 && <p>当前列出前 50 项，更多请查阅完整来源清单。</p>}
         </details>
       </section>
       <section>

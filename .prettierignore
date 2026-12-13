@@ -7,3 +7,6 @@ generated_images
 library-files
 src/data/*.json
 package-lock.json
+
+cloudflare/media.json
+src/data/motifs/*.json

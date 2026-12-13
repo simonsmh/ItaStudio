@@ -1359,6 +1359,23 @@ input.hue-range::-webkit-slider-thumb {
 .credits small {
   font-size: 0.77rem;
 }
+.credit-query {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--muted);
+  margin: 0.86rem 0;
+}
+.credit-query input {
+  min-width: 0;
+  flex: 1;
+  padding: 0.62rem;
+  color: var(--white);
+  border: 1px solid #fff2;
+  border-radius: 0.55rem;
+  background: #fff1;
+  font-size: 0.86rem;
+}
 .modal {
   width: min(29rem, 94%);
   border-radius: 1.33rem;
@@ -1690,7 +1707,7 @@ input.hue-range::-webkit-slider-thumb {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.scene-selectors > button:last-child {
+.scene-selectors > button:nth-child(2) {
   max-width: 17rem;
 }
 .modal-sceneImport .file-area span {
@@ -1699,7 +1716,7 @@ input.hue-range::-webkit-slider-thumb {
   text-overflow: ellipsis;
 }
 @media (max-width: 740px), (max-aspect-ratio: 9/10) {
-  .scene-selectors > button:last-child {
+  .scene-selectors > button:nth-child(2) {
     max-width: 38vw;
   }
 }

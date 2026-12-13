@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowLeft, Grip, ScanLine, Upload, X } from 'lucide-react'
+import { ArrowLeft, GalleryHorizontalEnd, Grip, ScanLine, Upload, X } from 'lucide-react'
 import { studio } from '../studio/store'
 import { clamp, type Panel } from '../studio/types'
 import { compactQuery, openPanel, panels, useMedia, useStudio } from './session'
@@ -160,6 +160,15 @@ function Window({ panel, compact }: { panel: Panel; compact: boolean }) {
         )}
         <h2>{panels[panel]}</h2>
         <span className="spacer" />
+        {panel === 'library' && (
+          <IconButton
+            className="preset-trigger"
+            label="整车方案库"
+            icon={GalleryHorizontalEnd}
+            size={18}
+            onClick={() => studio.ui({ dialog: 'presets' })}
+          />
+        )}
         {(panel === 'library' || panel === 'vehicles' || panel === 'scene') && (
           <button
             className="subtle import"

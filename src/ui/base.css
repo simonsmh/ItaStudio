@@ -478,7 +478,7 @@ kbd {
   min-width: 13.97rem;
   max-width: 25rem;
 }
-.scene-selectors button:last-child {
+.scene-selectors button:nth-child(2) {
   min-width: 10.35rem;
   padding-right: 0.86rem;
 }

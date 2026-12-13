@@ -297,7 +297,7 @@
   .scene-selectors button:first-child {
     max-width: 54vw !important;
   }
-  .scene-selectors button:last-child {
+  .scene-selectors button:nth-child(2) {
     flex: none;
   }
   .scene-selectors button svg:first-child {

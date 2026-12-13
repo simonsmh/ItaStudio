@@ -17,6 +17,18 @@ import {
   type SurfacePoint,
 } from './types'
 import { recommendations } from './colors'
+import { matchMotifs, motifKits } from '../data/motifs'
+
+// Old projects keep the exact Lily preset until their owner chooses a new kit.
+export function designKit(asset: Asset, settings: Pick<Settings, 'kit'>) {
+  if (settings.kit === 'classic') return
+  if (settings.kit && settings.kit !== 'auto') {
+    const kit = motifKits.find((entry) => entry.id === settings.kit)
+    if (kit) return kit
+  }
+  if (asset.id === 'lily' && !settings.kit) return
+  return matchMotifs(asset)
+}
 
 export const initialPaint: Paint = {
   base: '#f8f6ff',
@@ -181,9 +193,13 @@ function bestCandidate(
     minimum = Infinity
   for (const d of candidates) {
     const f = a ? focusBox(a, d) : d
+    const seam = seamScore(g, layerBounds(f))
+    const paint = coverage(g, f)
     const score =
-      (1 - coverage(g, f)) * 17 +
-      seamScore(g, layerBounds(f)) * (a ? 2.6 : 1.25) +
+      (paint < 0.88 || seam > 0.14 ? 3.8 : 0) +
+      (1 - paint) * 17 +
+      seam * (a ? 2.6 : 1.25) +
+      Math.max(0, seam - 0.075) * 5.4 +
       obstacles.reduce((sum, l) => sum + collision(f, l) * 95, 0) +
       Math.abs(d.x - original.x) * 2.84 +
       Math.abs(d.y - original.y) * 0.9 +
@@ -230,6 +246,23 @@ export function fitCharacter(
         variants.push({ ...raw, x: raw.x + x - f.x, y: clamp(raw.y + y - f.y, 0.03, 0.994) })
       }
   }
+  const fitted = bestCandidate(g, original, obstacles, variants, asset)
+  const target = focusBox(asset, fitted)
+  if (coverage(g, target) > 0.9 && seamScore(g, layerBounds(target)) <= 0.135) return fitted
+  // Narrow side trim or a divided truck door may require a smaller portrait
+  // and a finer vertical step. Only pay for this search on a difficult panel.
+  for (const k of [1, 0.88, 0.75, 0.65, 0.55, 0.46]) {
+    const raw = { ...original, width: original.width * k }
+    const f = focusBox(asset, raw)
+    for (let i = 0; i <= 17; i++)
+      for (let j = 0; j <= 17; j++) {
+        variants.push({
+          ...raw,
+          x: raw.x + 0.32 + i * 0.021 - f.x,
+          y: clamp(raw.y + 0.25 + j * 0.027 - f.y, 0.03, 0.994),
+        })
+      }
+  }
   return bestCandidate(g, original, obstacles, variants, asset)
 }
 function fitWord(g: Guide | undefined, word: Decal, obstacles: Decal[], options: number[][]) {
@@ -248,6 +281,11 @@ function fitWord(g: Guide | undefined, word: Decal, obstacles: Decal[], options:
       for (const k of [1, 0.85, 0.73, 0.64, 0.56, 0.49])
         candidates.push({ ...word, x, y, width: word.width * k })
     }
+  const fitted = bestCandidate(g, word, obstacles, candidates)
+  if (coverage(g, fitted) > 0.9 && seamScore(g, layerBounds(fitted)) <= 0.135) return fitted
+  for (let x = 0.245; x < 0.772; x += 0.017)
+    for (let y = 0.276; y < 0.797; y += 0.029)
+      for (const k of [1, 0.82, 0.68, 0.56, 0.49]) candidates.push({ ...word, x, y, width: word.width * k })
   return bestCandidate(g, word, obstacles, candidates)
 }
 // Keep vehicle fitting independent of the route through the car picker. A
@@ -339,6 +377,7 @@ export function createLayout(
   zones?: Zone[],
 ) {
   const { mode, avoid, decoration } = settings
+  const kit = designKit(asset, settings)
   const result: Decal[] = []
   function add(d: Decal, slot: string) {
     result.push({ ...d, generated: true, slot })
@@ -366,7 +405,7 @@ export function createLayout(
     fitCharacter(asset, character(asset, mode, start), carId, avoid ? obstacles : [], zones, sideMode)
   const keyArea = focusBox(asset, hero)
   if (decoration && mode !== 'clean') {
-    add(motif(mode === 'sprint' ? 'shards' : 'ribbon', start, 0.5, 0.5, 1), 'background')
+    add(motif(kit?.pattern ?? (mode === 'sprint' ? 'shards' : 'ribbon'), start, 0.5, 0.5, 1), 'background')
   }
   add(hero, 'main')
   if (decoration) {
@@ -414,7 +453,16 @@ export function createLayout(
       const occupied = [...obstacles, line, keyArea]
       for (const [index, [x, y, w, r]] of choices.entries()) {
         if (index === 3 && mode === 'sprint') continue
-        let l = motif(flair, start, x, y, w, r)
+        const element = kit?.stickers[index] ?? flair
+        const emblem = assetById(element)
+        const mark = element === asset.motif
+        const size = emblem
+          ? Math.min(
+              w * Math.min(1.26, Math.sqrt(emblem.width / emblem.height)),
+              Math.max(0.032, emblem.width / 4800),
+            )
+          : w
+        let l = motif(element, start, x, y, kit ? size : w, mark ? 0 : r)
         if (avoid && g) {
           const offsets = [
             [0, 0],
@@ -436,14 +484,17 @@ export function createLayout(
           if (coverage(g, l) < 0.47) continue
         }
         if (avoid && occupied.some((d) => collision(l, d) > 0.0005)) continue
-        if (index === 2 && avoid && asset.id === 'lily') continue
+        if (!kit && index === 2 && avoid && asset.id === 'lily') continue
         add(l, 'accent-' + index)
         occupied.push(l)
       }
-      if (mode === 'sprint') add(motif('bolt', start, 0.793, 0.49, 0.303, -25), 'bolt')
+      if (!kit && mode === 'sprint') add(motif('bolt', start, 0.793, 0.49, 0.303, -25), 'bolt')
       if (side) {
         add(motif('crown', 'hood', 0.5, 0.52, 0.87), 'crest')
-        add(motif(flair, 'hood', 0.5, 0.5, 0.35, 15), 'hood-flower')
+        const crest = kit?.stickers[1] ?? flair
+        const badge = assetById(crest)!
+        const crestWidth = kit ? clamp(badge.width / 1700, 0.085, 0.35) : 0.35
+        add(motif(crest, 'hood', 0.5, 0.5, crestWidth, kit ? 0 : 15), 'hood-flower')
         add(motif('sprint', 'rear', 0.18, 0.35, 0.29, -12), 'rear-left')
         add({ ...motif('sprint', 'rear', 0.82, 0.35, 0.29, 12), flipX: true }, 'rear-right')
       }
@@ -462,6 +513,7 @@ export function applyLayout(
   face: Face = 'left',
   colors?: string[],
 ) {
+  settings = { ...settings, kit: settings.kit ?? 'auto' }
   const existing = p.layers.filter(
     (l) => !l.generated || l.locked || (!settings.mirror && isSide(l.face) && l.face !== face),
   )
@@ -480,8 +532,14 @@ export function applyLayout(
   })
   const remaining = existing.filter((l) => !used.has(l.id))
 
-  const paint =
-    settings.recolor && colors?.length
+  const customPalette =
+    settings.kitColors &&
+    settings.decoration &&
+    settings.mode !== 'clean' &&
+    designKit(asset, settings)?.palette
+  const paint = customPalette
+    ? { ...p.paint, primary: customPalette[0], accent: customPalette[1], line: customPalette[2] }
+    : settings.recolor && colors?.length
       ? { ...p.paint, ...recommendations(colors[0], settings.scheme)[0] }
       : p.paint
   if (layers.length + remaining.length > 240) throw Error('自动排版后会超过 240 层，请先清理重复图层')
@@ -494,7 +552,7 @@ export function projectTemplate(blank = false): Project {
     carId: 'model3',
     hero: blank ? '' : heroes[0].id,
     paint: { ...initialPaint },
-    scene: newScene('neon'),
+    scene: { ...newScene('neon'), setting: 'model', time: 'night', roadPosition: 10, backgroundBlur: 0.32 },
     layers: blank ? [] : createLayout(heroes[0], defaults),
     settings: { ...defaults },
     uploads: [],

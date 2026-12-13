@@ -67,19 +67,47 @@ export function guideDepth(g: Guide | undefined, x: number, y: number) {
   if (!g || x < 0 || x >= 1 || y < 0 || y >= 1) return 0
   return g.data[Math.floor(y * g.h) * g.w + Math.floor(x * g.w)] / 500
 }
-export function rangeCoverage(
-  guide: Guide,
-  left: number,
-  top: number,
-  width: number,
-  height: number,
-  n = 18,
-) {
-  let count = 0
-  for (let j = 0; j < n; j++)
-    for (let i = 0; i < n; i++)
-      count += guideDepth(guide, left + ((i + 0.5) * width) / n, top + ((j + 0.5) * height) / n) > 0 ? 1 : 0
-  return count / (n * n)
+// Integrate all occupied pixels, including fractional edge cells. A uniform
+// point grid can miss a thin trim strip entirely. Bound the number of cached
+// integral images while stepping through many cars or editing exclusion zones.
+const metrics = new Map<Guide, { area: Uint32Array; grooves?: Uint16Array }>()
+function geometry(g: Guide) {
+  const known = metrics.get(g)
+  if (known) return known
+  const { w, h, data } = g
+  const stride = w + 1
+  const area = new Uint32Array(stride * (h + 1))
+  for (let row = 0; row < h; row++) {
+    let total = 0
+    for (let col = 0; col < w; col++) {
+      total += +(data[row * w + col] > 0)
+      const i = row * stride + col + 1
+      area[i + stride] = area[i] + total
+    }
+  }
+  if (metrics.size >= 12) metrics.delete(metrics.keys().next().value!)
+  metrics.set(g, { area })
+  return metrics.get(g)!
+}
+export function rangeCoverage(guide: Guide, left: number, top: number, width: number, height: number) {
+  if (!(width > 0 && height > 0)) return 0
+  const { area } = geometry(guide)
+  const { w, h } = guide
+  const corner = (x: number, y: number) => {
+    const u = Math.max(0, Math.min(w, x * w)),
+      v = Math.max(0, Math.min(h, y * h))
+    const i = Math.min(w - 1, Math.floor(u)),
+      j = Math.min(h - 1, Math.floor(v))
+    const a = i + j * (w + 1),
+      b = a + w + 1,
+      tx = u - i,
+      ty = v - j
+    return (area[a] * (1 - tx) + area[a + 1] * tx) * (1 - ty) + (area[b] * (1 - tx) + area[b + 1] * tx) * ty
+  }
+  const x1 = left + width,
+    y1 = top + height
+  const count = corner(x1, y1) - corner(left, y1) - corner(x1, top) + corner(left, top)
+  return Math.min(1, Math.max(0, count / (width * height * w * h)))
 }
 export function layerPoint(d: Decal, u: number, v: number): SurfacePoint {
   const theta = (d.rotation * Math.PI) / 180,
@@ -279,12 +307,34 @@ export function seams(g: Guide): number[][] {
 }
 export function seamScore(g: Guide | undefined, box: { x0: number; x1: number; y0: number; y1: number }) {
   if (!g || g.w / g.h !== 4) return 0
-  const rows = seams(g)
+  const { w, h } = g
+  const left = Math.max(0, Math.floor((box.x0 - 0.003) * w - 0.5) + 1)
+  const right = Math.min(w, Math.ceil((box.x1 + 0.003) * w - 0.5))
+  if (left >= right) return 0
+  const metric = geometry(g)
+  // For each column and scan line cache the first crease at or beyond it.
+  // One comparison now accounts for any number of neighbouring narrow valleys.
+  if (!metric.grooves) {
+    const next = new Uint16Array(w * h)
+    const rows = seams(g)
+    for (let y = 0; y < h; y++) {
+      const row = rows[y]
+      let i = row.length - 1,
+        value = w
+      for (let x = w - 1; x >= 0; x--) {
+        if (i >= 0 && Math.floor(row[i] * w) === x) {
+          value = x
+          i--
+        }
+        next[x * h + y] = value
+      }
+    }
+    metric.grooves = next
+  }
   const top = Math.max(0, Math.floor(box.y0 * g.h)),
     bottom = Math.min(g.h, Math.ceil(box.y1 * g.h))
   let hits = 0
-  for (let y = top; y < bottom; y++)
-    if (rows[y].some((x) => x > box.x0 - 0.003 && x < box.x1 + 0.003)) hits++
+  for (let y = top; y < bottom; y++) if (metric.grooves[left * h + y] < right) hits++
   return hits / Math.max(3, bottom - top)
 }
 export function drawSeams(canvas: HTMLCanvasElement, g?: Guide) {
@@ -304,14 +354,44 @@ export function drawSeams(canvas: HTMLCanvasElement, g?: Guide) {
 // Derive a separate planning mask per immutable exclusion list. Do not cut into
 // the physical guide used for screen projection or invent seams at mask edges.
 const masks = new WeakMap<Zone[], WeakMap<Guide, Map<string, Guide>>>()
+const opposing = new WeakMap<Guide, Map<string, Guide>>()
+// A fuel door, trim or handle can exist on only one flank. When a pair is
+// linked, require paintable geometry on both sides and avoid either seam.
+function sideGuide(g: Guide, other: Guide, mode: 'mirror' | 'opposite') {
+  let cache = opposing.get(g)
+  if (!cache) opposing.set(g, (cache = new Map()))
+  const existing = cache.get(mode)
+  if (existing) return existing
+  const { w, h } = g
+  const data = new Uint8Array(w * h)
+  const src = seams(g)
+  const dst = seams(other)
+  const rows: number[][] = []
+  for (let y = 0; y < h; y++) {
+    const j = y * w
+    for (let x = 0; x < w; x++)
+      data[j + x] = mode === 'opposite' || g.data[j + x] ? other.data[j + w - 1 - x] : 0
+    const oppositeRow = dst[y].map((x) => 1 - x)
+    if (mode === 'mirror') oppositeRow.push(...src[y])
+    const columns = [...new Set(oppositeRow.map((x) => Math.floor(x * w)))].sort((a, b) => a - b)
+    rows.push(columns.map((x) => (x + 0.5) / w))
+  }
+  const guide = { w, h, data }
+  grooves.set(guide, rows)
+  cache.set(mode, guide)
+  return guide
+}
 export function planningGuide(
   id: string,
   face: Face,
   zones?: Zone[],
   mode: 'normal' | 'mirror' | 'opposite' = 'normal',
 ) {
-  const g = findGuide(id)?.[face]
-  if (!g || !zones?.length) return g
+  const maps = findGuide(id)
+  if (!maps) return
+  const g =
+    mode !== 'normal' && isSide(face) ? sideGuide(maps[face], maps[opposite(face)], mode) : maps[face]
+  if (!zones?.length) return g
   const active: Zone[] = []
   for (const z of zones) {
     if (z.carId !== id) continue

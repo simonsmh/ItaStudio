@@ -1,0 +1,7650 @@
+[
+  {
+    "id": "wu-shorekeeper",
+    "name": "守岸人",
+    "game": "鸣潮",
+    "width": 885,
+    "height": 1199,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/shorekeeper-c37a3742.png",
+    "variant": "official",
+    "focus": [
+      0.751,
+      0.25,
+      0.299
+    ],
+    "label": "SHOREKEEPER",
+    "motif": "wu-sigil-spectro"
+  },
+  {
+    "id": "gi-nahida",
+    "name": "纳西妲",
+    "game": "原神",
+    "width": 1285,
+    "height": 1023,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Nahida.png",
+    "variant": "public",
+    "focus": [
+      0.466,
+      0.436,
+      0.207
+    ],
+    "label": "NAHIDA",
+    "motif": "gi-chibi-1196"
+  },
+  {
+    "id": "hsr-castorice",
+    "name": "遐蝶",
+    "game": "崩坏：星穹铁道",
+    "width": 2024,
+    "height": 1902,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1407.png",
+    "variant": "public",
+    "focus": [
+      0.47,
+      0.357,
+      0.131
+    ],
+    "label": "CASTORICE",
+    "motif": "hsr-chibi-2566"
+  },
+  {
+    "id": "zzz-hoshimi-miyabi",
+    "name": "星见雅",
+    "game": "绝区零",
+    "width": 808,
+    "height": 1275,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/103307/a0b6a3fedf5b19a224dad6332f5c9404_8946648090616247411.png",
+    "variant": "official",
+    "focus": [
+      0.498,
+      0.272,
+      0.251
+    ],
+    "label": "HOSHIMI MIYABI",
+    "motif": "zzz-chibi-2455"
+  },
+  {
+    "id": "hi3-kiana-kaslana-121991",
+    "name": "琪亚娜 · 终焉之律者",
+    "game": "崩坏3",
+    "width": 1159,
+    "height": 1151,
+    "src": "https://webstatic.mihoyo.com/upload/contentweb/2023/01/18/4c4c03e6c3e928fc69442f569e349cfd_7143909417493564774.png",
+    "variant": "official",
+    "focus": [
+      0.501,
+      0.299,
+      0.318
+    ],
+    "label": "KIANA KASLANA",
+    "motif": "hi3-chibi-2528"
+  },
+  {
+    "id": "wu-camellya",
+    "name": "椿",
+    "game": "鸣潮",
+    "width": 920,
+    "height": 1140,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/camellya-813429aa.png",
+    "variant": "official",
+    "focus": [
+      0.531,
+      0.152,
+      0.362
+    ],
+    "label": "CAMELLYA",
+    "motif": "wu-sigil-havoc"
+  },
+  {
+    "id": "gi-keqing",
+    "name": "刻晴",
+    "game": "原神",
+    "width": 1164,
+    "height": 1020,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Keqing.png",
+    "variant": "public",
+    "focus": [
+      0.554,
+      0.263,
+      0.207
+    ],
+    "label": "KEQING",
+    "motif": "gi-chibi-1950"
+  },
+  {
+    "id": "hsr-silver-wolf",
+    "name": "银狼",
+    "game": "崩坏：星穹铁道",
+    "width": 1956,
+    "height": 1999,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1006.png",
+    "variant": "public",
+    "focus": [
+      0.591,
+      0.376,
+      0.207
+    ],
+    "label": "SILVER WOLF",
+    "motif": "hsr-chibi-1472"
+  },
+  {
+    "id": "zzz-soldier-0-anby",
+    "name": "零号·安比",
+    "game": "绝区零",
+    "width": 640,
+    "height": 1149,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/129598/7cbb1cf6e5925d997777653c68b35981_3934058629977398822.png",
+    "variant": "official",
+    "focus": [
+      0.494,
+      0.121,
+      0.353
+    ],
+    "label": "SOLDIER 0 ANBY",
+    "motif": "zzz-chibi-2698"
+  },
+  {
+    "id": "hi3-raiden-mei-121990",
+    "name": "雷电芽衣 · 始源之律者",
+    "game": "崩坏3",
+    "width": 1198,
+    "height": 1074,
+    "src": "https://webstatic.mihoyo.com/upload/contentweb/2023/01/18/eb52c16d904fcca15ffe8acd736fd632_4700911457813674243.png",
+    "variant": "official",
+    "focus": [
+      0.607,
+      0.239,
+      0.291
+    ],
+    "label": "RAIDEN MEI",
+    "motif": "hi3-chibi-1302"
+  },
+  {
+    "id": "wu-katixiya",
+    "name": "卡提希娅",
+    "game": "鸣潮",
+    "width": 1104,
+    "height": 1102,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/katixiya-08475889.webp",
+    "variant": "official",
+    "focus": [
+      0.435,
+      0.166,
+      0.326
+    ],
+    "label": "CARTETHYIA",
+    "motif": "wu-sigil-aero"
+  },
+  {
+    "id": "gi-zhongli",
+    "name": "钟离",
+    "game": "原神",
+    "width": 940,
+    "height": 1020,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Zhongli.png",
+    "variant": "public",
+    "focus": [
+      0.46,
+      0.223,
+      0.207
+    ],
+    "label": "ZHONGLI",
+    "motif": "gi-pack-03-04"
+  },
+  {
+    "id": "hsr-silver-wolf-lv-999",
+    "name": "银狼LV.999",
+    "game": "崩坏：星穹铁道",
+    "width": 2047,
+    "height": 1849,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1506.png",
+    "variant": "public",
+    "focus": [
+      0.488,
+      0.39,
+      0.177
+    ],
+    "label": "SILVER WOLF LV.999",
+    "motif": "hsr-chibi-3006"
+  },
+  {
+    "id": "zzz-jane-doe",
+    "name": "简·杜",
+    "game": "绝区零",
+    "width": 620,
+    "height": 1164,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/124678/be75dc37b5f356bdebc358fa21b7086a_7046593838591548872.png",
+    "variant": "official",
+    "focus": [
+      0.483,
+      0.09,
+      0.368
+    ],
+    "label": "JANE DOE",
+    "motif": "zzz-logo-26"
+  },
+  {
+    "id": "hi3-elysia-121974",
+    "name": "爱莉希雅 · 粉色妖精小姐♪",
+    "game": "崩坏3",
+    "width": 1008,
+    "height": 1041,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20210816/2021081614235750929.png",
+    "variant": "official",
+    "focus": [
+      0.424,
+      0.175,
+      0.298
+    ],
+    "label": "ELYSIA",
+    "motif": "hi3-chibi-2904"
+  },
+  {
+    "id": "wu-aimisi",
+    "name": "爱弥斯",
+    "game": "鸣潮",
+    "width": 1040,
+    "height": 1151,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/aimisi-8ad56dae.webp",
+    "variant": "official",
+    "focus": [
+      0.37,
+      0.179,
+      0.308
+    ],
+    "label": "AEMEATH",
+    "motif": "wu-sigil-fusion"
+  },
+  {
+    "id": "gi-kamisato-ayaka",
+    "name": "神里绫华",
+    "game": "原神",
+    "width": 1501,
+    "height": 1021,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Ayaka.png",
+    "variant": "public",
+    "focus": [
+      0.516,
+      0.263,
+      0.178
+    ],
+    "label": "KAMISATO AYAKA",
+    "motif": "gi-pack-14-08"
+  },
+  {
+    "id": "hsr-robin",
+    "name": "知更鸟",
+    "game": "崩坏：星穹铁道",
+    "width": 2039,
+    "height": 2003,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1309.png",
+    "variant": "public",
+    "focus": [
+      0.507,
+      0.259,
+      0.144
+    ],
+    "label": "ROBIN",
+    "motif": "hsr-chibi-3106"
+  },
+  {
+    "id": "zzz-tsukishiro-yanagi",
+    "name": "月城柳",
+    "game": "绝区零",
+    "width": 825,
+    "height": 1175,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/126033/540d824077a048f0b73e22a068ef5276_6405082917025757882.png",
+    "variant": "official",
+    "focus": [
+      0.354,
+      0.124,
+      0.253
+    ],
+    "label": "TSUKISHIRO YANAGI",
+    "motif": "zzz-chibi-2451"
+  },
+  {
+    "id": "hi3-sirin-121997",
+    "name": "西琳 · 奇迹☆魔法少女",
+    "game": "崩坏3",
+    "width": 1198,
+    "height": 1080,
+    "src": "https://act-webstatic.mihoyo.com/upload/contentweb/bh3/cfb75e9cc709330524a0519b1bc7fe34_697151070061063079.png",
+    "variant": "official",
+    "focus": [
+      0.532,
+      0.264,
+      0.312
+    ],
+    "label": "SIRIN",
+    "motif": "hi3-chibi-1882"
+  },
+  {
+    "id": "wu-kelaita",
+    "name": "珂莱塔",
+    "game": "鸣潮",
+    "width": 1081,
+    "height": 1115,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/kelaita-83f15d78.png",
+    "variant": "official",
+    "focus": [
+      0.575,
+      0.147,
+      0.293
+    ],
+    "label": "CARLOTTA",
+    "motif": "wu-sigil-glacio"
+  },
+  {
+    "id": "gi-ganyu",
+    "name": "甘雨",
+    "game": "原神",
+    "width": 1126,
+    "height": 946,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Ganyu.png",
+    "variant": "public",
+    "focus": [
+      0.506,
+      0.206,
+      0.207
+    ],
+    "label": "GANYU",
+    "motif": "gi-chibi-1958"
+  },
+  {
+    "id": "hsr-robin-summeretto",
+    "name": "知更鸟•晴歌",
+    "game": "崩坏：星穹铁道",
+    "width": 2033,
+    "height": 1851,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1512.png",
+    "variant": "public",
+    "focus": [
+      0.495,
+      0.317,
+      0.194
+    ],
+    "label": "ROBIN • SUMMERETTO",
+    "motif": "hsr-chibi-3106"
+  },
+  {
+    "id": "zzz-nicole",
+    "name": "妮可·德玛拉",
+    "game": "绝区零",
+    "width": 643,
+    "height": 1140,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/102169/346659f4fb213f3075aee813997b9b31_2577201775534149313.png",
+    "variant": "official",
+    "focus": [
+      0.75,
+      0.164,
+      0.45
+    ],
+    "label": "NICOLE",
+    "motif": "zzz-chibi-2240"
+  },
+  {
+    "id": "hi3-bronya-zaychik-121925",
+    "name": "布洛妮娅 · 理之律者",
+    "game": "崩坏3",
+    "width": 855,
+    "height": 1091,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191106/2019110617294672250.png",
+    "variant": "official",
+    "focus": [
+      0.544,
+      0.204,
+      0.377
+    ],
+    "label": "BRONYA ZAYCHIK",
+    "motif": "hi3-chibi-718"
+  },
+  {
+    "id": "wu-feibi",
+    "name": "菲比",
+    "game": "鸣潮",
+    "width": 958,
+    "height": 1154,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/feibi-c031192f.png",
+    "variant": "official",
+    "focus": [
+      0.661,
+      0.204,
+      0.367
+    ],
+    "label": "PHOEBE",
+    "motif": "wu-sigil-spectro"
+  },
+  {
+    "id": "gi-yelan",
+    "name": "夜兰",
+    "game": "原神",
+    "width": 1076,
+    "height": 1021,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Yelan.png",
+    "variant": "public",
+    "focus": [
+      0.47,
+      0.255,
+      0.207
+    ],
+    "label": "YELAN",
+    "motif": "gi-chibi-944"
+  },
+  {
+    "id": "hsr-cyrene",
+    "name": "昔涟",
+    "game": "崩坏：星穹铁道",
+    "width": 2045,
+    "height": 1840,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1415.png",
+    "variant": "public",
+    "focus": [
+      0.51,
+      0.555,
+      0.13
+    ],
+    "label": "CYRENE",
+    "motif": "hsr-chibi-2775"
+  },
+  {
+    "id": "zzz-astra-yao",
+    "name": "耀嘉音",
+    "game": "绝区零",
+    "width": 703,
+    "height": 1218,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/127386/6ab6842b1aa84556f176d87e0f41f8f3_7276124268140228205.png",
+    "variant": "official",
+    "focus": [
+      0.453,
+      0.139,
+      0.322
+    ],
+    "label": "ASTRA YAO",
+    "motif": "zzz-chibi-2460"
+  },
+  {
+    "id": "hi3-fu-hua-121969",
+    "name": "符华 · 识之律者",
+    "game": "崩坏3",
+    "width": 1130,
+    "height": 1103,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20210201/2021020111335847206.png",
+    "variant": "official",
+    "focus": [
+      0.493,
+      0.191,
+      0.293
+    ],
+    "label": "FU HUA",
+    "motif": "hi3-chibi-559"
+  },
+  {
+    "id": "wu-fuluoluo",
+    "name": "弗洛洛",
+    "game": "鸣潮",
+    "width": 1150,
+    "height": 1111,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/fuluoluo-a9e3af69.webp",
+    "variant": "official",
+    "focus": [
+      0.483,
+      0.162,
+      0.284
+    ],
+    "label": "PHROLOVA",
+    "motif": "wu-sigil-havoc"
+  },
+  {
+    "id": "gi-yoimiya",
+    "name": "宵宫",
+    "game": "原神",
+    "width": 1124,
+    "height": 924,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Yoimiya.png",
+    "variant": "public",
+    "focus": [
+      0.512,
+      0.307,
+      0.207
+    ],
+    "label": "YOIMIYA",
+    "motif": "gi-pack-08-05"
+  },
+  {
+    "id": "hsr-the-herta",
+    "name": "大黑塔",
+    "game": "崩坏：星穹铁道",
+    "width": 2025,
+    "height": 1967,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1401.png",
+    "variant": "public",
+    "focus": [
+      0.495,
+      0.412,
+      0.125
+    ],
+    "label": "THE HERTA",
+    "motif": "hsr-chibi-2433"
+  },
+  {
+    "id": "zzz-yixuan",
+    "name": "仪玄",
+    "game": "绝区零",
+    "width": 1005,
+    "height": 1175,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/155445/527a49361dc4d54a77126e39b45aa8f2_6992986018686199004.png",
+    "variant": "official",
+    "focus": [
+      0.483,
+      0.11,
+      0.221
+    ],
+    "label": "YIXUAN",
+    "motif": "zzz-chibi-2688"
+  },
+  {
+    "id": "hi3-seele-vollerei-121996",
+    "name": "希儿 · 死生之律者",
+    "game": "崩坏3",
+    "width": 1198,
+    "height": 1080,
+    "src": "https://act-webstatic.mihoyo.com/upload/contentweb/bh3/a9960f28d69aa69e11241499fd8833f4_204398680981559658.png",
+    "variant": "official",
+    "focus": [
+      0.484,
+      0.267,
+      0.319
+    ],
+    "label": "SEELE VOLLEREI",
+    "motif": "hi3-chibi-1622"
+  },
+  {
+    "id": "wu-cantarella",
+    "name": "坎特蕾拉",
+    "game": "鸣潮",
+    "width": 1179,
+    "height": 1189,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/cantarella-a20c1883.png",
+    "variant": "official",
+    "focus": [
+      0.533,
+      0.208,
+      0.307
+    ],
+    "label": "CANTARELLA",
+    "motif": "wu-sigil-havoc"
+  },
+  {
+    "id": "gi-arlecchino",
+    "name": "阿蕾奇诺",
+    "game": "原神",
+    "width": 1449,
+    "height": 1021,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Arlecchino.png",
+    "variant": "public",
+    "focus": [
+      0.478,
+      0.229,
+      0.13
+    ],
+    "label": "ARLECCHINO",
+    "motif": "gi-chibi-2807"
+  },
+  {
+    "id": "hsr-blade",
+    "name": "刃",
+    "game": "崩坏：星穹铁道",
+    "width": 1944,
+    "height": 2007,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1205.png",
+    "variant": "public",
+    "focus": [
+      0.502,
+      0.134,
+      0.199
+    ],
+    "label": "BLADE",
+    "motif": "hsr-chibi-1564"
+  },
+  {
+    "id": "zzz-qingyi",
+    "name": "青衣",
+    "game": "绝区零",
+    "width": 669,
+    "height": 1167,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/124640/a4a287ed2641a9ebdc8a139cf14c98a9_4268071978722594290.png",
+    "variant": "official",
+    "focus": [
+      0.518,
+      0.168,
+      0.393
+    ],
+    "label": "QINGYI",
+    "motif": "zzz-chibi-2235"
+  },
+  {
+    "id": "hi3-bronya-zaychik-121989",
+    "name": "布洛妮娅 · 真理之律者",
+    "game": "崩坏3",
+    "width": 980,
+    "height": 1083,
+    "src": "https://webstatic.mihoyo.com/upload/contentweb/2022/12/14/7fafd3e3dd83dd1c2a320516aeb4ab91_6221592515734021901.png",
+    "variant": "official",
+    "focus": [
+      0.575,
+      0.272,
+      0.343
+    ],
+    "label": "BRONYA ZAYCHIK",
+    "motif": "hi3-chibi-718"
+  },
+  {
+    "id": "wu-yangyang",
+    "name": "秧秧",
+    "game": "鸣潮",
+    "width": 617,
+    "height": 987,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/yangyang-2302b3d0.png",
+    "variant": "official",
+    "focus": [
+      0.475,
+      0.145,
+      0.326
+    ],
+    "label": "YANGYANG",
+    "motif": "wu-chibi-6-1"
+  },
+  {
+    "id": "gi-shenhe",
+    "name": "申鹤",
+    "game": "原神",
+    "width": 1170,
+    "height": 986,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Shenhe.png",
+    "variant": "public",
+    "focus": [
+      0.57,
+      0.239,
+      0.205
+    ],
+    "label": "SHENHE",
+    "motif": "gi-pack-11-12"
+  },
+  {
+    "id": "hsr-dan-heng-imbibitor-lunae",
+    "name": "丹恒•饮月",
+    "game": "崩坏：星穹铁道",
+    "width": 1859,
+    "height": 2008,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1213.png",
+    "variant": "public",
+    "focus": [
+      0.607,
+      0.307,
+      0.156
+    ],
+    "label": "DAN HENG • IMBIBITOR LUNAE",
+    "motif": "hsr-chibi-1702"
+  },
+  {
+    "id": "zzz-evelyn",
+    "name": "伊芙琳·舒瓦利耶",
+    "game": "绝区零",
+    "width": 828,
+    "height": 1190,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/127388/e90f841040d1b7f1d703dffebe2edf64_6550366850326401744.png",
+    "variant": "official",
+    "focus": [
+      0.577,
+      0.095,
+      0.256
+    ],
+    "label": "EVELYN",
+    "motif": "zzz-chibi-2458"
+  },
+  {
+    "id": "hi3-bronya-zaychik-121978",
+    "name": "布洛妮娅 · 次生银翼",
+    "game": "崩坏3",
+    "width": 1015,
+    "height": 1005,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20211214/2021121420542089911.png",
+    "variant": "official",
+    "focus": [
+      0.575,
+      0.197,
+      0.325
+    ],
+    "label": "BRONYA ZAYCHIK",
+    "motif": "hi3-chibi-718"
+  },
+  {
+    "id": "wu-sanhua",
+    "name": "散华",
+    "game": "鸣潮",
+    "width": 650,
+    "height": 991,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/sanhua-c3052d31.png",
+    "variant": "official",
+    "focus": [
+      0.648,
+      0.125,
+      0.313
+    ],
+    "label": "SANHUA",
+    "motif": "wu-sigil-glacio"
+  },
+  {
+    "id": "gi-nilou",
+    "name": "妮露",
+    "game": "原神",
+    "width": 1137,
+    "height": 1014,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Nilou.png",
+    "variant": "public",
+    "focus": [
+      0.523,
+      0.313,
+      0.207
+    ],
+    "label": "NILOU",
+    "motif": "gi-pack-18-05"
+  },
+  {
+    "id": "hsr-ruan-mei",
+    "name": "阮•梅",
+    "game": "崩坏：星穹铁道",
+    "width": 1937,
+    "height": 1907,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1303.png",
+    "variant": "public",
+    "focus": [
+      0.522,
+      0.363,
+      0.194
+    ],
+    "label": "RUAN MEI",
+    "motif": "hsr-chibi-1873"
+  },
+  {
+    "id": "zzz-ye-shunguang",
+    "name": "叶瞬光",
+    "game": "绝区零",
+    "width": 858,
+    "height": 1223,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/160752/10c5f2434b01d386a6195dfc115b6542_4810715060870401522.png",
+    "variant": "official",
+    "focus": [
+      0.513,
+      0.142,
+      0.27
+    ],
+    "label": "YE SHUNGUANG",
+    "motif": "zzz-chibi-3053"
+  },
+  {
+    "id": "hi3-dreamseeker-166422",
+    "name": "寻梦者 · 时序之律者",
+    "game": "崩坏3",
+    "width": 1112,
+    "height": 1387,
+    "src": "https://fastcdn.mihoyo.com/content-v2/bh3/166422/838d46668d758a465ef87c8397ca012d_459678348750255516.png",
+    "variant": "official",
+    "focus": [
+      0.395,
+      0.156,
+      0.229
+    ],
+    "label": "DREAMSEEKER",
+    "motif": "hi3-chibi-3287"
+  },
+  {
+    "id": "wu-lupa",
+    "name": "露帕",
+    "game": "鸣潮",
+    "width": 1189,
+    "height": 1200,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/lupa-367a7afb.webp",
+    "variant": "official",
+    "focus": [
+      0.453,
+      0.236,
+      0.279
+    ],
+    "label": "LUPA",
+    "motif": "wu-sigil-fusion"
+  },
+  {
+    "id": "gi-xiao",
+    "name": "魈",
+    "game": "原神",
+    "width": 1263,
+    "height": 1015,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Xiao.png",
+    "variant": "public",
+    "focus": [
+      0.478,
+      0.403,
+      0.206
+    ],
+    "label": "XIAO",
+    "motif": "gi-chibi-957"
+  },
+  {
+    "id": "hsr-aventurine",
+    "name": "砂金",
+    "game": "崩坏：星穹铁道",
+    "width": 1995,
+    "height": 1793,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1304.png",
+    "variant": "public",
+    "focus": [
+      0.571,
+      0.332,
+      0.175
+    ],
+    "label": "AVENTURINE",
+    "motif": "hsr-chibi-2010"
+  },
+  {
+    "id": "zzz-asaba-harumasa",
+    "name": "浅羽悠真",
+    "game": "绝区零",
+    "width": 774,
+    "height": 1221,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/126690/e3b951480021844f724594411b317f10_8842636547656242397.png",
+    "variant": "official",
+    "focus": [
+      0.518,
+      0.17,
+      0.277
+    ],
+    "label": "ASABA HARUMASA",
+    "motif": "zzz-chibi-2457"
+  },
+  {
+    "id": "hi3-theresa-apocalypse-121998",
+    "name": "德丽莎 · 月下誓约·予爱以心",
+    "game": "崩坏3",
+    "width": 1054,
+    "height": 1006,
+    "src": "https://act-webstatic.mihoyo.com/upload/contentweb/bh3/6c724ac0f8cac81b7673d69e7562bd7e_2677303979013548991.png",
+    "variant": "official",
+    "focus": [
+      0.454,
+      0.252,
+      0.394
+    ],
+    "label": "THERESA APOCALYPSE",
+    "motif": "hi3-chibi-1886"
+  },
+  {
+    "id": "wu-zhezhi",
+    "name": "折枝",
+    "game": "鸣潮",
+    "width": 1083,
+    "height": 1200,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/zhezhi-24e20d1e.png",
+    "variant": "official",
+    "focus": [
+      0.449,
+      0.179,
+      0.257
+    ],
+    "label": "ZHEZHI",
+    "motif": "wu-sigil-glacio"
+  },
+  {
+    "id": "gi-wanderer",
+    "name": "流浪者",
+    "game": "原神",
+    "width": 1069,
+    "height": 953,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Wanderer.png",
+    "variant": "public",
+    "focus": [
+      0.508,
+      0.283,
+      0.207
+    ],
+    "label": "WANDERER",
+    "motif": "gi-pack-20-04"
+  },
+  {
+    "id": "hsr-aventurine-waveflair",
+    "name": "砂金•戏浪",
+    "game": "崩坏：星穹铁道",
+    "width": 1985,
+    "height": 1956,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1513.png",
+    "variant": "public",
+    "focus": [
+      0.478,
+      0.393,
+      0.206
+    ],
+    "label": "AVENTURINE • WAVEFLAIR",
+    "motif": "hsr-chibi-2010"
+  },
+  {
+    "id": "zzz-ukinami-yuzuha",
+    "name": "浮波柚叶",
+    "game": "绝区零",
+    "width": 664,
+    "height": 1283,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/155983/becee89b80a25a3d89d3dda4e1994bcd_4293493480040818255.png",
+    "variant": "official",
+    "focus": [
+      0.553,
+      0.25,
+      0.328
+    ],
+    "label": "UKINAMI YUZUHA",
+    "motif": "zzz-chibi-2682"
+  },
+  {
+    "id": "hi3-fu-hua-121960",
+    "name": "符华 · 云墨丹心",
+    "game": "崩坏3",
+    "width": 980,
+    "height": 1097,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20200116/2020011614001866874.png",
+    "variant": "official",
+    "focus": [
+      0.46,
+      0.194,
+      0.38
+    ],
+    "label": "FU HUA",
+    "motif": "hi3-chibi-1898"
+  },
+  {
+    "id": "wu-jianxin",
+    "name": "鉴心",
+    "game": "鸣潮",
+    "width": 557,
+    "height": 1046,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/jianxin-ebb37fae.png",
+    "variant": "official",
+    "focus": [
+      0.573,
+      0.16,
+      0.394
+    ],
+    "label": "JIANXIN",
+    "motif": "wu-sigil-aero"
+  },
+  {
+    "id": "gi-neuvillette",
+    "name": "那维莱特",
+    "game": "原神",
+    "width": 1642,
+    "height": 1024,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Neuvillette.png",
+    "variant": "public",
+    "focus": [
+      0.492,
+      0.226,
+      0.141
+    ],
+    "label": "NEUVILLETTE",
+    "motif": "gi-chibi-2898"
+  },
+  {
+    "id": "hsr-march-7th-hunt",
+    "name": "三月七 · 巡猎",
+    "game": "崩坏：星穹铁道",
+    "width": 2018,
+    "height": 1752,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1224.png",
+    "variant": "public",
+    "focus": [
+      0.32,
+      0.381,
+      0.207
+    ],
+    "label": "MARCH 7TH · HUNT",
+    "motif": "hsr-chibi-863"
+  },
+  {
+    "id": "zzz-corin",
+    "name": "可琳·威克斯",
+    "game": "绝区零",
+    "width": 825,
+    "height": 1075,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/102384/b2fb8efc534c5eaa2206ccfee19971f9_6074057859260908747.png",
+    "variant": "official",
+    "focus": [
+      0.612,
+      0.137,
+      0.294
+    ],
+    "label": "CORIN",
+    "motif": "zzz-chibi-1824"
+  },
+  {
+    "id": "hi3-li-sushang-121987",
+    "name": "李素裳 · 玉骑士·月痕",
+    "game": "崩坏3",
+    "width": 1064,
+    "height": 971,
+    "src": "https://webstatic.mihoyo.com/upload/contentweb/2022/09/28/6e45dce42cbbe9250817e6cde90d11dd_2997221879066499324.png",
+    "variant": "official",
+    "focus": [
+      0.537,
+      0.197,
+      0.347
+    ],
+    "label": "LI SUSHANG",
+    "motif": "hi3-chibi-2534"
+  },
+  {
+    "id": "wu-qiuyuan",
+    "name": "仇远",
+    "game": "鸣潮",
+    "width": 1107,
+    "height": 1185,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/qiuyuan-25c2769d.webp",
+    "variant": "official",
+    "focus": [
+      0.387,
+      0.254,
+      0.283
+    ],
+    "label": "QIUYUAN",
+    "motif": "wu-sigil-aero"
+  },
+  {
+    "id": "gi-klee",
+    "name": "可莉",
+    "game": "原神",
+    "width": 866,
+    "height": 854,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Klee.png",
+    "variant": "public",
+    "focus": [
+      0.428,
+      0.453,
+      0.223
+    ],
+    "label": "KLEE",
+    "motif": "gi-pack-07-01"
+  },
+  {
+    "id": "hsr-seele",
+    "name": "希儿",
+    "game": "崩坏：星穹铁道",
+    "width": 2018,
+    "height": 1766,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1102.png",
+    "variant": "public",
+    "focus": [
+      0.361,
+      0.57,
+      0.14
+    ],
+    "label": "SEELE",
+    "motif": "hsr-chibi-1468"
+  },
+  {
+    "id": "zzz-burnice",
+    "name": "柏妮思",
+    "game": "绝区零",
+    "width": 780,
+    "height": 1204,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/125189/9ccd4f5c1997318ec545a1f37bd23726_6811825385714324082.png",
+    "variant": "official",
+    "focus": [
+      0.569,
+      0.164,
+      0.326
+    ],
+    "label": "BURNICE",
+    "motif": "zzz-chibi-2259"
+  },
+  {
+    "id": "hi3-pardofelis-121981",
+    "name": "帕朵菲莉丝 · 空梦·掠集之兽",
+    "game": "崩坏3",
+    "width": 1059,
+    "height": 1100,
+    "src": "https://webstatic.mihoyo.com/upload/contentweb/2022/03/08/6648d3c1754054c5915773b291547b4d_3320235855373881941.png",
+    "variant": "official",
+    "focus": [
+      0.78,
+      0.249,
+      0.307
+    ],
+    "label": "PARDOFELIS",
+    "motif": "hi3-chibi-1285"
+  },
+  {
+    "id": "wu-feixue",
+    "name": "绯雪",
+    "game": "鸣潮",
+    "width": 1200,
+    "height": 1150,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/feixue-fa5895e3.webp",
+    "variant": "official",
+    "focus": [
+      0.521,
+      0.231,
+      0.26
+    ],
+    "label": "HIYUKI",
+    "motif": "wu-sigil-glacio"
+  },
+  {
+    "id": "gi-venti",
+    "name": "温迪",
+    "game": "原神",
+    "width": 1062,
+    "height": 1007,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Venti.png",
+    "variant": "public",
+    "focus": [
+      0.457,
+      0.29,
+      0.207
+    ],
+    "label": "VENTI",
+    "motif": "gi-chibi-325"
+  },
+  {
+    "id": "hsr-phainon",
+    "name": "白厄",
+    "game": "崩坏：星穹铁道",
+    "width": 2048,
+    "height": 1974,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1408.png",
+    "variant": "public",
+    "focus": [
+      0.469,
+      0.341,
+      0.143
+    ],
+    "label": "PHAINON",
+    "motif": "hsr-chibi-2661"
+  },
+  {
+    "id": "zzz-soukaku",
+    "name": "苍角",
+    "game": "绝区零",
+    "width": 823,
+    "height": 1095,
+    "src": "https://fastcdn.hoyoverse.com/content-v2/nap/103295/3216cf9232d277ceec1a8d0774496178_3552222678670728442.png",
+    "variant": "official",
+    "focus": [
+      0.618,
+      0.166,
+      0.305
+    ],
+    "label": "SOUKAKU",
+    "motif": "zzz-chibi-1999"
+  },
+  {
+    "id": "hi3-mobius-121975",
+    "name": "梅比乌斯 · 无限·噬界之蛇",
+    "game": "崩坏3",
+    "width": 934,
+    "height": 1078,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20210920/2021092017015795658.png",
+    "variant": "official",
+    "focus": [
+      0.588,
+      0.234,
+      0.354
+    ],
+    "label": "MOBIUS",
+    "motif": "hi3-chibi-670"
+  },
+  {
+    "id": "wu-anke",
+    "name": "安可",
+    "game": "鸣潮",
+    "width": 475,
+    "height": 855,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/anke-3af0f375.png",
+    "variant": "official",
+    "focus": [
+      0.528,
+      0.167,
+      0.419
+    ],
+    "label": "ENCORE",
+    "motif": "wu-sigil-fusion"
+  },
+  {
+    "id": "gi-mavuika",
+    "name": "玛薇卡",
+    "game": "原神",
+    "width": 1952,
+    "height": 1021,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Mavuika.png",
+    "variant": "public",
+    "focus": [
+      0.43,
+      0.414,
+      0.126
+    ],
+    "label": "MAVUIKA",
+    "motif": "gi-pack-38-04"
+  },
+  {
+    "id": "hsr-sunday",
+    "name": "星期日",
+    "game": "崩坏：星穹铁道",
+    "width": 1955,
+    "height": 2026,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1313.png",
+    "variant": "public",
+    "focus": [
+      0.489,
+      0.29,
+      0.156
+    ],
+    "label": "SUNDAY",
+    "motif": "hsr-chibi-2384"
+  },
+  {
+    "id": "zzz-vivian",
+    "name": "薇薇安",
+    "game": "绝区零",
+    "width": 710,
+    "height": 1296,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/154534/307b213b69532b3626dbb8a61623529b_7598113429987819535.png",
+    "variant": "official",
+    "focus": [
+      0.637,
+      0.273,
+      0.325
+    ],
+    "label": "VIVIAN",
+    "motif": "zzz-chibi-2689"
+  },
+  {
+    "id": "hi3-seele-vollerei-121953",
+    "name": "希儿 · 彼岸双生",
+    "game": "崩坏3",
+    "width": 1196,
+    "height": 1115,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191107/2019110720324532095.png",
+    "variant": "official",
+    "focus": [
+      0.57,
+      0.265,
+      0.351
+    ],
+    "label": "SEELE VOLLEREI",
+    "motif": "hi3-chibi-1622"
+  },
+  {
+    "id": "wu-augusta",
+    "name": "奥古斯塔",
+    "game": "鸣潮",
+    "width": 1197,
+    "height": 1198,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/augusta-87a7dace.webp",
+    "variant": "official",
+    "focus": [
+      0.494,
+      0.232,
+      0.315
+    ],
+    "label": "AUGUSTA",
+    "motif": "wu-sigil-electro"
+  },
+  {
+    "id": "gi-skirk",
+    "name": "丝柯克",
+    "game": "原神",
+    "width": 1724,
+    "height": 1022,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_SkirkNew.png",
+    "variant": "public",
+    "focus": [
+      0.395,
+      0.237,
+      0.15
+    ],
+    "label": "SKIRK",
+    "motif": "gi-pack-42-02"
+  },
+  {
+    "id": "hsr-bronya",
+    "name": "布洛妮娅",
+    "game": "崩坏：星穹铁道",
+    "width": 1938,
+    "height": 1975,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1101.png",
+    "variant": "public",
+    "focus": [
+      0.453,
+      0.484,
+      0.139
+    ],
+    "label": "BRONYA",
+    "motif": "hsr-chibi-2131"
+  },
+  {
+    "id": "zzz-caesar",
+    "name": "凯撒·金",
+    "game": "绝区零",
+    "width": 871,
+    "height": 1174,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/125188/17762e78d1316369f91bf2b94741ab9b_7772689963138977051.png",
+    "variant": "official",
+    "focus": [
+      0.587,
+      0.164,
+      0.26
+    ],
+    "label": "CAESAR",
+    "motif": "zzz-chibi-2251"
+  },
+  {
+    "id": "hi3-seele-vollerei-164369",
+    "name": "希儿 · 愈生佑翎",
+    "game": "崩坏3",
+    "width": 1110,
+    "height": 1235,
+    "src": "https://fastcdn.mihoyo.com/content-v2/bh3/164369/6ce44c098faf450a1a90c9e5385f33b6_3575145984392072417.png",
+    "variant": "official",
+    "focus": [
+      0.384,
+      0.139,
+      0.232
+    ],
+    "label": "SEELE VOLLEREI",
+    "motif": "hi3-chibi-1622"
+  },
+  {
+    "id": "wu-baizhi",
+    "name": "白芷",
+    "game": "鸣潮",
+    "width": 862,
+    "height": 1168,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/baizhi-2b41f0fc.png",
+    "variant": "official",
+    "focus": [
+      0.457,
+      0.297,
+      0.207
+    ],
+    "label": "BAIZHI",
+    "motif": "wu-chibi-7-1"
+  },
+  {
+    "id": "gi-sangonomiya-kokomi",
+    "name": "珊瑚宫心海",
+    "game": "原神",
+    "width": 1178,
+    "height": 955,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Kokomi.png",
+    "variant": "public",
+    "focus": [
+      0.489,
+      0.234,
+      0.207
+    ],
+    "label": "SANGONOMIYA KOKOMI",
+    "motif": "gi-chibi-1598"
+  },
+  {
+    "id": "hsr-jing-yuan",
+    "name": "景元",
+    "game": "崩坏：星穹铁道",
+    "width": 2000,
+    "height": 1779,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1204.png",
+    "variant": "public",
+    "focus": [
+      0.504,
+      0.387,
+      0.141
+    ],
+    "label": "JING YUAN",
+    "motif": "hsr-chibi-1463"
+  },
+  {
+    "id": "zzz-starlight-billy",
+    "name": "星徽·比利",
+    "game": "绝区零",
+    "width": 661,
+    "height": 1296,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/163303/b67bce67675e8a8f96c76cadb4024deb_4719264521874028358.png",
+    "variant": "official",
+    "focus": [
+      0.518,
+      0.193,
+      0.416
+    ],
+    "label": "STARLIGHT BILLY",
+    "motif": "zzz-chibi-3044"
+  },
+  {
+    "id": "hi3-raiden-mei-162545",
+    "name": "雷电芽衣 · 镇×偃月叩晓",
+    "game": "崩坏3",
+    "width": 1061,
+    "height": 1400,
+    "src": "https://fastcdn.mihoyo.com/content-v2/bh3/162545/e4dddfa06947d74ecfce512e1426773a_2324099629195121235.png",
+    "variant": "official",
+    "focus": [
+      0.448,
+      0.213,
+      0.266
+    ],
+    "label": "RAIDEN MEI",
+    "motif": "hi3-chibi-1302"
+  },
+  {
+    "id": "wu-bulante",
+    "name": "布兰特",
+    "game": "鸣潮",
+    "width": 1092,
+    "height": 1184,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/bulante-8e6be2f1.png",
+    "variant": "official",
+    "focus": [
+      0.426,
+      0.207,
+      0.334
+    ],
+    "label": "BRANT",
+    "motif": "wu-sigil-fusion"
+  },
+  {
+    "id": "gi-jean",
+    "name": "琴",
+    "game": "原神",
+    "width": 1157,
+    "height": 1021,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Qin.png",
+    "variant": "public",
+    "focus": [
+      0.465,
+      0.228,
+      0.205
+    ],
+    "label": "JEAN",
+    "motif": "gi-chibi-795"
+  },
+  {
+    "id": "hsr-yunli",
+    "name": "云璃",
+    "game": "崩坏：星穹铁道",
+    "width": 2047,
+    "height": 1945,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1221.png",
+    "variant": "public",
+    "focus": [
+      0.514,
+      0.433,
+      0.152
+    ],
+    "label": "YUNLI",
+    "motif": "hsr-chibi-2159"
+  },
+  {
+    "id": "zzz-billy",
+    "name": "比利·奇德",
+    "game": "绝区零",
+    "width": 750,
+    "height": 1201,
+    "src": "https://fastcdn.hoyoverse.com/content-v2/nap/102184/96e7d507f3aa3a6ccd9de17b97b1c062_6037497242185281511.png",
+    "variant": "official",
+    "focus": [
+      0.502,
+      0.147,
+      0.348
+    ],
+    "label": "BILLY",
+    "motif": "zzz-chibi-2000"
+  },
+  {
+    "id": "hi3-rita-rossweisse-161269",
+    "name": "丽塔 · 窈窕谍影",
+    "game": "崩坏3",
+    "width": 1030,
+    "height": 1215,
+    "src": "https://fastcdn.mihoyo.com/content-v2/bh3/161269/7836aa5144ff4acbaa3c959d6ab2d302_6369645432287342113.png",
+    "variant": "official",
+    "focus": [
+      0.472,
+      0.085,
+      0.207
+    ],
+    "label": "RITA ROSSWEISSE",
+    "motif": "hi3-chibi-2899"
+  },
+  {
+    "id": "wu-buling",
+    "name": "卜灵",
+    "game": "鸣潮",
+    "width": 829,
+    "height": 1122,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/buling-e6918eb2.webp",
+    "variant": "official",
+    "focus": [
+      0.393,
+      0.119,
+      0.304
+    ],
+    "label": "BULING",
+    "motif": "wu-sigil-electro"
+  },
+  {
+    "id": "gi-mona",
+    "name": "莫娜",
+    "game": "原神",
+    "width": 1236,
+    "height": 1021,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Mona.png",
+    "variant": "public",
+    "focus": [
+      0.503,
+      0.255,
+      0.207
+    ],
+    "label": "MONA",
+    "motif": "gi-chibi-320"
+  },
+  {
+    "id": "hsr-fu-xuan",
+    "name": "符玄",
+    "game": "崩坏：星穹铁道",
+    "width": 2038,
+    "height": 1921,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1208.png",
+    "variant": "public",
+    "focus": [
+      0.464,
+      0.321,
+      0.153
+    ],
+    "label": "FU XUAN",
+    "motif": "hsr-chibi-1675"
+  },
+  {
+    "id": "zzz-lycaon",
+    "name": "冯·莱卡恩",
+    "game": "绝区零",
+    "width": 842,
+    "height": 1140,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/102520/abe371aa7c6c63bfbeaff9317bf0e92d_1538080361611033784.png",
+    "variant": "official",
+    "focus": [
+      0.517,
+      0.126,
+      0.244
+    ],
+    "label": "LYCAON",
+    "motif": "zzz-chibi-2247"
+  },
+  {
+    "id": "hi3-elysia-159544",
+    "name": "爱莉希雅 · 嗨♪爱愿妖精♥",
+    "game": "崩坏3",
+    "width": 1001,
+    "height": 1096,
+    "src": "https://fastcdn.mihoyo.com/content-v2/bh3/159544/752d5dcca264210b45460e03b84d0c3f_6925195191551947415.png",
+    "variant": "official",
+    "focus": [
+      0.69,
+      0.152,
+      0.248
+    ],
+    "label": "ELYSIA",
+    "motif": "hi3-chibi-2904"
+  },
+  {
+    "id": "wu-chixia",
+    "name": "炽霞",
+    "game": "鸣潮",
+    "width": 485,
+    "height": 954,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/chixia-28168c84.png",
+    "variant": "official",
+    "focus": [
+      0.438,
+      0.112,
+      0.438
+    ],
+    "label": "CHIXIA",
+    "motif": "wu-chibi-8-1"
+  },
+  {
+    "id": "gi-fischl",
+    "name": "菲谢尔",
+    "game": "原神",
+    "width": 943,
+    "height": 968,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Fischl.png",
+    "variant": "public",
+    "focus": [
+      0.556,
+      0.289,
+      0.207
+    ],
+    "label": "FISCHL",
+    "motif": "gi-chibi-1062"
+  },
+  {
+    "id": "hsr-feixiao",
+    "name": "飞霄",
+    "game": "崩坏：星穹铁道",
+    "width": 2004,
+    "height": 1932,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1220.png",
+    "variant": "public",
+    "focus": [
+      0.542,
+      0.414,
+      0.142
+    ],
+    "label": "FEIXIAO",
+    "motif": "hsr-chibi-2219"
+  },
+  {
+    "id": "zzz-soldier-11",
+    "name": "「11号」",
+    "game": "绝区零",
+    "width": 550,
+    "height": 1199,
+    "src": "https://fastcdn.hoyoverse.com/content-v2/nap/102292/62ce86e1b3fd01dec5f855f68a59e34c_2287457318617214984.png",
+    "variant": "official",
+    "focus": [
+      0.543,
+      0.163,
+      0.398
+    ],
+    "label": "SOLDIER 11",
+    "motif": "zzz-chibi-1833"
+  },
+  {
+    "id": "hi3-coralie-6626-planck-157808",
+    "name": "科拉莉 · 逆命魔龙·降临！",
+    "game": "崩坏3",
+    "width": 1276,
+    "height": 1233,
+    "src": "https://fastcdn.mihoyo.com/content-v2/bh3/157808/03c2ba91f1621676bf496c34f74f74fb_5644302318217112115.png",
+    "variant": "official",
+    "focus": [
+      0.544,
+      0.288,
+      0.207
+    ],
+    "label": "CORALIE 6626 PLANCK",
+    "motif": "hi3-chibi-2670"
+  },
+  {
+    "id": "wu-daniya",
+    "name": "达妮娅",
+    "game": "鸣潮",
+    "width": 1061,
+    "height": 1152,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/daniya-75aaa333.webp",
+    "variant": "official",
+    "focus": [
+      0.427,
+      0.181,
+      0.351
+    ],
+    "label": "DENIA",
+    "motif": "wu-sigil-fusion"
+  },
+  {
+    "id": "gi-noelle",
+    "name": "诺艾尔",
+    "game": "原神",
+    "width": 924,
+    "height": 826,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Noel.png",
+    "variant": "public",
+    "focus": [
+      0.569,
+      0.171,
+      0.207
+    ],
+    "label": "NOELLE",
+    "motif": "gi-chibi-1764"
+  },
+  {
+    "id": "hsr-himeko",
+    "name": "姬子",
+    "game": "崩坏：星穹铁道",
+    "width": 1769,
+    "height": 1991,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1003.png",
+    "variant": "public",
+    "focus": [
+      0.519,
+      0.48,
+      0.166
+    ],
+    "label": "HIMEKO",
+    "motif": "hsr-chibi-925"
+  },
+  {
+    "id": "zzz-grace-howard",
+    "name": "格莉丝·霍华德",
+    "game": "绝区零",
+    "width": 433,
+    "height": 1122,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/113451/e30489408ee43cd0f2c089a9d0859143_5326911525680799868.png",
+    "variant": "official",
+    "focus": [
+      0.531,
+      0.103,
+      0.519
+    ],
+    "label": "GRACE HOWARD",
+    "motif": "zzz-chibi-2254"
+  },
+  {
+    "id": "hi3-erdo-s-helia-156246",
+    "name": "赫丽娅 · 「位面武器·失序时空」",
+    "game": "崩坏3",
+    "width": 1191,
+    "height": 1378,
+    "src": "https://fastcdn.mihoyo.com/content-v2/bh3/156246/d6de49fe8d1ed0346b958b02ec9628c6_5644358992117514250.png",
+    "variant": "official",
+    "focus": [
+      0.506,
+      0.241,
+      0.207
+    ],
+    "label": "ERDŐS HELIA",
+    "motif": "hi3-chibi-2675"
+  },
+  {
+    "id": "wu-danjin",
+    "name": "丹瑾",
+    "game": "鸣潮",
+    "width": 532,
+    "height": 976,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/danjin-14ee159e.png",
+    "variant": "official",
+    "focus": [
+      0.304,
+      0.132,
+      0.369
+    ],
+    "label": "DANJIN",
+    "motif": "wu-chibi-9-11"
+  },
+  {
+    "id": "gi-eula",
+    "name": "优菈",
+    "game": "原神",
+    "width": 1443,
+    "height": 1021,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Eula.png",
+    "variant": "public",
+    "focus": [
+      0.387,
+      0.223,
+      0.176
+    ],
+    "label": "EULA",
+    "motif": "gi-pack-06-02"
+  },
+  {
+    "id": "hsr-himeko-nova",
+    "name": "姬子•启行",
+    "game": "崩坏：星穹铁道",
+    "width": 2035,
+    "height": 1817,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1510.png",
+    "variant": "public",
+    "focus": [
+      0.436,
+      0.367,
+      0.12
+    ],
+    "label": "HIMEKO • NOVA",
+    "motif": "hsr-chibi-925"
+  },
+  {
+    "id": "zzz-nekomata",
+    "name": "猫宫又奈",
+    "game": "绝区零",
+    "width": 701,
+    "height": 1113,
+    "src": "https://fastcdn.hoyoverse.com/content-v2/nap/102427/2aaff92fc1ef7183af44bfaf83c436af_4830154317591375669.png",
+    "variant": "official",
+    "focus": [
+      0.608,
+      0.216,
+      0.449
+    ],
+    "label": "NEKOMATA",
+    "motif": "zzz-chibi-1821"
+  },
+  {
+    "id": "hi3-li-sushang-155179",
+    "name": "李素裳 · 一客逍游",
+    "game": "崩坏3",
+    "width": 961,
+    "height": 1332,
+    "src": "https://fastcdn.mihoyo.com/content-v2/bh3/155179/45f877beb78097f1c250fbc32ebe708e_4035923657821199560.png",
+    "variant": "official",
+    "focus": [
+      0.523,
+      0.218,
+      0.294
+    ],
+    "label": "LI SUSHANG",
+    "motif": "hi3-chibi-2534"
+  },
+  {
+    "id": "wu-dengdeng",
+    "name": "灯灯",
+    "game": "鸣潮",
+    "width": 786,
+    "height": 1157,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/dengdeng-f1f523e0.png",
+    "variant": "official",
+    "focus": [
+      0.534,
+      0.167,
+      0.43
+    ],
+    "label": "LUMI",
+    "motif": "wu-sigil-electro"
+  },
+  {
+    "id": "gi-columbina",
+    "name": "哥伦比娅",
+    "game": "原神",
+    "width": 2048,
+    "height": 1022,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Columbina.png",
+    "variant": "public",
+    "focus": [
+      0.499,
+      0.367,
+      0.12
+    ],
+    "label": "COLUMBINA",
+    "motif": "gi-chibi-3085"
+  },
+  {
+    "id": "hsr-evernight",
+    "name": "长夜月",
+    "game": "崩坏：星穹铁道",
+    "width": 2028,
+    "height": 1999,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1413.png",
+    "variant": "public",
+    "focus": [
+      0.439,
+      0.329,
+      0.158
+    ],
+    "label": "EVERNIGHT",
+    "motif": "hsr-chibi-2767"
+  },
+  {
+    "id": "zzz-lucy",
+    "name": "露西",
+    "game": "绝区零",
+    "width": 860,
+    "height": 991,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/124268/dfc4ba20f7d676267870771b3a075b86_1240270000375654122.png",
+    "variant": "official",
+    "focus": [
+      0.584,
+      0.169,
+      0.282
+    ],
+    "label": "LUCY",
+    "motif": "zzz-chibi-2242"
+  },
+  {
+    "id": "hi3-kiana-kaslana-129530",
+    "name": "琪亚娜 · 咚！炽愿吉星",
+    "game": "崩坏3",
+    "width": 1099,
+    "height": 1326,
+    "src": "https://fastcdn.mihoyo.com/content-v2/bh3/129530/3214b6688c8d37e46c1a89bdedb41bc5_5378038709336678605.png",
+    "variant": "official",
+    "focus": [
+      0.605,
+      0.215,
+      0.226
+    ],
+    "label": "KIANA KASLANA",
+    "motif": "hi3-chibi-2528"
+  },
+  {
+    "id": "wu-jiabeilina",
+    "name": "嘉贝莉娜",
+    "game": "鸣潮",
+    "width": 1061,
+    "height": 1200,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/jiabeilina-a24019f6.webp",
+    "variant": "official",
+    "focus": [
+      0.585,
+      0.223,
+      0.294
+    ],
+    "label": "GALBRENA",
+    "motif": "wu-sigil-fusion"
+  },
+  {
+    "id": "gi-diluc",
+    "name": "迪卢克",
+    "game": "原神",
+    "width": 1591,
+    "height": 1022,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Diluc.png",
+    "variant": "public",
+    "focus": [
+      0.632,
+      0.243,
+      0.18
+    ],
+    "label": "DILUC",
+    "motif": "gi-chibi-2966"
+  },
+  {
+    "id": "hsr-lingsha",
+    "name": "灵砂",
+    "game": "崩坏：星穹铁道",
+    "width": 1886,
+    "height": 1858,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1222.png",
+    "variant": "public",
+    "focus": [
+      0.509,
+      0.377,
+      0.174
+    ],
+    "label": "LINGSHA",
+    "motif": "hsr-chibi-2215"
+  },
+  {
+    "id": "zzz-hugie-hermond",
+    "name": "休琪",
+    "game": "绝区零",
+    "width": 897,
+    "height": 1194,
+    "src": "https://fastcdn.hoyoverse.com/content-v2/nap/167500/3884568c04f3ce580ac341ca2f331db1_6611036811386450701.png",
+    "variant": "official",
+    "focus": [
+      0.479,
+      0.131,
+      0.295
+    ],
+    "label": "HUGIE HERMOND",
+    "motif": "zzz-logo-23"
+  },
+  {
+    "id": "hi3-durandal-127323",
+    "name": "幽兰黛尔 · 天光驰彻",
+    "game": "崩坏3",
+    "width": 1113,
+    "height": 1252,
+    "src": "https://fastcdn.mihoyo.com/content-v2/bh3/127323/eb0c65ccaa098ff943011188fcbb300e_7173043221749998522.png",
+    "variant": "official",
+    "focus": [
+      0.636,
+      0.186,
+      0.237
+    ],
+    "label": "DURANDAL",
+    "motif": "hi3-chibi-2524"
+  },
+  {
+    "id": "wu-jingran",
+    "name": "景燃",
+    "game": "鸣潮",
+    "width": 1169,
+    "height": 1200,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/jingran-d2d2acd8.webp",
+    "variant": "official",
+    "focus": [
+      0.5,
+      0.206,
+      0.277
+    ],
+    "label": "JINGRAN",
+    "motif": "wu-sigil-fusion"
+  },
+  {
+    "id": "gi-tartaglia",
+    "name": "达达利亚",
+    "game": "原神",
+    "width": 1475,
+    "height": 1022,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Tartaglia.png",
+    "variant": "public",
+    "focus": [
+      0.449,
+      0.295,
+      0.157
+    ],
+    "label": "TARTAGLIA",
+    "motif": "gi-chibi-617"
+  },
+  {
+    "id": "hsr-welt",
+    "name": "瓦尔特",
+    "game": "崩坏：星穹铁道",
+    "width": 1863,
+    "height": 2041,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1004.png",
+    "variant": "public",
+    "focus": [
+      0.423,
+      0.287,
+      0.207
+    ],
+    "label": "WELT",
+    "motif": "hsr-chibi-1783"
+  },
+  {
+    "id": "zzz-cecilia-lorei",
+    "name": "塞西莉亚",
+    "game": "绝区零",
+    "width": 899,
+    "height": 1342,
+    "src": "https://fastcdn.hoyoverse.com/content-v2/nap/167498/f79b19a5adbe6eabd236d345c0a10567_4398288703421714442.png",
+    "variant": "official",
+    "focus": [
+      0.699,
+      0.136,
+      0.263
+    ],
+    "label": "CECILIA LOREI",
+    "motif": "zzz-logo-03"
+  },
+  {
+    "id": "hi3-sparkle-126613",
+    "name": "花火 · 诡戏千役「友情出演！」",
+    "game": "崩坏3",
+    "width": 919,
+    "height": 1233,
+    "src": "https://fastcdn.mihoyo.com/content-v2/bh3/126613/44f621cde5cf20f707dab87ff0e6023b_3848048741593460677.png",
+    "variant": "official",
+    "focus": [
+      0.41,
+      0.153,
+      0.31
+    ],
+    "label": "SPARKLE",
+    "motif": "hi3-chibi-2297"
+  },
+  {
+    "id": "wu-kakaluo",
+    "name": "卡卡罗",
+    "game": "鸣潮",
+    "width": 808,
+    "height": 1057,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/kakaluo-421cdd92.png",
+    "variant": "official",
+    "focus": [
+      0.296,
+      0.096,
+      0.207
+    ],
+    "label": "CALCHARO",
+    "motif": "wu-sigil-electro"
+  },
+  {
+    "id": "gi-qiqi",
+    "name": "七七",
+    "game": "原神",
+    "width": 1104,
+    "height": 1024,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Qiqi.png",
+    "variant": "public",
+    "focus": [
+      0.502,
+      0.388,
+      0.207
+    ],
+    "label": "QIQI",
+    "motif": "gi-chibi-3089"
+  },
+  {
+    "id": "hsr-arlan",
+    "name": "阿兰",
+    "game": "崩坏：星穹铁道",
+    "width": 1989,
+    "height": 1966,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1008.png",
+    "variant": "public",
+    "focus": [
+      0.67,
+      0.392,
+      0.174
+    ],
+    "label": "ARLAN",
+    "motif": "hsr-chibi-1554"
+  },
+  {
+    "id": "zzz-kafka",
+    "name": "卡芙卡",
+    "game": "绝区零",
+    "width": 1085,
+    "height": 1329,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/166519/92a4a70a4dae0c48090ef8f1043a1d81_4964999188503494047.png",
+    "variant": "official",
+    "focus": [
+      0.513,
+      0.141,
+      0.207
+    ],
+    "label": "KAFKA",
+    "motif": "zzz-bangboo-01"
+  },
+  {
+    "id": "hi3-vita-125952",
+    "name": "薇塔 · 孑遗千星",
+    "game": "崩坏3",
+    "width": 1129,
+    "height": 1400,
+    "src": "https://fastcdn.hoyoverse.com/content-v2/bh3/126475/b4e9d1d6aa4c26cd9995656b3f23dd60_522460948873693150.png",
+    "variant": "official",
+    "focus": [
+      0.331,
+      0.196,
+      0.238
+    ],
+    "label": "VITA",
+    "motif": "hi3-chibi-2293"
+  },
+  {
+    "id": "wu-libeika",
+    "name": "丽贝卡",
+    "game": "鸣潮",
+    "width": 996,
+    "height": 1187,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/libeika-516f7b31.webp",
+    "variant": "official",
+    "focus": [
+      0.484,
+      0.226,
+      0.397
+    ],
+    "label": "REBECCA",
+    "motif": "wu-sigil-electro"
+  },
+  {
+    "id": "gi-albedo",
+    "name": "阿贝多",
+    "game": "原神",
+    "width": 1378,
+    "height": 1021,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Albedo.png",
+    "variant": "public",
+    "focus": [
+      0.547,
+      0.27,
+      0.173
+    ],
+    "label": "ALBEDO",
+    "motif": "gi-pack-04-02"
+  },
+  {
+    "id": "hsr-asta",
+    "name": "艾丝妲",
+    "game": "崩坏：星穹铁道",
+    "width": 1926,
+    "height": 2014,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1009.png",
+    "variant": "public",
+    "focus": [
+      0.48,
+      0.35,
+      0.184
+    ],
+    "label": "ASTA",
+    "motif": "hsr-chibi-1671"
+  },
+  {
+    "id": "zzz-robin",
+    "name": "知更鸟",
+    "game": "绝区零",
+    "width": 864,
+    "height": 1280,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/166521/f3a0663fd80b94c568c47969288f582f_572855537936271466.png",
+    "variant": "official",
+    "focus": [
+      0.557,
+      0.16,
+      0.287
+    ],
+    "label": "ROBIN",
+    "motif": "zzz-bangboo-09"
+  },
+  {
+    "id": "hi3-theresa-apocalypse-125989",
+    "name": "德丽莎 · 天命难逃",
+    "game": "崩坏3",
+    "width": 712,
+    "height": 1126,
+    "src": "https://fastcdn.mihoyo.com/content-v2/bh3/125138/004823ff0ee7788a73e6a8b23b82a579_2543467643764148720.png",
+    "variant": "official",
+    "focus": [
+      0.449,
+      0.155,
+      0.445
+    ],
+    "label": "THERESA APOCALYPSE",
+    "motif": "hi3-chibi-1886"
+  },
+  {
+    "id": "wu-lingyang",
+    "name": "凌阳",
+    "game": "鸣潮",
+    "width": 657,
+    "height": 877,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/lingyang-a4805032.png",
+    "variant": "official",
+    "focus": [
+      0.661,
+      0.153,
+      0.299
+    ],
+    "label": "LINGYANG",
+    "motif": "wu-sigil-glacio"
+  },
+  {
+    "id": "gi-arataki-itto",
+    "name": "荒泷一斗",
+    "game": "原神",
+    "width": 1218,
+    "height": 990,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Itto.png",
+    "variant": "public",
+    "focus": [
+      0.465,
+      0.212,
+      0.207
+    ],
+    "label": "ARATAKI ITTO",
+    "motif": "gi-chibi-950"
+  },
+  {
+    "id": "hsr-herta",
+    "name": "黑塔",
+    "game": "崩坏：星穹铁道",
+    "width": 1980,
+    "height": 1998,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1013.png",
+    "variant": "public",
+    "focus": [
+      0.47,
+      0.248,
+      0.191
+    ],
+    "label": "HERTA",
+    "motif": "hsr-chibi-1859"
+  },
+  {
+    "id": "zzz-sunbringer",
+    "name": "挽昼",
+    "game": "绝区零",
+    "width": 1291,
+    "height": 1247,
+    "src": "https://fastcdn.hoyoverse.com/content-v2/nap/167019/2610c60c1a72180954cd120384f2e65a_6094319729180406790.png",
+    "variant": "official",
+    "focus": [
+      0.522,
+      0.206,
+      0.207
+    ],
+    "label": "SUNBRINGER",
+    "motif": "zzz-logo-16"
+  },
+  {
+    "id": "hi3-songque-125988",
+    "name": "松雀 · 瞒天乐游·曙影",
+    "game": "崩坏3",
+    "width": 1224,
+    "height": 1400,
+    "src": "https://fastcdn.mihoyo.com/content-v2/bh3/124270/d0b7485b95327327914ab3cc87702815_2231427934551046711.png",
+    "variant": "official",
+    "focus": [
+      0.599,
+      0.221,
+      0.207
+    ],
+    "label": "SONGQUE",
+    "motif": "hi3-chibi-2144"
+  },
+  {
+    "id": "wu-linnai",
+    "name": "琳奈",
+    "game": "鸣潮",
+    "width": 989,
+    "height": 1118,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/linnai-4c2ff73b.webp",
+    "variant": "official",
+    "focus": [
+      0.309,
+      0.146,
+      0.318
+    ],
+    "label": "LYNAE",
+    "motif": "wu-sigil-spectro"
+  },
+  {
+    "id": "gi-aloy",
+    "name": "埃洛伊",
+    "game": "原神",
+    "width": 908,
+    "height": 931,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Aloy.png",
+    "variant": "public",
+    "focus": [
+      0.406,
+      0.249,
+      0.224
+    ],
+    "label": "ALOY",
+    "motif": "gi-sigil-cryo"
+  },
+  {
+    "id": "hsr-saber",
+    "name": "Saber",
+    "game": "崩坏：星穹铁道",
+    "width": 2043,
+    "height": 1506,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1014.png",
+    "variant": "public",
+    "focus": [
+      0.483,
+      0.255,
+      0.163
+    ],
+    "label": "SABER",
+    "motif": "hsr-sigil-destruction"
+  },
+  {
+    "id": "zzz-severian-lowell",
+    "name": "赛维里安·洛威尔",
+    "game": "绝区零",
+    "width": 1063,
+    "height": 1310,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/166039/3dfbe6a8d90dcd6934197d09b6ea2561_2045266010086700981.png",
+    "variant": "official",
+    "focus": [
+      0.547,
+      0.123,
+      0.207
+    ],
+    "label": "SEVERIAN LOWELL",
+    "motif": "zzz-chibi-3259"
+  },
+  {
+    "id": "hi3-lantern-125987",
+    "name": "「灯」 · 破弃孤光·逐影",
+    "game": "崩坏3",
+    "width": 953,
+    "height": 1257,
+    "src": "https://fastcdn.hoyoverse.com/content-v2/bh3/123889/e848524120cc1901733b4f1718803121_2626275005725555183.png",
+    "variant": "official",
+    "focus": [
+      0.408,
+      0.144,
+      0.255
+    ],
+    "label": "LANTERN",
+    "motif": "hi3-chibi-2154"
+  },
+  {
+    "id": "wu-luhesi",
+    "name": "陆·赫斯",
+    "game": "鸣潮",
+    "width": 1104,
+    "height": 1139,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/luhesi-74e96552.webp",
+    "variant": "official",
+    "focus": [
+      0.565,
+      0.155,
+      0.35
+    ],
+    "label": "LUUK HERSSEN",
+    "motif": "wu-sigil-spectro"
+  },
+  {
+    "id": "gi-kamisato-ayato",
+    "name": "神里绫人",
+    "game": "原神",
+    "width": 1115,
+    "height": 946,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Ayato.png",
+    "variant": "public",
+    "focus": [
+      0.453,
+      0.163,
+      0.207
+    ],
+    "label": "KAMISATO AYATO",
+    "motif": "gi-chibi-1904"
+  },
+  {
+    "id": "hsr-archer",
+    "name": "Archer",
+    "game": "崩坏：星穹铁道",
+    "width": 2005,
+    "height": 1668,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1015.png",
+    "variant": "public",
+    "focus": [
+      0.538,
+      0.291,
+      0.128
+    ],
+    "label": "ARCHER",
+    "motif": "hsr-sigil-hunt"
+  },
+  {
+    "id": "zzz-pheonix-reffaella",
+    "name": "菲欧妮·蕾法爱菈",
+    "game": "绝区零",
+    "width": 1079,
+    "height": 1323,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/166038/23435e847e5f215fc55135e1524550bb_584790302263727235.png",
+    "variant": "official",
+    "focus": [
+      0.336,
+      0.164,
+      0.253
+    ],
+    "label": "PHOENIX REFFAELLA",
+    "motif": "zzz-chibi-3195"
+  },
+  {
+    "id": "hi3-thelema-nutriscu-125986",
+    "name": "瑟莉姆 · 享乐狂宴·邀影",
+    "game": "崩坏3",
+    "width": 998,
+    "height": 1242,
+    "src": "https://fastcdn.mihoyo.com/content-v2/bh3/123024/0dc8841d25353547f47692d3f798eda1_5632409520458857597.png",
+    "variant": "official",
+    "focus": [
+      0.389,
+      0.136,
+      0.251
+    ],
+    "label": "THELEMA NUTRISCU",
+    "motif": "hi3-chibi-2148"
+  },
+  {
+    "id": "wu-luokeke",
+    "name": "洛可可",
+    "game": "鸣潮",
+    "width": 856,
+    "height": 1176,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/luokeke-1f77c64c.png",
+    "variant": "official",
+    "focus": [
+      0.593,
+      0.273,
+      0.3
+    ],
+    "label": "ROCCIA",
+    "motif": "wu-sigil-havoc"
+  },
+  {
+    "id": "gi-tighnari",
+    "name": "提纳里",
+    "game": "原神",
+    "width": 986,
+    "height": 962,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Tighnari.png",
+    "variant": "public",
+    "focus": [
+      0.502,
+      0.209,
+      0.207
+    ],
+    "label": "TIGHNARI",
+    "motif": "gi-pack-17-01"
+  },
+  {
+    "id": "hsr-serval",
+    "name": "希露瓦",
+    "game": "崩坏：星穹铁道",
+    "width": 2024,
+    "height": 1605,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1103.png",
+    "variant": "public",
+    "focus": [
+      0.526,
+      0.387,
+      0.14
+    ],
+    "label": "SERVAL",
+    "motif": "hsr-chibi-934"
+  },
+  {
+    "id": "zzz-roxy-ifrita-pryce",
+    "name": "洛克茜·伊芙莉塔·普莱斯",
+    "game": "绝区零",
+    "width": 638,
+    "height": 1142,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/165550/6843e72ba99ddfba626a69c6f4d3de43_6740355126540572379.png",
+    "variant": "official",
+    "focus": [
+      0.488,
+      0.124,
+      0.413
+    ],
+    "label": "ROXY IFRITA PRYCE",
+    "motif": "zzz-chibi-3202"
+  },
+  {
+    "id": "hi3-senadina-122051",
+    "name": "希娜狄雅 · 深空定锚·曙光",
+    "game": "崩坏3",
+    "width": 746,
+    "height": 1118,
+    "src": "https://fastcdn.mihoyo.com/content-v2/bh3/122051/46610457299150f087aeeaaac2da0143_3214894203194660641.png",
+    "variant": "official",
+    "focus": [
+      0.506,
+      0.098,
+      0.344
+    ],
+    "label": "SENADINA",
+    "motif": "hi3-chibi-1937"
+  },
+  {
+    "id": "wu-luosela",
+    "name": "洛瑟菈",
+    "game": "鸣潮",
+    "width": 1095,
+    "height": 1161,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/luosela-444b7e5d.webp",
+    "variant": "official",
+    "focus": [
+      0.437,
+      0.218,
+      0.375
+    ],
+    "label": "LUCILLA",
+    "motif": "wu-sigil-glacio"
+  },
+  {
+    "id": "gi-cyno",
+    "name": "赛诺",
+    "game": "原神",
+    "width": 960,
+    "height": 1000,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Cyno.png",
+    "variant": "public",
+    "focus": [
+      0.509,
+      0.344,
+      0.207
+    ],
+    "label": "CYNO",
+    "motif": "gi-chibi-1153"
+  },
+  {
+    "id": "hsr-gepard",
+    "name": "杰帕德",
+    "game": "崩坏：星穹铁道",
+    "width": 1947,
+    "height": 2034,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1104.png",
+    "variant": "public",
+    "focus": [
+      0.595,
+      0.426,
+      0.16
+    ],
+    "label": "GEPARD",
+    "motif": "hsr-chibi-1731"
+  },
+  {
+    "id": "zzz-claret-flint",
+    "name": "克拉蕾·弗林特",
+    "game": "绝区零",
+    "width": 950,
+    "height": 1355,
+    "src": "https://fastcdn.hoyoverse.com/content-v2/nap/165587/cb362c936fca76f960df65c36e32771c_6168493696109617894.png",
+    "variant": "official",
+    "focus": [
+      0.658,
+      0.237,
+      0.245
+    ],
+    "label": "CLARET FLINT",
+    "motif": "zzz-chibi-3198"
+  },
+  {
+    "id": "hi3-coralie-6626-planck-122052",
+    "name": "科拉莉 · 女武神·重机",
+    "game": "崩坏3",
+    "width": 986,
+    "height": 991,
+    "src": "https://fastcdn.hoyoverse.com/content-v2/bh3/122540/f86ace66ab8fb2682a11ec935b51ef78_8190135685520615439.png",
+    "variant": "official",
+    "focus": [
+      0.502,
+      0.142,
+      0.269
+    ],
+    "label": "CORALIE 6626 PLANCK",
+    "motif": "hi3-chibi-2670"
+  },
+  {
+    "id": "wu-luxi",
+    "name": "露西",
+    "game": "鸣潮",
+    "width": 1200,
+    "height": 1200,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/luxi-71632400.webp",
+    "variant": "official",
+    "focus": [
+      0.502,
+      0.218,
+      0.312
+    ],
+    "label": "LUCY",
+    "motif": "wu-sigil-spectro"
+  },
+  {
+    "id": "gi-alhaitham",
+    "name": "艾尔海森",
+    "game": "原神",
+    "width": 1135,
+    "height": 935,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Alhatham.png",
+    "variant": "public",
+    "focus": [
+      0.501,
+      0.159,
+      0.163
+    ],
+    "label": "ALHAITHAM",
+    "motif": "gi-pack-21-14"
+  },
+  {
+    "id": "hsr-natasha",
+    "name": "娜塔莎",
+    "game": "崩坏：星穹铁道",
+    "width": 1489,
+    "height": 2022,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1105.png",
+    "variant": "public",
+    "focus": [
+      0.547,
+      0.233,
+      0.207
+    ],
+    "label": "NATASHA",
+    "motif": "hsr-chibi-1562"
+  },
+  {
+    "id": "zzz-sigrid-de-l-azur",
+    "name": "希格莉德·德拉叙尔",
+    "game": "绝区零",
+    "width": 853,
+    "height": 1189,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/164868/386e0178e6a3b409238e8fbf3bd254bb_8771770448787674257.png",
+    "variant": "official",
+    "focus": [
+      0.325,
+      0.197,
+      0.25
+    ],
+    "label": "SIGRID DE L'AZUR",
+    "motif": "zzz-chibi-3209"
+  },
+  {
+    "id": "hi3-erdo-s-helia-122049",
+    "name": "赫丽娅 · 女武神·巡矢",
+    "game": "崩坏3",
+    "width": 973,
+    "height": 1394,
+    "src": "https://fastcdn.hoyoverse.com/content-v2/bh3/122539/3ae56ba163f94c4be4839ad7f05a9c83_4831044700843753755.png",
+    "variant": "official",
+    "focus": [
+      0.495,
+      0.236,
+      0.247
+    ],
+    "label": "ERDŐS HELIA",
+    "motif": "hi3-chibi-2675"
+  },
+  {
+    "id": "wu-moning",
+    "name": "莫宁",
+    "game": "鸣潮",
+    "width": 1126,
+    "height": 1199,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/moning-b4fbd1f2.webp",
+    "variant": "official",
+    "focus": [
+      0.539,
+      0.235,
+      0.281
+    ],
+    "label": "MORNYE",
+    "motif": "wu-sigil-fusion"
+  },
+  {
+    "id": "gi-dehya",
+    "name": "迪希雅",
+    "game": "原神",
+    "width": 1456,
+    "height": 1021,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Dehya.png",
+    "variant": "public",
+    "focus": [
+      0.515,
+      0.219,
+      0.157
+    ],
+    "label": "DEHYA",
+    "motif": "gi-pack-22-04"
+  },
+  {
+    "id": "hsr-pela",
+    "name": "佩拉",
+    "game": "崩坏：星穹铁道",
+    "width": 2000,
+    "height": 1847,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1106.png",
+    "variant": "public",
+    "focus": [
+      0.393,
+      0.401,
+      0.149
+    ],
+    "label": "PELA",
+    "motif": "hsr-chibi-1681"
+  },
+  {
+    "id": "zzz-remielle-dan",
+    "name": "蕾米埃尔·丹",
+    "game": "绝区零",
+    "width": 1590,
+    "height": 1130,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/164847/1a2dfe704086cc87b9c9d508a1d44d17_4110615329073768030.png",
+    "variant": "official",
+    "focus": [
+      0.441,
+      0.091,
+      0.207
+    ],
+    "label": "REMIELLE DAN",
+    "motif": "zzz-chibi-3199"
+  },
+  {
+    "id": "hi3-fu-hua-122000",
+    "name": "符华 · 浮生·渡尘之羽",
+    "game": "崩坏3",
+    "width": 1129,
+    "height": 1133,
+    "src": "https://act-webstatic.mihoyo.com/upload/contentweb/bh3/e95809413bc855cab05284e19a89008b_9079657728866957820.png",
+    "variant": "official",
+    "focus": [
+      0.634,
+      0.303,
+      0.381
+    ],
+    "label": "FU HUA",
+    "motif": "hi3-chibi-1898"
+  },
+  {
+    "id": "wu-motefei",
+    "name": "莫特斐",
+    "game": "鸣潮",
+    "width": 586,
+    "height": 1037,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/motefei-3c6d71a9.png",
+    "variant": "official",
+    "focus": [
+      0.571,
+      0.104,
+      0.318
+    ],
+    "label": "MORTEFI",
+    "motif": "wu-sigil-fusion"
+  },
+  {
+    "id": "gi-baizhu",
+    "name": "白术",
+    "game": "原神",
+    "width": 1342,
+    "height": 1021,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Baizhuer.png",
+    "variant": "public",
+    "focus": [
+      0.437,
+      0.273,
+      0.174
+    ],
+    "label": "BAIZHU",
+    "motif": "gi-chibi-1365"
+  },
+  {
+    "id": "hsr-clara",
+    "name": "克拉拉",
+    "game": "崩坏：星穹铁道",
+    "width": 2018,
+    "height": 1811,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1107.png",
+    "variant": "public",
+    "focus": [
+      0.424,
+      0.3,
+      0.178
+    ],
+    "label": "CLARA",
+    "motif": "hsr-chibi-928"
+  },
+  {
+    "id": "zzz-norma-hollowell",
+    "name": "诺姆",
+    "game": "绝区零",
+    "width": 887,
+    "height": 1288,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/163770/8c7b0b1be10ebbc0d52f24168ee15099_5629122643408550857.png",
+    "variant": "official",
+    "focus": [
+      0.378,
+      0.238,
+      0.307
+    ],
+    "label": "NORMA HOLLOWELL",
+    "motif": "zzz-chibi-3204"
+  },
+  {
+    "id": "hi3-griseo-121999",
+    "name": "格蕾修 · 天行·绘星之卷",
+    "game": "崩坏3",
+    "width": 995,
+    "height": 1042,
+    "src": "https://act-webstatic.mihoyo.com/upload/contentweb/bh3/5442092dd6d12b707321e40ac44a7d7a_6920800728374959636.png",
+    "variant": "official",
+    "focus": [
+      0.43,
+      0.278,
+      0.467
+    ],
+    "label": "GRISEO",
+    "motif": "hi3-chibi-1890"
+  },
+  {
+    "id": "wu-qianxiao",
+    "name": "千咲",
+    "game": "鸣潮",
+    "width": 1194,
+    "height": 1122,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/qianxiao-2d1286a8.webp",
+    "variant": "official",
+    "focus": [
+      0.517,
+      0.166,
+      0.288
+    ],
+    "label": "CHISA",
+    "motif": "wu-sigil-havoc"
+  },
+  {
+    "id": "gi-lyney",
+    "name": "林尼",
+    "game": "原神",
+    "width": 1538,
+    "height": 969,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Liney.png",
+    "variant": "public",
+    "focus": [
+      0.526,
+      0.282,
+      0.161
+    ],
+    "label": "LYNEY",
+    "motif": "gi-chibi-1696"
+  },
+  {
+    "id": "hsr-sampo",
+    "name": "桑博",
+    "game": "崩坏：星穹铁道",
+    "width": 1914,
+    "height": 2012,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1108.png",
+    "variant": "public",
+    "focus": [
+      0.508,
+      0.285,
+      0.207
+    ],
+    "label": "SAMPO",
+    "motif": "hsr-chibi-1725"
+  },
+  {
+    "id": "zzz-velina-airgid",
+    "name": "维琳娜",
+    "game": "绝区零",
+    "width": 1033,
+    "height": 1290,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/163769/21331da124407dde2e08619f0d807709_8304900176529367903.png",
+    "variant": "official",
+    "focus": [
+      0.543,
+      0.132,
+      0.246
+    ],
+    "label": "VELINA AIRGID",
+    "motif": "zzz-chibi-3041"
+  },
+  {
+    "id": "hi3-shigure-kira-121995",
+    "name": "时雨绮罗 · 糖露星霜",
+    "game": "崩坏3",
+    "width": 1198,
+    "height": 1006,
+    "src": "https://webstatic.mihoyo.com/upload/contentweb/2023/05/29/ac3eac653887ce7e79eec791c1c83266_7686206706140142835.png",
+    "variant": "official",
+    "focus": [
+      0.596,
+      0.227,
+      0.273
+    ],
+    "label": "SHIGURE KIRA",
+    "motif": "hi3-chibi-1613"
+  },
+  {
+    "id": "wu-qingxiao",
+    "name": "清宵",
+    "game": "鸣潮",
+    "width": 1200,
+    "height": 1200,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/qingxiao-b3872f8b.webp",
+    "variant": "official",
+    "focus": [
+      0.511,
+      0.211,
+      0.282
+    ],
+    "label": "QINGXIAO",
+    "motif": "wu-sigil-aero"
+  },
+  {
+    "id": "gi-wriothesley",
+    "name": "莱欧斯利",
+    "game": "原神",
+    "width": 1818,
+    "height": 1021,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Wriothesley.png",
+    "variant": "public",
+    "focus": [
+      0.55,
+      0.21,
+      0.134
+    ],
+    "label": "WRIOTHESLEY",
+    "motif": "gi-pack-27-05"
+  },
+  {
+    "id": "hsr-hook",
+    "name": "虎克",
+    "game": "崩坏：星穹铁道",
+    "width": 2010,
+    "height": 1528,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1109.png",
+    "variant": "public",
+    "focus": [
+      0.505,
+      0.481,
+      0.185
+    ],
+    "label": "HOOK",
+    "motif": "hsr-chibi-1677"
+  },
+  {
+    "id": "zzz-pyrois",
+    "name": "佩洛伊斯",
+    "game": "绝区零",
+    "width": 1218,
+    "height": 1151,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/163761/009b1f0dc3eb9eb39c7f9b5f735221c5_6036968651838802747.png",
+    "variant": "official",
+    "focus": [
+      0.568,
+      0.164,
+      0.227
+    ],
+    "label": "PYROIS",
+    "motif": "zzz-chibi-3205"
+  },
+  {
+    "id": "hi3-misteln-schariac-121993",
+    "name": "米丝忒琳 · 织羽梦旌",
+    "game": "崩坏3",
+    "width": 1040,
+    "height": 1151,
+    "src": "https://webstatic.mihoyo.com/upload/contentweb/2023/04/17/342f067c2500b8524dbcc6129f9eb655_4990728043775338732.png",
+    "variant": "official",
+    "focus": [
+      0.398,
+      0.271,
+      0.288
+    ],
+    "label": "MISTELN SCHARIAC",
+    "motif": "hi3-chibi-1603"
+  },
+  {
+    "id": "wu-qiushui",
+    "name": "秋水",
+    "game": "鸣潮",
+    "width": 572,
+    "height": 1049,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/qiushui-4e5c0557.png",
+    "variant": "official",
+    "focus": [
+      0.577,
+      0.138,
+      0.307
+    ],
+    "label": "AALTO",
+    "motif": "wu-sigil-aero"
+  },
+  {
+    "id": "gi-navia",
+    "name": "娜维娅",
+    "game": "原神",
+    "width": 1275,
+    "height": 1021,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Navia.png",
+    "variant": "public",
+    "focus": [
+      0.573,
+      0.272,
+      0.182
+    ],
+    "label": "NAVIA",
+    "motif": "gi-pack-34-10"
+  },
+  {
+    "id": "hsr-lynx",
+    "name": "玲可",
+    "game": "崩坏：星穹铁道",
+    "width": 2048,
+    "height": 1804,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1110.png",
+    "variant": "public",
+    "focus": [
+      0.599,
+      0.393,
+      0.196
+    ],
+    "label": "LYNX",
+    "motif": "hsr-chibi-1678"
+  },
+  {
+    "id": "zzz-promeia",
+    "name": "普罗米娅",
+    "game": "绝区零",
+    "width": 741,
+    "height": 1219,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/163311/c710047cf200730fa8450fdaa9bbaca4_6359513703477384361.png",
+    "variant": "official",
+    "focus": [
+      0.462,
+      0.084,
+      0.276
+    ],
+    "label": "PROMEIA",
+    "motif": "zzz-chibi-3043"
+  },
+  {
+    "id": "hi3-prometheus-121994",
+    "name": "普罗米修斯 · 终末协理0017",
+    "game": "崩坏3",
+    "width": 737,
+    "height": 964,
+    "src": "https://webstatic.mihoyo.com/upload/contentweb/2023/04/18/23f1ba619ae7b25c1a8689d7c733d205_3465708019512344628.png",
+    "variant": "official",
+    "focus": [
+      0.782,
+      0.224,
+      0.581
+    ],
+    "label": "PROMETHEUS",
+    "motif": "hi3-chibi-1609"
+  },
+  {
+    "id": "wu-rover1",
+    "name": "漂泊者 · 男",
+    "game": "鸣潮",
+    "width": 500,
+    "height": 1023,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/rover1-262ecd38.png",
+    "variant": "official",
+    "focus": [
+      0.594,
+      0.111,
+      0.384
+    ],
+    "label": "ROVER",
+    "motif": "wu-chibi-9-5"
+  },
+  {
+    "id": "gi-xianyun",
+    "name": "闲云",
+    "game": "原神",
+    "width": 1309,
+    "height": 1021,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Liuyun.png",
+    "variant": "public",
+    "focus": [
+      0.517,
+      0.225,
+      0.18
+    ],
+    "label": "XIANYUN",
+    "motif": "gi-chibi-1962"
+  },
+  {
+    "id": "hsr-luka",
+    "name": "卢卡",
+    "game": "崩坏：星穹铁道",
+    "width": 2032,
+    "height": 1916,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1111.png",
+    "variant": "public",
+    "focus": [
+      0.446,
+      0.288,
+      0.179
+    ],
+    "label": "LUKA",
+    "motif": "hsr-chibi-1559"
+  },
+  {
+    "id": "zzz-cissia",
+    "name": "希希芙",
+    "game": "绝区零",
+    "width": 882,
+    "height": 1214,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/162663/678e8474f9a3a07da9a5afe49424aa75_4616538931536744946.png",
+    "variant": "official",
+    "focus": [
+      0.615,
+      0.155,
+      0.28
+    ],
+    "label": "CISSIA",
+    "motif": "zzz-chibi-3046"
+  },
+  {
+    "id": "hi3-susannah-121992",
+    "name": "苏莎娜 · 女武神·热砂",
+    "game": "崩坏3",
+    "width": 1198,
+    "height": 985,
+    "src": "https://webstatic.mihoyo.com/upload/contentweb/2023/03/08/0ee890ca4d3632fce857211971b397d9_8521912283143850056.png",
+    "variant": "official",
+    "focus": [
+      0.518,
+      0.264,
+      0.309
+    ],
+    "label": "SUSANNAH",
+    "motif": "hi3-chibi-1617"
+  },
+  {
+    "id": "wu-rover2",
+    "name": "漂泊者 · 女",
+    "game": "鸣潮",
+    "width": 522,
+    "height": 970,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/rover2-70f2c27c.png",
+    "variant": "official",
+    "focus": [
+      0.418,
+      0.101,
+      0.365
+    ],
+    "label": "ROVER",
+    "motif": "wu-chibi-9-7"
+  },
+  {
+    "id": "gi-chiori",
+    "name": "千织",
+    "game": "原神",
+    "width": 1314,
+    "height": 1021,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Chiori.png",
+    "variant": "public",
+    "focus": [
+      0.511,
+      0.234,
+      0.199
+    ],
+    "label": "CHIORI",
+    "motif": "gi-chibi-2022"
+  },
+  {
+    "id": "hsr-topaz-numby",
+    "name": "托帕&账账",
+    "game": "崩坏：星穹铁道",
+    "width": 2018,
+    "height": 1887,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1112.png",
+    "variant": "public",
+    "focus": [
+      0.537,
+      0.236,
+      0.207
+    ],
+    "label": "TOPAZ & NUMBY",
+    "motif": "hsr-chibi-1722"
+  },
+  {
+    "id": "zzz-nangong-yu",
+    "name": "南宫羽",
+    "game": "绝区零",
+    "width": 777,
+    "height": 1152,
+    "src": "https://fastcdn.hoyoverse.com/content-v2/nap/162652/af24710d9e7d31f33c7a12589bd14ba2_604255830637894303.png",
+    "variant": "official",
+    "focus": [
+      0.691,
+      0.202,
+      0.273
+    ],
+    "label": "NANGONG YU",
+    "motif": "zzz-chibi-2930"
+  },
+  {
+    "id": "hi3-ai-hyperion-121988",
+    "name": "爱衣·休伯利安Λ · 时帆旅人",
+    "game": "崩坏3",
+    "width": 858,
+    "height": 1067,
+    "src": "https://webstatic.mihoyo.com/upload/contentweb/2022/11/09/203a8b005841acc6aa37efa0f29af46c_3346198512960133525.png",
+    "variant": "official",
+    "focus": [
+      0.61,
+      0.266,
+      0.421
+    ],
+    "label": "AI HYPERION Λ",
+    "motif": "hi3-chibi-470"
+  },
+  {
+    "id": "wu-suisui",
+    "name": "穗穗",
+    "game": "鸣潮",
+    "width": 1019,
+    "height": 1166,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/suisui-6586a2d5.webp",
+    "variant": "official",
+    "focus": [
+      0.584,
+      0.193,
+      0.378
+    ],
+    "label": "SUISUI",
+    "motif": "wu-sigil-glacio"
+  },
+  {
+    "id": "gi-sigewinne",
+    "name": "希格雯",
+    "game": "原神",
+    "width": 1114,
+    "height": 933,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Sigewinne.png",
+    "variant": "public",
+    "focus": [
+      0.53,
+      0.481,
+      0.207
+    ],
+    "label": "SIGEWINNE",
+    "motif": "gi-chibi-2104"
+  },
+  {
+    "id": "hsr-qingque",
+    "name": "青雀",
+    "game": "崩坏：星穹铁道",
+    "width": 1889,
+    "height": 2015,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1201.png",
+    "variant": "public",
+    "focus": [
+      0.49,
+      0.351,
+      0.207
+    ],
+    "label": "QINGQUE",
+    "motif": "hsr-chibi-1726"
+  },
+  {
+    "id": "zzz-aria",
+    "name": "爱芮",
+    "game": "绝区零",
+    "width": 873,
+    "height": 1201,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/161825/84a86590947aaaad6f0a0fe8c2dc7dfb_3952229246219934847.png",
+    "variant": "official",
+    "focus": [
+      0.675,
+      0.11,
+      0.362
+    ],
+    "label": "ARIA",
+    "motif": "zzz-chibi-3052"
+  },
+  {
+    "id": "hi3-vill-v-121985",
+    "name": "维尔薇 · 螺旋·愚戏之匣",
+    "game": "崩坏3",
+    "width": 811,
+    "height": 1072,
+    "src": "https://webstatic.mihoyo.com/upload/contentweb/2022/07/12/d83c66e853175c2c3e6d58e5349810d3_9137394941569998592.png",
+    "variant": "official",
+    "focus": [
+      0.435,
+      0.326,
+      0.454
+    ],
+    "label": "VILL-V",
+    "motif": "hi3-chibi-812"
+  },
+  {
+    "id": "wu-suoming",
+    "name": "锁瞑",
+    "game": "鸣潮",
+    "width": 1180,
+    "height": 1200,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/suoming-d109487f.webp",
+    "variant": "official",
+    "focus": [
+      0.523,
+      0.311,
+      0.272
+    ],
+    "label": "SUOMING",
+    "motif": "wu-sigil-electro"
+  },
+  {
+    "id": "gi-clorinde",
+    "name": "克洛琳德",
+    "game": "原神",
+    "width": 1469,
+    "height": 1021,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Clorinde.png",
+    "variant": "public",
+    "focus": [
+      0.545,
+      0.281,
+      0.176
+    ],
+    "label": "CLORINDE",
+    "motif": "gi-chibi-2101"
+  },
+  {
+    "id": "hsr-tingyun",
+    "name": "停云",
+    "game": "崩坏：星穹铁道",
+    "width": 1986,
+    "height": 2009,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1202.png",
+    "variant": "public",
+    "focus": [
+      0.532,
+      0.268,
+      0.193
+    ],
+    "label": "TINGYUN",
+    "motif": "hsr-chibi-1723"
+  },
+  {
+    "id": "zzz-sunna",
+    "name": "千夏",
+    "game": "绝区零",
+    "width": 541,
+    "height": 1211,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/161826/87b5d96f31dcf3ecbcacda5a01e15992_1007247042233979160.png",
+    "variant": "official",
+    "focus": [
+      0.545,
+      0.158,
+      0.481
+    ],
+    "label": "SUNNA",
+    "motif": "zzz-chibi-3050"
+  },
+  {
+    "id": "hi3-griseo-121984",
+    "name": "格蕾修 · 繁星·绘世之卷",
+    "game": "崩坏3",
+    "width": 754,
+    "height": 1066,
+    "src": "https://webstatic.mihoyo.com/upload/contentweb/2022/06/01/eae3b86db5d6e41bfaee153ccfdafbb6_5570669567200251151.png",
+    "variant": "official",
+    "focus": [
+      0.377,
+      0.204,
+      0.369
+    ],
+    "label": "GRISEO",
+    "motif": "hi3-chibi-1890"
+  },
+  {
+    "id": "wu-taoqi",
+    "name": "桃祈",
+    "game": "鸣潮",
+    "width": 787,
+    "height": 979,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/taoqi-43e9d5f9.png",
+    "variant": "official",
+    "focus": [
+      0.565,
+      0.116,
+      0.259
+    ],
+    "label": "TAOQI",
+    "motif": "wu-sigil-havoc"
+  },
+  {
+    "id": "gi-emilie",
+    "name": "艾梅莉埃",
+    "game": "原神",
+    "width": 1174,
+    "height": 1002,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Emilie.png",
+    "variant": "public",
+    "focus": [
+      0.517,
+      0.258,
+      0.207
+    ],
+    "label": "EMILIE",
+    "motif": "gi-chibi-2174"
+  },
+  {
+    "id": "hsr-luocha",
+    "name": "罗刹",
+    "game": "崩坏：星穹铁道",
+    "width": 2022,
+    "height": 1632,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1203.png",
+    "variant": "public",
+    "focus": [
+      0.504,
+      0.244,
+      0.163
+    ],
+    "label": "LUOCHA",
+    "motif": "hsr-chibi-1465"
+  },
+  {
+    "id": "zzz-zhao",
+    "name": "照",
+    "game": "绝区零",
+    "width": 919,
+    "height": 966,
+    "src": "https://fastcdn.hoyoverse.com/content-v2/nap/160758/8b90f4ec335bba4b9322cc56acb0dd53_6349089187938925913.png",
+    "variant": "official",
+    "focus": [
+      0.366,
+      0.293,
+      0.328
+    ],
+    "label": "ZHAO",
+    "motif": "zzz-chibi-3056"
+  },
+  {
+    "id": "hi3-aponia-121983",
+    "name": "阿波尼亚 · 戒律·深罪之槛",
+    "game": "崩坏3",
+    "width": 1163,
+    "height": 1011,
+    "src": "https://webstatic.mihoyo.com/upload/contentweb/2022/04/20/6786af57f9ada26a0632c2c8781db381_6969158981347417018.png",
+    "variant": "official",
+    "focus": [
+      0.567,
+      0.18,
+      0.22
+    ],
+    "label": "APONIA",
+    "motif": "hi3-chibi-902"
+  },
+  {
+    "id": "wu-weilinai",
+    "name": "维里奈",
+    "game": "鸣潮",
+    "width": 699,
+    "height": 853,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/weilinai-d356c53c.png",
+    "variant": "official",
+    "focus": [
+      0.482,
+      0.153,
+      0.317
+    ],
+    "label": "VERINA",
+    "motif": "wu-sigil-spectro"
+  },
+  {
+    "id": "gi-kinich",
+    "name": "基尼奇",
+    "game": "原神",
+    "width": 1188,
+    "height": 962,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Kinich.png",
+    "variant": "public",
+    "focus": [
+      0.413,
+      0.373,
+      0.201
+    ],
+    "label": "KINICH",
+    "motif": "gi-pack-35-09"
+  },
+  {
+    "id": "hsr-sushang",
+    "name": "素裳",
+    "game": "崩坏：星穹铁道",
+    "width": 2035,
+    "height": 1973,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1206.png",
+    "variant": "public",
+    "focus": [
+      0.516,
+      0.37,
+      0.173
+    ],
+    "label": "SUSHANG",
+    "motif": "hsr-chibi-2166"
+  },
+  {
+    "id": "zzz-banyue",
+    "name": "般岳",
+    "game": "绝区零",
+    "width": 599,
+    "height": 1185,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/160148/d591cee2dc3e0f55ceeb125a1eba9197_2465376805451815100.png",
+    "variant": "official",
+    "focus": [
+      0.479,
+      0.18,
+      0.395
+    ],
+    "label": "BANYUE",
+    "motif": "zzz-chibi-3060"
+  },
+  {
+    "id": "hi3-eden-121982",
+    "name": "伊甸 · 黄金·璀耀之歌",
+    "game": "崩坏3",
+    "width": 773,
+    "height": 1021,
+    "src": "https://webstatic.mihoyo.com/upload/contentweb/2022/04/20/5e22c2ab33bf2bc9f4ba9de713c7b051_2316594872052500305.png",
+    "variant": "official",
+    "focus": [
+      0.599,
+      0.184,
+      0.483
+    ],
+    "label": "EDEN",
+    "motif": "hi3-chibi-1289"
+  },
+  {
+    "id": "wu-xiakong",
+    "name": "夏空",
+    "game": "鸣潮",
+    "width": 1183,
+    "height": 1200,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/xiakong-a4fc0d07.webp",
+    "variant": "official",
+    "focus": [
+      0.557,
+      0.238,
+      0.319
+    ],
+    "label": "CIACCONA",
+    "motif": "wu-sigil-aero"
+  },
+  {
+    "id": "gi-mualani",
+    "name": "玛拉妮",
+    "game": "原神",
+    "width": 1355,
+    "height": 1022,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Mualani.png",
+    "variant": "public",
+    "focus": [
+      0.547,
+      0.25,
+      0.207
+    ],
+    "label": "MUALANI",
+    "motif": "gi-chibi-3017"
+  },
+  {
+    "id": "hsr-yukong",
+    "name": "驭空",
+    "game": "崩坏：星穹铁道",
+    "width": 2004,
+    "height": 1925,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1207.png",
+    "variant": "public",
+    "focus": [
+      0.452,
+      0.368,
+      0.189
+    ],
+    "label": "YUKONG",
+    "motif": "hsr-chibi-1682"
+  },
+  {
+    "id": "zzz-dialyn",
+    "name": "琉音",
+    "game": "绝区零",
+    "width": 644,
+    "height": 1158,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/160147/db55d17d2579691f6869324d936c36cd_1253286722554701853.png",
+    "variant": "official",
+    "focus": [
+      0.48,
+      0.156,
+      0.424
+    ],
+    "label": "DIALYN",
+    "motif": "zzz-chibi-3057"
+  },
+  {
+    "id": "hi3-durandal-121979",
+    "name": "幽兰黛尔 · 天元骑英",
+    "game": "崩坏3",
+    "width": 1197,
+    "height": 1049,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20220126/2022012620543512858.png",
+    "variant": "official",
+    "focus": [
+      0.551,
+      0.165,
+      0.275
+    ],
+    "label": "DURANDAL",
+    "motif": "hi3-chibi-2524"
+  },
+  {
+    "id": "wu-xiangliyao",
+    "name": "相里要",
+    "game": "鸣潮",
+    "width": 969,
+    "height": 1146,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/xiangliyao-046f2574.png",
+    "variant": "official",
+    "focus": [
+      0.376,
+      0.128,
+      0.315
+    ],
+    "label": "XIANGLI YAO",
+    "motif": "wu-sigil-electro"
+  },
+  {
+    "id": "gi-xilonen",
+    "name": "希诺宁",
+    "game": "原神",
+    "width": 1424,
+    "height": 989,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Xilonen.png",
+    "variant": "public",
+    "focus": [
+      0.509,
+      0.224,
+      0.163
+    ],
+    "label": "XILONEN",
+    "motif": "gi-chibi-2541"
+  },
+  {
+    "id": "hsr-yanqing",
+    "name": "彦卿",
+    "game": "崩坏：星穹铁道",
+    "width": 1985,
+    "height": 2033,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1209.png",
+    "variant": "public",
+    "focus": [
+      0.518,
+      0.313,
+      0.207
+    ],
+    "label": "YANQING",
+    "motif": "hsr-sigil-hunt"
+  },
+  {
+    "id": "zzz-yidhari",
+    "name": "伊德海莉",
+    "game": "绝区零",
+    "width": 641,
+    "height": 1159,
+    "src": "https://fastcdn.hoyoverse.com/content-v2/nap/158997/312790c0e8e46c57b1017cb2dc1f4256_7313603203238124964.png",
+    "variant": "official",
+    "focus": [
+      0.379,
+      0.122,
+      0.324
+    ],
+    "label": "YIDHARI",
+    "motif": "zzz-chibi-3062"
+  },
+  {
+    "id": "hi3-rita-rossweisse-121980",
+    "name": "丽塔 · 缭乱星棘",
+    "game": "崩坏3",
+    "width": 1195,
+    "height": 1043,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20220126/2022012620590151178.png",
+    "variant": "official",
+    "focus": [
+      0.534,
+      0.236,
+      0.314
+    ],
+    "label": "RITA ROSSWEISSE",
+    "motif": "hi3-chibi-2899"
+  },
+  {
+    "id": "wu-xigelika",
+    "name": "西格莉卡",
+    "game": "鸣潮",
+    "width": 1155,
+    "height": 1130,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/xigelika-b2752f6e.webp",
+    "variant": "official",
+    "focus": [
+      0.519,
+      0.171,
+      0.305
+    ],
+    "label": "SIGRIKA",
+    "motif": "wu-sigil-aero"
+  },
+  {
+    "id": "gi-chasca",
+    "name": "恰斯卡",
+    "game": "原神",
+    "width": 1764,
+    "height": 1020,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Chasca.png",
+    "variant": "public",
+    "focus": [
+      0.428,
+      0.256,
+      0.123
+    ],
+    "label": "CHASCA",
+    "motif": "gi-chibi-2368"
+  },
+  {
+    "id": "hsr-guinaifen",
+    "name": "桂乃芬",
+    "game": "崩坏：星穹铁道",
+    "width": 2010,
+    "height": 1871,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1210.png",
+    "variant": "public",
+    "focus": [
+      0.486,
+      0.364,
+      0.207
+    ],
+    "label": "GUINAIFEN",
+    "motif": "hsr-chibi-1792"
+  },
+  {
+    "id": "zzz-komano-manato",
+    "name": "狛野真斗",
+    "game": "绝区零",
+    "width": 757,
+    "height": 1221,
+    "src": "https://fastcdn.hoyoverse.com/content-v2/nap/158996/2679e3fcafde73e483927972cf7d2ae1_8136552018718167046.png",
+    "variant": "official",
+    "focus": [
+      0.468,
+      0.107,
+      0.278
+    ],
+    "label": "KOMANO MANATO",
+    "motif": "zzz-chibi-3066"
+  },
+  {
+    "id": "hi3-carole-pepper-121977",
+    "name": "卡萝尔 · 甜辣女孩",
+    "game": "崩坏3",
+    "width": 636,
+    "height": 1082,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20211103/2021110313045090808.png",
+    "variant": "official",
+    "focus": [
+      0.65,
+      0.207,
+      0.647
+    ],
+    "label": "CAROLE PEPPER",
+    "motif": "hi3-chibi-719"
+  },
+  {
+    "id": "wu-xin",
+    "name": "心",
+    "game": "鸣潮",
+    "width": 1011,
+    "height": 1200,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/xin-e43e31a9.webp",
+    "variant": "official",
+    "focus": [
+      0.596,
+      0.222,
+      0.323
+    ],
+    "label": "HSIN",
+    "motif": "wu-sigil-electro"
+  },
+  {
+    "id": "gi-citlali",
+    "name": "茜特菈莉",
+    "game": "原神",
+    "width": 1425,
+    "height": 1021,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Citlali.png",
+    "variant": "public",
+    "focus": [
+      0.504,
+      0.287,
+      0.172
+    ],
+    "label": "CITLALI",
+    "motif": "gi-pack-38-07"
+  },
+  {
+    "id": "hsr-bailu",
+    "name": "白露",
+    "game": "崩坏：星穹铁道",
+    "width": 2010,
+    "height": 1575,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1211.png",
+    "variant": "public",
+    "focus": [
+      0.578,
+      0.421,
+      0.211
+    ],
+    "label": "BAILU",
+    "motif": "hsr-chibi-1672"
+  },
+  {
+    "id": "zzz-lucia",
+    "name": "卢西娅",
+    "game": "绝区零",
+    "width": 654,
+    "height": 1206,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/158875/e90ee65a51825d15b050771b11266ed2_615253853939464282.png",
+    "variant": "official",
+    "focus": [
+      0.382,
+      0.174,
+      0.328
+    ],
+    "label": "LUCIA",
+    "motif": "zzz-chibi-3064"
+  },
+  {
+    "id": "hi3-natasha-cioara-121976",
+    "name": "渡鸦 · 午夜苦艾",
+    "game": "崩坏3",
+    "width": 1039,
+    "height": 1045,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20210920/2021092017174899418.png",
+    "variant": "official",
+    "focus": [
+      0.481,
+      0.174,
+      0.273
+    ],
+    "label": "NATASHA CIOARA",
+    "motif": "hi3-chibi-594"
+  },
+  {
+    "id": "wu-yangyang-xuanling",
+    "name": "秧秧·玄翎",
+    "game": "鸣潮",
+    "width": 1200,
+    "height": 1200,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/yangyang_xuanling-5e3139cb.webp",
+    "variant": "official",
+    "focus": [
+      0.505,
+      0.221,
+      0.295
+    ],
+    "label": "YANGYANG XUANLING",
+    "motif": "wu-sigil-havoc"
+  },
+  {
+    "id": "gi-yumemizuki-mizuki",
+    "name": "梦见月瑞希",
+    "game": "原神",
+    "width": 1068,
+    "height": 831,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Mizuki.png",
+    "variant": "public",
+    "focus": [
+      0.539,
+      0.242,
+      0.207
+    ],
+    "label": "YUMEMIZUKI MIZUKI",
+    "motif": "gi-pack-39-01"
+  },
+  {
+    "id": "hsr-xueyi",
+    "name": "雪衣",
+    "game": "崩坏：星穹铁道",
+    "width": 1998,
+    "height": 1968,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1214.png",
+    "variant": "public",
+    "focus": [
+      0.485,
+      0.251,
+      0.197
+    ],
+    "label": "XUEYI",
+    "motif": "hsr-chibi-1863"
+  },
+  {
+    "id": "zzz-orphie-magnusson-magus",
+    "name": "奥菲丝&「鬼火」",
+    "game": "绝区零",
+    "width": 695,
+    "height": 1185,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/157719/96b8690cbc3c06a1787dbbc024235e92_8446765490480423264.png",
+    "variant": "official",
+    "focus": [
+      0.245,
+      0.202,
+      0.339
+    ],
+    "label": "ORPHIE MAGNUSSON & MAGUS",
+    "motif": "zzz-chibi-3069"
+  },
+  {
+    "id": "hi3-fischl-121972",
+    "name": "菲谢尔 · 断罪皇女！！",
+    "game": "崩坏3",
+    "width": 1198,
+    "height": 1151,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20210609/2021060912020779231.png",
+    "variant": "official",
+    "focus": [
+      0.562,
+      0.261,
+      0.32
+    ],
+    "label": "FISCHL",
+    "motif": "hi3-chibi-474"
+  },
+  {
+    "id": "wu-youhu",
+    "name": "釉瑚",
+    "game": "鸣潮",
+    "width": 687,
+    "height": 1146,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/youhu-461bb244.png",
+    "variant": "official",
+    "focus": [
+      0.434,
+      0.154,
+      0.452
+    ],
+    "label": "YOUHU",
+    "motif": "wu-sigil-glacio"
+  },
+  {
+    "id": "gi-varesa",
+    "name": "瓦雷莎",
+    "game": "原神",
+    "width": 1388,
+    "height": 996,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Varesa.png",
+    "variant": "public",
+    "focus": [
+      0.484,
+      0.286,
+      0.204
+    ],
+    "label": "VARESA",
+    "motif": "gi-chibi-2550"
+  },
+  {
+    "id": "hsr-hanya",
+    "name": "寒鸦",
+    "game": "崩坏：星穹铁道",
+    "width": 2014,
+    "height": 1630,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1215.png",
+    "variant": "public",
+    "focus": [
+      0.501,
+      0.319,
+      0.189
+    ],
+    "label": "HANYA",
+    "motif": "hsr-chibi-1791"
+  },
+  {
+    "id": "zzz-seed",
+    "name": "「席德」",
+    "game": "绝区零",
+    "width": 1365,
+    "height": 1300,
+    "src": "https://fastcdn.hoyoverse.com/content-v2/nap/157829/786878e538b5fd6b6f9ef7243b8a6723_3026433832217459302.png",
+    "variant": "official",
+    "focus": [
+      0.505,
+      0.243,
+      0.207
+    ],
+    "label": "SEED",
+    "motif": "zzz-chibi-3068"
+  },
+  {
+    "id": "hi3-seele-vollerei-121971",
+    "name": "希儿 · 魇夜星渊",
+    "game": "崩坏3",
+    "width": 1149,
+    "height": 1036,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20210427/2021042712371951514.png",
+    "variant": "official",
+    "focus": [
+      0.422,
+      0.239,
+      0.307
+    ],
+    "label": "SEELE VOLLEREI",
+    "motif": "hi3-chibi-1622"
+  },
+  {
+    "id": "wu-younuo",
+    "name": "尤诺",
+    "game": "鸣潮",
+    "width": 1197,
+    "height": 1146,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/younuo-e2816fcf.webp",
+    "variant": "official",
+    "focus": [
+      0.484,
+      0.196,
+      0.326
+    ],
+    "label": "IUNO",
+    "motif": "wu-sigil-aero"
+  },
+  {
+    "id": "gi-escoffier",
+    "name": "爱可菲",
+    "game": "原神",
+    "width": 1317,
+    "height": 1002,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Escoffier.png",
+    "variant": "public",
+    "focus": [
+      0.532,
+      0.288,
+      0.207
+    ],
+    "label": "ESCOFFIER",
+    "motif": "gi-chibi-2577"
+  },
+  {
+    "id": "hsr-huohuo",
+    "name": "藿藿",
+    "game": "崩坏：星穹铁道",
+    "width": 2024,
+    "height": 1790,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1217.png",
+    "variant": "public",
+    "focus": [
+      0.467,
+      0.342,
+      0.205
+    ],
+    "label": "HUOHUO",
+    "motif": "hsr-chibi-1788"
+  },
+  {
+    "id": "zzz-alice-thymefield",
+    "name": "爱丽丝·泰姆菲尔德",
+    "game": "绝区零",
+    "width": 639,
+    "height": 1155,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/155981/a8237a45141a924a7fba8d74a91ac261_836331136693462261.png",
+    "variant": "official",
+    "focus": [
+      0.435,
+      0.121,
+      0.396
+    ],
+    "label": "ALICE THYMEFIELD",
+    "motif": "zzz-chibi-2680"
+  },
+  {
+    "id": "hi3-bronya-zaychik-121970",
+    "name": "布洛妮娅 · 迷城骇兔",
+    "game": "崩坏3",
+    "width": 573,
+    "height": 1133,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20210318/2021031819010959656.png",
+    "variant": "official",
+    "focus": [
+      0.507,
+      0.341,
+      0.62
+    ],
+    "label": "BRONYA ZAYCHIK",
+    "motif": "hi3-chibi-1878"
+  },
+  {
+    "id": "wu-yuanwu",
+    "name": "渊武",
+    "game": "鸣潮",
+    "width": 502,
+    "height": 1062,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/yuanwu-c9460997.png",
+    "variant": "official",
+    "focus": [
+      0.683,
+      0.111,
+      0.34
+    ],
+    "label": "YUANWU",
+    "motif": "wu-sigil-electro"
+  },
+  {
+    "id": "gi-ineffa",
+    "name": "伊涅芙",
+    "game": "原神",
+    "width": 1173,
+    "height": 950,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Ineffa.png",
+    "variant": "public",
+    "focus": [
+      0.532,
+      0.233,
+      0.207
+    ],
+    "label": "INEFFA",
+    "motif": "gi-chibi-2734"
+  },
+  {
+    "id": "hsr-jiaoqiu",
+    "name": "椒丘",
+    "game": "崩坏：星穹铁道",
+    "width": 2040,
+    "height": 1514,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1218.png",
+    "variant": "public",
+    "focus": [
+      0.464,
+      0.314,
+      0.171
+    ],
+    "label": "JIAOQIU",
+    "motif": "hsr-chibi-2171"
+  },
+  {
+    "id": "zzz-ju-fufu",
+    "name": "橘福福",
+    "game": "绝区零",
+    "width": 737,
+    "height": 1187,
+    "src": "https://fastcdn.hoyoverse.com/content-v2/nap/155659/c47d1280baedc3e06d648835355697da_5057013715001391411.png",
+    "variant": "official",
+    "focus": [
+      0.312,
+      0.244,
+      0.369
+    ],
+    "label": "JU FUFU",
+    "motif": "zzz-chibi-2686"
+  },
+  {
+    "id": "hi3-durandal-121968",
+    "name": "幽兰黛尔 · 不灭星锚",
+    "game": "崩坏3",
+    "width": 1174,
+    "height": 1126,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20201113/2020111319441350814.png",
+    "variant": "official",
+    "focus": [
+      0.557,
+      0.199,
+      0.285
+    ],
+    "label": "DURANDAL",
+    "motif": "hi3-chibi-2524"
+  },
+  {
+    "id": "wu-zanni",
+    "name": "赞妮",
+    "game": "鸣潮",
+    "width": 1188,
+    "height": 1194,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/zanni-015cb01b.webp",
+    "variant": "official",
+    "focus": [
+      0.538,
+      0.227,
+      0.354
+    ],
+    "label": "ZANI",
+    "motif": "wu-sigil-spectro"
+  },
+  {
+    "id": "gi-lauma",
+    "name": "菈乌玛",
+    "game": "原神",
+    "width": 1292,
+    "height": 1020,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Lauma.png",
+    "variant": "public",
+    "focus": [
+      0.508,
+      0.262,
+      0.154
+    ],
+    "label": "LAUMA",
+    "motif": "gi-pack-44-11"
+  },
+  {
+    "id": "hsr-moze",
+    "name": "貊泽",
+    "game": "崩坏：星穹铁道",
+    "width": 1536,
+    "height": 1960,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1223.png",
+    "variant": "public",
+    "focus": [
+      0.494,
+      0.387,
+      0.176
+    ],
+    "label": "MOZE",
+    "motif": "hsr-chibi-2211"
+  },
+  {
+    "id": "zzz-pan-yinhu",
+    "name": "潘引壶",
+    "game": "绝区零",
+    "width": 791,
+    "height": 1122,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/155425/a85c9e2d346f14b2d6467217c6e5a5c8_4573077921531238974.png",
+    "variant": "official",
+    "focus": [
+      0.468,
+      0.093,
+      0.361
+    ],
+    "label": "PAN YINHU",
+    "motif": "zzz-chibi-2683"
+  },
+  {
+    "id": "hi3-rozaliya-olenyeva-121967",
+    "name": "萝莎莉娅 · 狂热蓝调Δ",
+    "game": "崩坏3",
+    "width": 1159,
+    "height": 1044,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20200923/2020092316464066882.png",
+    "variant": "official",
+    "focus": [
+      0.386,
+      0.23,
+      0.298
+    ],
+    "label": "ROZALIYA OLENYEVA",
+    "motif": "hi3-chibi-116"
+  },
+  {
+    "id": "wu-aimisi-splash",
+    "name": "爱弥斯 · 幻境",
+    "game": "鸣潮",
+    "width": 1276,
+    "height": 1056,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/aimisi-eb60fae0.webp",
+    "variant": "official",
+    "focus": [
+      0.531,
+      0.418,
+      0.12
+    ],
+    "label": "AEMEATH",
+    "motif": "wu-sigil-fusion"
+  },
+  {
+    "id": "gi-flins",
+    "name": "菲林斯",
+    "game": "原神",
+    "width": 1502,
+    "height": 962,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Flins.png",
+    "variant": "public",
+    "focus": [
+      0.415,
+      0.154,
+      0.15
+    ],
+    "label": "FLINS",
+    "motif": "gi-chibi-3121"
+  },
+  {
+    "id": "hsr-fugue",
+    "name": "忘归人",
+    "game": "崩坏：星穹铁道",
+    "width": 1917,
+    "height": 2016,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1225.png",
+    "variant": "public",
+    "focus": [
+      0.335,
+      0.454,
+      0.158
+    ],
+    "label": "FUGUE",
+    "motif": "hsr-chibi-2380"
+  },
+  {
+    "id": "zzz-hugo",
+    "name": "雨果",
+    "game": "绝区零",
+    "width": 709,
+    "height": 1205,
+    "src": "https://fastcdn.hoyoverse.com/content-v2/nap/154609/615e0e4747ebb6850da580197afd808d_1117746455351627130.png",
+    "variant": "official",
+    "focus": [
+      0.633,
+      0.101,
+      0.279
+    ],
+    "label": "HUGO",
+    "motif": "zzz-chibi-2691"
+  },
+  {
+    "id": "hi3-rita-rossweisse-121966",
+    "name": "丽塔 · 失落迷迭",
+    "game": "崩坏3",
+    "width": 1118,
+    "height": 1028,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20200825/2020082515115678783.png",
+    "variant": "official",
+    "focus": [
+      0.612,
+      0.302,
+      0.374
+    ],
+    "label": "RITA ROSSWEISSE",
+    "motif": "hi3-chibi-2899"
+  },
+  {
+    "id": "wu-anke-splash",
+    "name": "安可 · 幻境",
+    "game": "鸣潮",
+    "width": 1182,
+    "height": 962,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/anke-c336246d.png",
+    "variant": "official",
+    "focus": [
+      0.576,
+      0.45,
+      0.204
+    ],
+    "label": "ENCORE",
+    "motif": "wu-sigil-fusion"
+  },
+  {
+    "id": "gi-nefer",
+    "name": "奈芙尔",
+    "game": "原神",
+    "width": 1232,
+    "height": 1018,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Nefer.png",
+    "variant": "public",
+    "focus": [
+      0.506,
+      0.294,
+      0.158
+    ],
+    "label": "NEFER",
+    "motif": "gi-chibi-3019"
+  },
+  {
+    "id": "hsr-gallagher",
+    "name": "加拉赫",
+    "game": "崩坏：星穹铁道",
+    "width": 2004,
+    "height": 1900,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1301.png",
+    "variant": "public",
+    "focus": [
+      0.563,
+      0.236,
+      0.207
+    ],
+    "label": "GALLAGHER",
+    "motif": "hsr-chibi-2014"
+  },
+  {
+    "id": "zzz-trigger",
+    "name": "「扳机」",
+    "game": "绝区零",
+    "width": 697,
+    "height": 1187,
+    "src": "https://fastcdn.hoyoverse.com/content-v2/nap/129638/eb4fa741f6a0f0326fe38ae4e9251e2d_8201139830252731082.png",
+    "variant": "official",
+    "focus": [
+      0.432,
+      0.098,
+      0.268
+    ],
+    "label": "TRIGGER",
+    "motif": "zzz-chibi-2696"
+  },
+  {
+    "id": "hi3-raiden-mei-121965",
+    "name": "雷电芽衣 · 断罪影舞",
+    "game": "崩坏3",
+    "width": 866,
+    "height": 986,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20200814/2020081416594170333.png",
+    "variant": "official",
+    "focus": [
+      0.467,
+      0.221,
+      0.423
+    ],
+    "label": "RAIDEN MEI",
+    "motif": "hi3-chibi-1302"
+  },
+  {
+    "id": "wu-augusta-splash",
+    "name": "奥古斯塔 · 幻境",
+    "game": "鸣潮",
+    "width": 1288,
+    "height": 1057,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/augusta-08ddb40d.webp",
+    "variant": "official",
+    "focus": [
+      0.478,
+      0.277,
+      0.12
+    ],
+    "label": "AUGUSTA",
+    "motif": "wu-sigil-electro"
+  },
+  {
+    "id": "gi-durin",
+    "name": "杜林",
+    "game": "原神",
+    "width": 1557,
+    "height": 934,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Durin.png",
+    "variant": "public",
+    "focus": [
+      0.525,
+      0.288,
+      0.148
+    ],
+    "label": "DURIN",
+    "motif": "gi-chibi-2854"
+  },
+  {
+    "id": "hsr-argenti",
+    "name": "银枝",
+    "game": "崩坏：星穹铁道",
+    "width": 2021,
+    "height": 1881,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1302.png",
+    "variant": "public",
+    "focus": [
+      0.324,
+      0.295,
+      0.134
+    ],
+    "label": "ARGENTI",
+    "motif": "hsr-chibi-1780"
+  },
+  {
+    "id": "zzz-pulchra",
+    "name": "波可娜·费雷尼",
+    "game": "绝区零",
+    "width": 722,
+    "height": 1230,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/129600/b4c279b96ee9da7cd8d8cc1d4c953a23_2992369734889835697.png",
+    "variant": "official",
+    "focus": [
+      0.483,
+      0.239,
+      0.272
+    ],
+    "label": "PULCHRA",
+    "motif": "zzz-chibi-2693"
+  },
+  {
+    "id": "hi3-theresa-apocalypse-121963",
+    "name": "德丽莎 · 朔夜观星",
+    "game": "崩坏3",
+    "width": 762,
+    "height": 989,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20200522/2020052215482977156.png",
+    "variant": "official",
+    "focus": [
+      0.491,
+      0.247,
+      0.588
+    ],
+    "label": "THERESA APOCALYPSE",
+    "motif": "hi3-chibi-1886"
+  },
+  {
+    "id": "wu-bulante-splash",
+    "name": "布兰特 · 幻境",
+    "game": "鸣潮",
+    "width": 1287,
+    "height": 1079,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/bulante-c31ca81d.png",
+    "variant": "official",
+    "focus": [
+      0.537,
+      0.202,
+      0.2
+    ],
+    "label": "BRANT",
+    "motif": "wu-sigil-fusion"
+  },
+  {
+    "id": "gi-zibai",
+    "name": "兹白",
+    "game": "原神",
+    "width": 1923,
+    "height": 1020,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Zibai.png",
+    "variant": "public",
+    "focus": [
+      0.5,
+      0.22,
+      0.12
+    ],
+    "label": "ZIBAI",
+    "motif": "gi-chibi-2894"
+  },
+  {
+    "id": "hsr-dr-ratio",
+    "name": "真理医生",
+    "game": "崩坏：星穹铁道",
+    "width": 1830,
+    "height": 2043,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1305.png",
+    "variant": "public",
+    "focus": [
+      0.465,
+      0.243,
+      0.166
+    ],
+    "label": "DR. RATIO",
+    "motif": "hsr-chibi-1869"
+  },
+  {
+    "id": "zzz-lighter",
+    "name": "莱特",
+    "game": "绝区零",
+    "width": 788,
+    "height": 1202,
+    "src": "https://fastcdn.hoyoverse.com/content-v2/nap/126060/f47c1b283f33d8613af27ac949718128_6585648807276197340.png",
+    "variant": "official",
+    "focus": [
+      0.68,
+      0.117,
+      0.261
+    ],
+    "label": "LIGHTER",
+    "motif": "zzz-chibi-2453"
+  },
+  {
+    "id": "hi3-durandal-121962",
+    "name": "幽兰黛尔 · 辉骑士·月魄",
+    "game": "崩坏3",
+    "width": 999,
+    "height": 1084,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20200413/2020041314225263411.png",
+    "variant": "official",
+    "focus": [
+      0.641,
+      0.174,
+      0.327
+    ],
+    "label": "DURANDAL",
+    "motif": "hi3-chibi-2524"
+  },
+  {
+    "id": "wu-camellya-splash",
+    "name": "椿 · 幻境",
+    "game": "鸣潮",
+    "width": 1300,
+    "height": 1014,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/camellya-ef2698c7.png",
+    "variant": "official",
+    "focus": [
+      0.486,
+      0.748,
+      0.233
+    ],
+    "label": "CAMELLYA",
+    "motif": "wu-sigil-havoc"
+  },
+  {
+    "id": "gi-varka",
+    "name": "法尔伽",
+    "game": "原神",
+    "width": 1706,
+    "height": 1019,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Varka.png",
+    "variant": "public",
+    "focus": [
+      0.538,
+      0.203,
+      0.12
+    ],
+    "label": "VARKA",
+    "motif": "gi-chibi-2972"
+  },
+  {
+    "id": "hsr-misha",
+    "name": "米沙",
+    "game": "崩坏：星穹铁道",
+    "width": 1985,
+    "height": 1801,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1312.png",
+    "variant": "public",
+    "focus": [
+      0.556,
+      0.394,
+      0.207
+    ],
+    "label": "MISHA",
+    "motif": "hsr-chibi-1923"
+  },
+  {
+    "id": "zzz-seth-lowell",
+    "name": "赛斯·洛威尔",
+    "game": "绝区零",
+    "width": 791,
+    "height": 1229,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/124648/7e53d9ab9b00cc4a90be3e09b2385b1e_3818761755659347572.png",
+    "variant": "official",
+    "focus": [
+      0.549,
+      0.14,
+      0.267
+    ],
+    "label": "SETH LOWELL",
+    "motif": "zzz-chibi-2233"
+  },
+  {
+    "id": "hi3-durandal-121961",
+    "name": "幽兰黛尔 · 女武神·荣光",
+    "game": "崩坏3",
+    "width": 946,
+    "height": 1073,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20200304/2020030418573058495.png",
+    "variant": "official",
+    "focus": [
+      0.695,
+      0.236,
+      0.425
+    ],
+    "label": "DURANDAL",
+    "motif": "hi3-chibi-2524"
+  },
+  {
+    "id": "wu-cantarella-splash",
+    "name": "坎特蕾拉 · 幻境",
+    "game": "鸣潮",
+    "width": 1275,
+    "height": 1037,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/cantarella-01b25be7.png",
+    "variant": "official",
+    "focus": [
+      0.408,
+      0.233,
+      0.207
+    ],
+    "label": "CANTARELLA",
+    "motif": "wu-sigil-havoc"
+  },
+  {
+    "id": "gi-lohen",
+    "name": "洛恩",
+    "game": "原神",
+    "width": 1470,
+    "height": 1018,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Lohen.png",
+    "variant": "public",
+    "focus": [
+      0.505,
+      0.207,
+      0.168
+    ],
+    "label": "LOHEN",
+    "motif": "gi-chibi-3032"
+  },
+  {
+    "id": "hsr-jade",
+    "name": "翡翠",
+    "game": "崩坏：星穹铁道",
+    "width": 1660,
+    "height": 2026,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1314.png",
+    "variant": "public",
+    "focus": [
+      0.538,
+      0.279,
+      0.155
+    ],
+    "label": "JADE",
+    "motif": "hsr-chibi-2122"
+  },
+  {
+    "id": "zzz-piper-wheel",
+    "name": "派派·韦尔",
+    "game": "绝区零",
+    "width": 549,
+    "height": 1144,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/124186/a74a0121ab4ef5f83fe73abe72726593_1912542801582483386.png",
+    "variant": "official",
+    "focus": [
+      0.377,
+      0.219,
+      0.471
+    ],
+    "label": "PIPER WHEEL",
+    "motif": "zzz-chibi-2237"
+  },
+  {
+    "id": "hi3-yae-sakura-121932",
+    "name": "八重樱 · 逆神巫女",
+    "game": "崩坏3",
+    "width": 870,
+    "height": 1115,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191107/2019110710192986925.png",
+    "variant": "official",
+    "focus": [
+      0.453,
+      0.255,
+      0.384
+    ],
+    "label": "YAE SAKURA",
+    "motif": "hi3-chibi-567"
+  },
+  {
+    "id": "wu-changli-splash",
+    "name": "长离 · 幻境",
+    "game": "鸣潮",
+    "width": 1300,
+    "height": 1015,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/changli-72d264b6.png",
+    "variant": "official",
+    "focus": [
+      0.493,
+      0.181,
+      0.207
+    ],
+    "label": "CHANGLI",
+    "motif": "wu-sigil-fusion"
+  },
+  {
+    "id": "gi-linnea",
+    "name": "莉奈娅",
+    "game": "原神",
+    "width": 1413,
+    "height": 1019,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Linnea.png",
+    "variant": "public",
+    "focus": [
+      0.604,
+      0.247,
+      0.192
+    ],
+    "label": "LINNEA",
+    "motif": "gi-pack-50-06"
+  },
+  {
+    "id": "hsr-boothill",
+    "name": "波提欧",
+    "game": "崩坏：星穹铁道",
+    "width": 2031,
+    "height": 2043,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1315.png",
+    "variant": "public",
+    "focus": [
+      0.511,
+      0.369,
+      0.175
+    ],
+    "label": "BOOTHILL",
+    "motif": "hsr-chibi-2307"
+  },
+  {
+    "id": "zzz-alexandrina-sebastiane",
+    "name": "亚历山德丽娜",
+    "game": "绝区零",
+    "width": 876,
+    "height": 1140,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/113455/24f2740a52110a0491ae5bc49ecb23ba_8087994714063412551.png",
+    "variant": "official",
+    "focus": [
+      0.398,
+      0.132,
+      0.246
+    ],
+    "label": "ALEXANDRINA SEBASTIANE",
+    "motif": "zzz-chibi-2246"
+  },
+  {
+    "id": "hi3-yae-sakura-121933",
+    "name": "八重樱 · 御神装·勿忘",
+    "game": "崩坏3",
+    "width": 698,
+    "height": 1115,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191107/2019110710455953026.png",
+    "variant": "official",
+    "focus": [
+      0.316,
+      0.258,
+      0.468
+    ],
+    "label": "YAE SAKURA",
+    "motif": "hi3-chibi-567"
+  },
+  {
+    "id": "wu-daniya-splash",
+    "name": "达妮娅 · 幻境",
+    "game": "鸣潮",
+    "width": 1290,
+    "height": 1054,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/daniya-8c62b92b.webp",
+    "variant": "official",
+    "focus": [
+      0.507,
+      0.363,
+      0.148
+    ],
+    "label": "DENIA",
+    "motif": "wu-sigil-fusion"
+  },
+  {
+    "id": "gi-nicole",
+    "name": "尼可",
+    "game": "原神",
+    "width": 1258,
+    "height": 991,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Nicole.png",
+    "variant": "public",
+    "focus": [
+      0.504,
+      0.288,
+      0.178
+    ],
+    "label": "NICOLE",
+    "motif": "gi-chibi-3037"
+  },
+  {
+    "id": "hsr-rappa",
+    "name": "乱破",
+    "game": "崩坏：星穹铁道",
+    "width": 1733,
+    "height": 2021,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1317.png",
+    "variant": "public",
+    "focus": [
+      0.676,
+      0.507,
+      0.207
+    ],
+    "label": "RAPPA",
+    "motif": "hsr-chibi-2320"
+  },
+  {
+    "id": "zzz-ben",
+    "name": "本·比格",
+    "game": "绝区零",
+    "width": 849,
+    "height": 1123,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/102744/e81f1c2978debb5b7f6a33187572cc26_2980296654191626310.png",
+    "variant": "official",
+    "focus": [
+      0.369,
+      0.218,
+      0.426
+    ],
+    "label": "BEN",
+    "motif": "zzz-chibi-2257"
+  },
+  {
+    "id": "hi3-yae-sakura-121934",
+    "name": "八重樱 · 真炎幸魂",
+    "game": "崩坏3",
+    "width": 753,
+    "height": 1115,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191107/2019110711002179921.png",
+    "variant": "official",
+    "focus": [
+      0.534,
+      0.257,
+      0.447
+    ],
+    "label": "YAE SAKURA",
+    "motif": "hi3-chibi-567"
+  },
+  {
+    "id": "wu-feibi-splash",
+    "name": "菲比 · 幻境",
+    "game": "鸣潮",
+    "width": 1234,
+    "height": 1078,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/feibi-36352884.png",
+    "variant": "official",
+    "focus": [
+      0.394,
+      0.428,
+      0.207
+    ],
+    "label": "PHOEBE",
+    "motif": "wu-sigil-spectro"
+  },
+  {
+    "id": "gi-sandrone",
+    "name": "桑多涅",
+    "game": "原神",
+    "width": 1193,
+    "height": 885,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_MarionetteNew.png",
+    "variant": "public",
+    "focus": [
+      0.492,
+      0.304,
+      0.2
+    ],
+    "label": "SANDRONE",
+    "motif": "gi-chibi-3096"
+  },
+  {
+    "id": "hsr-the-dahlia",
+    "name": "大丽花",
+    "game": "崩坏：星穹铁道",
+    "width": 1996,
+    "height": 1892,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1321.png",
+    "variant": "public",
+    "focus": [
+      0.454,
+      0.308,
+      0.12
+    ],
+    "label": "THE DAHLIA",
+    "motif": "hsr-chibi-2879"
+  },
+  {
+    "id": "zzz-anton",
+    "name": "安东·伊万诺夫",
+    "game": "绝区零",
+    "width": 665,
+    "height": 1137,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/102743/ccc445fe52e84610e3e9343d34276899_850573608119805622.png",
+    "variant": "official",
+    "focus": [
+      0.506,
+      0.147,
+      0.297
+    ],
+    "label": "ANTON",
+    "motif": "zzz-chibi-1831"
+  },
+  {
+    "id": "hi3-yae-sakura-121959",
+    "name": "八重樱 · 夜隐重霞",
+    "game": "崩坏3",
+    "width": 886,
+    "height": 1130,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191129/2019112916165887996.png",
+    "variant": "official",
+    "focus": [
+      0.325,
+      0.315,
+      0.308
+    ],
+    "label": "YAE SAKURA",
+    "motif": "hi3-chibi-567"
+  },
+  {
+    "id": "wu-feixue-splash",
+    "name": "绯雪 · 幻境",
+    "game": "鸣潮",
+    "width": 1245,
+    "height": 1063,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/feixue-5efa315b.webp",
+    "variant": "official",
+    "focus": [
+      0.58,
+      0.209,
+      0.152
+    ],
+    "label": "HIYUKI",
+    "motif": "wu-sigil-glacio"
+  },
+  {
+    "id": "gi-mitya",
+    "name": "米提亚",
+    "game": "原神",
+    "width": 1303,
+    "height": 979,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Mitya.png",
+    "variant": "public",
+    "focus": [
+      0.494,
+      0.301,
+      0.168
+    ],
+    "label": "MITYA",
+    "motif": "gi-chibi-3264"
+  },
+  {
+    "id": "hsr-aglaea",
+    "name": "阿格莱雅",
+    "game": "崩坏：星穹铁道",
+    "width": 2046,
+    "height": 1858,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1402.png",
+    "variant": "public",
+    "focus": [
+      0.623,
+      0.158,
+      0.12
+    ],
+    "label": "AGLAEA",
+    "motif": "hsr-chibi-2428"
+  },
+  {
+    "id": "zzz-koleda",
+    "name": "珂蕾妲·贝洛伯格",
+    "game": "绝区零",
+    "width": 912,
+    "height": 1059,
+    "src": "https://fastcdn.mihoyo.com/content-v2/nap/102672/6e4c67af60cd634ce18433ba42527422_8401449692429522831.png",
+    "variant": "official",
+    "focus": [
+      0.514,
+      0.214,
+      0.304
+    ],
+    "label": "KOLEDA",
+    "motif": "zzz-chibi-1997"
+  },
+  {
+    "id": "hi3-liliya-olenyeva-121951",
+    "name": "莉莉娅 · 蓝莓特攻",
+    "game": "崩坏3",
+    "width": 807,
+    "height": 1151,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191107/2019110720253181498.png",
+    "variant": "official",
+    "focus": [
+      0.551,
+      0.334,
+      0.506
+    ],
+    "label": "LILIYA OLENYEVA",
+    "motif": "hi3-chibi-116"
+  },
+  {
+    "id": "wu-fuluoluo-splash",
+    "name": "弗洛洛 · 幻境",
+    "game": "鸣潮",
+    "width": 1292,
+    "height": 1053,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/fuluoluo-232aa3a3.webp",
+    "variant": "official",
+    "focus": [
+      0.467,
+      0.274,
+      0.434
+    ],
+    "label": "PHROLOVA",
+    "motif": "wu-sigil-havoc"
+  },
+  {
+    "id": "gi-vodyanitsa",
+    "name": "沃雅妮莎",
+    "game": "原神",
+    "width": 1350,
+    "height": 1018,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Vodyanitsa.png",
+    "variant": "public",
+    "focus": [
+      0.591,
+      0.446,
+      0.193
+    ],
+    "label": "VODYANITSA",
+    "motif": "gi-chibi-3191"
+  },
+  {
+    "id": "hsr-tribbie",
+    "name": "缇宝",
+    "game": "崩坏：星穹铁道",
+    "width": 2038,
+    "height": 1795,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1403.png",
+    "variant": "public",
+    "focus": [
+      0.394,
+      0.421,
+      0.188
+    ],
+    "label": "TRIBBIE",
+    "motif": "hsr-chibi-2614"
+  },
+  {
+    "id": "hi3-seele-vollerei-121952",
+    "name": "希儿 · 幻海梦蝶",
+    "game": "崩坏3",
+    "width": 1198,
+    "height": 1065,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191107/2019110720282034659.png",
+    "variant": "official",
+    "focus": [
+      0.521,
+      0.259,
+      0.319
+    ],
+    "label": "SEELE VOLLEREI",
+    "motif": "hi3-chibi-1622"
+  },
+  {
+    "id": "wu-jiabeilina-splash",
+    "name": "嘉贝莉娜 · 幻境",
+    "game": "鸣潮",
+    "width": 1298,
+    "height": 1038,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/jiabeilina-e1b21469.webp",
+    "variant": "official",
+    "focus": [
+      0.459,
+      0.235,
+      0.151
+    ],
+    "label": "GALBRENA",
+    "motif": "wu-sigil-fusion"
+  },
+  {
+    "id": "gi-vesna",
+    "name": "薇斯纳",
+    "game": "原神",
+    "width": 1281,
+    "height": 965,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Vesna.png",
+    "variant": "public",
+    "focus": [
+      0.502,
+      0.221,
+      0.19
+    ],
+    "label": "VESNA",
+    "motif": "gi-chibi-3186"
+  },
+  {
+    "id": "hsr-mydei",
+    "name": "万敌",
+    "game": "崩坏：星穹铁道",
+    "width": 2025,
+    "height": 1659,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1404.png",
+    "variant": "public",
+    "focus": [
+      0.533,
+      0.488,
+      0.139
+    ],
+    "label": "MYDEI",
+    "motif": "hsr-chibi-2489"
+  },
+  {
+    "id": "hi3-bronya-zaychik-121919",
+    "name": "布洛妮娅 · 女武神·战车",
+    "game": "崩坏3",
+    "width": 591,
+    "height": 1047,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191106/2019110611592963526.png",
+    "variant": "official",
+    "focus": [
+      0.594,
+      0.282,
+      0.716
+    ],
+    "label": "BRONYA ZAYCHIK",
+    "motif": "hi3-chibi-718"
+  },
+  {
+    "id": "wu-jianxin-splash",
+    "name": "鉴心 · 幻境",
+    "game": "鸣潮",
+    "width": 1249,
+    "height": 985,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/jianxin-a9135a9f.png",
+    "variant": "official",
+    "focus": [
+      0.51,
+      0.291,
+      0.18
+    ],
+    "label": "JIANXIN",
+    "motif": "wu-sigil-aero"
+  },
+  {
+    "id": "gi-odette",
+    "name": "奥黛塔",
+    "game": "原神",
+    "width": 1234,
+    "height": 1022,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Odette.png",
+    "variant": "public",
+    "focus": [
+      0.444,
+      0.327,
+      0.191
+    ],
+    "label": "ODETTE",
+    "motif": "gi-chibi-3145"
+  },
+  {
+    "id": "hsr-anaxa",
+    "name": "那刻夏",
+    "game": "崩坏：星穹铁道",
+    "width": 1932,
+    "height": 2018,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1405.png",
+    "variant": "public",
+    "focus": [
+      0.613,
+      0.332,
+      0.185
+    ],
+    "label": "ANAXA",
+    "motif": "hsr-chibi-2561"
+  },
+  {
+    "id": "hi3-bronya-zaychik-121920",
+    "name": "布洛妮娅 · 驱动装·山吹",
+    "game": "崩坏3",
+    "width": 592,
+    "height": 1056,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191106/2019110615202879042.png",
+    "variant": "official",
+    "focus": [
+      0.594,
+      0.288,
+      0.698
+    ],
+    "label": "BRONYA ZAYCHIK",
+    "motif": "hi3-chibi-718"
+  },
+  {
+    "id": "wu-jingran-splash",
+    "name": "景燃 · 幻境",
+    "game": "鸣潮",
+    "width": 1278,
+    "height": 1080,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/jingran-722a11a1.webp",
+    "variant": "official",
+    "focus": [
+      0.51,
+      0.27,
+      0.144
+    ],
+    "label": "JINGRAN",
+    "motif": "wu-sigil-fusion"
+  },
+  {
+    "id": "gi-aether",
+    "name": "旅行者 · 空",
+    "game": "原神",
+    "width": 755,
+    "height": 973,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_PlayerBoy.png",
+    "variant": "public",
+    "focus": [
+      0.572,
+      0.146,
+      0.281
+    ],
+    "label": "AETHER",
+    "motif": "gi-pack-01-13"
+  },
+  {
+    "id": "hsr-cipher",
+    "name": "赛飞儿",
+    "game": "崩坏：星穹铁道",
+    "width": 2040,
+    "height": 1788,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1406.png",
+    "variant": "public",
+    "focus": [
+      0.46,
+      0.396,
+      0.203
+    ],
+    "label": "CIPHER",
+    "motif": "hsr-chibi-2552"
+  },
+  {
+    "id": "hi3-bronya-zaychik-121921",
+    "name": "布洛妮娅 · 雪地狙击",
+    "game": "崩坏3",
+    "width": 594,
+    "height": 1053,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191106/2019110616424087641.png",
+    "variant": "official",
+    "focus": [
+      0.595,
+      0.287,
+      0.706
+    ],
+    "label": "BRONYA ZAYCHIK",
+    "motif": "hi3-chibi-718"
+  },
+  {
+    "id": "wu-jinxi-splash",
+    "name": "今汐 · 幻境",
+    "game": "鸣潮",
+    "width": 1300,
+    "height": 1018,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/jinxi-0e048c86.png",
+    "variant": "official",
+    "focus": [
+      0.457,
+      0.323,
+      0.163
+    ],
+    "label": "JINHSI",
+    "motif": "wu-sigil-spectro"
+  },
+  {
+    "id": "gi-lumine",
+    "name": "旅行者 · 荧",
+    "game": "原神",
+    "width": 898,
+    "height": 977,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_PlayerGirl.png",
+    "variant": "public",
+    "focus": [
+      0.444,
+      0.117,
+      0.248
+    ],
+    "label": "LUMINE",
+    "motif": "gi-pack-01-16"
+  },
+  {
+    "id": "hsr-hyacine",
+    "name": "风堇",
+    "game": "崩坏：星穹铁道",
+    "width": 2011,
+    "height": 1758,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1409.png",
+    "variant": "public",
+    "focus": [
+      0.563,
+      0.431,
+      0.193
+    ],
+    "label": "HYACINE",
+    "motif": "hsr-chibi-2558"
+  },
+  {
+    "id": "hi3-bronya-zaychik-121922",
+    "name": "布洛妮娅 · 次元边界突破",
+    "game": "崩坏3",
+    "width": 596,
+    "height": 1050,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191106/2019110617005079739.png",
+    "variant": "official",
+    "focus": [
+      0.597,
+      0.284,
+      0.705
+    ],
+    "label": "BRONYA ZAYCHIK",
+    "motif": "hi3-chibi-718"
+  },
+  {
+    "id": "wu-jiyan-splash",
+    "name": "忌炎 · 幻境",
+    "game": "鸣潮",
+    "width": 1300,
+    "height": 1018,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/jiyan-89f00d83.png",
+    "variant": "official",
+    "focus": [
+      0.491,
+      0.289,
+      0.12
+    ],
+    "label": "JIYAN",
+    "motif": "wu-chibi-9-14"
+  },
+  {
+    "id": "gi-lisa",
+    "name": "丽莎",
+    "game": "原神",
+    "width": 847,
+    "height": 896,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Lisa.png",
+    "variant": "public",
+    "focus": [
+      0.509,
+      0.152,
+      0.207
+    ],
+    "label": "LISA",
+    "motif": "gi-chibi-2032"
+  },
+  {
+    "id": "hsr-hysilens",
+    "name": "海瑟音",
+    "game": "崩坏：星穹铁道",
+    "width": 2023,
+    "height": 2027,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1410.png",
+    "variant": "public",
+    "focus": [
+      0.298,
+      0.359,
+      0.207
+    ],
+    "label": "HYSILENS",
+    "motif": "hsr-chibi-2654"
+  },
+  {
+    "id": "hi3-bronya-zaychik-121923",
+    "name": "布洛妮娅 · 银狼的黎明",
+    "game": "崩坏3",
+    "width": 594,
+    "height": 1057,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191106/2019110617082983155.png",
+    "variant": "official",
+    "focus": [
+      0.597,
+      0.289,
+      0.702
+    ],
+    "label": "BRONYA ZAYCHIK",
+    "motif": "hi3-chibi-718"
+  },
+  {
+    "id": "wu-kakaluo-splash",
+    "name": "卡卡罗 · 幻境",
+    "game": "鸣潮",
+    "width": 1195,
+    "height": 1018,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/kakaluo-67231f79.png",
+    "variant": "official",
+    "focus": [
+      0.483,
+      0.322,
+      0.12
+    ],
+    "label": "CALCHARO",
+    "motif": "wu-sigil-electro"
+  },
+  {
+    "id": "gi-barbara",
+    "name": "芭芭拉",
+    "game": "原神",
+    "width": 917,
+    "height": 885,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Barbara.png",
+    "variant": "public",
+    "focus": [
+      0.485,
+      0.212,
+      0.207
+    ],
+    "label": "BARBARA",
+    "motif": "gi-chibi-497"
+  },
+  {
+    "id": "hsr-cerydra",
+    "name": "刻律德菈",
+    "game": "崩坏：星穹铁道",
+    "width": 2000,
+    "height": 2026,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1412.png",
+    "variant": "public",
+    "focus": [
+      0.558,
+      0.316,
+      0.169
+    ],
+    "label": "CERYDRA",
+    "motif": "hsr-chibi-2650"
+  },
+  {
+    "id": "hi3-bronya-zaychik-121924",
+    "name": "布洛妮娅 · 异度黑核侵蚀",
+    "game": "崩坏3",
+    "width": 911,
+    "height": 1023,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191106/2019110617141939459.png",
+    "variant": "official",
+    "focus": [
+      0.564,
+      0.265,
+      0.452
+    ],
+    "label": "BRONYA ZAYCHIK",
+    "motif": "hi3-chibi-718"
+  },
+  {
+    "id": "wu-katixiya-splash",
+    "name": "卡提希娅 · 幻境",
+    "game": "鸣潮",
+    "width": 1149,
+    "height": 1050,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/katixiya-fa64ee5a.webp",
+    "variant": "official",
+    "focus": [
+      0.553,
+      0.287,
+      0.129
+    ],
+    "label": "CARTETHYIA",
+    "motif": "wu-sigil-aero"
+  },
+  {
+    "id": "gi-kaeya",
+    "name": "凯亚",
+    "game": "原神",
+    "width": 1109,
+    "height": 878,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Kaeya.png",
+    "variant": "public",
+    "focus": [
+      0.55,
+      0.123,
+      0.207
+    ],
+    "label": "KAEYA",
+    "motif": "gi-chibi-1589"
+  },
+  {
+    "id": "hsr-dan-heng-permansor-terrae",
+    "name": "丹恒•腾荒",
+    "game": "崩坏：星穹铁道",
+    "width": 2020,
+    "height": 1722,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1414.png",
+    "variant": "public",
+    "focus": [
+      0.476,
+      0.354,
+      0.132
+    ],
+    "label": "DAN HENG • PERMANSOR TERRAE",
+    "motif": "hsr-chibi-2771"
+  },
+  {
+    "id": "hi3-rozaliya-olenyeva-121950",
+    "name": "萝莎莉娅 · 樱桃炸弹",
+    "game": "崩坏3",
+    "width": 1168,
+    "height": 1102,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191107/2019110720144014316.png",
+    "variant": "official",
+    "focus": [
+      0.596,
+      0.314,
+      0.346
+    ],
+    "label": "ROZALIYA OLENYEVA",
+    "motif": "hi3-chibi-116"
+  },
+  {
+    "id": "wu-kelaita-splash",
+    "name": "珂莱塔 · 幻境",
+    "game": "鸣潮",
+    "width": 1300,
+    "height": 1066,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/kelaita-5e9e2c53.png",
+    "variant": "official",
+    "focus": [
+      0.557,
+      0.29,
+      0.207
+    ],
+    "label": "CARLOTTA",
+    "motif": "wu-sigil-glacio"
+  },
+  {
+    "id": "gi-razor",
+    "name": "雷泽",
+    "game": "原神",
+    "width": 1033,
+    "height": 899,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Razor.png",
+    "variant": "public",
+    "focus": [
+      0.595,
+      0.347,
+      0.207
+    ],
+    "label": "RAZOR",
+    "motif": "gi-chibi-2968"
+  },
+  {
+    "id": "hsr-sparxie",
+    "name": "火花",
+    "game": "崩坏：星穹铁道",
+    "width": 1750,
+    "height": 2015,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1501.png",
+    "variant": "public",
+    "focus": [
+      0.531,
+      0.547,
+      0.207
+    ],
+    "label": "SPARXIE",
+    "motif": "hsr-chibi-2945"
+  },
+  {
+    "id": "hi3-rita-rossweisse-121947",
+    "name": "丽塔 · 黯蔷薇",
+    "game": "崩坏3",
+    "width": 1088,
+    "height": 1024,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191107/2019110719441044377.png",
+    "variant": "official",
+    "focus": [
+      0.627,
+      0.297,
+      0.384
+    ],
+    "label": "RITA ROSSWEISSE",
+    "motif": "hi3-chibi-2899"
+  },
+  {
+    "id": "wu-libeika-splash",
+    "name": "丽贝卡 · 幻境",
+    "game": "鸣潮",
+    "width": 1266,
+    "height": 1009,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/libeika-fb7ac5ff.webp",
+    "variant": "official",
+    "focus": [
+      0.472,
+      0.36,
+      0.186
+    ],
+    "label": "REBECCA",
+    "motif": "wu-sigil-electro"
+  },
+  {
+    "id": "gi-amber",
+    "name": "安柏",
+    "game": "原神",
+    "width": 1108,
+    "height": 924,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Ambor.png",
+    "variant": "public",
+    "focus": [
+      0.43,
+      0.344,
+      0.207
+    ],
+    "label": "AMBER",
+    "motif": "gi-chibi-2031"
+  },
+  {
+    "id": "hsr-yao-guang",
+    "name": "爻光",
+    "game": "崩坏：星穹铁道",
+    "width": 2027,
+    "height": 1768,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1502.png",
+    "variant": "public",
+    "focus": [
+      0.442,
+      0.418,
+      0.17
+    ],
+    "label": "YAO GUANG",
+    "motif": "hsr-chibi-2941"
+  },
+  {
+    "id": "hi3-rita-rossweisse-121948",
+    "name": "丽塔 · 苍骑士·月魂",
+    "game": "崩坏3",
+    "width": 1092,
+    "height": 1046,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191107/2019110719490699449.png",
+    "variant": "official",
+    "focus": [
+      0.618,
+      0.31,
+      0.369
+    ],
+    "label": "RITA ROSSWEISSE",
+    "motif": "hi3-chibi-2899"
+  },
+  {
+    "id": "wu-lingyang-splash",
+    "name": "凌阳 · 幻境",
+    "game": "鸣潮",
+    "width": 1234,
+    "height": 1000,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/lingyang-18e9cafb.png",
+    "variant": "official",
+    "focus": [
+      0.382,
+      0.341,
+      0.171
+    ],
+    "label": "LINGYANG",
+    "motif": "wu-sigil-glacio"
+  },
+  {
+    "id": "gi-xiangling",
+    "name": "香菱",
+    "game": "原神",
+    "width": 1204,
+    "height": 728,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Xiangling.png",
+    "variant": "public",
+    "focus": [
+      0.431,
+      0.122,
+      0.207
+    ],
+    "label": "XIANGLING",
+    "motif": "gi-chibi-590"
+  },
+  {
+    "id": "hsr-pearl",
+    "name": "真珠",
+    "game": "崩坏：星穹铁道",
+    "width": 2022,
+    "height": 1640,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1503.png",
+    "variant": "public",
+    "focus": [
+      0.525,
+      0.468,
+      0.124
+    ],
+    "label": "PEARL",
+    "motif": "hsr-chibi-3178"
+  },
+  {
+    "id": "hi3-rita-rossweisse-121949",
+    "name": "丽塔 · 猎袭装·影铁",
+    "game": "崩坏3",
+    "width": 1041,
+    "height": 1026,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191107/2019110719534475417.png",
+    "variant": "official",
+    "focus": [
+      0.654,
+      0.297,
+      0.393
+    ],
+    "label": "RITA ROSSWEISSE",
+    "motif": "hi3-chibi-2899"
+  },
+  {
+    "id": "wu-linnai-splash",
+    "name": "琳奈 · 幻境",
+    "game": "鸣潮",
+    "width": 1158,
+    "height": 1068,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/linnai-468d7ecc.webp",
+    "variant": "official",
+    "focus": [
+      0.443,
+      0.233,
+      0.183
+    ],
+    "label": "LYNAE",
+    "motif": "wu-sigil-spectro"
+  },
+  {
+    "id": "gi-beidou",
+    "name": "北斗",
+    "game": "原神",
+    "width": 1186,
+    "height": 1012,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Beidou.png",
+    "variant": "public",
+    "focus": [
+      0.537,
+      0.234,
+      0.207
+    ],
+    "label": "BEIDOU",
+    "motif": "gi-chibi-1139"
+  },
+  {
+    "id": "hsr-ashveil",
+    "name": "不死途",
+    "game": "崩坏：星穹铁道",
+    "width": 1975,
+    "height": 2030,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1504.png",
+    "variant": "public",
+    "focus": [
+      0.524,
+      0.344,
+      0.146
+    ],
+    "label": "ASHVEIL",
+    "motif": "hsr-chibi-2949"
+  },
+  {
+    "id": "hi3-fu-hua-121943",
+    "name": "符华 · 女武神·迅羽",
+    "game": "崩坏3",
+    "width": 732,
+    "height": 1041,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191107/2019110718433769437.png",
+    "variant": "official",
+    "focus": [
+      0.586,
+      0.224,
+      0.625
+    ],
+    "label": "FU HUA",
+    "motif": "hi3-chibi-1898"
+  },
+  {
+    "id": "wu-luhesi-splash",
+    "name": "陆·赫斯 · 幻境",
+    "game": "鸣潮",
+    "width": 1249,
+    "height": 1056,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/luhesi-a431aacb.webp",
+    "variant": "official",
+    "focus": [
+      0.472,
+      0.141,
+      0.233
+    ],
+    "label": "LUUK HERSSEN",
+    "motif": "wu-sigil-spectro"
+  },
+  {
+    "id": "gi-xingqiu",
+    "name": "行秋",
+    "game": "原神",
+    "width": 786,
+    "height": 923,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Xingqiu.png",
+    "variant": "public",
+    "focus": [
+      0.541,
+      0.158,
+      0.211
+    ],
+    "label": "XINGQIU",
+    "motif": "gi-chibi-1951"
+  },
+  {
+    "id": "hsr-evanescia",
+    "name": "绯英",
+    "game": "崩坏：星穹铁道",
+    "width": 1985,
+    "height": 2032,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1505.png",
+    "variant": "public",
+    "focus": [
+      0.535,
+      0.348,
+      0.167
+    ],
+    "label": "EVANESCIA",
+    "motif": "hsr-chibi-3000"
+  },
+  {
+    "id": "hi3-fu-hua-121944",
+    "name": "符华 · 影骑士·月轮",
+    "game": "崩坏3",
+    "width": 736,
+    "height": 1041,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191107/2019110718513831606.png",
+    "variant": "official",
+    "focus": [
+      0.586,
+      0.222,
+      0.607
+    ],
+    "label": "FU HUA",
+    "motif": "hi3-chibi-1898"
+  },
+  {
+    "id": "wu-luokeke-splash",
+    "name": "洛可可 · 幻境",
+    "game": "鸣潮",
+    "width": 1300,
+    "height": 1066,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/luokeke-1387eb0d.png",
+    "variant": "official",
+    "focus": [
+      0.497,
+      0.27,
+      0.207
+    ],
+    "label": "ROCCIA",
+    "motif": "wu-sigil-havoc"
+  },
+  {
+    "id": "gi-ningguang",
+    "name": "凝光",
+    "game": "原神",
+    "width": 1339,
+    "height": 903,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Ningguang.png",
+    "variant": "public",
+    "focus": [
+      0.591,
+      0.188,
+      0.181
+    ],
+    "label": "NINGGUANG",
+    "motif": "gi-chibi-736"
+  },
+  {
+    "id": "hsr-mortenax-blade",
+    "name": "千冶•刃",
+    "game": "崩坏：星穹铁道",
+    "width": 1703,
+    "height": 2048,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1507.png",
+    "variant": "public",
+    "focus": [
+      0.435,
+      0.355,
+      0.165
+    ],
+    "label": "MORTENAX BLADE",
+    "motif": "hsr-chibi-2996"
+  },
+  {
+    "id": "hi3-fu-hua-121945",
+    "name": "符华 · 炽翎",
+    "game": "崩坏3",
+    "width": 899,
+    "height": 1142,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191107/2019110719081079376.png",
+    "variant": "official",
+    "focus": [
+      0.663,
+      0.291,
+      0.517
+    ],
+    "label": "FU HUA",
+    "motif": "hi3-chibi-1898"
+  },
+  {
+    "id": "wu-luosela-splash",
+    "name": "洛瑟菈 · 幻境",
+    "game": "鸣潮",
+    "width": 1266,
+    "height": 1058,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/luosela-a0360d78.webp",
+    "variant": "official",
+    "focus": [
+      0.486,
+      0.2,
+      0.207
+    ],
+    "label": "LUCILLA",
+    "motif": "wu-sigil-glacio"
+  },
+  {
+    "id": "gi-bennett",
+    "name": "班尼特",
+    "game": "原神",
+    "width": 1200,
+    "height": 964,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Bennett.png",
+    "variant": "public",
+    "focus": [
+      0.555,
+      0.372,
+      0.207
+    ],
+    "label": "BENNETT",
+    "motif": "gi-chibi-1221"
+  },
+  {
+    "id": "hsr-rin-tohsaka",
+    "name": "远坂凛",
+    "game": "崩坏：星穹铁道",
+    "width": 2017,
+    "height": 1993,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1508.png",
+    "variant": "public",
+    "focus": [
+      0.507,
+      0.42,
+      0.162
+    ],
+    "label": "RIN TOHSAKA",
+    "motif": "hsr-sigil-erudition"
+  },
+  {
+    "id": "hi3-fu-hua-121946",
+    "name": "符华 · 白夜执事",
+    "game": "崩坏3",
+    "width": 733,
+    "height": 1041,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191107/2019110719170258061.png",
+    "variant": "official",
+    "focus": [
+      0.585,
+      0.224,
+      0.616
+    ],
+    "label": "FU HUA",
+    "motif": "hi3-chibi-1898"
+  },
+  {
+    "id": "wu-lupa-splash",
+    "name": "露帕 · 幻境",
+    "game": "鸣潮",
+    "width": 1277,
+    "height": 1060,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/lupa-1e612111.webp",
+    "variant": "official",
+    "focus": [
+      0.473,
+      0.363,
+      0.207
+    ],
+    "label": "LUPA",
+    "motif": "wu-sigil-fusion"
+  },
+  {
+    "id": "gi-chongyun",
+    "name": "重云",
+    "game": "原神",
+    "width": 1067,
+    "height": 1005,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Chongyun.png",
+    "variant": "public",
+    "focus": [
+      0.52,
+      0.277,
+      0.207
+    ],
+    "label": "CHONGYUN",
+    "motif": "gi-chibi-1765"
+  },
+  {
+    "id": "hsr-gilgamesh",
+    "name": "吉尔伽美什",
+    "game": "崩坏：星穹铁道",
+    "width": 2040,
+    "height": 1682,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1509.png",
+    "variant": "public",
+    "focus": [
+      0.499,
+      0.256,
+      0.152
+    ],
+    "label": "GILGAMESH",
+    "motif": "hsr-sigil-destruction"
+  },
+  {
+    "id": "hi3-kallen-kaslana-121940",
+    "name": "卡莲 · 圣仪装·今样",
+    "game": "崩坏3",
+    "width": 728,
+    "height": 1022,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191107/2019110718002160329.png",
+    "variant": "official",
+    "focus": [
+      0.636,
+      0.174,
+      0.603
+    ],
+    "label": "KALLEN KASLANA",
+    "motif": "hi3-sigil-121940-8"
+  },
+  {
+    "id": "wu-luxi-splash",
+    "name": "露西 · 幻境",
+    "game": "鸣潮",
+    "width": 1253,
+    "height": 1058,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/luxi-46047f15.webp",
+    "variant": "official",
+    "focus": [
+      0.514,
+      0.292,
+      0.179
+    ],
+    "label": "LUCY",
+    "motif": "wu-sigil-spectro"
+  },
+  {
+    "id": "gi-diona",
+    "name": "迪奥娜",
+    "game": "原神",
+    "width": 1021,
+    "height": 869,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Diona.png",
+    "variant": "public",
+    "focus": [
+      0.288,
+      0.258,
+      0.207
+    ],
+    "label": "DIONA",
+    "motif": "gi-chibi-1219"
+  },
+  {
+    "id": "hsr-aeon-aha",
+    "name": "星神★阿哈",
+    "game": "崩坏：星穹铁道",
+    "width": 2043,
+    "height": 1728,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/1511.png",
+    "variant": "public",
+    "focus": [
+      0.384,
+      0.442,
+      0.126
+    ],
+    "label": "AEON ★ AHA",
+    "motif": "hsr-sigil-elation"
+  },
+  {
+    "id": "hi3-kallen-kaslana-121941",
+    "name": "卡莲 · 第六夜想曲",
+    "game": "崩坏3",
+    "width": 931,
+    "height": 1094,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191107/2019110718070566815.png",
+    "variant": "official",
+    "focus": [
+      0.497,
+      0.228,
+      0.476
+    ],
+    "label": "KALLEN KASLANA",
+    "motif": "hi3-sigil-121941-27"
+  },
+  {
+    "id": "wu-moning-splash",
+    "name": "莫宁 · 幻境",
+    "game": "鸣潮",
+    "width": 1266,
+    "height": 1060,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/moning-dbe1c28d.webp",
+    "variant": "official",
+    "focus": [
+      0.527,
+      0.294,
+      0.187
+    ],
+    "label": "MORNYE",
+    "motif": "wu-sigil-fusion"
+  },
+  {
+    "id": "gi-sucrose",
+    "name": "砂糖",
+    "game": "原神",
+    "width": 1154,
+    "height": 972,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Sucrose.png",
+    "variant": "public",
+    "focus": [
+      0.467,
+      0.24,
+      0.207
+    ],
+    "label": "SUCROSE",
+    "motif": "gi-pack-02-03"
+  },
+  {
+    "id": "hsr-caelus-destruction",
+    "name": "穹 · 毁灭",
+    "game": "崩坏：星穹铁道",
+    "width": 1863,
+    "height": 1992,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/8001.png",
+    "variant": "public",
+    "focus": [
+      0.521,
+      0.368,
+      0.198
+    ],
+    "label": "CAELUS DESTRUCTION",
+    "motif": "hsr-chibi-3172"
+  },
+  {
+    "id": "hi3-kallen-kaslana-121942",
+    "name": "卡莲 · 原罪猎人",
+    "game": "崩坏3",
+    "width": 822,
+    "height": 1026,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191107/2019110718121375536.png",
+    "variant": "official",
+    "focus": [
+      0.562,
+      0.177,
+      0.539
+    ],
+    "label": "KALLEN KASLANA",
+    "motif": "hi3-sigil-121942-26"
+  },
+  {
+    "id": "wu-qianxiao-splash",
+    "name": "千咲 · 幻境",
+    "game": "鸣潮",
+    "width": 1161,
+    "height": 1050,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/qianxiao-63525a92.webp",
+    "variant": "official",
+    "focus": [
+      0.482,
+      0.222,
+      0.207
+    ],
+    "label": "CHISA",
+    "motif": "wu-sigil-havoc"
+  },
+  {
+    "id": "gi-xinyan",
+    "name": "辛焱",
+    "game": "原神",
+    "width": 1354,
+    "height": 1020,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Xinyan.png",
+    "variant": "public",
+    "focus": [
+      0.505,
+      0.273,
+      0.207
+    ],
+    "label": "XINYAN",
+    "motif": "gi-chibi-1055"
+  },
+  {
+    "id": "hsr-stelle-destruction",
+    "name": "星 · 毁灭",
+    "game": "崩坏：星穹铁道",
+    "width": 1863,
+    "height": 1992,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/8002.png",
+    "variant": "public",
+    "focus": [
+      0.512,
+      0.35,
+      0.187
+    ],
+    "label": "STELLE DESTRUCTION",
+    "motif": "hsr-chibi-3172"
+  },
+  {
+    "id": "hi3-theresa-apocalypse-121935",
+    "name": "德丽莎 · 女武神·誓约",
+    "game": "崩坏3",
+    "width": 1026,
+    "height": 1139,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191107/2019110711560725909.png",
+    "variant": "official",
+    "focus": [
+      0.373,
+      0.357,
+      0.449
+    ],
+    "label": "THERESA APOCALYPSE",
+    "motif": "hi3-chibi-1886"
+  },
+  {
+    "id": "wu-qingxiao-splash",
+    "name": "清宵 · 幻境",
+    "game": "鸣潮",
+    "width": 1292,
+    "height": 1080,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/qingxiao-a6e4a1e7.webp",
+    "variant": "official",
+    "focus": [
+      0.481,
+      0.253,
+      0.15
+    ],
+    "label": "QINGXIAO",
+    "motif": "wu-sigil-aero"
+  },
+  {
+    "id": "gi-rosaria",
+    "name": "罗莎莉亚",
+    "game": "原神",
+    "width": 1001,
+    "height": 903,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Rosaria.png",
+    "variant": "public",
+    "focus": [
+      0.478,
+      0.208,
+      0.207
+    ],
+    "label": "ROSARIA",
+    "motif": "gi-chibi-2030"
+  },
+  {
+    "id": "hsr-caelus-preservation",
+    "name": "穹 · 存护",
+    "game": "崩坏：星穹铁道",
+    "width": 2011,
+    "height": 1566,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/8003.png",
+    "variant": "public",
+    "focus": [
+      0.449,
+      0.431,
+      0.129
+    ],
+    "label": "CAELUS PRESERVATION",
+    "motif": "hsr-chibi-3172"
+  },
+  {
+    "id": "hi3-theresa-apocalypse-121936",
+    "name": "德丽莎 · 处刑装·紫苑",
+    "game": "崩坏3",
+    "width": 1175,
+    "height": 1139,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191107/2019110717340522592.png",
+    "variant": "official",
+    "focus": [
+      0.454,
+      0.355,
+      0.405
+    ],
+    "label": "THERESA APOCALYPSE",
+    "motif": "hi3-chibi-1886"
+  },
+  {
+    "id": "wu-qiuyuan-splash",
+    "name": "仇远 · 幻境",
+    "game": "鸣潮",
+    "width": 1186,
+    "height": 1042,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/qiuyuan-b66c827b.webp",
+    "variant": "official",
+    "focus": [
+      0.486,
+      0.285,
+      0.157
+    ],
+    "label": "QIUYUAN",
+    "motif": "wu-sigil-aero"
+  },
+  {
+    "id": "gi-yanfei",
+    "name": "烟绯",
+    "game": "原神",
+    "width": 1079,
+    "height": 771,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Feiyan.png",
+    "variant": "public",
+    "focus": [
+      0.287,
+      0.179,
+      0.207
+    ],
+    "label": "YANFEI",
+    "motif": "gi-chibi-959"
+  },
+  {
+    "id": "hsr-stelle-preservation",
+    "name": "星 · 存护",
+    "game": "崩坏：星穹铁道",
+    "width": 1871,
+    "height": 1606,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/8004.png",
+    "variant": "public",
+    "focus": [
+      0.485,
+      0.409,
+      0.126
+    ],
+    "label": "STELLE PRESERVATION",
+    "motif": "hsr-chibi-3172"
+  },
+  {
+    "id": "hi3-theresa-apocalypse-121937",
+    "name": "德丽莎 · 樱火轮舞",
+    "game": "崩坏3",
+    "width": 1082,
+    "height": 1139,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191107/2019110717420088649.png",
+    "variant": "official",
+    "focus": [
+      0.408,
+      0.359,
+      0.433
+    ],
+    "label": "THERESA APOCALYPSE",
+    "motif": "hi3-chibi-1886"
+  },
+  {
+    "id": "wu-shorekeeper-splash",
+    "name": "守岸人 · 幻境",
+    "game": "鸣潮",
+    "width": 1300,
+    "height": 1018,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/shorekeeper-36913543.png",
+    "variant": "official",
+    "focus": [
+      0.424,
+      0.216,
+      0.207
+    ],
+    "label": "SHOREKEEPER",
+    "motif": "wu-sigil-spectro"
+  },
+  {
+    "id": "gi-thoma",
+    "name": "托马",
+    "game": "原神",
+    "width": 1114,
+    "height": 892,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Tohma.png",
+    "variant": "public",
+    "focus": [
+      0.442,
+      0.259,
+      0.207
+    ],
+    "label": "THOMA",
+    "motif": "gi-chibi-1093"
+  },
+  {
+    "id": "hsr-caelus-harmony",
+    "name": "穹 · 同谐",
+    "game": "崩坏：星穹铁道",
+    "width": 2015,
+    "height": 1855,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/8005.png",
+    "variant": "public",
+    "focus": [
+      0.527,
+      0.406,
+      0.152
+    ],
+    "label": "CAELUS HARMONY",
+    "motif": "hsr-chibi-3172"
+  },
+  {
+    "id": "hi3-theresa-apocalypse-121938",
+    "name": "德丽莎 · 神恩颂歌",
+    "game": "崩坏3",
+    "width": 1160,
+    "height": 1140,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191107/2019110717494416288.png",
+    "variant": "official",
+    "focus": [
+      0.444,
+      0.359,
+      0.406
+    ],
+    "label": "THERESA APOCALYPSE",
+    "motif": "hi3-chibi-1886"
+  },
+  {
+    "id": "wu-suisui-splash",
+    "name": "穗穗 · 幻境",
+    "game": "鸣潮",
+    "width": 1264,
+    "height": 1051,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/suisui-1726abe8.webp",
+    "variant": "official",
+    "focus": [
+      0.518,
+      0.285,
+      0.131
+    ],
+    "label": "SUISUI",
+    "motif": "wu-sigil-glacio"
+  },
+  {
+    "id": "gi-sayu",
+    "name": "早柚",
+    "game": "原神",
+    "width": 1272,
+    "height": 842,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Sayu.png",
+    "variant": "public",
+    "focus": [
+      0.591,
+      0.306,
+      0.207
+    ],
+    "label": "SAYU",
+    "motif": "gi-chibi-2465"
+  },
+  {
+    "id": "hsr-stelle-harmony",
+    "name": "星 · 同谐",
+    "game": "崩坏：星穹铁道",
+    "width": 2014,
+    "height": 1851,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/8006.png",
+    "variant": "public",
+    "focus": [
+      0.527,
+      0.408,
+      0.168
+    ],
+    "label": "STELLE HARMONY",
+    "motif": "hsr-chibi-3172"
+  },
+  {
+    "id": "hi3-theresa-apocalypse-121939",
+    "name": "德丽莎 · 月下初拥",
+    "game": "崩坏3",
+    "width": 1174,
+    "height": 1140,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191107/2019110717553176482.png",
+    "variant": "official",
+    "focus": [
+      0.453,
+      0.356,
+      0.406
+    ],
+    "label": "THERESA APOCALYPSE",
+    "motif": "hi3-chibi-1886"
+  },
+  {
+    "id": "wu-suoming-splash",
+    "name": "锁瞑 · 幻境",
+    "game": "鸣潮",
+    "width": 1216,
+    "height": 1065,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/suoming-f59d828d.webp",
+    "variant": "official",
+    "focus": [
+      0.519,
+      0.286,
+      0.12
+    ],
+    "label": "SUOMING",
+    "motif": "wu-sigil-electro"
+  },
+  {
+    "id": "gi-gorou",
+    "name": "五郎",
+    "game": "原神",
+    "width": 953,
+    "height": 900,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Gorou.png",
+    "variant": "public",
+    "focus": [
+      0.423,
+      0.293,
+      0.207
+    ],
+    "label": "GOROU",
+    "motif": "gi-chibi-685"
+  },
+  {
+    "id": "hsr-caelus-remembrance",
+    "name": "穹 · 记忆",
+    "game": "崩坏：星穹铁道",
+    "width": 2017,
+    "height": 1947,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/8007.png",
+    "variant": "public",
+    "focus": [
+      0.49,
+      0.312,
+      0.19
+    ],
+    "label": "CAELUS REMEMBRANCE",
+    "motif": "hsr-chibi-3172"
+  },
+  {
+    "id": "hi3-murata-himeko-121926",
+    "name": "姬子 · 战场疾风",
+    "game": "崩坏3",
+    "width": 1155,
+    "height": 1147,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191106/2019110619333278518.png",
+    "variant": "official",
+    "focus": [
+      0.561,
+      0.296,
+      0.355
+    ],
+    "label": "MURATA HIMEKO",
+    "motif": "hi3-chibi-57"
+  },
+  {
+    "id": "wu-weilinai-splash",
+    "name": "维里奈 · 幻境",
+    "game": "鸣潮",
+    "width": 1234,
+    "height": 994,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/weilinai-4a35ce55.png",
+    "variant": "official",
+    "focus": [
+      0.496,
+      0.393,
+      0.176
+    ],
+    "label": "VERINA",
+    "motif": "wu-sigil-spectro"
+  },
+  {
+    "id": "gi-kujou-sara",
+    "name": "九条裟罗",
+    "game": "原神",
+    "width": 1019,
+    "height": 862,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Sara.png",
+    "variant": "public",
+    "focus": [
+      0.471,
+      0.174,
+      0.207
+    ],
+    "label": "KUJOU SARA",
+    "motif": "gi-chibi-580"
+  },
+  {
+    "id": "hsr-stelle-remembrance",
+    "name": "星 · 记忆",
+    "game": "崩坏：星穹铁道",
+    "width": 2017,
+    "height": 1946,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/8008.png",
+    "variant": "public",
+    "focus": [
+      0.479,
+      0.313,
+      0.191
+    ],
+    "label": "STELLE REMEMBRANCE",
+    "motif": "hsr-chibi-3172"
+  },
+  {
+    "id": "hi3-murata-himeko-121927",
+    "name": "姬子 · 融核装·深红",
+    "game": "崩坏3",
+    "width": 1156,
+    "height": 1146,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191106/2019110619403319098.png",
+    "variant": "official",
+    "focus": [
+      0.558,
+      0.294,
+      0.354
+    ],
+    "label": "MURATA HIMEKO",
+    "motif": "hi3-chibi-57"
+  },
+  {
+    "id": "wu-xiakong-splash",
+    "name": "夏空 · 幻境",
+    "game": "鸣潮",
+    "width": 1250,
+    "height": 1067,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/xiakong-dbbda672.webp",
+    "variant": "official",
+    "focus": [
+      0.476,
+      0.302,
+      0.207
+    ],
+    "label": "CIACCONA",
+    "motif": "wu-sigil-aero"
+  },
+  {
+    "id": "gi-shikanoin-heizou",
+    "name": "鹿野院平藏",
+    "game": "原神",
+    "width": 919,
+    "height": 962,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Heizo.png",
+    "variant": "public",
+    "focus": [
+      0.529,
+      0.299,
+      0.207
+    ],
+    "label": "SHIKANOIN HEIZOU",
+    "motif": "gi-chibi-1048"
+  },
+  {
+    "id": "hsr-caelus-elation",
+    "name": "穹 · 欢愉",
+    "game": "崩坏：星穹铁道",
+    "width": 1987,
+    "height": 2004,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/8009.png",
+    "variant": "public",
+    "focus": [
+      0.56,
+      0.339,
+      0.153
+    ],
+    "label": "CAELUS ELATION",
+    "motif": "hsr-chibi-3172"
+  },
+  {
+    "id": "hi3-murata-himeko-121928",
+    "name": "姬子 · 女武神·凯旋",
+    "game": "崩坏3",
+    "width": 1166,
+    "height": 1147,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191106/2019110619463669498.png",
+    "variant": "official",
+    "focus": [
+      0.566,
+      0.293,
+      0.337
+    ],
+    "label": "MURATA HIMEKO",
+    "motif": "hi3-chibi-57"
+  },
+  {
+    "id": "wu-xiangliyao-splash",
+    "name": "相里要 · 幻境",
+    "game": "鸣潮",
+    "width": 1241,
+    "height": 1018,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/xiangliyao-4985c5e0.png",
+    "variant": "official",
+    "focus": [
+      0.487,
+      0.209,
+      0.207
+    ],
+    "label": "XIANGLI YAO",
+    "motif": "wu-sigil-electro"
+  },
+  {
+    "id": "gi-kirara",
+    "name": "绮良良",
+    "game": "原神",
+    "width": 1242,
+    "height": 915,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Momoka.png",
+    "variant": "public",
+    "focus": [
+      0.443,
+      0.169,
+      0.205
+    ],
+    "label": "KIRARA",
+    "motif": "gi-pack-24-01"
+  },
+  {
+    "id": "hsr-stelle-elation",
+    "name": "星 · 欢愉",
+    "game": "崩坏：星穹铁道",
+    "width": 1987,
+    "height": 2005,
+    "src": "https://sr.yatta.moe/hsr/assets/UI/avatar/large/8010.png",
+    "variant": "public",
+    "focus": [
+      0.557,
+      0.347,
+      0.159
+    ],
+    "label": "STELLE ELATION",
+    "motif": "hsr-chibi-3172"
+  },
+  {
+    "id": "hi3-murata-himeko-121929",
+    "name": "姬子 · 血色玫瑰",
+    "game": "崩坏3",
+    "width": 1172,
+    "height": 1147,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191106/2019110619515465629.png",
+    "variant": "official",
+    "focus": [
+      0.563,
+      0.294,
+      0.342
+    ],
+    "label": "MURATA HIMEKO",
+    "motif": "hi3-chibi-57"
+  },
+  {
+    "id": "wu-xigelika-splash",
+    "name": "西格莉卡 · 幻境",
+    "game": "鸣潮",
+    "width": 1271,
+    "height": 1071,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/xigelika-22d477b2.webp",
+    "variant": "official",
+    "focus": [
+      0.493,
+      0.223,
+      0.207
+    ],
+    "label": "SIGRIKA",
+    "motif": "wu-sigil-aero"
+  },
+  {
+    "id": "gi-yun-jin",
+    "name": "云堇",
+    "game": "原神",
+    "width": 702,
+    "height": 818,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Yunjin.png",
+    "variant": "public",
+    "focus": [
+      0.469,
+      0.25,
+      0.232
+    ],
+    "label": "YUN JIN",
+    "motif": "gi-pack-12-05"
+  },
+  {
+    "id": "hi3-murata-himeko-121930",
+    "name": "姬子 · 极地战刃",
+    "game": "崩坏3",
+    "width": 1198,
+    "height": 1137,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191106/2019110619593181433.png",
+    "variant": "official",
+    "focus": [
+      0.542,
+      0.299,
+      0.356
+    ],
+    "label": "MURATA HIMEKO",
+    "motif": "hi3-chibi-57"
+  },
+  {
+    "id": "wu-xin-splash",
+    "name": "心 · 幻境",
+    "game": "鸣潮",
+    "width": 1253,
+    "height": 1067,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/xin-3df11519.webp",
+    "variant": "official",
+    "focus": [
+      0.544,
+      0.195,
+      0.31
+    ],
+    "label": "HSIN",
+    "motif": "wu-sigil-electro"
+  },
+  {
+    "id": "gi-kuki-shinobu",
+    "name": "久岐忍",
+    "game": "原神",
+    "width": 1084,
+    "height": 967,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Shinobu.png",
+    "variant": "public",
+    "focus": [
+      0.556,
+      0.277,
+      0.207
+    ],
+    "label": "KUKI SHINOBU",
+    "motif": "gi-chibi-2099"
+  },
+  {
+    "id": "hi3-murata-himeko-121931",
+    "name": "姬子 · 真红骑士·月蚀",
+    "game": "崩坏3",
+    "width": 1048,
+    "height": 1100,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191106/2019110620134834216.png",
+    "variant": "official",
+    "focus": [
+      0.311,
+      0.277,
+      0.435
+    ],
+    "label": "MURATA HIMEKO",
+    "motif": "hi3-chibi-57"
+  },
+  {
+    "id": "wu-yangyang-xuanling-splash",
+    "name": "秧秧·玄翎 · 幻境",
+    "game": "鸣潮",
+    "width": 1264,
+    "height": 1051,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/yangyang_xuanling-23ae3abe.webp",
+    "variant": "official",
+    "focus": [
+      0.53,
+      0.263,
+      0.17
+    ],
+    "label": "YANGYANG XUANLING",
+    "motif": "wu-sigil-havoc"
+  },
+  {
+    "id": "gi-collei",
+    "name": "柯莱",
+    "game": "原神",
+    "width": 1011,
+    "height": 941,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Collei.png",
+    "variant": "public",
+    "focus": [
+      0.385,
+      0.29,
+      0.207
+    ],
+    "label": "COLLEI",
+    "motif": "gi-pack-17-06"
+  },
+  {
+    "id": "hi3-raiden-mei-121915",
+    "name": "雷电芽衣 · 脉冲装·绯红",
+    "game": "崩坏3",
+    "width": 893,
+    "height": 1029,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191105/2019110519555696061.png",
+    "variant": "official",
+    "focus": [
+      0.783,
+      0.224,
+      0.389
+    ],
+    "label": "RAIDEN MEI",
+    "motif": "hi3-chibi-1302"
+  },
+  {
+    "id": "wu-yinlin-splash",
+    "name": "吟霖 · 幻境",
+    "game": "鸣潮",
+    "width": 1300,
+    "height": 1018,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/yinlin-b9baa4b4.png",
+    "variant": "official",
+    "focus": [
+      0.46,
+      0.223,
+      0.193
+    ],
+    "label": "YINLIN",
+    "motif": "wu-sigil-electro"
+  },
+  {
+    "id": "gi-dori",
+    "name": "多莉",
+    "game": "原神",
+    "width": 819,
+    "height": 956,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Dori.png",
+    "variant": "public",
+    "focus": [
+      0.578,
+      0.306,
+      0.236
+    ],
+    "label": "DORI",
+    "motif": "gi-pack-17-11"
+  },
+  {
+    "id": "hi3-raiden-mei-121916",
+    "name": "雷电芽衣 · 影舞冲击",
+    "game": "崩坏3",
+    "width": 1198,
+    "height": 1006,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191105/2019110520022316494.png",
+    "variant": "official",
+    "focus": [
+      0.61,
+      0.193,
+      0.291
+    ],
+    "label": "RAIDEN MEI",
+    "motif": "hi3-chibi-1302"
+  },
+  {
+    "id": "wu-younuo-splash",
+    "name": "尤诺 · 幻境",
+    "game": "鸣潮",
+    "width": 1292,
+    "height": 1035,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/younuo-691764b5.webp",
+    "variant": "official",
+    "focus": [
+      0.551,
+      0.266,
+      0.207
+    ],
+    "label": "IUNO",
+    "motif": "wu-sigil-aero"
+  },
+  {
+    "id": "gi-candace",
+    "name": "坎蒂丝",
+    "game": "原神",
+    "width": 1036,
+    "height": 971,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Candace.png",
+    "variant": "public",
+    "focus": [
+      0.511,
+      0.327,
+      0.207
+    ],
+    "label": "CANDACE",
+    "motif": "gi-pack-18-10"
+  },
+  {
+    "id": "hi3-raiden-mei-121917",
+    "name": "雷电芽衣 · 女武神·强袭",
+    "game": "崩坏3",
+    "width": 999,
+    "height": 1001,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191105/2019110520132666311.png",
+    "variant": "official",
+    "focus": [
+      0.536,
+      0.198,
+      0.348
+    ],
+    "label": "RAIDEN MEI",
+    "motif": "hi3-chibi-1302"
+  },
+  {
+    "id": "wu-zanni-splash",
+    "name": "赞妮 · 幻境",
+    "game": "鸣潮",
+    "width": 1291,
+    "height": 1047,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/zanni-41ce156d.webp",
+    "variant": "official",
+    "focus": [
+      0.503,
+      0.209,
+      0.207
+    ],
+    "label": "ZANI",
+    "motif": "wu-sigil-spectro"
+  },
+  {
+    "id": "gi-layla",
+    "name": "莱依拉",
+    "game": "原神",
+    "width": 884,
+    "height": 862,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Layla.png",
+    "variant": "public",
+    "focus": [
+      0.488,
+      0.284,
+      0.227
+    ],
+    "label": "LAYLA",
+    "motif": "gi-pack-19-08"
+  },
+  {
+    "id": "hi3-raiden-mei-121918",
+    "name": "雷电芽衣 · 雷电女王的鬼铠",
+    "game": "崩坏3",
+    "width": 952,
+    "height": 1064,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191105/2019110520342341679.png",
+    "variant": "official",
+    "focus": [
+      0.732,
+      0.249,
+      0.373
+    ],
+    "label": "RAIDEN MEI",
+    "motif": "hi3-chibi-1302"
+  },
+  {
+    "id": "wu-zhezhi-splash",
+    "name": "折枝 · 幻境",
+    "game": "鸣潮",
+    "width": 1255,
+    "height": 1017,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/zhezhi-179891f8.png",
+    "variant": "official",
+    "focus": [
+      0.513,
+      0.317,
+      0.207
+    ],
+    "label": "ZHEZHI",
+    "motif": "wu-sigil-glacio"
+  },
+  {
+    "id": "gi-faruzan",
+    "name": "珐露珊",
+    "game": "原神",
+    "width": 930,
+    "height": 874,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Faruzan.png",
+    "variant": "public",
+    "focus": [
+      0.459,
+      0.204,
+      0.207
+    ],
+    "label": "FARUZAN",
+    "motif": "gi-pack-20-07"
+  },
+  {
+    "id": "hi3-kiana-kaslana-121910",
+    "name": "琪亚娜 · 领域装·白练",
+    "game": "崩坏3",
+    "width": 806,
+    "height": 1045,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191105/2019110516264715439.png",
+    "variant": "official",
+    "focus": [
+      0.503,
+      0.185,
+      0.495
+    ],
+    "label": "KIANA KASLANA",
+    "motif": "hi3-chibi-2528"
+  },
+  {
+    "id": "gi-yaoyao",
+    "name": "瑶瑶",
+    "game": "原神",
+    "width": 661,
+    "height": 765,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Yaoyao.png",
+    "variant": "public",
+    "focus": [
+      0.533,
+      0.281,
+      0.304
+    ],
+    "label": "YAOYAO",
+    "motif": "gi-pack-21-02"
+  },
+  {
+    "id": "hi3-kiana-kaslana-121911",
+    "name": "琪亚娜 · 女武神·游侠",
+    "game": "崩坏3",
+    "width": 804,
+    "height": 1044,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191105/2019110516392962046.png",
+    "variant": "official",
+    "focus": [
+      0.503,
+      0.185,
+      0.499
+    ],
+    "label": "KIANA KASLANA",
+    "motif": "hi3-chibi-2528"
+  },
+  {
+    "id": "gi-mika",
+    "name": "米卡",
+    "game": "原神",
+    "width": 777,
+    "height": 909,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Mika.png",
+    "variant": "public",
+    "focus": [
+      0.443,
+      0.253,
+      0.234
+    ],
+    "label": "MIKA",
+    "motif": "gi-chibi-1762"
+  },
+  {
+    "id": "hi3-kiana-kaslana-121912",
+    "name": "琪亚娜 · 圣女祈祷",
+    "game": "崩坏3",
+    "width": 1030,
+    "height": 1045,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191105/2019110516544155323.png",
+    "variant": "official",
+    "focus": [
+      0.422,
+      0.186,
+      0.393
+    ],
+    "label": "KIANA KASLANA",
+    "motif": "hi3-chibi-2528"
+  },
+  {
+    "id": "gi-kaveh",
+    "name": "卡维",
+    "game": "原神",
+    "width": 1012,
+    "height": 1024,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Kaveh.png",
+    "variant": "public",
+    "focus": [
+      0.545,
+      0.226,
+      0.201
+    ],
+    "label": "KAVEH",
+    "motif": "gi-pack-23-07"
+  },
+  {
+    "id": "hi3-kiana-kaslana-121913",
+    "name": "琪亚娜 · 白骑士·月光",
+    "game": "崩坏3",
+    "width": 1167,
+    "height": 1094,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191105/2019110517054540325.png",
+    "variant": "official",
+    "focus": [
+      0.491,
+      0.222,
+      0.35
+    ],
+    "label": "KIANA KASLANA",
+    "motif": "hi3-chibi-2528"
+  },
+  {
+    "id": "gi-lynette",
+    "name": "琳妮特",
+    "game": "原神",
+    "width": 990,
+    "height": 920,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Linette.png",
+    "variant": "public",
+    "focus": [
+      0.495,
+      0.329,
+      0.207
+    ],
+    "label": "LYNETTE",
+    "motif": "gi-pack-26-05"
+  },
+  {
+    "id": "hi3-fu-hua-121958",
+    "name": "符华 · 雾都迅羽",
+    "game": "崩坏3",
+    "width": 754,
+    "height": 1087,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191111/2019111119135566744.png",
+    "variant": "official",
+    "focus": [
+      0.598,
+      0.253,
+      0.594
+    ],
+    "label": "FU HUA",
+    "motif": "hi3-chibi-1898"
+  },
+  {
+    "id": "gi-freminet",
+    "name": "菲米尼",
+    "game": "原神",
+    "width": 1130,
+    "height": 974,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Freminet.png",
+    "variant": "public",
+    "focus": [
+      0.613,
+      0.334,
+      0.207
+    ],
+    "label": "FREMINET",
+    "motif": "gi-chibi-2090"
+  },
+  {
+    "id": "hi3-theresa-apocalypse-121957",
+    "name": "德丽莎 · 暮光骑士·月煌",
+    "game": "崩坏3",
+    "width": 1154,
+    "height": 1120,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191111/2019111119054032524.png",
+    "variant": "official",
+    "focus": [
+      0.462,
+      0.314,
+      0.366
+    ],
+    "label": "THERESA APOCALYPSE",
+    "motif": "hi3-chibi-1886"
+  },
+  {
+    "id": "gi-charlotte",
+    "name": "夏洛蒂",
+    "game": "原神",
+    "width": 970,
+    "height": 973,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Charlotte.png",
+    "variant": "public",
+    "focus": [
+      0.508,
+      0.331,
+      0.207
+    ],
+    "label": "CHARLOTTE",
+    "motif": "gi-chibi-3098"
+  },
+  {
+    "id": "hi3-bronya-zaychik-121956",
+    "name": "布洛妮娅 · 彗星驱动",
+    "game": "崩坏3",
+    "width": 682,
+    "height": 1047,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191111/2019111118573437384.png",
+    "variant": "official",
+    "focus": [
+      0.616,
+      0.281,
+      0.601
+    ],
+    "label": "BRONYA ZAYCHIK",
+    "motif": "hi3-chibi-718"
+  },
+  {
+    "id": "gi-chevreuse",
+    "name": "夏沃蕾",
+    "game": "原神",
+    "width": 896,
+    "height": 900,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Chevreuse.png",
+    "variant": "public",
+    "focus": [
+      0.484,
+      0.461,
+      0.207
+    ],
+    "label": "CHEVREUSE",
+    "motif": "gi-pack-29-06"
+  },
+  {
+    "id": "hi3-raiden-mei-121955",
+    "name": "雷电芽衣 · 破晓强袭",
+    "game": "崩坏3",
+    "width": 703,
+    "height": 990,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191111/2019111118523073891.png",
+    "variant": "official",
+    "focus": [
+      0.597,
+      0.216,
+      0.525
+    ],
+    "label": "RAIDEN MEI",
+    "motif": "hi3-chibi-1302"
+  },
+  {
+    "id": "gi-gaming",
+    "name": "嘉明",
+    "game": "原神",
+    "width": 925,
+    "height": 973,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Gaming.png",
+    "variant": "public",
+    "focus": [
+      0.441,
+      0.324,
+      0.207
+    ],
+    "label": "GAMING",
+    "motif": "gi-chibi-2896"
+  },
+  {
+    "id": "hi3-kiana-kaslana-121954",
+    "name": "琪亚娜 · 天穹游侠",
+    "game": "崩坏3",
+    "width": 899,
+    "height": 1139,
+    "src": "https://uploadstatic.mihoyo.com/contentweb/20191111/2019111118453043537.png",
+    "variant": "official",
+    "focus": [
+      0.603,
+      0.297,
+      0.43
+    ],
+    "label": "KIANA KASLANA",
+    "motif": "hi3-chibi-2528"
+  },
+  {
+    "id": "gi-sethos",
+    "name": "赛索斯",
+    "game": "原神",
+    "width": 1194,
+    "height": 973,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Sethos.png",
+    "variant": "public",
+    "focus": [
+      0.461,
+      0.284,
+      0.207
+    ],
+    "label": "SETHOS",
+    "motif": "gi-pack-33-10"
+  },
+  {
+    "id": "gi-kachina",
+    "name": "卡齐娜",
+    "game": "原神",
+    "width": 1023,
+    "height": 897,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Kachina.png",
+    "variant": "public",
+    "focus": [
+      0.526,
+      0.298,
+      0.207
+    ],
+    "label": "KACHINA",
+    "motif": "gi-pack-35-08"
+  },
+  {
+    "id": "gi-ororon",
+    "name": "欧洛伦",
+    "game": "原神",
+    "width": 1197,
+    "height": 966,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Olorun.png",
+    "variant": "public",
+    "focus": [
+      0.535,
+      0.187,
+      0.176
+    ],
+    "label": "ORORON",
+    "motif": "gi-pack-37-08"
+  },
+  {
+    "id": "gi-lan-yan",
+    "name": "蓝砚",
+    "game": "原神",
+    "width": 1016,
+    "height": 830,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Lanyan.png",
+    "variant": "public",
+    "focus": [
+      0.447,
+      0.167,
+      0.207
+    ],
+    "label": "LAN YAN",
+    "motif": "gi-chibi-2441"
+  },
+  {
+    "id": "gi-iansan",
+    "name": "伊安珊",
+    "game": "原神",
+    "width": 1108,
+    "height": 906,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Iansan.png",
+    "variant": "public",
+    "focus": [
+      0.428,
+      0.413,
+      0.207
+    ],
+    "label": "IANSAN",
+    "motif": "gi-chibi-2547"
+  },
+  {
+    "id": "gi-ifa",
+    "name": "伊法",
+    "game": "原神",
+    "width": 1158,
+    "height": 1022,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Ifa.png",
+    "variant": "public",
+    "focus": [
+      0.584,
+      0.341,
+      0.189
+    ],
+    "label": "IFA",
+    "motif": "gi-chibi-2601"
+  },
+  {
+    "id": "gi-dahlia",
+    "name": "塔利雅",
+    "game": "原神",
+    "width": 915,
+    "height": 840,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Dahlia.png",
+    "variant": "public",
+    "focus": [
+      0.521,
+      0.117,
+      0.207
+    ],
+    "label": "DAHLIA",
+    "motif": "gi-chibi-2641"
+  },
+  {
+    "id": "gi-aino",
+    "name": "爱诺",
+    "game": "原神",
+    "width": 892,
+    "height": 956,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Aino.png",
+    "variant": "public",
+    "focus": [
+      0.488,
+      0.343,
+      0.259
+    ],
+    "label": "AINO",
+    "motif": "gi-chibi-3007"
+  },
+  {
+    "id": "gi-jahoda",
+    "name": "雅珂达",
+    "game": "原神",
+    "width": 1009,
+    "height": 835,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Jahoda.png",
+    "variant": "public",
+    "focus": [
+      0.429,
+      0.25,
+      0.207
+    ],
+    "label": "JAHODA",
+    "motif": "gi-chibi-3021"
+  },
+  {
+    "id": "gi-illuga",
+    "name": "叶洛亚",
+    "game": "原神",
+    "width": 955,
+    "height": 774,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Illuga.png",
+    "variant": "public",
+    "focus": [
+      0.435,
+      0.241,
+      0.207
+    ],
+    "label": "ILLUGA",
+    "motif": "gi-chibi-2889"
+  },
+  {
+    "id": "gi-prune",
+    "name": "布伦妮",
+    "game": "原神",
+    "width": 913,
+    "height": 828,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Prune.png",
+    "variant": "public",
+    "focus": [
+      0.547,
+      0.21,
+      0.234
+    ],
+    "label": "PRUNE",
+    "motif": "gi-chibi-3027"
+  },
+  {
+    "id": "gi-valeriy",
+    "name": "瓦列里",
+    "game": "原神",
+    "width": 1135,
+    "height": 963,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Valeriy.png",
+    "variant": "public",
+    "focus": [
+      0.352,
+      0.316,
+      0.196
+    ],
+    "label": "VALERIY",
+    "motif": "gi-chibi-3272"
+  },
+  {
+    "id": "gi-alyosha",
+    "name": "阿罗夏",
+    "game": "原神",
+    "width": 1046,
+    "height": 951,
+    "src": "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Alyosha.png",
+    "variant": "public",
+    "focus": [
+      0.544,
+      0.288,
+      0.207
+    ],
+    "label": "ALYOSHA",
+    "motif": "gi-chibi-3179"
+  }
+]

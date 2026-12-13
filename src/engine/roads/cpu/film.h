@@ -1,0 +1,248 @@
+static inline int onRoad(vec3 point){
+ if(studio)return 1;
+ float x=point.x*f[22]+point.z*f[23]-f[25];
+ float z=point.z*f[22]-point.x*f[23]+f[24];
+ if(nature){
+  float t=fract(-x*(1.f/384.f))*384.f;
+  int i=(int)t;
+  z-=f[136+i]+(f[137+i]-f[136+i])*(t-i);
+ }
+ return absf(z)<(nature?6.67f:6.79f);
+}
+// Render the view, or linear radiance targets reused by the view. A y=0
+// intersection is exact for this flat, horizontally curving road; the coast,
+// overpasses, mountains, buildings and street furniture are depth tested too.
+EXPORT("resolve") void resolve(u32 *pixels){
+ if(mode==7){
+  for(int i=0;i<W*H;i++)shadowMap[i]=opaque[i].iz-1.f;
+  return;
+ }
+ // While moving, reconstruct a horizontal midpoint only when both
+ // neighbours belong to the very same triangle. This reduces road and sky
+ // shading cost without discarding silhouettes, glass, rims or printed ink.
+ int adaptive=!mode&&!high;
+ vec3 *probe=mode>=2?probes+(mode-2)*probeSize*probeSize:mirror;
+ for(int y=firstRow;y<lastRow;y++){
+  vec3 start=origin+stepY*(float)y;
+  float sy=(y+.5f)/H;
+  for(int x=0;x<W;x++){
+   int i=(y-firstRow)*W+x;
+   Hit nearest=opaque[i];
+   if(adaptive&&(x&1)&&x+1<W&&
+      (!nearest.part||!(nearest.part->flags&CAR))&&
+      nearest.tri==opaque[i-1].tri&&nearest.tri==opaque[i+1].tri&&
+      !trans[i-1].tri&&!trans[i].tri&&!trans[i+1].tri){
+    pixels[i]=0;continue;
+   }
+   vec3 ray=start+stepX*(float)x,view=-norm(ray);
+   float iz=nearest.iz;
+   float plane=-ray.y/eye.y;
+   vec3 lit;
+   int pavement=0;
+   if(mode!=1&&plane>max(iz,1.f/230.f)){
+    float distance=1.f/plane;
+    vec3 point=eye+ray*distance;
+    if(onRoad(point)){
+     iz=plane;pavement=1;
+     lit=mode>=2?ground*.053f:asphalt(point,(x+.5f)/W,sy,view,distance);
+    }
+   }
+   if(!pavement){
+    if(iz>0.f)lit=shade(nearest,ray,view);
+    else lit=sky(-view,mode==0);
+   }
+   if(mode){
+    probe[y*W+x]=lit;
+    continue;
+   }
+   if(pavement){
+    opaque[i].iz=iz;opaque[i].part=0;
+   }
+   Hit overlay=trans[i];
+   if(overlay.iz>iz){
+    float blend=overlay.part->opacity;
+    vec3 tinted=(overlay.part->flags&RIVER)?river(eye+ray*(1.f/overlay.iz),&blend):shade(overlay,ray,view);
+    if(overlay.part->flags&GLASS)blend=max(.77f,blend);
+    if(f[30]&&nearest.part&&(nearest.part->flags&LAMP))blend*=.22f;
+    lit=mixv(lit,tinted,blend);
+    if(high)opaque[i]=overlay;
+   }
+   float sx=(x+.5f)/W;
+   float vignette=1.f-.42f*(power2(sx-.5f)+power2(sy-.5f));
+   pixels[i]=encode(tonemap(lit*(vignette*exposure)));
+  }
+  if(adaptive){
+   u32 *row=pixels+(y-firstRow)*W;
+   for(int x=1;x<W-1;x+=2)if(!row[x]){
+    u32 a=row[x-1],b=row[x+1];
+    row[x]=(a&b)+(((a^b)&0xfefefefeu)>>1);
+   }
+  }
+ }
+}
+static inline u32 addRGB(u32 a,vec3 b){
+ u32 r=min(255u,(a&255)+(u32)(sat(b.x)*255.f));
+ u32 g=min(255u,((a>>8)&255)+(u32)(sat(b.y)*255.f));
+ u32 blue=min(255u,((a>>16)&255)+(u32)(sat(b.z)*255.f));
+ return 0xff000000u|r|(g<<8)|(blue<<16);
+}
+// Project the same per-lamp billboard centres as the city shader. Check
+// occlusion against the actual eye depth, including vehicle glazing.
+static void halos(u32 *pixels){
+ for(int i=0;i<partCount;i++){
+  Part *p=parts+i;
+  if(!p->visible||!(p->flags&HALO))continue;
+  setup(p);
+  for(int j=0;j<p->fullCount;j++){
+   Cluster *chunk=p->full+j;
+   for(int k=0;k<chunk->count;k+=2){
+    Vertex *v=p->vertices+chunk->first[k].a;
+    vec4 q=pos(v);float depth=dot4(q,zRow);
+    if(depth<.12f||depth>104.f)continue;
+    float iz=1.f/depth;
+    float xc=dot4(q,xRow)*iz,yc=dot4(q,yRow)*iz;
+    float radius=min(H*.47f,v->level*(H*.5f/tanY)*iz);
+    if(radius<1.f||xc+radius<0||xc-radius>=W||yc+radius<firstRow||yc-radius>=lastRow)continue;
+    float check=1.f/(depth-.12f);
+    vec3 tint=V3(v->r,v->g,v->b)*(.47f*exposure*(1.f-haze(depth)));
+    float scale=1.f/(radius*radius);
+    int x0=max(0,(int)(xc-radius)),x1=min(W-1,(int)(xc+radius));
+    int y0=max(firstRow,(int)(yc-radius)),y1=min(lastRow-1,(int)(yc+radius));
+    for(int y=y0;y<=y1;y++)for(int x=x0;x<=x1;x++){
+     int idx=(y-firstRow)*W+x;
+     if(opaque[idx].iz>check||trans[idx].iz>check)continue;
+     float d=(power2(x-xc)+power2(y-yc))*scale;
+     if(d>=1.f)continue;
+     pixels[idx]=addRGB(pixels[idx],tint*(power2(1.f-d)/(1.f+25.f*d)));
+    }
+   }
+  }
+ }
+}
+static void showers(u32 *pixels){
+ // World speed and camera orientation bias the movement of fine rain.
+ float velocity=f[21];
+ float drift=right.x*velocity*.37f+right.z*1.7f;
+ int n=(int)(W*H*(1.f/670.f));
+ float scale=H*(1.f/600.f);
+ for(int i=0;i<n;i++){
+  float speed=.72f+hash(i,23)*1.51f;
+  float x=fract(hash(i,51)-clockTime*(drift*.063f*speed))*W;
+  float y=fract(hash(i,22)+clockTime*(.67f*speed))*H;
+  int length=(int)((2.f+5.8f*speed)*scale);
+  float dx=-drift*.142f;
+  if(y+length<firstRow||y>=lastRow)continue;
+  for(int j=0;j<length;j++){
+   int u=(int)(x+j*dx),v=(int)y+j;
+   if(u<0||u>=W||v<firstRow||v>=lastRow)continue;
+   int idx=(v-firstRow)*W+u;
+   float intensity=(.015f+.033f*speed)*(1.f-(float)j/length);
+   pixels[idx]=addRGB(pixels[idx],V3(.77f,.85f,.97f)*intensity);
+  }
+ }
+}
+// The lens focuses just behind the furthest physical corner of the car.
+// Background samples never include foreground pixels, preserving silhouettes
+// and lettering. TS supplies overlapping strips wider than the aperture.
+static void defocus(u32 *pixels,u32 *tmp){
+ const float aperture=f[71];
+ const float midpoint=-dot(eye,forward)+.5f*f[28]*forward.y;
+ const float extent=.5f*(absf(forward.x)*f[26]+absf(forward.y)*f[28]+absf(forward.z)*f[27]);
+ const float focus=max(3.3f,midpoint+extent);
+ const float cutoff=1.f/(focus+1.6f);
+ const int rows=lastRow-firstRow;
+ for(int i=0;i<W*rows;i++){
+  Hit *h=opaque+i;
+  if(h->iz>=cutoff||(h->part&&(h->part->flags&CAR)))h->wb=0.f;
+  else h->wb=aperture*smooth(focus+1.6f,focus+5.3f,1.f/max(h->iz,.0001f));
+ }
+ for(int pass=0;pass<2;pass++){
+  u32 *src=pass?tmp:pixels,*dst=pass?pixels:tmp;
+  const int stride=pass?W:1;
+  for(int y=0;y<rows;y++)for(int x=0;x<W;x++){
+   int i=y*W+x;
+   float radius=opaque[i].wb;
+   if(radius<.055f){dst[i]=src[i];continue;}
+   int reach=(int)__builtin_ceilf(radius);
+   int start=pass?max(-reach,-y):max(-reach,-x);
+   int end=pass?min(reach,rows-1-y):min(reach,W-1-x);
+   vec3 sum=GRAY(0.f);
+   float total=0.f,falloff=.68f/power2(radius+.85f);
+   for(int k=start;k<=end;k++){
+    const int j=i+k*stride;
+    if(opaque[j].wb==0.f)continue;
+    float weight=(1.f-k*k*falloff)*sat(radius+1.f-absf((float)k));
+    vec3 color=rgb(src[j]);
+    sum+=color*color*weight;total+=weight;
+   }
+   dst[i]=encode(convert(sum*(1.f/total)));
+  }
+ }
+}
+// The Model 3 lamp kit positions its sprites on the actual trim curves.
+// Project those centres through the same asymmetric lens, then depth-test
+// against both glazing and bodywork. Other vehicles use mesh emission.
+static void headlamps(u32 *pixels){
+ for(int k=0;k<(int)f[521];k++){
+  float *lamp=f+522+8*k;
+  vec3 point=xyz(lamp),offset=point-eye;
+  float z=dot(offset,forward);
+  if(z<.12f||offset.x<.023f||point.z*offset.z>2.4f)continue;
+  float scale=.5f*H/(tanY*z);
+  float x0=centreX+dot(offset,right)*(.5f*W/(tanX*z));
+  float y0=centreY-dot(offset,up)*scale;
+  float radius=max(2.f,lamp[3]*scale*.51f);
+  float side=sat((offset.x-.02f)/(z*.24f));
+  vec3 tint=xyz(lamp+4)*(lamp[7]*side*(night?1.26f:.85f));
+  float cutoff=1.f/(z-.092f);
+  int x1=max(0,(int)(x0-radius)),x2=min(W-1,(int)(x0+radius));
+  int y1=max(firstRow,(int)(y0-radius)),y2=min(lastRow-1,(int)(y0+radius));
+  float inv=1.f/(radius*radius);
+  for(int y=y1;y<=y2;y++)for(int x=x1;x<=x2;x++){
+   int i=(y-firstRow)*W+x;
+   if(opaque[i].iz>cutoff||trans[i].iz>cutoff)continue;
+   float r=(power2(x-x0)+power2(y-y0))*inv;
+   if(r>=1.f)continue;
+   float gain=power2(1.f-r)/(1.f+14.f*r);
+   pixels[i]=addRGB(pixels[i],tint*gain);
+  }
+ }
+}
+EXPORT("film") void film(u32 *pixels,u32 *tmp){
+ if(night)halos(pixels);
+ if(high&&f[71]>.01f)defocus(pixels,tmp);
+ if(f[30])headlamps(pixels);
+ if(rain)showers(pixels);
+}
+static inline int luma8(u32 c){
+ return ((int)(c&255)*3+(int)((c>>8)&255)*6+(int)((c>>16)&255))/10;
+}
+static inline int diff(int a,int b){int d=a-b;return d>0?d:-d;}
+static inline u32 halfRGB(u32 a,u32 b){return ((a&0xfefefefe)>>1)+((b&0xfefefefe)>>1)+(a&b&0x01010101);}
+EXPORT("antialias") void antialias(u32 *pixels,u32 *scratch){
+ int height=lastRow-firstRow;
+ if(W<4||height<4)return;
+ u32 *top=scratch,*cur=scratch+W,*bottom=scratch+2*W;
+ for(int x=0;x<W;x++){top[x]=pixels[x];cur[x]=pixels[W+x];}
+ for(int y=1;y<height-1;y++){
+    int base=y*W;
+    for(int x=0;x<W;x++)bottom[x]=pixels[base+W+x];
+    for(int x=1;x<W-1;x++){
+        int idx=base+x;
+        u32 pixel=cur[x];
+        int n=luma8(top[x]),s=luma8(bottom[x]),w=luma8(cur[x-1]),e=luma8(cur[x+1]),m=luma8(pixel);
+        int high=max(m,max(max(n,s),max(e,w))),low=min(m,min(min(n,s),min(e,w)));
+        if(high-low<20)continue;
+        int h=diff(w,e),v=diff(n,s);
+        u32 vertical=halfRGB(top[x],bottom[x]),horizontal=halfRGB(cur[x-1],cur[x+1]);
+        u32 around=halfRGB(vertical,horizontal);
+        if(diff(m,luma8(around))>(high-low)*.58f&&high-low>42){
+            pixels[idx]=halfRGB(pixel,around);
+        }else{
+            u32 a=h>v*2+12?vertical:v>h*2+12?horizontal:around;
+            pixels[idx]=halfRGB(pixel,halfRGB(pixel,a));
+        }
+    }
+    u32 *prev=top;top=cur;cur=bottom;bottom=prev;
+ }
+}

@@ -1,9 +1,11 @@
 import type { Paint, Decal } from '../studio/types'
 import { mix } from '../studio/colors'
+import { drawMotif } from '../data/motifs/decals'
 
 type Context = CanvasRenderingContext2D
 // Resolution-independent artwork. Every motif lives in its own transformable layer.
 export function pattern(c: Context, kind: string, p: Paint, w: number, h: number) {
+  if (kind.startsWith('ita-')) return drawMotif(c, kind, p, w, h)
   c.save()
   c.scale(w / 1000, h / 250)
   const { primary: P, accent: A, line: G } = p

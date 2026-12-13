@@ -1,7 +1,9 @@
 import { restoreParts } from './vehicle-parts.mjs'
+import { extraVehicles, verifiedAtlases } from './vehicle-roster.mjs'
 import { occlusion } from './occlusion.mjs'
-// Offline asset preparation. Pass the directory of the original, licensed GLB files.
-// The first six digits of each original Sketchfab asset UID identify it here.
+// Offline preparation with the licensed source GLBs. Build an individual
+// car with node tools/vehicles.mjs <source-directory> <id>, then run
+// node tools/vehicle-axles.mjs <id> and npx tsx tools/guides.ts <id>.
 import { NodeIO, Logger } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import {
@@ -13,11 +15,15 @@ import {
   weld,
   dedup,
   clearNodeTransform,
+  transformMesh,
+  simplify,
+  normals,
 } from '@gltf-transform/functions'
-import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer'
+import { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer'
 import sharp from 'sharp'
 import { readdirSync, writeFileSync, statSync, existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { createHash } from 'node:crypto'
 import { Box3, Vector3, Matrix4 } from 'three'
 
 // 'paint' is the only material role which accepts prints. Protect everything else by default.
@@ -189,28 +195,85 @@ const vehicles = [
     -90,
     { paint: [5], glass: [32, 33], red: [31], lens: [30], trim: [8], brake: [3] },
   ],
+  ...extraVehicles,
 ]
 const directory = process.argv[2]
+if (!directory) throw Error('Usage: node tools/vehicles.mjs <source-directory> [vehicle-id ...]')
+const requested = new Set(process.argv.slice(3))
+for (const id of requested)
+  if (!vehicles.some(([vehicle]) => id === vehicle)) throw Error('Unknown vehicle ' + id)
+const files = readdirSync(directory)
 const io = new NodeIO()
   .registerExtensions(ALL_EXTENSIONS)
   .registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder })
   .setLogger(new Logger(Logger.Verbosity.ERROR))
 await MeshoptEncoder.ready
+await MeshoptSimplifier.ready
 const out = 'src/data/cars.json'
 const data = existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : []
 for (const [id, key, make, model, series, length, rotation, roles] of vehicles) {
-  if (process.argv.length > 3 && !process.argv.slice(3).includes(id)) continue
-  const name = readdirSync(directory).find((f) => f.startsWith(key) && f.endsWith('.glb'))
+  if (requested.size && !requested.has(id)) continue
+  const name = files.find(
+    (f) => (f.startsWith(key) && f.endsWith('.glb')) || (id === 'xpeng-p7' && f === 'myp7mod.glb'),
+  )
+  if (!name) throw Error('Missing original GLB for ' + id + ', UID prefix ' + key)
   const file = resolve(directory, name)
   const doc = await io.read(file),
     root = doc.getRoot()
+  // P7Show's Blender export omits glTF extras. Restore attribution only for
+  // the verified file from github.com/Hades-Heyds/P7Show, app/src/main/assets/myp7mod.glb.
+  if (id === 'xpeng-p7') {
+    const digest = createHash('sha256').update(readFileSync(file)).digest('hex')
+    if (digest !== 'f5e569c3983af12c44b673f611d696e7206461aa334e55270961124a996f13ef')
+      throw Error('Unverified P7 geometry')
+    root.getAsset().extras = {
+      author:
+        'supercarmodels (https://sketchfab.com/supercarmodels) / Hades-Heyds (https://github.com/Hades-Heyds/P7Show)',
+      license: 'CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)',
+      source: 'https://sketchfab.com/3d-models/2022-xpeng-p7-e787dac0c6f84be7b39362fca9dc93da',
+      title: '2022 XPeng P7',
+    }
+  }
   const credit = root.getAsset().extras
+  if (extraVehicles.some((v) => v[0] === id) && id !== 'xpeng-p7' && !credit?.source?.includes(key))
+    throw Error('Unexpected vehicle source for ' + id)
   // Bake the rest pose. Animated parent transforms would move the headlamp covers twice.
   for (const a of root.listAnimations()) a.dispose()
+  // The 190 E has an unused armature. Otherwise flatten() leaves the
+  // joint hierarchy intact and world transforms are applied twice.
+  for (const skin of root.listSkins())
+    if (!root.listNodes().some((node) => node.getSkin() === skin)) skin.dispose()
   if (!credit?.license?.includes('CC-BY-4.0')) throw Error('Confirm GLB license first: ' + name)
+  // The SU7 page and embedded author names differ. Retain both as recorded in
+  // github.com/caozhangqing85-cyber/su7-3d-configurator/blob/main/ASSET_LICENSES.md.
+  if (id === 'su7') credit.author = 'Mona x Supercars (@Car2022) / ' + credit.author
+  // The monochrome export of the Wuling groups surfaces by their original
+  // meshes. Keep those distinctions through joining and restore the parts
+  // by their connected components in vehicle-parts.mjs.
+  if (id === 'xingchen') {
+    const original = root.listMaterials()[0]
+    if (root.listMeshes().length !== 9 || root.listMaterials().length !== 1)
+      throw Error('Unexpected Wuling source mesh layout')
+    for (const [index, mesh] of root.listMeshes().entries()) {
+      const material = index ? original.clone() : original
+      for (const p of mesh.listPrimitives()) p.setMaterial(material)
+    }
+  }
   root.listMaterials().forEach((m, i) => {
     const role = Object.keys(roles).find((k) => roles[k].includes(i)) || 'standard'
     m.setName(role + '__' + i + '__' + m.getName())
+    // The CX-5's tyre map has a baked studio reflection that would stay
+    // frozen on the tread while driving. Keep its normal map.
+    if (id === 'cx5' && role === 'rubber') m.setBaseColorTexture(null)
+    // This concept uses single-surface carbon skirts, including mirrored
+    // left/right surfaces. Preserve both sides and the dark satin finish.
+    if (id === 'yinyang' && role === 'trim') {
+      m.setName('standard__' + i + '__Carbon')
+        .setDoubleSided(true)
+        .setBaseColorFactor([0.012, 0.014, 0.02, 1])
+        .setMetallicFactor(0.31)
+        .setRoughnessFactor(0.39)
+    }
     for (const ext of m.listExtensions()) m.setExtension(ext.extensionName, null)
     if (role !== 'standard' && role !== 'rubber')
       m.setBaseColorTexture(null)
@@ -219,14 +282,28 @@ for (const [id, key, make, model, series, length, rotation, roles] of vehicles) 
         .setEmissiveTexture(null)
         .setOcclusionTexture(null)
   })
+  // Remove detached extension declarations too. The Passat originally
+  // requires the legacy specular/glossiness workflow, which GLTFLoader
+  // no longer supports, even when all of its materials have been replaced.
+  for (const ext of root.listExtensionsUsed())
+    if (
+      ext.extensionName.startsWith('KHR_materials_') &&
+      !root.listMaterials().some((m) => m.getExtension(ext.extensionName))
+    )
+      ext.dispose()
   for (const m of root.listMeshes())
     for (const p of m.listPrimitives()) {
-      if (p.getMaterial()?.getName().startsWith('omit__')) {
+      if (p.getMode() !== 4 || p.getMaterial()?.getName().startsWith('omit__')) {
         m.removePrimitive(p)
         p.dispose()
         continue
       }
       const mat = p.getMaterial()
+      // This export repeats the same UVs in ten channels. All of its
+      // textures and our user-provided liveries use channel zero only.
+      if (id === 'silvia')
+        for (const attribute of p.listSemantics())
+          if (/^TEXCOORD_[1-9]/.test(attribute)) p.setAttribute(attribute, null)
       if (
         !mat.getBaseColorTexture() &&
         !mat.getNormalTexture() &&
@@ -238,10 +315,52 @@ for (const [id, key, make, model, series, length, rotation, roles] of vehicles) 
         p.setAttribute('TEXCOORD_0', null)
       if (mat.getName().startsWith('paint__')) p.setAttribute('COLOR_0', null)
     }
+  // Non-uniform scales in this assembly shear some child transforms.
+  // Decomposing them into TRS during flattening displaces the front lamps.
+  // Bake the full product into each instance and omit the four unbound
+  // cap assemblies floating outside the wheels in this 3DS export.
+  if (id === 'golf') {
+    const nodes = root.listNodes().map((node) => [node, node.getWorldMatrix()])
+    for (const [node, matrix] of nodes) {
+      const mesh = node.getMesh()
+      if (node.getParentNode()?.getParentNode()?.getName().startsWith('Rim Logo')) {
+        node.setMesh(null)
+      } else if (mesh) {
+        const instance = mesh.clone()
+        transformMesh(instance, matrix)
+        node.setMesh(instance)
+      }
+      node.setMatrix(new Matrix4().toArray())
+    }
+  }
   await doc.transform(flatten(), prune({ keepAttributes: true, keepSolidTextures: true }))
+  // This independent BYD concept is a two-car exhibit. The two vehicles
+  // share materials, but their meshes lie on opposite sides of z = -1.3 m.
+  if (id === 'yinyang') {
+    for (const node of root.listNodes()) {
+      const primitive = node.getMesh()?.listPrimitives()[0]
+      if (!primitive) continue
+      const tr = new Matrix4().fromArray(node.getWorldMatrix())
+      const first = new Vector3().fromArray(primitive.getAttribute('POSITION').getArray())
+      if (first.applyMatrix4(tr).z < -1.3) node.setMesh(null)
+    }
+    await doc.transform(prune({ keepAttributes: true, keepSolidTextures: true }))
+  }
+  // Some sources instance a single wheel four times. Baking one transform
+  // into a shared mesh would also move all other instances of that wheel.
+  for (const node of root.listNodes()) {
+    const mesh = node.getMesh()
+    if (mesh && mesh.listParents().filter((p) => p.propertyType === 'Node').length > 1)
+      node.setMesh(mesh.clone())
+  }
+  if (root.listMeshes().some((m) => m.listPrimitives().some((p) => !p.getAttribute('NORMAL'))))
+    await doc.transform(normals({ overwrite: false }))
   const bounds = new Box3(),
     v = new Vector3(),
     rot = new Matrix4().makeRotationY((rotation * Math.PI) / 180)
+  // Source posed with the rear contact patch 74 mm above the front axle.
+  if (id === 'challenger') rot.premultiply(new Matrix4().makeRotationZ(-Math.atan2(0.074, 2.964)))
+  if (id === 'civic-ek9') rot.premultiply(new Matrix4().makeRotationZ(-Math.atan2(0.027, 2.631)))
   for (const node of root.listNodes()) {
     if (!node.getMesh()) continue
     const tr = rot.clone().multiply(new Matrix4().fromArray(node.getWorldMatrix()))
@@ -264,7 +383,8 @@ for (const [id, key, make, model, series, length, rotation, roles] of vehicles) 
     for (const p of node.getMesh().listPrimitives())
       count += (p.getIndices()?.getCount() ?? p.getAttribute('POSITION').getCount()) / 3
   }
-  // Preserve all triangles and keep original UVs, including where the source paint did not use them.
+  // Keep original UVs, including where the source paint did not use them.
+  // Very dense sources are reduced before baking AO, with a bounded error.
   const keep = { keepAttributes: true, keepSolidTextures: true }
   await doc.transform(
     dedup({ keepUniqueNames: true }),
@@ -272,6 +392,16 @@ for (const [id, key, make, model, series, length, rotation, roles] of vehicles) 
     prune(keep),
     weld({ overwrite: true }),
     prune(keep),
+    ...(count > 1100000
+      ? [
+          simplify({
+            simplifier: MeshoptSimplifier,
+            ratio: 900000 / count,
+            error: 0.0003,
+            lockBorder: true,
+          }),
+        ]
+      : []),
     textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [2048, 2048], quality: 91 }),
     async (d) => restoreParts(d, id),
     prune(keep),
@@ -289,6 +419,20 @@ for (const [id, key, make, model, series, length, rotation, roles] of vehicles) 
   )
   const dest = 'public/vehicles/' + id + '.glb'
   await io.write(dest, doc)
+  count = root
+    .listMeshes()
+    .reduce(
+      (total, mesh) =>
+        total +
+        mesh
+          .listPrimitives()
+          .reduce(
+            (n, prim) =>
+              n + (prim.getIndices()?.getCount() ?? prim.getAttribute('POSITION').getCount()) / 3,
+            0,
+          ),
+      0,
+    )
   const entry = {
     id,
     make,
@@ -298,6 +442,7 @@ for (const [id, key, make, model, series, length, rotation, roles] of vehicles) 
     height: +((bounds.max.y - bounds.min.y) * scale).toFixed(3),
     width: +((bounds.max.z - bounds.min.z) * scale).toFixed(3),
     triangles: count,
+    ...(extraVehicles.some((v) => v[0] === id) ? { nativeUV: verifiedAtlases.has(id) } : {}),
     credit,
   }
   console.log(id, entry.width, entry.height, count, Math.round(statSync(dest).size / 1000) + ' kB')

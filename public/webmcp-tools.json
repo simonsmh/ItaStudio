@@ -17,7 +17,7 @@
     {
       "name": "itasha_list_library",
       "title": "查找素材与车型",
-      "description": "List supported cars, scenes and graphic asset IDs. Search by Chinese name, game, label or ID, for example 莉莉 or lily.",
+      "description": "Find actual 3D cars by Chinese or English brand, scenes, recommended kits or graphics. Search by name, game, label or ID. Assets are paged, pass nextOffset as offset to continue. No file contents are returned.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -31,14 +31,227 @@
               "cars",
               "scenes",
               "assets",
+              "kits",
+              "presets",
               "all"
             ]
+          },
+          "assetType": {
+            "type": "string",
+            "enum": [
+              "hero",
+              "sticker",
+              "pattern",
+              "skin",
+              "custom"
+            ]
+          },
+          "group": {
+            "description": "Exact work name or sticker category.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
           }
         },
         "additionalProperties": false
       },
       "annotations": {
         "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_apply_preset",
+      "title": "套用整车方案",
+      "description": "Apply an editable recipe from list_library (kind=presets). Choose wrap for the current vehicle with its current location, manual and locked layers. Choose design only to replace the entire design, vehicle and location. Both actions keep local imports and may be undone in one step.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "wrap",
+              "design"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "target"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_drive",
+      "title": "三维路试",
+      "description": "Start, change, inspect or stop the full 3D test drive. Uses the current vehicle, wrap and paint. Only park saves the road position, lights and optional trial finish as one undoable edit, then exits. Stop exits without editing. Use get_design for read-only telemetry. Positive steering is left. A driver command switches to manual and is held for at most 3 seconds. Release by setting steer, throttle, reverse or brake to 0.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "start",
+              "set",
+              "status",
+              "stop",
+              "park"
+            ]
+          },
+          "route": {
+            "description": "Built-in scene ID. studio is stationary.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "camera": {
+            "type": "string",
+            "enum": [
+              "quarter",
+              "chase",
+              "side",
+              "hood",
+              "high",
+              "orbit"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "cruise",
+              "manual"
+            ]
+          },
+          "speed": {
+            "description": "Cruise target in km/h",
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 150
+          },
+          "paused": {
+            "type": "boolean"
+          },
+          "time": {
+            "type": "string",
+            "enum": [
+              "day",
+              "dawn",
+              "night"
+            ]
+          },
+          "weather": {
+            "type": "string",
+            "enum": [
+              "sun",
+              "cloud",
+              "rain"
+            ]
+          },
+          "lights": {
+            "type": "boolean"
+          },
+          "wetness": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "exposure": {
+            "type": "number",
+            "minimum": -2,
+            "maximum": 2
+          },
+          "intensity": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 2
+          },
+          "quality": {
+            "type": "string",
+            "enum": [
+              "adaptive",
+              "high",
+              "low"
+            ]
+          },
+          "finish": {
+            "description": "Test a paint finish while driving. Set project to restore the design finish, or park to apply the preview.",
+            "type": "string",
+            "enum": [
+              "project",
+              "gloss",
+              "satin",
+              "matte"
+            ]
+          },
+          "traffic": {
+            "description": "Sparse, oncoming background vehicles. Available on WebGL outside the studio and service bay.",
+            "type": "boolean"
+          },
+          "backgroundBlur": {
+            "description": "Depth dependent optical background blur.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "steer": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              },
+              "throttle": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "brake": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "reverse": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "durationMs": {
+                "type": "integer",
+                "minimum": 50,
+                "maximum": 3000
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
         "untrustedContentHint": true
       }
     },
@@ -854,6 +1067,16 @@
           },
           "recolor": {
             "type": "boolean"
+          },
+          "kit": {
+            "description": "auto, classic or a kit ID from list_library with kind=kits",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "kitColors": {
+            "description": "Choose the kit palette instead of extracting a palette from the main illustration.",
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -973,7 +1196,7 @@
     {
       "name": "itasha_set_scene",
       "title": "设置环境",
-      "description": "Change the scene ID and weather, lighting, exposure, road wetness or headlights. For panoramic scenes, rotation is in degrees and cameraHeight in meters. Selecting a new scene loads its defaults before explicit overrides.",
+      "description": "Set the environment. For a fully modeled parked 3D street, use setting=model and choose a built-in scene, time, roadPosition (metres along the loop) and roadLane (lateral metres). For a photographic background, use setting=photo with rotation (degrees) and cameraHeight (metres). Switching scenes applies their lighting defaults before explicit overrides.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -981,6 +1204,31 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 100
+          },
+          "setting": {
+            "type": "string",
+            "enum": [
+              "model",
+              "photo"
+            ]
+          },
+          "time": {
+            "type": "string",
+            "enum": [
+              "day",
+              "dawn",
+              "night"
+            ]
+          },
+          "roadPosition": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 384
+          },
+          "roadLane": {
+            "type": "number",
+            "minimum": -5.6,
+            "maximum": 5.6
           },
           "weather": {
             "type": "string",

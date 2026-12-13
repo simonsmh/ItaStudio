@@ -14,7 +14,7 @@ const copyright = [
   '',
   '## 车型',
   '',
-  '车模来自 Sketchfab，经 [Objaverse 1.0](https://objaverse.allenai.org/objaverse-1.0) 获取原始网格，各项按来源文件标注采用 [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) 授权。品牌、车标及外观相关权利归各自权利人，列出名称不表示获得品牌背书。',
+  '车模原作见下表，包含通过 [Objaverse 1.0](https://objaverse.allenai.org/objaverse-1.0) 获取的 Sketchfab 网格。各项按来源文件标注采用 [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) 授权。品牌、车标及外观相关权利归各自权利人，列出名称不表示获得品牌背书。',
   '',
   '本项目对模型进行了朝向与比例校正、按材质分区、物理材质调整、环境遮蔽烘焙、Meshopt 压缩，并从网格计算缩略图、深度投影和保护轮廓。部分车型还做了独立修整，包括 Model 3 灯组与饰件细节、Taycan 玻璃分离与 R8 法线修正。车型年份为选型参考，模型未经过厂商工程认证。',
   '',
@@ -47,7 +47,14 @@ const copyright = [
   '',
   '## 环境',
   '',
-  '霓虹街区使用 AI 生成的新宿风格静态街景，分辨率为 1536 × 1024。其反光、照明、阴影与车身合成由渲染器完成。开场占位图取自编辑器自身的渲染。',
+  '三维路试的道路与建筑为原创场景，地图与地标经过艺术化处理，不适用于导航。远山网格采样自公开的数字高程。车辆另行分离车轮和转向轴，用于运动演示。',
+  '',
+  '- [楼宇和街区的表面与室内素材](./roads/city/credits.txt)',
+  '- [高程、岩层、植被和海面的来源](./roads/scenery/credits.md)',
+  '- [对向车辆的模型与加工说明](./roads/traffic/credits.txt)',
+  '- 路面使用 [Clean Asphalt](https://polyhaven.com/a/clean_asphalt)，Dimitrios Savva 制作，Poly Haven CC0 许可，2K 漫反射、法线和粗糙度贴图。',
+  '',
+  '编辑模式下的霓虹街区使用 AI 生成的新宿风格静态街景，分辨率为 1536 × 1024。反光、照明、阴影与车身合成由渲染器完成。开场占位图取自编辑器自身的渲染。',
   '',
   '以下实拍全景来自 [Poly Haven](https://polyhaven.com/license)，素材按 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 提供，经过重采样、色调映射、编码和预览裁切。',
   '',
@@ -75,10 +82,12 @@ const copyright = [
   '以下角色、名称、商标、立绘及相关形象的权利由其原权利人保留。涉及《鸣潮》（库洛游戏）、《原神》《崩坏：星穹铁道》《崩坏3》《绝区零》（米哈游及相关权利人）、《明日方舟》《明日方舟：终末地》（鹰角网络及相关权利人）。此版本用于个人设计试排和功能测试。链接用于出处标识或形象参考，公开可访问不等于获得复制、散发、印刷或商用许可。公开部署和生产使用前，请核实授权或替换为拥有相应权利的图片、衍生预览和示例。',
   '',
   '本版有 ' +
-    heroes.filter((x) => x.variant === 'public').length +
+    heroes.filter((x) => x.variant !== 'illustration').length +
     ' 张公开来源图和 ' +
     heroes.filter((x) => x.variant === 'illustration').length +
     ' 张 AI 辅助角色特写。来源包括官方站点、B 站游戏 Wiki 和 PRTS。公开图经裁切、透明区域整理、尺寸优化与 WebP 转码，缩略图另行取景。AI 特写是参考图辅助的再创作，可能与官方设定存在差别。没有从游戏安装包提取文件。',
+  '',
+  '《明日方舟》条目参考 [ArknightsGameResource 干员数据](https://github.com/yuanyan3060/ArknightsGameResource/tree/37fea2c1be8dc6a6d0fbcccd2bc955e8f2871fa4)。PRTS 游戏图片归上海鹰角网络科技有限公司及关联公司，站点其他内容的许可不授予游戏图片的再许可。本项目为非官方、非商业展示。',
   '',
   '| 文件 | 作品 | 角色 | 图片来源或参考 | 尺寸 |',
   '| --- | --- | --- | --- | --- |',
@@ -101,9 +110,44 @@ const copyright = [
       ' |',
   ),
   '',
-  'Q 版图及装饰采用 AI 辅助创作，角色形象遵循上述权利提示。包括 ' +
-    stickers.map((x) => x.name).join('、') +
+  '早期 AI 辅助制作的贴纸包括 ' +
+    stickers
+      .filter((x) => !x.src && !x.id.startsWith('ita-'))
+      .map((x) => x.name)
+      .join('、') +
     '。',
+  '',
+  '原创 SVG 装饰包括 ' +
+    stickers
+      .filter((x) => x.id.startsWith('ita-'))
+      .map((x) => x.name)
+      .join('、') +
+    '。',
+  '',
+  '### 游戏贴纸与徽记',
+  '',
+  '贴纸原图来自库街区、米游社、官网、维基等公开页面，权利归相关权利人。图片按原始细节优化透明区域和文件格式，小图适宜点缀。尺寸为目录内使用的像素尺寸。',
+  '',
+  '| 文件 | 作品 | 装饰 | 尺寸 |',
+  '| --- | --- | --- | --- |',
+  ...stickers
+    .filter((x) => x.src)
+    .map(
+      (x) =>
+        '| ' +
+        x.id +
+        '.webp | ' +
+        x.game +
+        ' | [' +
+        x.name +
+        '](' +
+        x.src +
+        ') | ' +
+        x.width +
+        ' × ' +
+        x.height +
+        ' |',
+    ),
   '',
   '代码绘制的矢量图案包括 ' + patterns.map((x) => x.name).join('、') + '。',
   '',

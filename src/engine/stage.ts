@@ -20,6 +20,8 @@ import {
 } from '../studio/types'
 import { focusBox } from '../studio/layout'
 import { assetById, carById } from '../data/library'
+import type { Parked } from './roads/parked'
+import { sceneInfo } from '../data/scenes'
 export const shots: Record<View, [number, number, number]> = {
   free: [0.674, 0.084, 1],
   left: [0, 0.03, 1],
@@ -67,6 +69,9 @@ export class Stage {
   private assets?: Promise<void>
   private mediaRequest?: { id: string; item?: Panorama; job: Promise<EnvironmentMap> }
   private carRequest?: { car: Car; job: Promise<Vehicle> }
+  private parked?: Parked
+  private parkedKey = ''
+  private parkedRequest?: { key: string; job: Promise<Parked> }
   private currentPanorama?: Panorama
   private sceneId = ''
   private revision = 0
@@ -147,11 +152,28 @@ export class Stage {
     return job
   }
   private environment(id: string, item?: Panorama) {
-    if (this.sceneId === id && this.currentPanorama === item && this.location.media)
+    if (!this.parked && this.sceneId === id && this.currentPanorama === item && this.location.media)
       return Promise.resolve(this.location.media)
     if (this.mediaRequest?.id === id && this.mediaRequest.item === item) return this.mediaRequest.job
     const job = item ? loadPanorama(item) : loadEnvironment(id)
     this.mediaRequest = { id, item, job }
+    return job
+  }
+  private road(key: string, p: Project) {
+    if (this.parked && this.parkedKey === key) return Promise.resolve(this.parked)
+    if (this.parkedRequest?.key === key) return this.parkedRequest.job
+    const job = import('./roads/parked').then(async ({ Parked }) => {
+      if (this.disposed || this.parkedRequest?.key !== key) throw Error('三维场景已更换')
+      const parked = new Parked(this.canvas, this.renderer, p.scene)
+      try {
+        await parked.ready
+        return parked
+      } catch (e) {
+        parked.dispose()
+        throw e
+      }
+    })
+    this.parkedRequest = { key, job }
     return job
   }
   update(p: Project, draft = false) {
@@ -160,9 +182,17 @@ export class Stage {
     const car = carById(p),
       sceneId = p.scene.scene
     const custom = p.worlds?.find((world) => world.id === sceneId)
+    const model = p.scene.setting === 'model' && !custom
+    const night = (p.scene.time ?? sceneInfo(sceneId).time) === 'night'
+    const key = model ? sceneId + (night ? '-night' : '-day') : ''
     const nextCar = this.loadCar(car),
-      nextMedia = this.environment(sceneId, custom)
-    const loading = this.car?.car !== car || this.sceneId !== sceneId || this.currentPanorama !== custom
+      nextMedia = model ? undefined : this.environment(sceneId, custom)
+    const nextRoad = model ? this.road(key, p) : undefined
+    const loading =
+      this.car?.car !== car ||
+      this.sceneId !== sceneId ||
+      this.currentPanorama !== custom ||
+      key !== this.parkedKey
     if (loading) {
       this.pending = true
       this.hooks.status('loading')
@@ -170,38 +200,62 @@ export class Stage {
     this.assets = Promise.all([
       nextCar,
       nextMedia,
+      nextRoad,
       loadPrintAssets(p),
       document.fonts.ready,
       this.cpu?.ready,
       car.source ? nextCar.then(prepareGuide) : loadGuide(car),
     ])
-      .then(([vehicle, media]) => {
+      .then(([vehicle, media, parked]) => {
         if (this.disposed || token !== this.revision) {
           if (this.disposed || (this.carRequest?.job !== nextCar && vehicle !== this.car)) vehicle.dispose()
-          if (this.disposed || (this.mediaRequest?.job !== nextMedia && media !== this.location.media))
+          if (
+            media &&
+            (this.disposed || (this.mediaRequest?.job !== nextMedia && media !== this.location.media))
+          )
             freeEnvironment(media)
+          if (parked && (this.disposed || (this.parkedRequest?.job !== nextRoad && parked !== this.parked)))
+            parked.dispose()
           return
         }
         const vehicleChanged = vehicle !== this.car
         if (vehicleChanged) {
           if (this.car) {
-            this.scene.remove(this.car.group)
+            this.car.group.removeFromParent()
             this.car.dispose()
           }
           this.car = vehicle
-          this.scene.add(vehicle.group)
           this.dirtyCamera = true
         }
+        if (this.parked !== parked) {
+          this.parked?.dispose()
+          this.parked = parked
+          this.parkedKey = key
+          this.dirtyCamera = true
+        }
+        if (
+          parked &&
+          (p.scene.roadPosition !== this.proj?.scene.roadPosition ||
+            p.scene.roadLane !== this.proj?.scene.roadLane)
+        )
+          this.dirtyCamera = true
         this.carRequest = undefined
         this.mediaRequest = undefined
+        this.parkedRequest = undefined
         this.sceneId = sceneId
         this.currentPanorama = custom
-        if (media !== this.location.media) this.location.setMedia(media)
+        if (media && media !== this.location.media) this.location.setMedia(media)
         this.pending = false
         this.proj = p
-        this.location.configure(p, vehicle)
+        if (parked) {
+          parked.attach(vehicle, this.prints, p.scene)
+        } else {
+          if (vehicle.group.parent !== this.scene) this.scene.add(vehicle.group)
+          vehicle.setRoadProbe(this.prints)
+          this.location.configure(p, vehicle)
+        }
         this.prints.update(p, draft, this.textureBudget())
-        vehicle.update(p, media.photo)
+        vehicle.update(p, media?.photo ?? null)
         if (this.renderer) this.renderer.toneMappingExposure = Math.pow(2, p.scene.exposure)
         this.invalidate(draft)
       })
@@ -210,6 +264,12 @@ export class Stage {
           this.pending = true
           this.mediaRequest = undefined
           this.carRequest = undefined
+          this.parkedRequest = undefined
+          nextRoad
+            ?.then((r) => {
+              if (r !== this.parked) r.dispose()
+            })
+            .catch(() => {})
           console.error('Resource load', error)
           this.hooks.status('failed', error instanceof Error ? error.message : '资源加载失败')
         }
@@ -258,7 +318,11 @@ export class Stage {
       Math.cos(angle) * Math.cos(pitch),
     )
     this.target.set(0, Math.min(0.155 * L, car.height * 0.52), 0)
-    cam.position.copy(eye).multiplyScalar(dist).add(this.target)
+    cam.far = this.parked ? 880 : 126
+    cam.position
+      .copy(eye)
+      .multiplyScalar(this.parked?.distance(eye, dist) ?? dist)
+      .add(this.target)
     cam.lookAt(this.target)
     cam.aspect = width / height
     cam.updateMatrixWorld()
@@ -311,19 +375,31 @@ export class Stage {
     const width = exportWidth || this.width,
       height = exportHeight || this.height
     const exporting = !!exportWidth
-    const pixelLimit = (draft ? 254000 : 3380000) / (width * height)
+    const pixelLimit =
+      (this.parked ? (draft ? 208000 : 2100000) : draft ? 254000 : 3380000) / (width * height)
     const dpr = exporting
       ? 1
       : this.software
         ? Math.min(Math.sqrt(pixelLimit), draft ? 1 : Math.max(1.6, Math.min(2.5, window.devicePixelRatio)))
         : draft
           ? 1
-          : Math.min(2, Math.max(1.4, window.devicePixelRatio))
+          : Math.min(
+              2,
+              Math.max(1.4, window.devicePixelRatio),
+              this.parked ? Math.sqrt(4600000 / (width * height)) : 2,
+            )
     const rw = Math.max(1, Math.round(width * dpr)),
       rh = Math.max(1, Math.round(height * dpr))
     this.position(width, height, exporting)
     if (!draft && !exporting) this.prints.update(this.proj, false, this.textureBudget())
     const { renderer, location, camera } = this
+    if (this.parked) {
+      if (renderer && (this.canvas.width !== rw || this.canvas.height !== rh))
+        renderer.setSize(rw, rh, false)
+      this.parked.draw(variant ?? this.proj, this.prints, camera, rw, rh, draft, exporting)
+      if (!draft && !exporting && !this.pending) this.hooks.status('ready')
+      return
+    }
     if (this.cpu) {
       this.cpu.render(
         this.car,
@@ -504,7 +580,8 @@ export class Stage {
   private hitTest(x: number, y: number): SurfacePoint | null {
     if (!this.car || this.pending || this.capturing) return null
     const rect = this.canvas.getBoundingClientRect()
-    if (this.cpu) return this.cpu.pick((x - rect.left) / rect.width, (y - rect.top) / rect.height)
+    if (this.cpu && !this.parked)
+      return this.cpu.pick((x - rect.left) / rect.width, (y - rect.top) / rect.height)
     const ndc = new T.Vector2(
       ((x - rect.left) / rect.width) * 2 - 1,
       1 - ((y - rect.top) / rect.height) * 2,
@@ -566,7 +643,7 @@ export class Stage {
       this.pending ||
       !this.car ||
       this.proj !== original ||
-      !this.location.media
+      (!this.location.media && !this.parked)
     )
       throw Error('请等车身更新完成后再试')
     this.stop()
@@ -579,7 +656,7 @@ export class Stage {
       for (const finish of order) {
         signal.throwIfAborted()
         const variant = { ...original, paint: { ...original.paint, finish } }
-        this.car.update(variant, this.location.media.photo)
+        this.car.update(variant, this.parked ? null : this.location.media!.photo)
         this.render(false, 1920, 1080, variant)
         const frame = await captureBlob(this.canvas)
         signal.throwIfAborted()
@@ -590,8 +667,8 @@ export class Stage {
     } finally {
       this.capturing = false
       this.dirtyCamera = true
-      if (!this.disposed && this.proj && this.location.media) {
-        this.car.update(this.proj, this.location.media.photo)
+      if (!this.disposed && this.proj && (this.location.media || this.parked)) {
+        this.car.update(this.proj, this.parked ? null : this.location.media!.photo)
         this.render()
         this.rendered = this.proj
         this.canvas.dispatchEvent(new Event('framepaint'))
@@ -607,7 +684,7 @@ export class Stage {
   ) {
     const renderer = this.renderer!
     const context = renderer.getContext()
-    const tiles = tilesFor(width, height, maxSize)
+    const tiles = tilesFor(width, height, maxSize, this.parked ? 128 : 2)
     const photo = document.createElement('canvas')
     photo.width = width
     photo.height = height
@@ -629,7 +706,7 @@ export class Stage {
       renderer.setSize(tiles[0].width, tiles[0].height, false)
       if (context.drawingBufferWidth !== tiles[0].width || context.drawingBufferHeight !== tiles[0].height)
         throw Error('显存不足，浏览器缩小了画布，请降低输出尺寸')
-      this.location.reflect(renderer, camera, this.target, width, height)
+      if (!this.parked) this.location.reflect(renderer, camera, this.target, width, height)
       renderer.setRenderTarget(null)
       for (const [i, tile] of tiles.entries()) {
         progress?.('分块渲染 ' + (i + 1) + ' / ' + tiles.length)
@@ -638,8 +715,22 @@ export class Stage {
         renderer.clear()
         // The urban backplate, panoramas and reflection share one global ray
         // field. The geometry pass uses the matching cropped frustum.
-        this.location.draw(renderer, camera, pitch, angle, zoom, tile)
-        renderer.render(this.scene, cropCamera(camera, tile))
+        if (this.parked) {
+          this.parked.draw(
+            this.proj!,
+            this.prints,
+            cropCamera(camera, tile),
+            tile.width,
+            tile.height,
+            false,
+            true,
+            tile,
+            camera,
+          )
+        } else {
+          this.location.draw(renderer, camera, pitch, angle, zoom, tile)
+          renderer.render(this.scene, cropCamera(camera, tile))
+        }
         const b = tile.bleed,
           w = tile.width - 2 * b,
           h = tile.height - 2 * b
@@ -702,6 +793,7 @@ export class Stage {
     this.canvas.removeEventListener('webglcontextlost', this.contextLost)
     this.canvas.removeEventListener('webglcontextrestored', this.restored)
     this.car?.dispose()
+    this.parked?.dispose()
     this.prints.dispose()
     this.location.dispose()
     this.renderer?.dispose()

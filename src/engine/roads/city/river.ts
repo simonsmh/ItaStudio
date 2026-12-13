@@ -1,0 +1,339 @@
+import * as T from 'three'
+import { Block, type P } from './geometry'
+import { type DistrictStyle } from './style'
+import { litWall, wall, limestone, oak, trim, type UV } from './atlas'
+import { curtainWall } from './facades'
+
+const ivory = 0xd2ccb9,
+  warm = 0xffbc65,
+  metal = 0x505161,
+  pink = 0xf8498c,
+  blue = 0x4fe0ff
+const waterLevel = -0.56
+
+function pearl(b: Block, x: number) {
+  b.at(x, -1, 56)
+  const {
+    masonry: m,
+    style: { night },
+  } = b
+  const led = night ? 1.27 : 0.072
+  function column(x: number, z: number, a: number, h: number, r: number, color: number, power = 0, n = 12) {
+    m.rod([x, a, z], [x, a + h, z], r, r, color, power, n)
+  }
+  for (let i = 0; i < 3; i++) {
+    const a = (i * Math.PI * 2) / 3
+    const dx = Math.cos(a),
+      dz = Math.sin(a)
+    column(dx * 0.48, dz * 0.48, 0, 16, 0.211, ivory, 0.143)
+    column(dx * 0.692, dz * 0.692, 0, 16, 0.057, blue, led * 0.98)
+    m.rod([dx * 2.75, 0, dz * 2.75], [dx * 0.47, 5, dz * 0.47], 0.257, 0.19, ivory, 0.28)
+    m.rod([dx * 2.89, 0.03, dz * 2.89], [dx * 0.68, 5, dz * 0.68], 0.051, 0.036, pink, led)
+  }
+  for (const [y, r] of [
+    [5.39, 2.22],
+    [15.28, 1.62],
+    [19.62, 0.514],
+  ]) {
+    for (let k = 0; k < 12; k++) {
+      const a = -Math.PI * 0.5 + (k * Math.PI) / 12
+      const t = a + Math.PI / 12
+      const glass = k === 5 || k === 6
+      m.rod(
+        [0, y + Math.sin(a) * r, 0],
+        [0, y + Math.sin(t) * r, 0],
+        r * Math.cos(a),
+        r * Math.cos(t),
+        glass ? 0x4669b7 : k % 2 === 0 ? 0x932c72 : 0xbb3c84,
+        glass ? 0.35 : led * 0.69,
+        24,
+      )
+    }
+    // Stainless triangular lattice and translucent observation decks.
+    for (let row = 0; row < 6; row++) {
+      const p = -Math.PI * 0.5 + (row * Math.PI) / 6,
+        q = p + Math.PI / 6
+      for (let l = 0; l < 16; l++) {
+        const u = ((l + row * 0.5) * Math.PI) / 8
+        const a: P = [
+          Math.cos(p) * Math.cos(u) * r * 1.014,
+          y + Math.sin(p) * r,
+          Math.cos(p) * Math.sin(u) * r * 1.014,
+        ]
+        for (const sign of [-1, 1]) {
+          const v = u + (sign * Math.PI) / 16
+          const d: P = [
+            Math.cos(q) * Math.cos(v) * r * 1.014,
+            y + Math.sin(q) * r,
+            Math.cos(q) * Math.sin(v) * r * 1.014,
+          ]
+          m.rod(a, d, 0.012, 0.012, 0xffdbe6, led * 0.74, 3)
+        }
+      }
+    }
+    for (const k of [-1, 1]) {
+      column(0, 0, y + r * 0.187 * k, 0.063, r * 1.007, blue, led, 24)
+      column(0, 0, y + r * 0.066 * k, 0.042, r * 1.013, 0x9cc9ff, led * 0.97, 24)
+    }
+    for (let i = 0; i < 18; i++) {
+      const a = (i * Math.PI) / 9
+      column(Math.cos(a) * r, Math.sin(a) * r, y - 0.23, 0.41, 0.037, 0xfff7df, led * 0.72, 4)
+    }
+  }
+  column(0, 0, 16.5, 3.18, 0.174, ivory, 0.24)
+  for (let j = 0; j < 8; j++)
+    column(0, 0, 19.95 + 0.344 * j, 0.352, 0.117 - 0.01 * j, j % 2 === 1 ? 0xe64040 : ivory, led * 0.65)
+  column(0, 0, 22.67, 1.11, 0.027, ivory)
+  m.box(0, 23.77, 0, 0.138, 0.12, 0.13, 0xff271b, led * 2)
+}
+
+function steppedTower(b: Block, x: number) {
+  const {
+    masonry: m,
+    style: { night },
+  } = b
+  b.at(x, -1, 66)
+  for (let i = 0; i < 9; i++) {
+    const w = 5.33 - i * 0.52
+    const y = i === 0 ? 0 : 11 + (i - 1) * 1.62,
+      h = i === 0 ? 11 : 1.62
+    curtainWall(b, w, y, h, w * 0.5, w, true, 0xffe3ba, 0.138)
+    m.box(0, y + h, 0, w + 0.21, 0.148, w + 0.21, warm, night ? 1.1 : 0.048)
+    for (const s of [-1, 1]) {
+      m.box(s * w * 0.428, y + h * 0.5, 0, 0.1, h, w + 0.26, ivory, 0.13)
+      m.front(s * w * 0.428, y + h * 0.5, w * 0.5 + 0.139, 0.058, h, warm, night ? 0.819 : 0.03)
+    }
+  }
+  m.rod([0, 24, 0], [0, 26.7, 0], 0.18, 0.035, ivory, 0.54)
+}
+// Loft successive horizontal rings with a changing angle. The skin and
+// its vertical ribs follow the same twist instead of using a painted helix.
+function twistingTower(b: Block, x: number) {
+  const {
+    masonry: m,
+    style: { night },
+  } = b
+  b.at(x, -1, 69)
+  function section(y: number, j: number): P {
+    const a = (j * Math.PI) / 9 + y * 0.061
+    const radius = (4.28 - y * 0.076) * (1 + 0.169 * Math.sin(a * 3 - y * 0.183))
+    return [radius * Math.cos(a), y, -radius * Math.sin(a)]
+  }
+  for (let floor = 0; floor < 12; floor++) {
+    const y = floor * 2.55,
+      h = y + 2.55
+    for (let j = 0; j < 18; j++) {
+      const a = section(y, j),
+        d = section(h, j)
+      const offset = (j % 4) * (litWall[2] - litWall[0]) * 0.25
+      const uv: UV = [
+        litWall[0] + offset,
+        litWall[1],
+        litWall[0] + offset + (litWall[2] - litWall[0]) * 0.21,
+        litWall[1] + (litWall[3] - litWall[1]) * 0.22,
+      ]
+      m.quad(a, section(y, j + 1), section(h, j + 1), d, 0xc6e1ff, night ? 0.94 : 0.14, uv)
+      if (j % 3 === 0) m.rod(a, d, 0.057, 0.058, blue, night ? 0.69 : 0.06, 4)
+      if (floor === 11 || floor % 2 === 1)
+        m.rod(d, section(h, j + 1), 0.042, 0.042, blue, night ? 0.81 : 0.066, 4)
+    }
+  }
+}
+
+function financeTower(b: Block, x: number) {
+  b.at(x, -1, 67)
+  const {
+    masonry: m,
+    style: { night },
+  } = b
+  const led = night ? 1.04 : 0.15
+  curtainWall(b, 4.89, 0, 18, 1.62, 3.27, true, 0x91c6f5, 0.186)
+  for (const s of [-1, 1]) {
+    m.box(s * 2.4, 11.1, 0, 0.19, 22.2, 3.29, metal)
+    m.front(s * 2.4, 11.1, 1.66, 0.091, 22.2, blue, led)
+    m.rod([s * 1.18, 18, 1.64], [s * 2.31, 21.88, 1.64], 0.107, 0.107, blue, led, 4)
+  }
+  m.box(0, 22, 0, 5.03, 0.51, 3.32, metal)
+  m.front(0, 22.24, 1.669, 4.95, 0.11, blue, led)
+}
+
+function skyline(b: Block) {
+  const {
+    masonry: m,
+    r,
+    style: { night },
+  } = b
+  for (let i = -23; i <= 23; i++) {
+    const x = i * 7.4 + r() * 1.91
+    b.at(x, -1, 76 + r() * 8)
+    const w = 4 + r() * 4,
+      h = (0.47 + r()) * (Math.abs(x) < 70 ? 13 : 9)
+    const tint = i % 3 === 0 ? 0xffcf9c : 0xa3caff
+    curtainWall(b, w, 0, h, 0, 5 + r() * 4, i % 4 !== 1, tint, 0.173)
+    if (i % 3 === 0) {
+      for (let j = 0; j < 4; j++) {
+        const right = w * 0.49
+        const y = j * h * 0.25,
+          t = y + h * 0.25
+        m.rod([-right, y, 0.099], [right, t, 0.099], 0.036, 0.036, tint, night ? 0.78 : 0.093, 3)
+        m.rod([right, y, 0.099], [-right, t, 0.099], 0.036, 0.036, tint, night ? 0.78 : 0.093, 3)
+      }
+    } else if (i % 4 === 1) {
+      for (let j = 0; j < 6; j++)
+        m.front((j * 0.184 - 0.46) * w, h * 0.5, 0.083, 0.071, h - 0.3, tint, night ? 0.526 : 0.131)
+    }
+    if (i % 5 === 0) {
+      m.rod([0, h, -2], [0, h + 3.88, -2], w * 0.426, 0.208, 0x97a3bf, 0.371, 6)
+      m.rod([0, h + 3, -2], [0, h + 5.22, -2], 0.056, 0.035, warm, night ? 1.74 : 0.091, 4)
+    }
+    m.box(0, h, -2.61, w + 0.03, 0.19, 5.44, tint, night ? 0.87 : 0.082)
+    if (i % 2 === 0) {
+      m.box(0, h + 0.42, -2.61, w * 0.71, 0.85, 4.29, metal)
+      m.front(0, h + 0.89, -0.431, w * 0.7, 0.14, tint, night ? 0.97 : 0.089)
+    }
+    const rear = 8 + r() * 11
+    b.at(x + 3.4, -1, 91 + r() * 4)
+    curtainWall(b, 6.8, 0, rear, 0, 6, false, 0xa1b3c7, 0.182)
+    b.at(x, -1, 51 + r() * 2)
+    const podium = 1 + r() * 1.61
+    m.box(0, podium * 0.5, -2.23, w, podium, 4.4, 0x595160, 0.16)
+    m.front(0, podium * 0.5, 0, w, podium, i % 3 === 0 ? 0xafd1e4 : 0xffd58c, night ? 0.94 : 0.116, wall)
+    m.front(0, podium, 0, w, 0.082, warm, night ? 1.27 : 0.23)
+    m.front(0, -0.2, 0.4, 11, 0.494, metal)
+    m.front(0, 0.07, 0.414, 11, 0.081, warm, night ? 1.93 : 0.022)
+    for (let l = -3; l <= 3; l++) m.front(l, 0.21, 0.447, 0.079, 0.24, warm, night ? 1.84 : 0.18)
+  }
+  pearl(b, 32.7)
+  steppedTower(b, 49.5)
+  twistingTower(b, 62.2)
+  financeTower(b, 55.79)
+}
+
+export function promenade(b: Block) {
+  const m = b.at(0, -1, 12.84)
+  const daytimeWalk = b.style.id === 'bund',
+    rail = daytimeWalk ? 0xe1dfd3 : metal
+  // Recessed lights under the stone handrail illuminate the vertical bars.
+  m.box(0, -0.181, 0, 48, 0.82, 0.515, 0x99918a)
+  m.front(0, 0.043, 0.261, 48, 0.32, 0xc4b8ab, 0.091, limestone)
+  for (let i = 0; i < 12; i++) {
+    const x = -22 + i * 4
+    m.box(x - 1.786, 0.69, 0, 0.319, 1.106, 0.313, ivory, 0.182)
+    m.box(x - 1.786, 1.24, 0, 0.409, 0.099, 0.397, ivory, 0.11)
+    for (let j = 0; j < 13; j++)
+      m.front(x - 1.53 + j * 0.283, 0.7, 0.032, daytimeWalk ? 0.051 : 0.034, 0.69, rail, 0.155)
+    for (const y of [0.336, 1.074]) m.box(x + 0.201, y, 0, 4, 0.063, 0.102, rail, 0.147)
+    m.front(x + 0.201, 1.033, 0.053, 3.81, 0.023, warm, b.style.night ? 1.31 : 0.044)
+  }
+  for (let i = 0; i < 2; i++) {
+    const x = -17 + i * 27
+    for (const s of [-1, 1]) {
+      m.box(x + s * 0.77, 0.323, 1.51, 0.109, 0.39, 0.718, metal)
+      m.box(x + s * 0.77, 0.72, 1.288, 0.089, 0.719, 0.083, metal)
+    }
+    for (let j = 0; j < 4; j++) {
+      m.box(x, 0.538, 1.342 + j * 0.147, 2.147, 0.072, 0.131, 0xa16037)
+      m.front(x, 0.695 + j * 0.124, 1.339, 2.147, 0.102, 0xffead0, 0.074, oak)
+    }
+  }
+}
+
+function vessel(b: Block) {
+  const m = b.at(0, -1, 0)
+  const led = b.style.night ? 1.35 : 0.19
+  m.box(0, 0.184, 0, 7.833, 0.436, 1.716, metal, 0.146)
+  m.box(0, 0.431, 0, 7.698, 0.121, 1.729, ivory, 0.52)
+  m.box(0.11, 0.834, 0, 6.18, 0.719, 1.579, ivory, 0.31)
+  m.front(0.11, 0.862, 0.797, 5.914, 0.493, 0xffc170, led, trim)
+  for (let i = -4; i < 5; i++) m.front(i * 0.629 + 0.125, 0.854, 0.811, 0.059, 0.531, ivory, 0.136)
+  m.box(0.11, 1.221, 0, 6.602, 0.082, 1.738, warm, led)
+  m.box(-1.26, 1.441, 0, 1.544, 0.427, 1.182, ivory, 0.151)
+  m.front(-1.26, 1.496, 0.596, 1.447, 0.176, 0x77ceef, 0.41)
+  for (const s of [-1, 1]) {
+    m.rod([s * 3.68, 0.426, 0.833], [s * 4.436, 0.88, 0.833], 0.056, 0.06, ivory, 0.179, 4)
+    m.rod([s * 3.68, 0.426, -0.833], [s * 4.436, 0.88, -0.833], 0.056, 0.06, ivory, 0.179, 4)
+    m.quad(
+      [s * 3.13, 0.06, 0.827],
+      [s * 3.94, 0.06, 0.827],
+      [s * 4.426, 0.72, 0.827],
+      [s * 3.13, 0.72, 0.827],
+      metal,
+      0.126,
+    )
+    m.box(s * 3.77, 0.792, 0, 1.305, 0.118, 1.735, ivory, 0.31)
+    for (let i = 0; i < 8; i++)
+      m.box(s * (2.8 + i * 0.196), 0.994, 0.832, 0.023, 0.371, 0.029, ivory, 0.082)
+    m.box(s * 3.612, 1.199, 0.83, 1.72, 0.029, 0.03, ivory, 0.179)
+  }
+  m.rod([0.83, 1.23, 0], [0.83, 2.33, 0], 0.042, 0.022, ivory, 0.23)
+  m.box(0.83, 2.35, 0, 0.088, 0.07, 0.074, 0xff3c18, 1.59)
+}
+
+function surface(night: boolean) {
+  // A projected reflection of the actual mesh lies below the river plane.
+  // Two crossing wave trains break up the light on the translucent surface.
+  return new T.ShaderMaterial({
+    depthWrite: false,
+    transparent: true,
+    uniforms: { time: { value: 0 }, dark: { value: night ? 1 : 0 } },
+    vertexShader: `
+      varying vec2 vWater;
+      void main(){
+        vWater=position.xy;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader: `
+      varying vec2 vWater;
+      uniform float time;
+      uniform float dark;
+      void main(){
+        vec2 p=vWater;
+        float wave=sin(3.*p.y+0.7*p.x+time);
+        wave+=.48*sin(9.1*p.y-1.7*p.x+time*1.37);
+        wave+=.28*sin(11.28*p.y-4.3*p.x-time*1.8);
+        float fine=sin(35.7*p.y + 4.9*p.x - 2.7*time + 3.1*wave);
+        float crest=pow(max(0.,wave*.521+.19*fine),5.);
+        vec3 tone=mix(vec3(.111,.209,.251),vec3(.006,.011,.033),dark);
+        tone+=vec3(.31,.46,.66)*crest*(1.-.76*dark);
+        gl_FragColor=vec4(tone,clamp(.73+.25*wave+.21*crest+.158*fine,.28,.996));
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  })
+}
+
+export function buildRiver(style: DistrictStyle, seed: number, material: T.Material) {
+  const land = new Block(style, 0, seed + 410)
+  skyline(land)
+  land.group.name = 'Huangpu · opposite bank'
+  const city = land.masonry.mesh(land.group, material, 'Financial district')!
+  city.position.set(style.id === 'bund' ? 5.8 : 34.7, 0, -43.4)
+  city.updateMatrix()
+  const mirror = new T.Mesh(city.geometry, material)
+  mirror.scale.y = -1
+  mirror.position.copy(city.position)
+  mirror.position.y = waterLevel * 2
+  mirror.name = 'River · reflected skyline'
+  land.group.add(mirror)
+  const water = surface(style.night)
+  const plane = new T.Mesh(new T.PlaneGeometry(454, 84.46), water)
+  plane.name = 'Huangpu · water'
+  plane.rotation.x = -Math.PI * 0.5
+  plane.position.set(0, waterLevel, -55.06)
+  land.group.add(plane)
+  const boat = new Block(style, 0, seed)
+  vessel(boat)
+  boat.masonry.mesh(boat.group, material, 'Passenger ferry')
+  land.group.add(boat.group)
+  function update(seconds: number) {
+    water.uniforms.time.value = seconds
+    boat.group.position.set(
+      35 - (((seconds * 3.4 + 101) % 268) - 101),
+      waterLevel + 0.029 * Math.sin(seconds * 1.1),
+      -37,
+    )
+    boat.group.rotation.x = 0.013 * Math.sin(seconds * 1.3)
+  }
+  update(0)
+  return { group: land.group, update, dispose: () => water.dispose() }
+}

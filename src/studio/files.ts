@@ -135,6 +135,10 @@ const projectSchema = z.object({
   }),
   scene: z.object({
     scene: id,
+    setting: z.enum(['model', 'photo']).optional(),
+    time: z.enum(['day', 'dawn', 'night']).optional(),
+    roadPosition: z.number().min(0).max(384).optional(),
+    roadLane: z.number().min(-5.6).max(5.6).optional(),
     rotation: z.number().min(-180).max(180).optional(),
     backgroundBlur: proportion.optional(),
     cameraHeight: z.number().min(0.6).max(4).optional(),
@@ -145,6 +149,8 @@ const projectSchema = z.object({
     intensity: z.number().min(0.1).max(2),
   }),
   settings: z.object({
+    kit: id.optional(),
+    kitColors: z.boolean().optional(),
     mode: z.enum(layouts),
     scheme: z.enum(schemes),
     mirror: z.boolean(),

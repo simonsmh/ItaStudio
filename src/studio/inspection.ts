@@ -21,7 +21,7 @@ export function inspectLayer(p: Project, l: Decal) {
   const subject = !!a && (a.type === 'hero' || l.slot === 'main' || p.hero === l.assetId)
   const bounds = layerBounds(subject ? focusBox(a!, l) : l)
   const coverage = faceMap
-    ? rangeCoverage(faceMap, bounds.x0, bounds.y0, bounds.x1 - bounds.x0, bounds.y1 - bounds.y0, 24)
+    ? rangeCoverage(faceMap, bounds.x0, bounds.y0, bounds.x1 - bounds.x0, bounds.y1 - bounds.y0)
     : undefined
   const gap = seamScore(faceMap, bounds) > 0.15
   const check = subject || l.kind === 'text' || (!l.generated && l.kind === 'image')
@@ -42,6 +42,7 @@ export function inspectLayer(p: Project, l: Decal) {
     projectedMm: [widthMm, heightMm],
     sourcePixels: l.kind === 'image' && a ? [a.width, a.height] : undefined,
     ppi,
+    resolutionAdvice: ppi != null && ppi < 40 ? '放大后可能模糊，建议缩小图案或原位替换高清图' : undefined,
   }
 }
 export function inspectArtwork(p: Project, face?: Face) {

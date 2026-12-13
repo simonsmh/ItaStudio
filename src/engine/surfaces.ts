@@ -100,13 +100,35 @@ const reflectionDetail = `
  }
 `
 
+// In a moving district a six-face linear HDR probe replaces the photo sample.
+// A box projection keeps a nearby shop window in place across the side panels.
+const drivenReflection = `
+ vec3 cell=vec3(17.,10.,8.8);
+ vec3 ray=R+vec3(.0001);
+ vec3 hit=(sign(ray)*cell-bodyPos)/ray;
+ float reach=max(.0,min(min(hit.x,hit.y),hit.z));
+ vec3 rayLocal=bodyPos+R*reach-vec3(0.,1.06,0.);
+ float specLod=mix(4.62,.35,polish)+windowGlass*.14;
+ vec3 reflected=textureLod(roadProbe,normalize(rayLocal),specLod).rgb;
+ float incidence=pow(1.-max(0.,dot(N,V)),5.);
+ float f0=mix(.081,.20,windowGlass);
+ float reflectivity=mix(f0,.57,incidence)*mix(.11,1.,polish);
+ vec3 spill=textureLod(roadProbe,normalize(N+vec3(.0,.14,.0)),4.25).rgb;
+ outgoingLight+=diffuseColor.rgb*(1.-windowGlass)*lightPower*
+       min(vec3(.48),spill*.38+vec3(.078,.076,.095))*(.42+.58*abs(N.z));
+ outgoingLight=outgoingLight*(1.-reflectivity*.64)
+   +min(reflected,vec3(14.))*reflectivity*lightPower;
+`
+
 function installFinish(
   material: T.MeshPhysicalMaterial,
   prints: Prints,
   body: boolean,
   params: Record<string, T.IUniform>,
 ) {
-  material.customProgramCacheKey = () => (body ? 'projected-wrap-v1' : 'reflective-glass-v1')
+  const live = !!params.roadProbe
+  material.customProgramCacheKey = () =>
+    (body ? 'projected-wrap-v1' : 'reflective-glass-v1') + (live ? '-pbr' : '')
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, params, { windowGlass: { value: +!body } })
     for (const [key, texture] of Object.entries(prints.textures))
@@ -128,6 +150,7 @@ function installFinish(
     shader.fragmentShader =
       vertexData +
       rainMaterial +
+      (live ? 'uniform samplerCube roadProbe;\n' : '') +
       (body
         ? `
     uniform sampler2D leftPrint;
@@ -160,7 +183,9 @@ function installFinish(
       )
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <opaque_fragment>',
-      reflectionDetail + '\n#include <opaque_fragment>',
+      (live
+        ? reflectionDetail.replace('if(isNeon>.5){', drivenReflection + '\nif(false){')
+        : reflectionDetail) + '\n#include <opaque_fragment>',
     )
   }
 }
@@ -234,7 +259,7 @@ export class Vehicle {
   readonly optics: T.MeshStandardMaterial[] = []
   readonly car: Car
   readonly points: T.Vector3[] = []
-  constructor(group: T.Group, car: Car, prints: Prints) {
+  constructor(group: T.Group, car: Car, prints: Prints, roadProbe?: T.CubeTexture) {
     this.group = group
     this.car = car
     normalizeCar(group, car)
@@ -248,6 +273,7 @@ export class Vehicle {
       cityPhoto: { value: null },
       lightPower: { value: 1 },
       skinStrength: { value: 0 },
+      ...(roadProbe ? { roadProbe: { value: roadProbe } } : {}),
     }
     installFinish(this.paint, prints, true, this.params)
     installFinish(this.glass, prints, false, { ...this.params, polish: { value: 1 } })
@@ -336,6 +362,19 @@ export class Vehicle {
     if (car.id === 'model3') this.beams = headlights(group)
     if (!this.nodes.length) throw Error('该模型找不到可绘制的车身材质')
   }
+  setRoadProbe(prints: Prints, texture?: T.CubeTexture) {
+    if (texture === this.params.roadProbe?.value) return
+    if (texture && this.params.roadProbe) {
+      this.params.roadProbe.value = texture
+      return
+    }
+    if (texture) this.params.roadProbe = { value: texture }
+    else delete this.params.roadProbe
+    installFinish(this.paint, prints, true, this.params)
+    installFinish(this.glass, prints, false, { ...this.params, polish: { value: 1 } })
+    this.paint.needsUpdate = true
+    this.glass.needsUpdate = true
+  }
   update(p: Project, photo: T.Texture | null) {
     const paint = p.paint,
       scene = p.scene,
@@ -350,9 +389,9 @@ export class Vehicle {
       clearcoatRoughness: matte ? 0.62 : satin ? 0.29 : 0.15 - 0.103 * paint.coat,
     })
     this.paint.color.set(paint.base)
-    this.glass.envMapIntensity = s.id === 'neon' ? 0.55 : 1
+    this.glass.envMapIntensity = this.params.roadProbe ? 0.28 : s.id === 'neon' ? 0.55 : 1
     this.params.wet.value = water
-    this.params.isNeon.value = +(s.id === 'neon')
+    this.params.isNeon.value = +(s.id === 'neon' && !this.params.roadProbe)
     this.params.lightPower.value = scene.intensity
     this.params.cityPhoto.value = photo
     this.params.polish.value = paint.coat * (matte ? 0.03 : satin ? 0.27 : 1)

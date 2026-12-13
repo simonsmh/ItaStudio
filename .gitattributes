@@ -1,0 +1,6 @@
+*.glb binary
+*.webp binary
+*.bin binary
+*.deflate binary
+*.wasm binary
+*.hdr binary

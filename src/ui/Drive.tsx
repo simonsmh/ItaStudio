@@ -1,0 +1,725 @@
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type PointerEvent,
+} from 'react'
+import {
+  ArrowLeft,
+  ArrowDown,
+  ArrowUp,
+  Camera,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  CircleHelp,
+  Cloud,
+  CloudRain,
+  Eye,
+  EyeOff,
+  Gauge,
+  Lightbulb,
+  MapPin,
+  Minus,
+  Moon,
+  Pause,
+  Play,
+  Plus,
+  RotateCcw,
+  Settings2,
+  Sun,
+  Sunset,
+  X,
+  type LucideIcon,
+} from 'lucide-react'
+import { drive, angles, angleLabel, type DriveState } from '../studio/drive'
+import { carById } from '../data/library'
+import { scenes, sceneInfo } from '../data/scenes'
+import { saveBlob } from '../studio/files'
+import { clamp, finishes, finishNames } from '../studio/types'
+import { TestDrive } from '../engine/roads/testDrive'
+import { CpuDrive } from '../engine/roads/cpuDrive'
+import { supportsTraffic } from '../engine/roads/traffic'
+import { CarFront } from 'lucide-react'
+import { speedKmh } from '../engine/roads/simulation'
+import { useStudio, openPanel } from './session'
+import { studio as editor } from '../studio/store'
+import { Head, IconButton, Mark, Segments, Slider, Spinner, Toggle } from './Common'
+import './drive.css'
+
+type Drawer = 'location' | 'settings' | 'help' | null
+type RoadRenderer = 'webgl' | 'cpu'
+function roadRenderer(): RoadRenderer {
+  const override = new URLSearchParams(location.search).get('roadRenderer')
+  if (override === 'cpu' || override === 'webgl') return override
+  // Use a disposable probe. A canvas with a GL context can never become a
+  // Canvas2D drawing surface, even if the driver subsequently loses context.
+  const probe = document.createElement('canvas')
+  probe.width = probe.height = 2
+  const gl = probe.getContext('webgl2', { powerPreference: 'high-performance' })
+  if (!gl) return 'cpu'
+  try {
+    const ext = gl.getExtension('WEBGL_debug_renderer_info')
+    const name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : ''
+    return /swiftshader|llvmpipe|software raster|lavapipe/i.test(name) ? 'cpu' : 'webgl'
+  } finally {
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+  }
+}
+const togglePlay = () => drive.change({ paused: !drive.state.paused })
+function Readout({ p }: { p: DriveState }) {
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const update = () => {
+      const el = box.current
+      if (!el) return
+      const { speed, travelled, braking, edge } = drive.telemetry
+      const value = speedKmh(speed)
+      el.querySelector('b')!.textContent = String(value)
+      el.querySelector('em')!.textContent = speed < -0.03 ? 'R' : Math.abs(speed) < 0.03 ? 'N' : 'D'
+      el.querySelector('small')!.textContent = (travelled / 1000).toFixed(2) + ' km'
+      el.querySelector('i')!.style.transform = 'scaleX(' + value / 150 + ')'
+      el.dataset.braking = String(braking || edge)
+    }
+    const id = window.setInterval(update, 90)
+    update()
+    return () => clearInterval(id)
+  }, [])
+  return (
+    <div className="rd-dials">
+      <div className="rd-speed" ref={box}>
+        <div>
+          <b>0</b>
+          <span>km/h</span>
+          <em>D</em>
+          <small>0.00 km</small>
+        </div>
+        <div className="rd-groove">
+          <i />
+        </div>
+      </div>
+      <div className="rd-mode">
+        <button aria-pressed={p.mode === 'cruise'} onClick={() => drive.change({ mode: 'cruise' })}>
+          巡航
+        </button>
+        <button aria-pressed={p.mode === 'manual'} onClick={() => drive.change({ mode: 'manual' })}>
+          手动
+        </button>
+        {p.mode === 'cruise' && (
+          <div className="rd-speed-keys">
+            <IconButton
+              label="降低巡航速度"
+              disabled={p.speed <= 10}
+              icon={Minus}
+              size={16}
+              onClick={() => drive.change({ speed: p.speed - 10 })}
+            />
+            <span aria-label="目标时速">{p.speed}</span>
+            <IconButton
+              label="提高巡航速度"
+              disabled={p.speed >= 150}
+              icon={Plus}
+              size={16}
+              onClick={() => drive.change({ speed: p.speed + 10 })}
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+function Settings({ p }: { p: DriveState }) {
+  const { project } = useStudio()
+  const finish = p.finish === 'project' ? project.paint.finish : p.finish
+  return (
+    <>
+      <Head extra={<small>原稿 · {finishNames[project.paint.finish]}</small>}>试漆</Head>
+      <Segments
+        label="路试漆面"
+        value={finish}
+        onChange={(value) => drive.change({ finish: value === project.paint.finish ? 'project' : value })}
+        items={finishes.map((f) => [f, finishNames[f]])}
+      />
+      {p.finish !== 'project' && (
+        <p>当前试用{finishNames[finish]}。选「在此处设计」会保留试漆，直接返回则沿用原稿。</p>
+      )}
+      <Head>光线</Head>
+      <Segments
+        label="时段"
+        value={p.time}
+        onChange={(time) => drive.change({ time })}
+        items={[
+          [
+            'day',
+            <>
+              <Sun />
+              白昼
+            </>,
+          ],
+          [
+            'dawn',
+            <>
+              <Sunset />
+              晨昏
+            </>,
+          ],
+          [
+            'night',
+            <>
+              <Moon />
+              夜晚
+            </>,
+          ],
+        ]}
+      />
+      {p.route !== 'studio' && (
+        <>
+          <Head>天气</Head>
+          <Segments
+            label="路试天气"
+            value={p.weather}
+            onChange={(weather) => drive.change({ weather })}
+            items={[
+              [
+                'sun',
+                <>
+                  <Sun />
+                  晴天
+                </>,
+              ],
+              [
+                'cloud',
+                <>
+                  <Cloud />
+                  多云
+                </>,
+              ],
+              [
+                'rain',
+                <>
+                  <CloudRain />
+                  雨天
+                </>,
+              ],
+            ]}
+          />
+          <Slider label="积水" value={p.wetness} onChange={(wetness) => drive.change({ wetness })} />
+        </>
+      )}
+      <Slider
+        label="曝光"
+        min={-2}
+        max={2}
+        step={0.05}
+        digits={2}
+        percent={false}
+        value={p.exposure}
+        onChange={(exposure) => drive.change({ exposure })}
+      />
+      <Slider
+        label="灯光"
+        min={0.1}
+        max={2}
+        value={p.intensity}
+        onChange={(intensity) => drive.change({ intensity })}
+      />
+      <Slider
+        label="景深虚化"
+        value={p.backgroundBlur}
+        onChange={(backgroundBlur) => drive.change({ backgroundBlur })}
+      />
+      <Toggle
+        label="车辆灯光"
+        icon={Lightbulb}
+        checked={p.lights}
+        onChange={(lights) => drive.change({ lights })}
+      />
+      {supportsTraffic(p.route) && drive.telemetry.renderer === 'webgl' && (
+        <Toggle
+          label="对向车流"
+          icon={CarFront}
+          checked={p.traffic}
+          onChange={(traffic) => drive.change({ traffic })}
+        />
+      )}
+      <Head>画质</Head>
+      <Segments
+        label="路试画质"
+        value={p.quality}
+        onChange={(quality) => drive.change({ quality })}
+        items={[
+          ['adaptive', '自适应'],
+          ['high', '精细'],
+          ['low', '流畅'],
+        ]}
+      />
+      {drive.telemetry.renderer === 'cpu' && (
+        <p>当前使用软件渲染，部分光效已简化。开启浏览器硬件加速可获得更流畅的实时反射。</p>
+      )}
+      <p>返回设计会保留原场景。暂停后选「在此处设计」，可将当前道路位置和光照带入编辑器。</p>
+    </>
+  )
+}
+
+function Steering({ action }: { action: (key: string, on: boolean) => void }) {
+  const pad = (key: string, label: string, Icon: LucideIcon) => (
+    <button
+      key={key}
+      aria-label={label}
+      className={'rd-press ' + key}
+      onPointerDown={(e) => {
+        e.preventDefault()
+        e.currentTarget.setPointerCapture(e.pointerId)
+        action(key, true)
+      }}
+      onLostPointerCapture={() => action(key, false)}
+      onPointerUp={() => action(key, false)}
+      onPointerCancel={() => action(key, false)}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      <Icon />
+      <span>{label}</span>
+    </button>
+  )
+  return (
+    <div className="rd-touch">
+      <div>
+        {pad('a', '左转', ChevronLeft)}
+        {pad('d', '右转', ChevronRight)}
+      </div>
+      <div>
+        {pad('s', '倒车', ArrowDown)}
+        {pad(' ', '刹车', Minus)}
+        {pad('w', '加速', ArrowUp)}
+      </div>
+    </div>
+  )
+}
+const aliases: Record<string, string> = { arrowleft: 'a', arrowright: 'd', arrowup: 'w', arrowdown: 's' }
+const keys = ['w', 's', 'a', 'd', ' ']
+export default function Drive() {
+  const { project: original } = useStudio()
+  const p = useSyncExternalStore(drive.subscribe, drive.snapshot)
+  const project = useMemo(
+    () =>
+      p.finish === 'project' ? original : { ...original, paint: { ...original.paint, finish: p.finish } },
+    [original, p.finish],
+  )
+  const [drawer, open] = useState<Drawer>(null)
+  const [clear, hide] = useState(false)
+  const [shooting, shoot] = useState(false)
+  const [tip, setTip] = useState('')
+  const instance = drive.generation
+  const [backend, switchBackend] = useState<RoadRenderer>(roadRenderer)
+  const ref = useRef<HTMLCanvasElement>(null)
+  const render = useRef<TestDrive | CpuDrive | undefined>(undefined)
+  const pressed = useRef(new Set<string>())
+  const pointers = useRef(new Map<number, [number, number]>())
+  const studio = p.route === 'studio'
+  const car = carById(project)
+  const park = () => {
+    if (p.status !== 'ready') return
+    editor.environment(drive.parking(), p.finish)
+    drive.stop()
+    openPanel('scene')
+  }
+  const swapDrawer = (type: Drawer) => open(drawer === type ? null : type)
+  const cycle = () =>
+    drive.change({ camera: angles[(angles.indexOf(drive.state.camera) + 1) % angles.length] })
+  const shot = async () => {
+    const engine = render.current
+    if (shooting || !engine || p.status !== 'ready') return
+    shoot(true)
+    try {
+      const blob = await engine.photo()
+      saveBlob(blob, project.name + ' · ' + sceneInfo(p.route).name + '.png')
+      setTip('已导出高清路试照片')
+    } catch {
+      setTip('导出失败，请检查设备可用内存')
+    } finally {
+      shoot(false)
+    }
+  }
+  useEffect(() => {
+    if (!tip) return
+    const id = window.setTimeout(() => setTip(''), 3000)
+    return () => clearTimeout(id)
+  }, [tip])
+  const action = (key: string, on: boolean) => {
+    if (drive.state.route === 'studio') return
+    const set = pressed.current
+    if (on) {
+      set.add(key)
+      if (drive.state.paused || drive.state.mode !== 'manual') {
+        drive.change({ mode: 'manual', paused: false })
+      }
+    } else set.delete(key)
+    drive.keys = {
+      throttle: +set.has('w'),
+      reverse: +set.has('s'),
+      steer: +set.has('a') - +set.has('d'),
+      brake: +set.has(' '),
+    }
+  }
+  useLayoutEffect(() => {
+    const el = ref.current!
+    el.focus({ preventScroll: true })
+    try {
+      const engine = backend === 'webgl' ? new TestDrive(el) : new CpuDrive(el)
+      drive.telemetry.renderer = backend
+      render.current = engine
+      return () => {
+        render.current = undefined
+        pressed.current.clear()
+        pointers.current.clear()
+        engine.dispose()
+      }
+    } catch (e) {
+      if (backend === 'webgl') switchBackend('cpu')
+      else drive.fail(e instanceof Error ? e.message : '当前环境不支持三维路试')
+    }
+  }, [instance, backend])
+  useEffect(() => {
+    if (render.current && p.status !== 'failed') void render.current.update(project, p)
+  }, [
+    project,
+    p.route,
+    p.time,
+    p.weather,
+    p.wetness,
+    p.lights,
+    p.intensity,
+    p.exposure,
+    p.mode,
+    p.camera,
+    p.speed,
+    p.paused,
+    p.quality,
+    p.traffic,
+    p.backgroundBlur,
+    instance,
+    backend,
+  ])
+  useEffect(() => {
+    const reset = () => {
+      pressed.current.clear()
+      drive.clear()
+    }
+    const key = (e: KeyboardEvent) => {
+      if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key === 'Escape') {
+        if (drawer) open(null)
+        else if (clear) hide(false)
+        else drive.stop()
+        return
+      }
+      if (e.target instanceof HTMLInputElement) return
+      const k = aliases[e.key.toLowerCase()] || e.key.toLowerCase()
+      if (keys.includes(k)) {
+        e.preventDefault()
+        if (!e.repeat) action(k, true)
+        return
+      }
+      if (e.repeat) return
+      if (k === 'c') cycle()
+      if (k === 'h') drive.change({ lights: !drive.state.lights })
+      if (k === 'p') togglePlay()
+      if (k === 'v') hide((s) => !s)
+      if (k === 'r') {
+        render.current?.lens.reset()
+        render.current?.invalidate()
+      }
+    }
+    const up = (e: KeyboardEvent) => {
+      const k = aliases[e.key.toLowerCase()] || e.key.toLowerCase()
+      if (keys.includes(k)) action(k, false)
+    }
+    window.addEventListener('keydown', key)
+    window.addEventListener('keyup', up)
+    window.addEventListener('blur', reset)
+    return () => {
+      window.removeEventListener('keydown', key)
+      window.removeEventListener('keyup', up)
+      window.removeEventListener('blur', reset)
+      reset()
+    }
+  }, [clear, drawer])
+  const down = (e: PointerEvent<HTMLCanvasElement>) => {
+    if (drawer) {
+      open(null)
+      return
+    }
+    e.currentTarget.setPointerCapture(e.pointerId)
+    pointers.current.set(e.pointerId, [e.clientX, e.clientY])
+  }
+  const move = (e: PointerEvent<HTMLCanvasElement>) => {
+    const pts = pointers.current,
+      old = pts.get(e.pointerId),
+      engine = render.current
+    if (!engine || !old) return
+    const { clientX: x, clientY: y } = e
+    if (pts.size === 1) engine.lens.drag(x - old[0], y - old[1])
+    else {
+      const [, other] = [...pts].find(([id]) => id !== e.pointerId)!
+      engine.lens.zoom(
+        Math.hypot(other[0] - old[0], other[1] - old[1]) /
+          Math.max(1, Math.hypot(other[0] - x, other[1] - y)),
+      )
+    }
+    pts.set(e.pointerId, [x, y])
+    engine.invalidate()
+  }
+  const resetLens = () => {
+    render.current?.lens.reset()
+    render.current?.invalidate()
+  }
+  return (
+    <div
+      className="road-mode"
+      role="dialog"
+      aria-modal="true"
+      aria-label="三维路试"
+      data-status={p.status}
+      data-renderer={backend}
+    >
+      <canvas
+        key={backend + instance}
+        ref={ref}
+        aria-label="三维道路和当前涂装"
+        tabIndex={-1}
+        className="rd-view"
+        onPointerDown={down}
+        onPointerMove={move}
+        onLostPointerCapture={(e) => pointers.current.delete(e.pointerId)}
+        onWheel={(e) => {
+          render.current?.lens.zoom(Math.exp(clamp(e.deltaY, -300, 300) * 0.0011))
+          render.current?.invalidate()
+        }}
+        onDoubleClick={resetLens}
+        onContextMenu={(e) => e.preventDefault()}
+      />
+      {p.status === 'failed' && (
+        <div className="rd-error">
+          <Gauge size={42} />
+          <b>路试暂时不可用</b>
+          <p>{p.error}</p>
+          <div>
+            <button className="subtle" onClick={drive.stop}>
+              返回设计
+            </button>
+            <button
+              className="primary"
+              onClick={() => {
+                drive.start(original, { route: p.route, quality: 'low', finish: p.finish })
+                if (backend === 'webgl') switchBackend('cpu')
+              }}
+            >
+              {backend === 'webgl' ? '切换软件渲染' : '重新载入'}
+            </button>
+          </div>
+        </div>
+      )}
+      {p.status === 'loading' && (
+        <>
+          <div
+            className="rd-splash"
+            style={{ backgroundImage: 'url(./roads/previews/' + p.route + '.webp)' }}
+          />
+          <div className="rd-busy" role="status">
+            <Spinner />
+            正在载入{sceneInfo(p.route).name}
+          </div>
+        </>
+      )}
+      {p.status !== 'failed' && !clear && (
+        <>
+          <div className="rd-top">
+            <div className="rd-pocket">
+              <button className="rd-back" title="返回设计  Esc" aria-label="返回设计" onClick={drive.stop}>
+                <ArrowLeft />
+                <span>返回设计</span>
+              </button>
+              <i />
+              <button
+                className="rd-place"
+                onClick={() => swapDrawer('location')}
+                aria-expanded={drawer === 'location'}
+              >
+                <MapPin />
+                {sceneInfo(p.route).name}
+                <ChevronDown />
+              </button>
+              {p.paused && p.status === 'ready' && (
+                <button
+                  className="rd-park"
+                  aria-label="在此处设计"
+                  title="带着当前光照和位置返回设计"
+                  onClick={park}
+                >
+                  <CarFront />
+                  <span>在此处设计</span>
+                </button>
+              )}
+            </div>
+            <div className="rd-pocket rd-icons">
+              <IconButton
+                icon={Lightbulb}
+                label="切换车灯"
+                aria-pressed={p.lights}
+                onClick={() => drive.change({ lights: !p.lights })}
+              />
+              <IconButton
+                icon={Settings2}
+                label="路试设置"
+                aria-expanded={drawer === 'settings'}
+                onClick={() => swapDrawer('settings')}
+              />
+              <IconButton
+                icon={CircleHelp}
+                label="驾驶帮助"
+                aria-expanded={drawer === 'help'}
+                onClick={() => swapDrawer('help')}
+              />
+              <i />
+              <IconButton
+                icon={EyeOff}
+                label="隐藏路试界面"
+                onClick={() => {
+                  open(null)
+                  hide(true)
+                }}
+              />
+              <IconButton
+                icon={Camera}
+                label="拍摄路试照片"
+                disabled={shooting || p.status !== 'ready'}
+                onClick={() => void shot()}
+              />
+            </div>
+          </div>
+          {drawer && (
+            <div className={'rd-sheet rd-' + drawer}>
+              <Head extra={<IconButton label="关闭路试面板" icon={X} onClick={() => open(null)} />}>
+                {drawer === 'location' ? '三维场景' : drawer === 'settings' ? '路试设置' : '驾驶帮助'}
+              </Head>
+              {drawer === 'location' ? (
+                <div className="rd-grid">
+                  {scenes.map((s) => (
+                    <button
+                      key={s.id}
+                      className={s.id === p.route ? 'chosen' : ''}
+                      aria-pressed={s.id === p.route}
+                      onClick={() => {
+                        if (s.id !== p.route) drive.change({ route: s.id })
+                        open(null)
+                      }}
+                    >
+                      <img src={'./roads/previews/' + s.id + '.webp'} alt="" />
+                      <span>{s.name}</span>
+                      {s.id === p.route && <Mark />}
+                    </button>
+                  ))}
+                </div>
+              ) : drawer === 'settings' ? (
+                <Settings p={p} />
+              ) : (
+                <>
+                  <p>
+                    {car.make} {car.model} · {project.name}
+                  </p>
+                  <p>
+                    按方向键或下方踏板接管巡航。松开方向键，车轮会跟着弯道回正。重新点「巡航」可保持当前车道。
+                  </p>
+                  <ul>
+                    {[
+                      ['W / ↑', '加速'],
+                      ['S / ↓', '减速，停下后倒车'],
+                      ['A D / ← →', '转向'],
+                      ['空格', '刹车'],
+                      ['P', '暂停或继续'],
+                      ['H', '车灯'],
+                      ['C', '下一机位'],
+                      ['R', '复位镜头'],
+                      ['V', '隐藏或显示界面'],
+                      ['Esc', '返回设计'],
+                    ].map(([k, v]) => (
+                      <li key={k}>
+                        <kbd>{k}</kbd>
+                        {v}
+                      </li>
+                    ))}
+                  </ul>
+                  <p>
+                    拖动绕车查看，滚轮或双指缩放，双击恢复。摄影棚仅用于静态看车。导入的自定义车辆可能无法独立转动车轮。
+                  </p>
+                </>
+              )}
+            </div>
+          )}
+          {!studio && <Readout p={p} />}
+          <div className="rd-bar rd-pocket">
+            {!studio && (
+              <>
+                <IconButton
+                  className="rd-play"
+                  label={p.paused ? '继续路试' : '暂停路试'}
+                  icon={p.paused ? Play : Pause}
+                  onClick={togglePlay}
+                />
+                <i />
+              </>
+            )}
+            {angles
+              .filter((a) => !studio || !['chase', 'hood'].includes(a))
+              .map((camera) => (
+                <button
+                  key={camera}
+                  aria-pressed={p.camera === camera}
+                  onClick={() => {
+                    if (p.camera === camera) resetLens()
+                    else drive.change({ camera })
+                  }}
+                >
+                  {angleLabel[camera]}
+                </button>
+              ))}
+            <i />
+            <IconButton icon={RotateCcw} label="复位路试镜头" onClick={resetLens} />
+          </div>
+          {!studio && <Steering action={action} />}
+          {!studio && (
+            <div className="rd-hints">
+              <span>
+                <kbd>W</kbd>
+                <kbd>A</kbd>
+                <kbd>S</kbd>
+                <kbd>D</kbd> 驾驶
+              </span>
+              <span>
+                <kbd>空格</kbd> 刹车
+              </span>
+            </div>
+          )}
+        </>
+      )}
+      {clear && p.status !== 'failed' && (
+        <IconButton className="rd-visible" label="显示路试界面" icon={Eye} onClick={() => hide(false)} />
+      )}
+      {(tip || shooting) && (
+        <div className="rd-tip" role="status">
+          {shooting ? (
+            <>
+              <Spinner />
+              正在渲染高清照片…
+            </>
+          ) : (
+            tip
+          )}
+        </div>
+      )}
+    </div>
+  )
+}

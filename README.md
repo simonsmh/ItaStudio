@@ -1,8 +1,29 @@
 # ItaStudio · 痛车设计工作室
 
-[打开在线工作室](https://itastudio.simonsmh.workers.dev/) · [线上版本](https://itastudio.simonsmh.workers.dev/version.json)
+[打开在线工作室](https://itastudio.simonsmh.workers.dev/) · [霓虹雨夜巡航](https://itastudio.simonsmh.workers.dev/?drive=neon&camera=quarter&speed=55&time=night&weather=rain) · [海岸跟车](https://itastudio.simonsmh.workers.dev/?drive=coast&camera=chase&speed=85&time=dawn&weather=sun) · [线上版本](https://itastudio.simonsmh.workers.dev/version.json)
 
-一个可静态托管的中文 Three.js 车身设计器。第一次进入会打开「莉莉 · 霓虹夜行」，以第一代 Tesla Model 3、鸣潮莉莉和雨后霓虹街区为起点。再次进入会尝试恢复这个浏览器上次保存的工程。
+一个可静态托管的中文 Three.js 车身设计器。第一次进入会打开「莉莉 · 霓虹夜行」，以第一代 Tesla Model 3、鸣潮莉莉和雨后的三维霓虹街区为起点。再次进入会尝试恢复这个浏览器上次保存的工程。
+
+![工作室实时渲染的霓虹街区](./public/roads/previews/neon.webp)
+
+## 带着涂装上路
+
+点击车名、场景旁的「路试」开始巡航。切换到跟车、前侧、正侧、引擎盖、航拍或环绕镜头，观察同一块车漆经过路灯、店面和阴影时的变化。在「路试设置」中可临时试用亮面、缎面、磨砂漆，切换时段、天气、积水、灯光、曝光和景深。路试照片按当前画幅重新渲染，最长边 3840 像素。
+
+| 操作 | 键盘与触控 |
+| --- | --- |
+| 巡航 | 点击巡航，用 + 和 − 调到 10–150 km/h |
+| 手动接管 | W / S 或上下方向键加速、减速和倒车，A / D 或左右方向键转向，空格刹车。手机有转向和踏板 |
+| 取景 | C 换镜，拖动旋转，滚轮或双指缩放，双击复位 |
+| 对照 | H 车灯，P 暂停，V 隐藏界面 |
+| 保留当前停车点 | 暂停后点「在此处设计」，把位置、车道、天气、光照和试漆带回编辑器。一次撤销可还原 |
+| 只看效果 | 选「返回设计」或用 Esc 退出，原工程不变 |
+
+编辑器「场景 → 三维场景」同样支持选停车点。新建项目默认启用三维环境。旧工程保留原来的摄影背景。「摄影背景」仍可使用内置全景及本地 2∶1 HDR 或普通图片。导入的照片没有三维道路，进入路试时默认使用霓虹街区。
+
+- 11 条道路均为原创的循环路段，每条 8 段、全长 384 米，另有一个静止摄影棚。海岸、海滩、山道与阿尔卑斯有弯道和地形。建筑、道路、店招、路缘、灯和植被有三维空间位置。场景用于观察涂装，并未复刻实际城市完整路网。
+- 硬件 WebGL 2 支持动态环境反射、车灯、湿地倒影、阴影、景深及稀疏对向车流。对向车辆是视觉模拟，无碰撞物理，工坊、摄影棚与软件渲染关闭车流。车轮随路程和转向联动，具体效果取决于车模拆分。
+- 在浏览器启用硬件加速可获得更流畅的路试体验。低配置设备自动调整分辨率，无合适显卡时用 WebAssembly 绘制同一组几何，部分光效简化。`?roadRenderer=cpu` 和 `?roadRenderer=webgl` 可指定路试后端。没有跨源隔离头时，软件路试使用单线程。
 
 ## 先试一次贴图
 
@@ -16,6 +37,25 @@
 **还原工作台**　桌面上拖动浮窗标题可移动，移到左侧时镜头工具会让位，双击标题复位。可点 × 关闭，再点左侧对应工具打开。手机竖屏切换为底部工具条和可上下滑动的面板。若画面移出屏幕，按 0 或点底部重置视角。
 
 **切换车型**　开启自动避让时，切换内置车型会重新适配自动生成的主图与标题。每次从原位计算，切回起始车型时恢复原位。手动移动、调整尺寸或旋转会把当前摆放设为新的参照。手工新增及锁定的图层保持原样，换车后可在分面校对里检查。
+
+### 选车和搭配
+
+从顶部工程名或「素材库」标题栏的图册图标打开「整车方案库」。七款作品各有两套，预览用编辑器中的真实模型与图层渲染。可以先按作品筛选，再选「套用到当前车」保留自己的车型、取景和手工图层，也可以选「以整车方案新建」连同车辆和环境一起打开。两种操作都支持撤销。打开后可逐层换图、改字、调整颜色或直接路试。
+
+| 作品 | 方案一 | 方案二 |
+| --- | --- | --- |
+| 鸣潮 | [午夜铃兰 · Model 3](./public/presets/whisper.webp) | [海风来信 · P7](./public/presets/seafoam.webp) |
+| 原神 | [潮汐蓝 · Taycan](./public/presets/tide.webp) | [朱砂 · RX-7](./public/presets/paper.webp) |
+| 崩坏：星穹铁道 | [星轨折射 · SU7](./public/presets/supernova.webp) | [萤火 · NSX](./public/presets/afterglow.webp) |
+| 绝区零 | [雪线 · Skyline GT-R](./public/presets/crystal.webp) | [暗潮 · Supra](./public/presets/abyss.webp) |
+| 崩坏3 | [樱花电台 · MINI](./public/presets/sakura.webp) | [月冕 · 911 GT3](./public/presets/moon.webp) |
+| 明日方舟 | [红线 · M3](./public/presets/redline.webp) | [远征 · Defender](./public/presets/pilot.webp) |
+| 明日方舟：终末地 | [余烬 · GT-R](./public/presets/ember.webp) | [冰川薄荷 · RS 6](./public/presets/ice.webp) |
+
+- 打开左上角车名，按品牌或车型名搜索。支持中文别名，例如「特斯拉」「思域」「小米 SU7」。品牌下的车辆可直接切换。导入面板中的 vPIC 仅辅助填写品牌和车型，未适配的车需自行导入 GLB。
+- 在「素材 → 角色立绘」筛选作品或输入角色名。点击角色后，到「装饰贴纸 → 主图搭配」查看推荐的图案、点缀和徽记，也能单独选 Q 版表情。切换角色会保留手动添加和锁定的图层。
+- 「智能布局设置」支持自动匹配、手选主题或经典套装。可选用套装配色，或按人物主色选择相近、对比色。需要两侧不同角色时先关闭镜像，在对应侧单独布局。门缝和焦点是基于车模的估算，使用「分面校对」复核。
+- [逐项来源和授权说明](./public/credits.md)可核对原作者、原作和车型来源。立绘按不同版本分别计数。网页可访问或非营利使用不代表拥有印刷、公开分发或商业使用许可。低分辨率徽记应限制在小面积。大幅制作前请换用获准使用的高清原稿。
 
 ### 看清不同车漆的区别
 
@@ -43,7 +83,7 @@ macOS 可用 Command 代替 Ctrl。
 | --- | --- |
 | 图片素材 | PNG、JPEG、WebP、AVIF、TGA、DDS。支持透明通道。DDS 读取最高级 2D 贴图，覆盖 BC1、BC2、BC3 与支持的未压缩 RGB(A)。单张 ≤ 95 MiB，单边 ≤ 16384，像素总数 ≤ 72 × 1024²。大文件更适合桌面浏览器 |
 | 分面贴图 | 从「导入 → 分面贴图」选择面。会按投影平面长宽比铺满，建议先准备对应尺寸 |
-| 原车 UV | 从「导入 → 原车 UV」上传与该车模 UV 岛对应的底图，普通贴花位于其上。Model 3、GR Supra、RX-7、Lancer Evolution、911 Turbo、M4 支持，其他内置车型使用六分面。自带车模取决于所选材质的 UV |
+| 原车 UV | 从「导入 → 原车 UV」上传与该车模 UV 岛对应的底图，普通贴花位于其上。10 辆支持原车 UV，具体见车型库和素材清单标注，其余可使用六分面。自带车模取决于所选材质的 UV |
 | 三维车辆 | 车型库的「导入」或直接拖入 GLB 2.0。Y 轴向上，内嵌图片，无压缩或 Meshopt，单个 ≤ 110 MiB。填写实车车长、车头朝向，勾选所有可绘制钣金材质。先在建模软件里移除地板，把玻璃、车牌和车轮等保护部件与漆面拆成不同材质 |
 | 环境全景 | 「场景 → 导入」，2∶1 等距柱状全景，JPEG、PNG、WebP、AVIF 或 Radiance .hdr。最大 8192 × 4096，HDR 还受 16 × 1024² 像素限制。可选日间、夜景和影棚的曝光基准 |
 | 渲染照片 | PNG 或 JPEG，可选 16∶9、3∶2、1∶1、4∶5、9∶16，最长边从 1920 到 7680。底栏相机可直接下载 2560 × 1440 PNG。重新按导出比例取景，保留镜头旋转、缩放和平移 |
@@ -67,12 +107,14 @@ macOS 可用 Command 代替 Ctrl。
 
 ## 运行与构建
 
-推荐 Node.js 24，亦可使用 Node.js 22.12+。在源码包根目录运行以下命令。
+推荐使用与 Workers Builds 一致的 Node.js 24。在源码包根目录运行以下命令。
 
 ```bash
 npm ci
 npm run dev
 ```
+
+全新克隆时，开发和本地预览服务按需从线上站点读取扩展原图与模型，校验 SHA-256 后使用。离线运行或制作独立静态包前，先执行 `npm run media:pull`。
 
 访问 [本地工作室](http://localhost:3000/)。生产构建和预览使用以下命令。先关闭占用 3000 端口的开发进程，或给预览另传端口。
 
@@ -101,16 +143,24 @@ Windows 上可使用 `py -m http.server 3000 --bind 127.0.0.1`。模块、Web Wo
 | 部署命令 | `npx wrangler deploy` |
 | Node.js | 24，由 `.node-version` 指定 |
 
-连接成功后，推送到 `main` 会触发构建。构建会检查类型、更新素材来源与 WebMCP 清单、打包并检查入口脚本。用 [version.json](https://itastudio.simonsmh.workers.dev/version.json) 的 `revision` 和 Git 提交 SHA 核对生产版本，`sha256` 是入口脚本内容的摘要。在 Worker 的「部署」中可回滚到上个正常版本，再修复或还原仓库提交。非生产分支的预览可在构建设置中关闭。
+连接成功后，推送到 `main` 会触发构建。构建会检查类型、更新素材来源与 WebMCP 清单、打包、检查入口和文件体积、运行单元测试。验证或部署失败时，线上继续使用之前的版本。用 [version.json](https://itastudio.simonsmh.workers.dev/version.json) 的 `revision` 和 Git 提交 SHA 核对生产版本，`sha256` 是入口脚本内容的摘要。在 Worker 的「部署」中可回滚到上个正常版本，再修复或还原仓库提交。非生产分支的预览可在构建设置中关闭。
 
 本地预检用 `npm ci && npm run build && npm run deploy:check`。如需从独立环境手动发布，可先用 Wrangler 在官方页面授权，核对目标账号，再执行 `npm run deploy`。
 
-### Cloudflare 静态托管
+### R2 与独立静态包
 
-构建目录 `dist/` 可直接交给 Pages 的静态托管或 Workers Static Assets。前端用相对路径，站点也可以挂到子目录。`wrangler.jsonc` 和 `public/_headers` 已配置静态目录、缓存与基础访问头。当前版本不需要数据库、对象存储或服务端渲染。
+`wrangler.jsonc` 将 `MEDIA` 绑定到私有桶 `itastudio-media`。页面、初始车型、缩略图、地图几何与道路纹理走静态资源。扩展车模、立绘和表情原图通过同源 Worker 按 `cloudflare/media.json` 白名单读取。浏览器能读取清单内的公开素材，不能枚举桶或上传文件。用户素材、草稿和工程留在本地。
 
-- Pages 使用 `npm run build`，输出目录 `dist`。Workers Static Assets 使用随包配置。域名需开启 HTTPS，浏览器授权的 WebMCP 才能正常工作。
-- 可以在已构建源码根目录执行 `npx wrangler@4 deploy --dry-run` 检查 Workers 配置。该命令仅作本地预检。本文档及交付包不包含账号凭据。
+| 目的 | 操作 |
+| --- | --- |
+| 仅更新程序或 UI | 正常提交到 `main`，构建无需 R2 上传凭据 |
+| 新增或修改扩展素材 | 更新目录和缩略图，在有 R2 权限的本机用 Cloudflare `cf` CLI 登录。执行 `npm run media:push` 和 `npm run media:check`，一并提交清单、目录和缩略图。CLI 路径可用 `ITA_CF_CLI` 指定 |
+| 校验或回滚 | 上传按内容哈希写新对象，检验大小与 MD5 后更新清单。回滚到原部署或原提交可使用旧版本对象。不要删除仍被历史部署引用的对象 |
+| 制作完整静态站 | `npm run build:standalone` 会先拉取缺失文件并校验 SHA-256，再生成可独立托管的 `dist/`。可用 `ITA_MEDIA_ORIGIN` 指定同结构的镜像。静态包发布时不要带上 Workers 的 `.assetsignore` |
+| 复现生产配置 | 先用 `npm run deploy:check` 检查 Worker 及绑定。迁到另一账户时先创建同名桶或调整绑定、上传素材，再发布。仓库和交付包都不包含令牌 |
+
+`public/_headers` 提供缓存与跨源隔离。自建 HTTPS 服务可配置 `Cross-Origin-Opener-Policy: same-origin`、`Cross-Origin-Embedder-Policy: require-corp` 和正确的 WASM 类型 `application/wasm`。访问 localhost 或 HTTPS 才能使用浏览器的 WebMCP 能力。
+
 - 公开发布前请先审核 [所有素材及授权](./public/credits.md)，尤其是角色图及含角色的示例、缩略图与冷启动预览。实际费用和资源限额取决于账户与服务方案。为避免不同版本间非哈希文件混用，发布改名或替换的车模/贴图时清理对应 CDN 缓存。
 - 预留知识分享时，可另加 Worker 路由 `/api/posts`，用 D1 保存标题、署名、授权类型、标签和审核状态，用 R2 保存用户主动发布的预览图与可选的脱敏模板。发布从显式操作开始，先审素材许可、隐私、文件尺寸和可见范围。当前包没有开启上传或社区发布。
 
@@ -119,10 +169,10 @@ Windows 上可使用 `py -m http.server 3000 --bind 127.0.0.1`。模块、Web Wo
 - `src/ui` 管理 React 浮窗、视角控件、贴花手柄、导入导出对话框、焦点和分面校对。`src/studio/store.ts` 统一手工编辑与 Agent 命令。按手势合并撤销，最多保留 75 次历史。`src/studio/files.ts` 处理本地文件和工程校验。
 - `src/engine/stage.ts` 按网格顶点与浮窗占位拟合相机。Three.js WebGL 2 主渲染采用物理材质、环境贴图、透明玻璃、车灯、清漆与雨珠。湿地使用反射相机、微扰和接触阴影。高分辨率照片采用带边缘余量的分块渲染，保持同一投影、光照与反射。低配置设备仍可能受限于画布、显存和系统内存。
 - `src/engine/software` 为无硬件加速的浏览器提供 CPU 路径，使用 SIMD WebAssembly 光栅化同一车模和图层。互动时会降低渲染负载，静止后恢复细节。`?renderer=cpu` 强制软件路径，`?renderer=webgl` 在 WebGL 2 可用时强制 WebGL 路径。两个后端的色调、抗锯齿和高光会有差异。
-- 霓虹街区使用 1536 × 1024 的生成式街景底图和由亮部重建的光照环境，车身、光照与湿地反射实时计算。其他 11 处为可转向的 Poly Haven 实拍全景，搭配 6144 × 3072 背景与 1024 × 512 RGBE 照明。街景不具备可自由步行的楼宇网格。场景中的天气改变光照、色调、路面和漆面，无法改变原始照片中已有的云层和路况。
-- `src/engine/projection.ts`、`surfaces.ts` 与 `print.ts` 处理六分面投影和 UV。内置 10 辆实模和 60 张遮罩，本地车模交给 Worker 计算深度和可贴区域。`src/studio/zones.ts` 处理按车型分开的手绘保护区，作用于贴花和分面稿，保留原车底漆和整车 UV。
+- `src/engine/roads` 为编辑与驾驶共用的三维道路、地形、摄像机、光照和驾驶模拟。摄影模式下，霓虹街区使用 1536 × 1024 的生成式街景底图和由亮部重建的光照环境，车身、光照与湿地反射实时计算。其他 11 处为可转向的 Poly Haven 实拍全景，搭配 6144 × 3072 背景与 1024 × 512 RGBE 照明。摄影模式下的天气改变光照、色调、路面和漆面，无法改变原始照片中已有的云层和路况。
+- `src/engine/projection.ts`、`surfaces.ts` 与 `print.ts` 处理六分面投影和 UV。内置 85 辆实模和 510 张遮罩，本地车模交给 Worker 计算深度和可贴区域。`src/studio/zones.ts` 处理按车型分开的手绘保护区，作用于贴花和分面稿，保留原车底漆和整车 UV。
 - `src/studio/layout.ts` 综合源图焦点、门缝深度、保护轮廓、手动图层占位和候选位置评分做排版。`colors.ts` 过滤透明像素和低信息背景，提取主色并给出对比与相近色。`inspection.ts` 估算裁切、门缝、投影长度和有效 PPI。`webmcp.ts` 按同一套操作及校验对外注册工具。
-- `src/data`、`public/art`、`public/vehicles` 和 `public/scenes` 保存本地目录与素材。车型导入的名称联想含 48 个品牌、2113 条车型名称，来自 vPIC。可直接预览的网格为 10 辆。图片有 43 张角色图、7 张装饰贴纸和 8 种程序化图案。默认莉莉是 AI 辅助特写，库内还可搜索「莉莉 · 立绘」与「莉莉 · 幻境」。
+- `src/data`、`public/art`、`public/vehicles` 和 `public/scenes` 保存本地目录与素材。车型导入的名称联想含 48 个品牌、2113 条车型名称，来自 vPIC。可直接预览 31 个品牌的 85 辆车。素材包含 1,069 张角色图、927 张装饰贴纸、36 种图案和 32 套主题。默认莉莉是 AI 辅助特写，库内还可搜索「莉莉 · 立绘」与「莉莉 · 幻境」。
 
 ### 验证
 
@@ -135,6 +185,8 @@ npm run test:webgl
 ```
 
 测试默认在本机 3182 端口启动临时静态服务。可设 `CHROME` 指向已安装的 Chromium、`URL` 指向带末尾斜杠的本地站点、`CAPTURES` 指定测试产物目录。Chromium 原生 WebMCP 测试使用实验性平台特性，另有关闭原生功能的兼容路径测试。WebGL 自动测试使用 SwiftShader，耗时可能比真实显卡长得多。`UHD=1 npm run test:webgl -- quality` 额外验证 WebGL 8K。针对单项可执行 `npm run test:browser -- examples proof`。
+
+`npm run test:matrix` 校验每款内置车、每张角色立绘、三种版式和两侧的自动排版。`npm run test:browser -- drive parked roadlink catalog presets` 检查路试、停车、直达链接和素材浏览。
 
 在支持原生 WebMCP 调试域的 Chromium 上，还可运行 `npm run test:browser -- external`。这会启动隔离的客户端，通过浏览器协议在标签页外完成工具发现、执行和结果核对。详见 [WebMCP 实例](./WEBMCP.md)。
 
@@ -149,6 +201,7 @@ npm run test:webgl
 - 调整默认上车方案后，先构建，再用 `node tools/openings.mjs` 从真实视口重拍冷启动占位图，完成后重新构建。该过程使用与浏览器测试相同的运行环境。
 - `node tools/vehicles.mjs /path/to/originals model3` 根据已适配的原始 GLB 制作网格。目录中的原始文件名以来源资产 UID 开头，保留来源许可元数据。烘焙依赖 Python、NumPy、SciPy 和 embreex。增加新车要逐一配置单位、朝向和材质编号。`npx tsx tools/guides.ts model3` 重建六面深度与保护轮廓。
 - `npx tsx tools/scenes.ts` 更新环境缩略图。`python3 tools/catalog.py` 可选联网刷新 vPIC 索引，需要 requests。`bash tools/wasm.sh` 可用 Zig 0.12 工具链重编译 `public/renderer.wasm`，可通过 `ZIG` 指定工具路径。
+- `npx tsx tools/vehicle-check.ts` 校验车模、车轴和分面遮罩。`node tools/road-previews.mjs` 使用实际三维路试重新生成场景预览。`node tools/preset-previews.mjs` 使用编辑器重绘方案库。`bash tools/road-cpu.sh` 重编译软件道路渲染模块。插画归档转换参见 `tools/ark-assets.mjs` 和 `tools/series-assets.mjs`。
 - 车模开发所用的原始下载件及调研缓存不属于构建输入。需要追溯原始模型、照片或插画时，请使用 [逐项来源清单](./public/credits.md) 和 [软件与字体许可证](./public/third-party-notices.txt)。
 
 ## 施工前校对

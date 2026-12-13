@@ -2,7 +2,7 @@
 // The next frames come from Stage, including on mobile and browsers without WebGL.
 import { launch } from '../tests/harness.mjs'
 import { writeFileSync } from 'node:fs'
-const { page, start, ready, log, close } = await launch({
+const { page, start, ready, log, close, call } = await launch({
   engine: 'cpu',
   screen: { width: 1585, height: 992 },
 })
@@ -27,6 +27,7 @@ try {
       }, prev)
       await page.waitForTimeout(300)
     }
+    await call('inspect_view')
     const src = await page.locator('.render-canvas').evaluate((c, max) => {
       const p = document.createElement('canvas')
       p.width = Math.min(c.width, max)

@@ -9,7 +9,15 @@ try {
   await start()
   await ready()
   const app = async (mode, mirror = true) =>
-    call('auto_layout', { assetId: 'lily-full', mode, from: 'left', mirror, avoid: true, recolor: false })
+    call('auto_layout', {
+      assetId: 'lily-full',
+      mode,
+      from: 'left',
+      mirror,
+      avoid: true,
+      recolor: false,
+      kit: 'classic',
+    })
   const first = await app('flow')
   assert.notEqual(title(first).color.toLowerCase(), '#ffffff')
   assert.equal(title(first).color, title(first, 'right').color)

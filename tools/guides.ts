@@ -11,8 +11,34 @@ import { Matrix4, Matrix3, Vector3 } from 'three'
 import sharp from 'sharp'
 import { cars } from '../src/data/library'
 import { shape } from '../src/engine/guides'
-import { faces } from '../src/studio/types'
+import { faces, type Face } from '../src/studio/types'
 import { raster, type Part } from '../src/engine/sampler'
+
+// Some CAD exports contain a second, inward-facing copy of every panel
+// exactly on the original surface. Only the outward copy is visible with
+// Three's FrontSide paint. Letting both compete corrupts the masks at
+// bonnet and roof edges, where the normal selects the projection face.
+function visibleSurface(part: Part, face: Face) {
+  const axis = face === 'front' || face === 'rear' ? 0 : face === 'hood' || face === 'roof' ? 1 : 2
+  const x = (axis + 1) % 3,
+    y = (axis + 2) % 3
+  const direction = face === 'right' || face === 'front' ? -1 : 1
+  const { index, v } = part
+  const triangles = new Uint32Array(index.length)
+  let n = 0
+  for (let i = 0; i < index.length; i += 3) {
+    const a = 7 * index[i],
+      b = 7 * index[i + 1],
+      c = 7 * index[i + 2]
+    const cross =
+      (v[b + x] - v[a + x]) * (v[c + y] - v[a + y]) - (v[c + x] - v[a + x]) * (v[b + y] - v[a + y])
+    if (direction * cross <= 0) continue
+    triangles[n++] = index[i]
+    triangles[n++] = index[i + 1]
+    triangles[n++] = index[i + 2]
+  }
+  return { ...part, index: triangles.subarray(0, n) }
+}
 const io = new NodeIO()
   .registerExtensions(ALL_EXTENSIONS)
   .registerDependencies({ 'meshopt.decoder': MeshoptDecoder })
@@ -55,12 +81,24 @@ for (const c of cars) {
   }
   const maps = []
   for (const f of faces) {
+    const visible = [
+      'accord',
+      'impreza',
+      'fortuner',
+      'peugeot2008',
+      'x5m',
+      'defender',
+      'gls580',
+      'crv',
+    ].includes(c.id)
+      ? parts.map((p) => visibleSurface(p, f))
+      : parts
     const [width, height] = shape[f],
-      data = raster(parts, f, c.id, width, height)
+      data = raster(visible, f, c.id, width, height)
     maps.push(data)
     const w = width * 4,
       h = height * 4
-    const hires = raster(parts, f, c.id, w, h)
+    const hires = raster(visible, f, c.id, w, h)
     const out = Buffer.alloc(w * h * 2, 255)
     for (let i = 0; i < hires.length; i++) if (!hires[i]) out[2 * i + 1] = 0
     await sharp(out, { raw: { width: w, height: h, channels: 2 } })

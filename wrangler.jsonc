@@ -2,6 +2,10 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "itastudio",
   "compatibility_date": "2026-06-01",
+  "main": "./cloudflare/worker.mjs",
+  "r2_buckets": [
+    {"binding": "MEDIA", "bucket_name":"itastudio-media"}
+  ],
   "assets": {
     "directory": "./dist",
   },

@@ -14,9 +14,11 @@ import {
   Download,
   Eye,
   EyeOff,
+  Gauge,
   FileDown,
   FilePlus,
   FolderOpen,
+  GalleryHorizontalEnd,
   Image,
   Layers,
   LoaderCircle,
@@ -37,6 +39,7 @@ import { carById } from '../data/library'
 import { sceneInfo } from '../data/scenes'
 import { viewNames, views, type CameraState, type View } from '../studio/types'
 import { studio } from '../studio/store'
+import { drive } from '../studio/drive'
 import { saveProject, saveBlob, importImages } from '../studio/files'
 import { IconButton } from './Common'
 import {
@@ -126,6 +129,7 @@ export function Header() {
   const menu = [
     [PencilLine, '重命名', () => studio.ui({ dialog: 'rename' })],
     [FilePlus, '新建设计', () => studio.ui({ dialog: 'new' })],
+    [GalleryHorizontalEnd, '整车方案库', () => studio.ui({ dialog: 'presets' })],
     [FolderOpen, '打开工程', () => file.current?.click()],
     [FileDown, '下载工程', () => saveProject(project)],
     [Bot, 'WebMCP · Agent 控制', () => openPanel('agent')],
@@ -134,7 +138,7 @@ export function Header() {
   ] as const
   return (
     <header className="topbar">
-      <img className="brand" draggable={false} src="./ui/logo.webp" alt="ItaStudio" />
+      <img className="brand" fetchPriority="high" draggable={false} src="./ui/logo.webp" alt="ItaStudio" />
       <i className="sep" />
       <div className="project" ref={el}>
         <button
@@ -154,7 +158,7 @@ export function Header() {
               <button
                 role="menuitem"
                 key={name}
-                className={i === 4 ? 'group-start' : ''}
+                className={i === 5 ? 'group-start' : ''}
                 onClick={() => {
                   toggle(false)
                   safe(fn)
@@ -287,6 +291,15 @@ export function Selectors() {
         <span>{scene.name}</span>
         <ChevronDown />
       </button>
+      <button
+        className="glass try-road"
+        title="带着当前涂装进入三维路试"
+        aria-label="三维路试"
+        onClick={() => drive.start(project)}
+      >
+        <Gauge />
+        <span>路试</span>
+      </button>
     </div>
   )
 }
@@ -394,7 +407,7 @@ export function useShortcuts() {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const s = studio.state
-      if (s.dialog || e.defaultPrevented || e.isComposing) return
+      if (drive.state.active || s.dialog || e.defaultPrevented || e.isComposing) return
       const k = e.key.toLowerCase()
       if (isInput(e)) {
         if (k === 'escape') (e.target as HTMLElement).blur()
@@ -442,7 +455,7 @@ export function useShortcuts() {
       studio.finish()
     }
     const paste = (e: ClipboardEvent) => {
-      if (isInput(e) || studio.state.dialog) return
+      if (drive.state.active || isInput(e) || studio.state.dialog) return
       const list = Array.from(e.clipboardData?.files || []).filter((f) => f.type.startsWith('image/'))
       if (list.length) {
         e.preventDefault()

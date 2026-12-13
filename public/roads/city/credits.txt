@@ -1,0 +1,25 @@
+ItaStudio / City material sources
+
+stock.webp and rooms.webp
+Original AI-generated texture sheets created for ItaStudio. The shelves and room walls are UV-mapped within modeled interiors.
+
+surfaces.webp
+Six CC0 texture scans from Poly Haven, www.polyhaven.com. Original 1K diffuse maps packed at 512 px each. See https://polyhaven.com/license for the CC0 dedication.
+
+Square Concrete Pavers — Amal Kumar
+https://polyhaven.com/a/square_concrete_pavers
+
+Stone Tile Wall — Charlotte Baglioni
+https://polyhaven.com/a/stone_tile_wall
+
+Japanese Cedar Planks — Charlotte Baglioni, Rico Cilliers
+https://polyhaven.com/a/japanese_cedar_planks
+
+Sakura Bark — Charlotte Baglioni
+https://polyhaven.com/a/sakura_bark
+
+Brick Wall 10 — Dimitrios Savva
+https://polyhaven.com/a/brick_wall_10
+
+Concrete Wall 005 — Dario Barresi, Dimitrios Savva
+https://polyhaven.com/a/concrete_wall_005

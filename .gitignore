@@ -9,3 +9,23 @@ shared
 *.zip
 .DS_Store
 .env*
+
+# New full-resolution originals are content-addressed in private R2.
+# Existing starter art, starter cars and every thumbnail remain in Git.
+/public/art/ak-*.webp
+/public/art/ef-*.webp
+/public/art/gi-*.webp
+/public/art/hi3-*.webp
+/public/art/hsr-*.webp
+/public/art/wu-*.webp
+/public/art/zzz-*.webp
+/public/stickers/ak-*.webp
+/public/stickers/ef-*.webp
+/public/stickers/gi-*.webp
+/public/stickers/hi3-*.webp
+/public/stickers/hsr-*.webp
+/public/stickers/wu-*.webp
+/public/stickers/zzz-*.webp
+/public/vehicles/*.glb
+/public/**/*.part
+/cloudflare/media.json.tmp

@@ -34,7 +34,7 @@ function SourceImage({ layer: l }: { layer: Decal }) {
   const [all, together] = useState(false)
   const [busy, mark] = useState(false)
   const count = project.layers.filter((d) => !d.locked && d.assetId === l.assetId).length
-  const { ppi, sourcePixels } = inspectLayer(project, l)
+  const { ppi, sourcePixels, resolutionAdvice } = inspectLayer(project, l)
   function take(file: File) {
     mark(true)
     void run(async () => {
@@ -74,6 +74,7 @@ function SourceImage({ layer: l }: { layer: Decal }) {
         <ImageUp size={17} />
         {busy ? '读取中…' : '原位替换图片'}
       </button>
+      {resolutionAdvice && <p className="hint">{resolutionAdvice}。</p>}
       <p className="hint">保留位置、宽度、旋转与翻转。高度按新图比例调整，PPI 按车身投影估算。</p>
     </div>
   )

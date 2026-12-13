@@ -12,8 +12,7 @@ export interface Tile {
 
 /** Fixed-size tiles let the same color and multisample buffers be reused for a whole print.
  * The two-pixel gutter leaves full 2x2 pixel quads for shader derivatives across seams. */
-export function tilesFor(fullWidth: number, fullHeight: number, maxSize: number) {
-  const bleed = 2
+export function tilesFor(fullWidth: number, fullHeight: number, maxSize: number, bleed = 2) {
   const max = Math.floor((Math.min(2312, maxSize) - bleed * 2) / 2) * 2
   if (max <= 0) throw Error('图形设备的可用绘制区域不足')
   const step = (v: number) => 2 * Math.ceil(v / Math.ceil(v / max) / 2)

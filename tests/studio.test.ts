@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { Vector3 } from 'three'
 import { heroes, cars, assetById, patterns, stickers, gameLabels, supportsSkin } from '../src/data/library'
 import { scenes } from '../src/data/scenes'
@@ -38,25 +39,48 @@ test('first launch is the requested Model 3 and Lily, respecting both sides and 
   assert.equal(a[0].x + a[1].x, 1)
   assert.equal(a[0].y, a[1].y)
 })
-test('all local resources exist and each car has a public credit and GLB signature', () => {
+test('all library paths resolve locally or in the R2 manifest and cars have credits', () => {
+  const media: Record<string, [string, number, string]> = JSON.parse(
+    readFileSync('cloudflare/media.json', 'utf-8'),
+  )
+  const used = new Set<string>()
+  function check(path: string) {
+    const key = path.replace(/^\.\//, '/')
+    const entry = media[key]
+    const file = 'public' + key
+    if (entry) {
+      used.add(key)
+      assert.match(entry[0], /^[0-9a-f]{64}$/)
+      assert.match(entry[2], /^[0-9a-f]{32}$/)
+      assert.ok(entry[1] > 0)
+    }
+    if (!existsSync(file)) {
+      assert.ok(entry, 'File or R2 reference missing: ' + file)
+      return
+    }
+    if (!entry && !file.endsWith('.glb')) return
+    const bytes = readFileSync(file)
+    if (file.endsWith('.glb')) assert.equal(bytes.subarray(0, 4).toString(), 'glTF', file)
+    if (entry) {
+      assert.equal(bytes.length, entry[1], file)
+      assert.equal(createHash('sha256').update(bytes).digest('hex'), entry[0], file)
+    }
+  }
   const seen = new Set<string>()
   for (const a of [...heroes, ...stickers, ...patterns]) {
     assert.ok(!seen.has(a.id))
     seen.add(a.id)
     assert.equal(assetById(a.id), a)
-    if (a.image) for (const path of [a.image, a.thumb]) assert.ok(existsSync('public/' + path), path)
+    if (a.image) for (const path of [a.image, a.thumb]) check(path)
+    if (a.motif) assert.equal(assetById(a.motif)?.type, 'sticker', a.id)
   }
   assert.deepEqual(new Set(heroes.map((h) => h.game)), new Set(Object.keys(gameLabels)))
   for (const c of cars) {
     assert.match(c.credit.license, /CC-BY-4\.0/)
-    assert.equal(
-      readFileSync('public/vehicles/' + c.id + '.glb')
-        .subarray(0, 4)
-        .toString(),
-      'glTF',
-    )
+    check('/vehicles/' + c.id + '.glb')
     assert.ok(existsSync('public/vehicles/thumbs/' + c.id + '.webp'))
   }
+  assert.equal(used.size, Object.keys(media).length, 'R2 manifest exposes an unreferenced media path')
   for (const s of scenes) {
     assert.ok(existsSync('public/scenes/' + s.id + '.webp'))
     if (s.source) assert.ok(existsSync('public/scenes/' + s.id + '.hdr'))

@@ -5,6 +5,8 @@ import { assetById, cars, heroes, gameLabels, carById, supportsSkin } from '../d
 import { newScene, allScenes } from '../data/scenes'
 import {
   applyLayout,
+  createLayout,
+  designKit,
   character,
   imageDecal,
   projectTemplate,
@@ -248,13 +250,16 @@ export class Studio {
   paint(patch: Partial<Paint>) {
     this.change({ paint: { ...this.project.paint, ...patch } })
   }
-  environment(patch: Partial<Environment>) {
+  environment(patch: Partial<Environment>, finish: Paint['finish'] | 'project' = 'project') {
     if (patch.scene && !allScenes(this.project).some((s) => s.id === patch.scene))
       throw Error('找不到这个场景')
+    const scene = this.project.scene
+    const custom = this.project.worlds?.some((w) => w.id === (patch.scene ?? scene.scene))
+    if (custom && patch.setting === 'model') throw Error('本地全景没有对应的三维道路')
     const old =
-      patch.scene && patch.scene !== this.project.scene.scene
-        ? newScene(patch.scene, this.project)
-        : this.project.scene
+      patch.scene && patch.scene !== scene.scene
+        ? { ...newScene(patch.scene, this.project), setting: custom ? ('photo' as const) : scene.setting }
+        : scene
     const weather = patch.weather
     const wetness =
       patch.wetness ??
@@ -265,7 +270,22 @@ export class Studio {
             ? 0.04
             : 0.2
         : old.wetness)
-    this.change({ scene: { ...old, ...patch, wetness } })
+    const result = { ...old, ...patch, wetness }
+    if (
+      patch.backgroundBlur === undefined &&
+      (result.setting !== scene.setting || result.scene !== scene.scene)
+    ) {
+      result.backgroundBlur = result.setting === 'model' ? 0.32 : 0
+    }
+    if (patch.time && patch.lights === undefined) result.lights = patch.time !== 'day'
+    if (result.setting === 'model' && result.scene === 'studio') {
+      result.weather = 'cloud'
+      result.wetness = 0
+    }
+    this.change({
+      scene: result,
+      ...(finish === 'project' ? {} : { paint: { ...this.project.paint, finish } }),
+    })
   }
   addWorld(world: Panorama) {
     if ((this.project.worlds?.length || 0) >= 16) throw Error('单个工程最多保存 16 个本地场景')
@@ -488,6 +508,11 @@ export class Studio {
     const targets = priorLayers.filter(
       (l) => l.face === face || (isSide(face) && p.settings.mirror && isSide(l.face)),
     )
+    const kit = designKit(asset, p.settings)
+    const paint =
+      kit && p.settings.kitColors && p.settings.decoration && p.settings.mode !== 'clean'
+        ? { ...p.paint, primary: kit.palette[0], accent: kit.palette[1], line: kit.palette[2] }
+        : p.paint
     if (!targets.length) {
       const d = fitCharacter(
         asset,
@@ -505,19 +530,32 @@ export class Studio {
       )
         layers.push(transfer(d, opposite(face)))
       ensureRoom(layers.length)
-      this.change({ layers, hero: id }, null)
+      this.change({ layers, hero: id, paint }, null)
     } else {
+      // Refit generated lettering against the new focal box and the current car.
+      // Match only existing slots, keeping IDs, order, locks and added artwork.
+      const plan = createLayout(
+        asset,
+        p.settings,
+        p.layers.filter((l) => !l.generated || l.locked),
+        face,
+        p.carId,
+        p.zones,
+      )
       const layers = p.layers.map((l) => {
+        const suggested = l.slot ? plan.find((n) => n.slot === l.slot && n.face === l.face) : undefined
         if (targets.includes(l)) {
-          const d = fitCharacter(
-            asset,
-            character(asset, p.settings.mode, l.face),
-            p.carId,
-            [],
-            p.zones,
-            p.settings.mirror ? 'mirror' : 'normal',
-          )
-          return { ...d, id: l.id, rotation: l.rotation, opacity: l.opacity }
+          const d =
+            suggested ??
+            fitCharacter(
+              asset,
+              character(asset, p.settings.mode, l.face),
+              p.carId,
+              [],
+              p.zones,
+              p.settings.mirror ? 'mirror' : 'normal',
+            )
+          return { ...d, id: l.id, visible: l.visible, rotation: l.rotation, opacity: l.opacity }
         }
         if (
           l.generated &&
@@ -528,13 +566,45 @@ export class Studio {
         ) {
           return {
             ...l,
-            text: asset.label,
+            text: asset.label || asset.name,
             fitOrigin: undefined,
             name: asset.label || asset.name,
             subtitle: gameLabelsSafe(asset),
-            width: clamp((asset.label?.length || 6) * 0.029, 0.137, 0.228),
-            ratio: clamp((asset.label?.length || 6) * 0.55, 1.85, 4.1),
+            x: suggested?.x ?? l.x,
+            y: suggested?.y ?? l.y,
+            width: suggested?.width ?? clamp((asset.label?.length || 6) * 0.029, 0.137, 0.228),
+            ratio: suggested?.ratio ?? clamp((asset.label?.length || 6) * 0.55, 1.85, 4.1),
           }
+        }
+        // Only update still-generated kit slots on the changing side.
+        // The user's positioned layers, custom decorations and locks survive.
+        if (
+          kit &&
+          l.generated &&
+          !l.locked &&
+          l.slot &&
+          (targets.some((t) => t.face === l.face) ||
+            (l.slot === 'hood-flower' && isSide(face) && p.settings.mirror))
+        ) {
+          const accent = /^accent-([0-3])$/.exec(l.slot)
+          const nextId =
+            l.slot === 'background'
+              ? kit.pattern
+              : l.slot === 'hood-flower'
+                ? kit.stickers[1]
+                : accent
+                  ? kit.stickers[Number(accent[1])]
+                  : undefined
+          const variant = nextId && assetById(nextId)
+          if (variant)
+            return {
+              ...l,
+              assetId: variant.id,
+              name: variant.name,
+              ratio: variant.width / variant.height,
+              width: suggested?.width ?? l.width,
+              rotation: variant.id === asset.motif ? 0 : l.rotation,
+            }
         }
         return l
       })
@@ -551,7 +621,7 @@ export class Studio {
         )
       ensureRoom(layers.length)
       const projectName = old && p.name === old.name + ' · 霓虹夜行' ? asset.name + ' · 霓虹夜行' : p.name
-      this.change({ hero: id, layers, name: projectName }, null)
+      this.change({ hero: id, paint, layers, name: projectName }, null)
     }
   }
   layout(settings: Settings, assetId?: string, side?: Face, colors?: string[]) {

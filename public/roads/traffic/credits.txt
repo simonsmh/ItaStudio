@@ -1,0 +1,18 @@
+ItaStudio • Oncoming traffic
+Vehicle models licensed under Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Adaptations by ItaStudio: rescaled, aligned and rigged for rolling wheels,
+reduced detail, merged meshes, quantized attributes and replacement finishes
+with new headlamps and tail lamps. See tools/road-traffic.mjs.
+
+Mazda 6 Sport — David_Holiday (https://sketchfab.com/David_Holiday)
+https://sketchfab.com/3d-models/mazda-6-sport-c551bd5dbfa84d2eb5bc8ddd60536d2f
+
+Ford Explorer ST — David_Holiday (https://sketchfab.com/David_Holiday)
+https://sketchfab.com/3d-models/ford-explorer-st-7245ab8eb82248dfb93493ed9a79e1b1
+
+Kia Optima (K5) — Savelliy 07 (https://sketchfab.com/savelliy07)
+https://sketchfab.com/3d-models/kia-optima-k5-a50e6423aa49488bb1e6936979884748
+
+Mercedes-Benz A45 AMG 2018 — Lexyc16 (https://sketchfab.com/Lexyc16)
+https://sketchfab.com/3d-models/mercedes-benz-a45-amg-2018-9482f251f9c34a6e91d7777db5934cfc

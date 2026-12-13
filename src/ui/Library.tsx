@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import { Check, Heart, ImagePlus, SearchX, SlidersHorizontal, Sparkles, Trash2 } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Check, Heart, ImagePlus, SearchX, SlidersHorizontal, Sparkles, Trash2, X } from 'lucide-react'
 import { heroes, patterns, stickers, assetById, gameLabels } from '../data/library'
+import { matchMotifs, motifKits } from '../data/motifs'
+import { designKit } from '../studio/layout'
+import { compact } from '../data/brands'
 import { studio } from '../studio/store'
 import { importImages } from '../studio/files'
 import { type Asset, type State, type Settings, type Scheme, type Layout } from '../studio/types'
@@ -17,6 +20,24 @@ const tabs: [Tab, string][] = [
 ]
 const allDecor = [...stickers, ...patterns]
 const works = Object.keys(gameLabels)
+const batch = 36
+const searchable = (a: Asset, q: string) => {
+  const text = compact(
+    [
+      a.name,
+      a.game,
+      a.label,
+      a.id,
+      gameLabels[a.game],
+      a.variant === 'chibi' ? 'Q版 表情' : '',
+      a.variant === 'emblem' ? '徽记 阵营' : '',
+    ].join(' '),
+  )
+  return q
+    .trim()
+    .split(/\s+/)
+    .every((k) => text.includes(compact(k)))
+}
 function Card({ a, selected, favorite }: { a: Asset; selected: boolean; favorite: boolean }) {
   const long = useRef<{
     id: number
@@ -106,6 +127,7 @@ function Card({ a, selected, favorite }: { a: Asset; selected: boolean; favorite
     <article className={'asset-card ' + a.type + (selected ? ' selected' : '')}>
       <button
         className="asset-tile"
+        title={a.type === 'pattern' ? a.name : a.name + ' · ' + a.width + ' × ' + a.height + ' px'}
         aria-label={a.name + ' · ' + a.game}
         aria-pressed={selected}
         draggable
@@ -138,7 +160,10 @@ function Card({ a, selected, favorite }: { a: Asset; selected: boolean; favorite
         )}
         <span className="tile-name">
           <strong>{a.name}</strong>
-          <small>{a.game}</small>
+          <small>
+            {a.game}
+            {a.type === 'sticker' && Math.max(a.width, a.height) < 400 ? ' · 小图' : ''}
+          </small>
         </span>
         {selected && <Mark />}
       </button>
@@ -167,35 +192,78 @@ export function Library() {
   const [search, setSearch] = useState('')
   const [work, setWork] = useState('')
   const [favoritesOnly, setFav] = useState(false)
+  const [group, setGroup] = useState('')
+  const [count, setCount] = useState(batch)
   const [filters, setFilters] = useState(false)
   const [busy, setBusy] = useState(false)
   const [drag, setDrag] = useState(false)
   const filter = useOutside<HTMLDivElement>(filters, () => setFilters(false))
   const list = useRef<HTMLDivElement>(null)
+  const more = useRef<HTMLDivElement>(null)
+  const mainId = studio.mainImage()?.assetId || project.hero
+  const suggested = useMemo(() => {
+    const main = assetById(mainId, project)
+    if (!main) return []
+    const match = matchMotifs(main)
+    return [match.pattern, ...match.stickers].map((id) => assetById(id)).filter((a): a is Asset => !!a)
+  }, [mainId, project.uploads])
   const data = tab === 'characters' ? heroes : tab === 'stickers' ? allDecor : project.uploads
   const choices = tab === 'characters' ? works : [...new Set(data.map((a) => a.game))]
-  const items = data.filter(
-    (a) =>
-      (!work || a.game === work) &&
-      (!favoritesOnly || favorites.includes(a.id)) &&
-      [a.name, a.game, a.label, a.id].join(' ').toLowerCase().includes(search.trim().toLowerCase()),
+  const groups =
+    tab === 'stickers'
+      ? [
+          ['matched', '主图搭配'],
+          ['chibi', 'Q 版表情'],
+          ['emblem', '阵营徽记'],
+          ['pattern', '可调色图案'],
+          ['art', '原创车贴'],
+        ]
+      : []
+  const items = useMemo(
+    () =>
+      (group === 'matched' ? suggested : data).filter(
+        (a) =>
+          (!group ||
+            group === 'matched' ||
+            (group === 'art'
+              ? a.id.startsWith('ita-') && a.type === 'sticker'
+              : group === a.type ||
+                group === a.variant ||
+                (group === 'chibi' && a.id.endsWith('-chibi')))) &&
+          (!work || a.game === work) &&
+          (!favoritesOnly || favorites.includes(a.id)) &&
+          (!search || searchable(a, search)),
+      ),
+    [data, suggested, group, work, search, favoritesOnly, favorites],
   )
   const change = (tab: Tab) => {
     setSearch('')
     setWork('')
+    setGroup('')
     setFav(false)
     setFilters(false)
     studio.ui({ tab })
   }
   useEffect(() => {
     if (list.current) list.current.scrollTop = 0
-  }, [search, tab, work, favoritesOnly])
+    setCount(batch)
+  }, [search, tab, work, favoritesOnly, group])
+  useEffect(() => {
+    if (!list.current || !more.current || count >= items.length) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setCount((n) => n + batch)
+      },
+      { root: list.current, rootMargin: '240px' },
+    )
+    observer.observe(more.current)
+    return () => observer.disconnect()
+  }, [items, count])
   const start = () => {
     setBusy(true)
     void run(() => autoLayout(project.settings)).finally(() => setBusy(false))
   }
   const selectedAsset = studio.selected?.assetId
-  const mainId = studio.mainImage()?.assetId || project.hero
   const empty = tab === 'uploads' && !data.length
   return (
     <>
@@ -218,31 +286,70 @@ export function Library() {
             label="筛选素材"
             icon={SlidersHorizontal}
             size={23}
-            className={work || favoritesOnly ? 'filtering' : ''}
+            className={work || favoritesOnly || group ? 'filtering' : ''}
             aria-expanded={filters}
             onClick={() => setFilters(!filters)}
           />
           {filters && (
             <div className="glass menu filter-menu">
               <Toggle checked={favoritesOnly} label="只看收藏" icon={Heart} onChange={setFav} />
+              {groups.map(([k, label]) => (
+                <button
+                  key={k}
+                  className={k === group ? 'chosen' : ''}
+                  onClick={() => {
+                    setGroup(group === k ? '' : k)
+                    setWork('')
+                    setFilters(false)
+                  }}
+                >
+                  {label}
+                  {k === group && <Check size={16} />}
+                </button>
+              ))}
               {tab !== 'uploads' &&
                 ['', ...choices].map((q) => (
                   <button
                     key={q}
-                    className={q === work ? 'chosen' : ''}
+                    className={!group && q === work ? 'chosen' : ''}
                     onClick={() => {
                       setWork(q)
+                      setGroup('')
                       setFilters(false)
                     }}
                   >
                     {q || (tab === 'characters' ? '全部作品' : '全部类别')}
-                    {q === work && <Check size={16} />}
+                    {!group && q === work ? (
+                      <Check size={16} />
+                    ) : (
+                      <small>{q ? data.filter((a) => a.game === q).length : data.length}</small>
+                    )}
                   </button>
                 ))}
             </div>
           )}
         </div>
       </SearchBox>
+      {(work || favoritesOnly || group || search) && (
+        <div className="active-filter">
+          <span>
+            {[favoritesOnly ? '已收藏' : '', work, groups.find(([k]) => k === group)?.[1]]
+              .filter(Boolean)
+              .join(' · ') || '搜索结果'}
+          </span>
+          <small>{items.length} 项</small>
+          <IconButton label="重置筛选" icon={X} size={15} onClick={() => change(tab)} />
+        </div>
+      )}
+      {tab === 'stickers' && !group && !work && !search && !favoritesOnly && (
+        <div className="decor-quick">
+          {groups.map(([k, label]) => (
+            <button key={k} onClick={() => setGroup(k)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       <div
         className={'asset-grid' + (drag ? ' file-over' : '')}
         ref={list}
@@ -267,7 +374,7 @@ export function Library() {
           }
         }}
       >
-        {items.map((a) => (
+        {items.slice(0, count).map((a) => (
           <Card
             key={a.id}
             a={a}
@@ -281,6 +388,11 @@ export function Library() {
             }
           />
         ))}
+        {count < items.length && (
+          <div ref={more} className="catalog-next">
+            <button onClick={() => setCount((n) => n + batch)}>继续加载 · {items.length - count}</button>
+          </div>
+        )}
         {!items.length &&
           (empty ? (
             <button className="drop-zone" onClick={() => studio.ui({ dialog: 'import' })}>
@@ -324,17 +436,30 @@ export function AutoPanel() {
   const [id, setId] = useState(() => activeHero().id)
   const [side, choose] = useState<'left' | 'right'>(face === 'right' ? 'right' : 'left')
   const [busy, wait] = useState(false)
+  const [search, find] = useState('')
   const a = assetById(id, project) || heroes[0]
+  const match = matchMotifs(a)
+  const kit = designKit(a, { kit: settings.kit ?? 'auto' })
   const patch = (patch: Partial<Settings>) => set({ ...settings, ...patch })
   const options = project.uploads
     .filter((a) => a.type === 'custom')
     .concat(heroes)
+    .filter((asset) => !search || asset.id === a.id || searchable(asset, search))
     .map((a) => [a.id, a.name + ' · ' + a.game] as const)
   return (
     <>
       <div className="sections">
         <section>
-          <Head>主图</Head>
+          <Head
+            extra={
+              <button className="subtle preset-link" onClick={() => studio.ui({ dialog: 'presets' })}>
+                整车方案库
+              </button>
+            }
+          >
+            主图
+          </Head>
+          <SearchBox value={search} onChange={find} placeholder="搜索主图或作品" />
           <div className="main-asset">
             <img src={a.thumb} alt="" />
             <Select value={a.id} onChange={setId} items={options} label="选择主图" />
@@ -356,7 +481,7 @@ export function AutoPanel() {
               <button
                 key={key}
                 className={settings.mode === key ? 'chosen' : ''}
-                onClick={() => patch({ mode: key })}
+                onClick={() => patch({ mode: key, ...(key === 'clean' ? { kitColors: false } : {}) })}
               >
                 <span className={'mini-wrap ' + key}>
                   <img src={a.thumb} alt="" />
@@ -372,10 +497,10 @@ export function AutoPanel() {
         <section>
           <Toggle
             label="从主图提取配色"
-            checked={settings.recolor}
-            onChange={(recolor) => patch({ recolor })}
+            checked={settings.recolor && !settings.kitColors}
+            onChange={(recolor) => patch({ recolor, kitColors: false })}
           />
-          {settings.recolor && (
+          {settings.recolor && !settings.kitColors && (
             <Segments
               label="配色策略"
               value={settings.scheme}
@@ -387,8 +512,46 @@ export function AutoPanel() {
             label="自动装饰"
             caption="搭配标题、图形和点缀贴纸"
             checked={settings.decoration}
-            onChange={(decoration) => patch({ decoration })}
+            onChange={(decoration) => patch({ decoration, kitColors: decoration && settings.kitColors })}
           />
+          {settings.decoration && settings.mode !== 'clean' && (
+            <div className="kit-box">
+              <Select
+                label="选择装饰套装"
+                value={settings.kit ?? 'auto'}
+                onChange={(kit) =>
+                  patch({ kit, kitColors: kit === 'classic' ? false : settings.kitColors })
+                }
+                items={[
+                  ['auto', '角色推荐 · ' + match.name],
+                  ['classic', '经典花饰'],
+                  ...motifKits.map((k) => [k.id, k.name] as const),
+                ]}
+              />
+              {kit && (
+                <>
+                  <div className="kit-preview">
+                    {kit.stickers
+                      .map((id) => assetById(id))
+                      .map(
+                        (item) =>
+                          item && <img key={item.id} title={item.name} alt={item.name} src={item.thumb} />,
+                      )}
+                    <span>
+                      {kit.palette.map((c) => (
+                        <i key={c} style={{ background: c }} />
+                      ))}
+                    </span>
+                  </div>
+                  <Toggle
+                    label="使用套装配色"
+                    checked={!!settings.kitColors}
+                    onChange={(kitColors) => patch({ kitColors, recolor: false })}
+                  />
+                </>
+              )}
+            </div>
+          )}
           <Toggle
             label="避开已有图案"
             caption="减少主图和标题与手动贴纸的重叠"

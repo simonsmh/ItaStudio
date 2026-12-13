@@ -30,7 +30,7 @@ try {
   })
   await client.send('WebMCP.enable')
   assert.deepEqual([...tools.keys()].sort(), schema.map((t) => t.name).sort())
-  assert.equal(tools.size, 24)
+  assert.ok(tools.size >= 26)
   log('Native discovery', browser.version(), tools.size)
   const call = async (name, input = {}) => {
     const t = tools.get('itasha_' + name)
@@ -59,10 +59,17 @@ try {
     return result.data
   }
   const p = await call('get_design')
+  assert.equal((await call('drive', { action: 'status' })).active, false)
   assert.equal(p.mainAsset, 'lily')
   assert.equal(p.carId, 'model3')
   const library = await call('list_library', { kind: 'assets', query: '莉莉' })
   assert.ok(library.assets.some((a) => a.id === 'lily-full'))
+  const plans = await call('list_library', { kind: 'presets', group: '原神' })
+  assert.ok(plans.presets.some((p) => p.id === 'tide'))
+  const applied = await call('apply_preset', { id: 'tide', target: 'wrap' })
+  assert.equal(applied.mainAsset, 'furina')
+  assert.equal(applied.carId, p.carId)
+  await call('history', { action: 'undo' })
   await call('set_focus', { assetId: 'lily-full', focus: { x: 0.59, y: 0.14, width: 0.36 } })
   const guide = await call('get_surface', { face: 'left', x: 0.4, y: 0.38, width: 0.065, ratio: 1 })
   assert.ok(guide.measured)

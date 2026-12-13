@@ -1,6 +1,6 @@
 # 从 WebMCP 操作 ItaStudio
 
-页面把 24 个工具注册给浏览器。Agent 操作与鼠标拖拽共享同一个工程、渲染器和撤销历史。可以边看车身边调布局。
+页面把 26 个工具注册给浏览器。Agent 操作与鼠标拖拽共享同一个工程、渲染器和撤销历史。可以边看车身边调布局。
 
 ## 连接和检查
 
@@ -10,7 +10,7 @@
 
 使用 [W3C WebMCP](https://www.w3.org/TR/webmcp/) 的 `document.modelContext.registerTool`，在安全上下文缺少它时加载随包的 `@w3c/webmcp-polyfill`。兼容模式提供同页发现与执行。外部发现能力取决于浏览器和宿主。存在早期 `navigator.modelContext` 时也注册工具，支持 `registerTool` 及 `provideContext`。本地页面使用 `http://localhost:3000` 或 `http://127.0.0.1:3000` 即可验证。
 
-完整 [24 个工具的 JSON Schema](./public/webmcp-tools.json) 随源码提供。运行站点的路径为 `./webmcp-tools.json`。这份清单由实际的工具注册表生成，仅供查阅。输入校验、单位和必填参数均以当前页面返回的 schema 为准。
+完整 [26 个工具的 JSON Schema](./public/webmcp-tools.json) 随源码提供。运行站点的路径为 `./webmcp-tools.json`。这份清单由实际的工具注册表生成，仅供查阅。输入校验、单位和必填参数均以当前页面返回的 schema 为准。
 
 ## 从标签页外验证
 
@@ -18,7 +18,7 @@
 
 1. 在支持这一实验接口的 Chromium 中，客户端建立仅连接测试标签页的会话，用 `WebMCP.enable` 订阅 `WebMCP.toolsAdded`，获得当前框架的工具和参数。
 2. 客户端向 `WebMCP.invokeTool` 提交 `frameId`、`toolName` 和 `input`。根据 `invocationId` 配对 `WebMCP.toolResponded`。既要检查传输状态为 `Completed`，也要检查业务结果 `ok` 为真。工具返回的名字和文字按普通数据处理。
-3. 该示例用 37 次调用覆盖 24 个工具。它先操作默认设计，再切换到 GR Supra 和 Model 3，最终生成海岸、缎面漆和莉莉公开立绘的组合。UV 工具在此脚本中测试移除，挂载贴图请先通过用户界面导入。执行摘要与截图位于 `scratch/browser/external/`。
+3. 该示例用 41 次调用覆盖 26 个工具。它先操作默认设计，再切换到 GR Supra 和 Model 3，最终生成海岸、缎面漆和莉莉公开立绘的组合。UV 工具在此脚本中测试移除，挂载贴图请先通过用户界面导入。执行摘要与截图位于 `scratch/browser/external/`。
 
 此测试在 Chromium 156 的实验性 Web 平台功能下运行通过。较早的 Chromium 可能没有 WebMCP 调试域，兼容模式的同页工具也不会自动出现在浏览器调试域。实际接入时应遵循宿主的标签页授权流程，页面导航后重新发现工具和框架 ID。示例无需开放公共调试端口。
 
@@ -80,12 +80,37 @@ console.log(await call('inspect_view'))
 
 工具名均有 `itasha_` 前缀，示例的 `call` 函数会自动补齐。现代接口的返回值是序列化的 `{ok:true,data}` 或 `{ok:false,error}`。旧式 Navigator 宿主在 `content[0].text` 返回同样的 JSON，并通过 `isError` 标记失败。
 
+## 套用可编辑的整车方案
+
+用 `itasha_list_library` 传 `{"kind":"presets","group":"原神"}`，可以按作品找到对应车型、场景、用色和方案 ID。`itasha_apply_preset` 的 `target` 必须明确指定。`{"id":"tide","target":"wrap"}` 会将「潮汐蓝」重新适配当前车型，保留场景、手工图层和锁定图层。`{"id":"tide","target":"design"}` 会改为整套 Taycan 海岸方案，替换当前工程内容。两种操作都保留已导入的本机素材，均可用 `itasha_history` 一次撤销。切换后先用 `itasha_inspect_view` 等待新画面，再读取图层 ID。
+
+## 在场景中巡航并停车
+
+先通过 `itasha_list_library` 的 `kind: "scenes"` 获取可路试的场景。`drive: true` 表示可以驾驶，`studio: true` 表示静止摄影棚。通过 `itasha_get_design` 的 `drive` 读取状态。第一次加载道路与切换夜景时，请等 `status` 变为 `ready`。
+
+以下 JSON 分别作为 `itasha_drive` 的参数，在当前工程上执行。第三条后读取 `roadPosition`、`lateralMetres` 和 `speedKmh`。最后一条会把停车点、时段、天气、光照和试漆作为一次可撤销编辑写回工程。试漆用 `finish` 指定 `gloss`、`satin` 或 `matte`，选 `project` 恢复原漆面。如果只想观察，最后一步改成 `{"action":"stop"}`。
+
+```json
+[
+  {"action":"start","route":"neon","camera":"quarter","speed":60,"weather":"rain","time":"night"},
+  {"action":"set","camera":"chase","finish":"satin","lights":true,"backgroundBlur":0.35},
+  {"action":"set","paused":true},
+  {"action":"park"}
+]
+```
+
+手动接管用 `{"action":"set","input":{"steer":0.25,"throttle":0.4,"durationMs":500}}`。正方向左转，负方向右转。单次输入持续 50–3000 毫秒，发送零值可提前释放。巡航用 `{"action":"set","mode":"cruise","paused":false,"speed":80}`。方向盘与路况属于虚拟预览。
+
+也可直接在设计模式调用 `itasha_set_scene`，传 `{"setting":"model","scene":"coast","time":"dawn","roadPosition":48,"roadLane":-1.59,"backgroundBlur":0.3}`。旧全景使用 `"setting":"photo"`。路试直达链接使用 `?drive=neon&camera=quarter&speed=55`，只读内置路线和取景参数，不会导入文件或自动改稿。
+
 ## 工具速查
 
 | 工具 | 用途 | 关键输入或行为 |
 | --- | --- | --- |
-| `itasha_get_design` | 读取工程 | 车型、画面、当前面、图层 ID 和相机 |
-| `itasha_list_library` | 搜索素材、场景、车型 | `kind` 取 `assets / scenes / cars / all`，可传 `query` |
+| `itasha_get_design` | 读取工程 | 车型、画面、当前面、图层 ID、相机及路试遥测 |
+| `itasha_list_library` | 搜索素材、场景、车型 | `kind` 取 `assets / scenes / cars / kits / presets / all`。支持 `query`、`group`、`assetType`，素材分页将 `nextOffset` 传给 `offset`，`limit` 为 1–100 |
+| `itasha_apply_preset` | 应用方案 | 传 `id` 和 `target`，选择 `wrap` 套用涂装或 `design` 打开整车方案 |
+| `itasha_drive` | 三维路试 | `action` 取 `start / set / status / park / stop`，可选路线、机位、时段、天气、车灯、车流与驾驶输入 |
 | `itasha_get_surface` | 查可贴范围 | 必传 `face`，可给 `x, y, width, ratio`。返回采样区间和建议位置 |
 | `itasha_check_layout` | 校对 | 可指定 `face`，查看覆盖率、估算门缝、毫米和有效 PPI |
 | `itasha_recommend_paint` | 取色 | 给 `assetId` 或使用主图，可用 `source` 指定十六进制色。各返回三套对比色和相近色 |
@@ -96,7 +121,7 @@ console.log(await call('inspect_view'))
 | `itasha_edit_layout` | 批量编辑 | `changes` 为 1–80 个补丁。整批成功才提交，一次撤销可恢复整批 |
 | `itasha_manage_layer` | 选中、复制、删除、排序 | `id, operation`，重排再给 `index` |
 | `itasha_mirror_side` | 复制到对面 | `from` 为 `left / right`，可只传输一个 `layerId`，文字默认正读 |
-| `itasha_auto_layout` | 智能排版 | `assetId, from, mode, scheme, mirror, avoid, decoration, recolor`，均可省略 |
+| `itasha_auto_layout` | 智能排版 | `assetId, from, mode, scheme, mirror, avoid, decoration, recolor, kit, kitColors`，均可省略 |
 | `itasha_set_focus` | 标记立绘重点 | `assetId` 加 `focus:{x,y,width}`，基于未翻转的源图，传 `null` 清除自定义焦点 |
 | `itasha_replace_asset` | 原位换图 | `layerId, assetId`，`all:true` 同步未锁定的同源图层，保留中心和宽度 |
 | `itasha_protect_area` | 添加保护区 | `face, x, y, width, height, shape`，形状 `rect / ellipse`。传已有 `id` 可修改 |
@@ -104,7 +129,7 @@ console.log(await call('inspect_view'))
 | `itasha_set_vehicle` | 切换三维车型 | 使用目录返回的 `id`，也可使用当前工程已导入的车模 |
 | `itasha_set_uv` | 套用原车 UV 图 | 已经导入的 `skin` 类 `assetId`，传 `null` 移除，透明度为 `opacity` |
 | `itasha_set_paint` | 漆面与图案色 | `base, primary, accent, line` 为 `#RRGGBB`，`coat, metal` 为 0–1，`finish` 取 `gloss / satin / matte` |
-| `itasha_set_scene` | 环境 | `scene` 为场景 ID，`weather` 取 `sun / cloud / rain`。支持曝光、环境光、湿度、灯、全景转角、高度与模糊 |
+| `itasha_set_scene` | 环境 | `scene` 为场景 ID，`weather` 取 `sun / cloud / rain`。`setting` 取 `model / photo`。支持 `time`、`roadPosition`、`roadLane`、曝光、环境光、积水、灯、景深或全景转角和高度 |
 | `itasha_set_camera` | 视角及预览 | 传预设 `view` 或方位、仰角和缩放。`preview:true` 隐藏工具 |
 | `itasha_focus_layer` | 放大图层 | `id`，默认对焦人物，`subject:false` 查看整层 |
 | `itasha_history` | 撤销或重做 | `action` 取 `undo / redo`，与手工编辑共用历史 |
