@@ -20,12 +20,14 @@ try {
     ['perlica', 'Perlica', 'mesh', '#d8a343', 'polished'],
     ['wu-qianxiao', 'Chisa', 'five', '#a43541', 'satin'],
   ]) {
-    if (id !== 'lily') await call('apply_preset', { id, target: 'wrap', colorway: 'theme' })
+    if (id !== 'lily') await call('apply_preset', { id, target: 'design', colorway: 'theme' })
     await call('set_wheels', { style, color, finish })
     await call('inspect_view')
     const p = await design()
     assert.equal(p.carId, templateId)
     assert.equal(p.mainAsset, id)
+    const character = { Lily: '莉莉', Perlica: '佩丽卡', Chisa: '千咲' }[name]
+    assert.ok(p.name.includes(character), p.name)
     const label = name + '-Model3'
     const projectPath = await download(async () => {
       await page.locator('.file-name').click()
@@ -33,6 +35,7 @@ try {
     }, label + '.ita')
     const project = readFileSync(projectPath)
     assert.equal(JSON.parse(project).wheels.style, style)
+    assert.equal(JSON.parse(project).name, p.name)
     projects[label + '.ita'] = project
     let result
     const wrap = await download(async () => {
