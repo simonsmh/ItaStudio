@@ -1,3 +1,4 @@
+import { drawEdition } from '../editions'
 import type { Paint, Decal } from '../studio/types'
 import { mix } from '../studio/colors'
 import { drawMotif } from '../data/motifs/decals'
@@ -5,6 +6,7 @@ import { drawMotif } from '../data/motifs/decals'
 type Context = CanvasRenderingContext2D
 // Resolution-independent artwork. Every motif lives in its own transformable layer.
 export function pattern(c: Context, kind: string, p: Paint, w: number, h: number) {
+  if (kind.startsWith('ed-')) return drawEdition(c, kind, p, w, h)
   if (kind.startsWith('ita-')) return drawMotif(c, kind, p, w, h)
   c.save()
   c.scale(w / 1000, h / 250)
@@ -207,7 +209,9 @@ export function drawLetters(ctx: Context, l: Decal, w: number, h: number) {
   const font = racing
     ? 'italic 900 136px "Playfair Display",Georgia,"Times New Roman",serif'
     : l.font === 'serif'
-      ? 'bold 132px "Noto Serif CJK SC",serif'
+      ? word === '祀'
+        ? '400 132px "Ita Brush","Noto Serif CJK SC",serif'
+        : 'bold 132px "Ita Mincho","Noto Serif CJK SC",serif'
       : l.font === 'narrow'
         ? '800 135px "Barlow Condensed",sans-serif'
         : '850 135px "Inter Variable","Noto Sans CJK SC",sans-serif'

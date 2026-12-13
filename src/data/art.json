@@ -8,11 +8,21 @@
     "src": "https://wutheringwaves.kurogames.com/static4.0/assets/lily-68b9efef.webp",
     "variant": "illustration",
     "focus": [
-      0.265,
-      0.46,
-      0.34
+      0.278,
+      0.482,
+      0.32
     ],
-    "label": "LILY"
+    "label": "LILY",
+    "eyes": [
+      [
+        0.21364,
+        0.52875
+      ],
+      [
+        0.34273,
+        0.43517
+      ]
+    ]
   },
   {
     "id": "yae",
@@ -23,11 +33,21 @@
     "src": "https://patchwiki.biligame.com/images/ys/3/3d/hy9x8mzx00o8oj5iysddzh36r460eo5.png",
     "variant": "illustration",
     "focus": [
-      0.5,
-      0.5,
-      1
+      0.376,
+      0.516,
+      0.56
     ],
-    "label": "YAE MIKO"
+    "label": "YAE MIKO",
+    "eyes": [
+      [
+        0.27344,
+        0.58398
+      ],
+      [
+        0.47461,
+        0.46094
+      ]
+    ]
   },
   {
     "id": "acheron",
@@ -38,11 +58,17 @@
     "src": "https://patchwiki.biligame.com/images/sr/7/71/fud590c54lodhhcj2bji0zucih5dzm5.png",
     "variant": "illustration",
     "focus": [
-      0.5,
-      0.5,
-      1
+      0.312,
+      0.493,
+      0.33
     ],
-    "label": "ACHERON"
+    "label": "ACHERON",
+    "eyes": [
+      [
+        0.30176,
+        0.47461
+      ]
+    ]
   },
   {
     "id": "ellen",
@@ -53,11 +79,21 @@
     "src": "https://patchwiki.biligame.com/images/zzz/b/b1/0zf0pp4ougzv7n6rnvimn1bckp9ywdx.png",
     "variant": "illustration",
     "focus": [
-      0.5,
-      0.5,
-      1
+      0.4,
+      0.519,
+      0.535
     ],
-    "label": "ELLEN"
+    "label": "ELLEN",
+    "eyes": [
+      [
+        0.30273,
+        0.58984
+      ],
+      [
+        0.5,
+        0.43945
+      ]
+    ]
   },
   {
     "id": "firefly",
@@ -68,11 +104,21 @@
     "src": "https://patchwiki.biligame.com/images/sr/d/d3/k7g0ja362py1shisgib2uxl5s5kzbfw.png",
     "variant": "illustration",
     "focus": [
-      0.5,
-      0.5,
-      1
+      0.59,
+      0.483,
+      0.59
     ],
-    "label": "FIREFLY"
+    "label": "FIREFLY",
+    "eyes": [
+      [
+        0.46094,
+        0.42578
+      ],
+      [
+        0.71875,
+        0.53711
+      ]
+    ]
   },
   {
     "id": "yinlin",

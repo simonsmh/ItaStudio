@@ -11,7 +11,7 @@ import {
   type SurfacePoint,
 } from '../studio/types'
 import { drawLetters, pattern } from './graphics'
-import { labelContrast } from '../studio/colors'
+import { labelContrast, textContrast } from '../studio/colors'
 const images = new Map<string, Promise<HTMLImageElement>>()
 const loaded = new Map<string, HTMLImageElement>()
 export function loadImage(src: string): Promise<HTMLImageElement> {
@@ -66,11 +66,44 @@ function loadFonts() {
     )
   return printFonts
 }
+// Only fetch the five CJK glyphs used in the featured lettering. System
+// fallback fonts differ widely (or may omit the characters entirely).
+const titleFonts = [
+  { name: 'Ita Brush', file: 'ma-shan-zheng-si', weight: '400', use: /祀/ },
+  { name: 'Ita Mincho', file: 'noto-serif-sc-yae', weight: '700', use: /[八重神子]/ },
+]
+const fontJobs = new Map<string, Promise<void>>()
+function loadTitles(p: Project) {
+  return Promise.all(
+    titleFonts
+      .filter((font) =>
+        p.layers.some((l) => l.visible && l.font === 'serif' && font.use.test(l.text ?? '')),
+      )
+      .map(({ name, file, weight }) => {
+        if (!fontJobs.has(name)) {
+          const font = new FontFace(name, 'url("./ui/type/' + file + '.ttf")', { weight })
+          fontJobs.set(
+            name,
+            font
+              .load()
+              .then((ready) => {
+                document.fonts.add(ready)
+              })
+              .catch(() => {
+                fontJobs.delete(name)
+              }),
+          )
+        }
+        return fontJobs.get(name)
+      }),
+  )
+}
 export function loadPrintAssets(project: Project) {
   const sources = new Set(project.layers.filter((l) => l.visible).map((l) => l.assetId))
   if (project.skin && project.skin.carId === project.carId) sources.add(project.skin.assetId)
   return Promise.all([
     loadFonts(),
+    loadTitles(project),
     ...[...sources]
       .map((id) => assetById(id, project)?.image)
       .filter((v): v is string => !!v)
@@ -108,14 +141,14 @@ export function drawLayer(
 // Inspect the art directly under the title. A dark ribbon can cross white
 // paint, and the two sides may have different artwork. Sample the rotated
 // title rectangle at print aspect ratio, independent of camera and lighting.
-export function titleInk(p: Project, title: Decal) {
+function titleBackground(p: Project, title: Decal) {
   const samples: number[][] = []
-  if (typeof document === 'undefined') return labelContrast(p.paint, samples)
+  if (typeof document === 'undefined') return samples
   const c = document.createElement('canvas')
   c.width = 512
   c.height = Math.round(c.width / printRatios[title.face])
   const ctx = c.getContext('2d', { willReadFrequently: true })
-  if (!ctx) return labelContrast(p.paint, samples)
+  if (!ctx) return samples
   ctx.fillStyle = p.paint.base
   ctx.fillRect(0, 0, c.width, c.height)
   for (const l of p.layers) {
@@ -139,7 +172,51 @@ export function titleInk(p: Project, title: Decal) {
       samples.push([rgba[offset], rgba[offset + 1], rgba[offset + 2]])
     }
   }
-  return labelContrast(p.paint, samples)
+  return samples
+}
+export function titleInk(p: Project, title: Decal) {
+  return labelContrast(p.paint, titleBackground(p, title))
+}
+// Work in the title's local space. The box around letters often contains
+// more whitespace than ink. Sample only glyphs, retaining semitransparent
+// overlays and holes in PNGs. This also works for rotated and flipped text.
+function titleCover(p: Project, title: Decal) {
+  const above = p.layers
+    .slice(p.layers.indexOf(title) + 1)
+    .filter((l) => l.face === title.face && l.visible && l.opacity > 0)
+  if (!above.length) return 0
+  if (typeof document === 'undefined') return
+  const c = document.createElement('canvas')
+  const w = (c.width = 256)
+  const h = (c.height = Math.max(16, Math.min(512, Math.round(w / title.ratio))))
+  const ctx = c.getContext('2d', { willReadFrequently: true })
+  if (!ctx) return
+  drawLetters(ctx, { ...title, color: '#ffffff', outline: 0 }, w, h)
+  const glyph = ctx.getImageData(0, 0, w, h).data
+  ctx.clearRect(0, 0, w, h)
+  const width = w / title.width
+  const frame = { width, height: width / printRatios[title.face] }
+  ctx.translate(w / 2, h / 2)
+  ctx.scale(title.flipX ? -1 : 1, ((title.flipY ? -1 : 1) * h * title.ratio) / w)
+  ctx.rotate((-title.rotation * Math.PI) / 180)
+  ctx.translate(-width * title.x, -frame.height * title.y)
+  for (const layer of above) drawLayer(ctx, p, layer, frame)
+  const cover = ctx.getImageData(0, 0, w, h).data
+  let weight = 0,
+    covered = 0
+  for (let i = 3; i < glyph.length; i += 4) {
+    weight += glyph[i]
+    covered += glyph[i] * cover[i]
+  }
+  return weight ? covered / (weight * 255) : 0
+}
+export function inspectLettering(p: Project, title: Decal) {
+  const covered = titleCover(p, title)
+  return {
+    contrast: textContrast(title.color ?? '#ffffff', title.opacity, titleBackground(p, title)),
+    coveredFraction: covered == null ? undefined : +covered.toFixed(3),
+    obscured: covered == null ? undefined : covered > 0.13,
+  }
 }
 
 export function renderPrint(
@@ -176,20 +253,32 @@ export function paintRegion(
   maskZones(ctx, p, face, frame)
 }
 export function locateLayer(p: Project, pt: SurfacePoint) {
+  return hitLayers(p, pt).next().value
+}
+// Texture hits in compositing order. The normal pointer path exits at the
+// first selectable layer. Inspection can also identify locked items below it.
+export function* hitLayers(
+  p: Project,
+  pt: SurfacePoint,
+  includeLocked = false,
+): Generator<Decal, undefined> {
   if (protectedAt(p, pt)) return undefined
   const sample = document.createElement('canvas')
   sample.width = sample.height = 1
   const ctx = sample.getContext('2d', { willReadFrequently: true })!
   for (let i = p.layers.length - 1; i >= 0; i--) {
     const l = p.layers[i]
-    if (l.face !== pt.face || !l.visible || l.locked || l.opacity < 0.02) continue
+    if (l.face !== pt.face || !l.visible || (l.locked && !includeLocked) || l.opacity < 0.02) continue
     const a = (-l.rotation * Math.PI) / 180,
       dx = pt.x - l.x,
       dy = (pt.y - l.y) / printRatios[l.face]
     const u = ((dx * Math.cos(a) - dy * Math.sin(a)) / l.width) * (l.flipX ? -1 : 1) + 0.5
     const v = ((dx * Math.sin(a) + dy * Math.cos(a)) / l.width) * l.ratio * (l.flipY ? -1 : 1) + 0.5
     if (u < 0 || u > 1 || v < 0 || v > 1) continue
-    if (l.kind === 'text') return l
+    if (l.kind === 'text') {
+      yield l
+      continue
+    }
     ctx.clearRect(0, 0, 1, 1)
     if (l.kind === 'image') {
       const img = loaded.get(assetById(l.assetId, p)?.image || '')
@@ -202,7 +291,7 @@ export function locateLayer(p: Project, pt: SurfacePoint) {
       pattern(ctx, l.assetId, p.paint, 1, 1)
       ctx.restore()
     }
-    if (ctx.getImageData(0, 0, 1, 1).data[3] > 30) return l
+    if (ctx.getImageData(0, 0, 1, 1).data[3] > 30) yield l
   }
   return undefined
 }

@@ -67,7 +67,7 @@ try {
   assert.equal(prefs.frame.backgroundBlur, 0)
   const rims = await call('set_wheels', { style: 'split', finish: 'polished', color: '#cd973e' })
   assert.equal(rims.wheels.color, '#cd973e')
-  assert.equal((await call('history', { action: 'undo' })).wheels.style, 'stock')
+  assert.deepEqual((await call('history', { action: 'undo' })).wheels, p.wheels)
   const wrap = await call('export_tesla_wrap', { format: 'check', name: 'Lily' })
   assert.equal(wrap.templateId, 'model3')
   assert.equal(wrap.filename, 'Lily.png')

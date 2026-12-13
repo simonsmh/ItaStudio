@@ -6,9 +6,21 @@ import { resolve } from 'node:path'
 if (!process.env.URL && !existsSync('dist/index.html')) throw Error('请先执行 npm run build')
 const webgl = process.argv.includes('--webgl')
 const suite = webgl
-  ? ['graphics', 'rims', 'quality', 'browser', 'manipulation', 'finishes', 'parked', 'weather', 'drive']
+  ? [
+      'graphics',
+      'benchmark',
+      'rims',
+      'quality',
+      'browser',
+      'manipulation',
+      'finishes',
+      'parked',
+      'weather',
+      'drive',
+    ]
   : [
       'layout',
+      'language',
       'graphics',
       'rims',
       'tesla',
@@ -22,6 +34,8 @@ const suite = webgl
       'parked',
       'catalog',
       'presets',
+      'editions',
+      'pivot',
       'colorways',
       'examples',
       'zones',

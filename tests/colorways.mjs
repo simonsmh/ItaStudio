@@ -72,7 +72,7 @@ try {
   const file = await download(() => action('下载色样工程'), 'lily-contrast.ita')
   const project = JSON.parse(readFileSync(file, 'utf8'))
   assert.equal(project.hero, 'lily')
-  assert.equal(project.paint.accent, '#71f740')
+  assert.equal(project.paint.accent, '#43887a')
   assert.equal(project.camera.view, 'free')
   assert.equal(project.layers.filter((l) => l.slot === 'main').length, 2)
   await action('以此新建')

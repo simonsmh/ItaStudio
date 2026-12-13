@@ -90,6 +90,26 @@ const linear = Array.from({ length: 256 }, (_, i) => {
 function luminance([r, g, b]: number[]) {
   return linear[r] * 0.2126 + linear[g] * 0.7152 + linear[b] * 0.0722
 }
+// Ratios refer to the unlit artwork underneath the lettering. They exclude
+// decorative outlines, reflections, the camera and physical print conditions.
+export function textContrast(color: string, opacity: number, samples: number[][]) {
+  if (!samples.length || !/^#[0-9a-f]{6}$/i.test(color)) return
+  const ink = rgb(color)
+  const ratios = samples
+    .map((pixel) => {
+      const bg = luminance(pixel) + 0.05
+      const fg = luminance(pixel.map((v, i) => Math.round(v * (1 - opacity) + ink[i] * opacity))) + 0.05
+      return Math.max(fg, bg) / Math.min(fg, bg)
+    })
+    .sort((a, b) => a - b)
+  const low = ratios.filter((r) => r < 3).length / ratios.length
+  return {
+    sampleCount: ratios.length,
+    median: +ratios[Math.floor(ratios.length / 2)].toFixed(2),
+    lowFraction: +low.toFixed(3),
+    review: low > 0.2,
+  }
+}
 export function labelContrast(paint: Paint, samples: number[][]) {
   const background = (samples.length ? samples : [rgb(paint.base)]).map(luminance)
   const dark = mix('#0e0b1d', paint.primary, 0.16)

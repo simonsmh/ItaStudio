@@ -1,4 +1,5 @@
-import { graphics, detailed } from '../studio/graphics'
+import { graphics, detailed, type Quality } from '../studio/graphics'
+import { SceneBenchmark, sceneKey } from './benchmark'
 import { mobileGraphics, paintResolution, resolution } from './resolution'
 import { cropCamera, tilesFor } from './tiles'
 import { protectedAt } from '../studio/zones'
@@ -87,7 +88,9 @@ export class Stage {
   private tween = 0
   private maxPrint: number
   private maxBuffer = 8192
-  private preferences = graphics.snapshot()
+  private requested = graphics.snapshot()
+  private preferences = this.requested
+  private benchmark?: SceneBenchmark
   private device: 'cpu' | 'emulated' | 'webgl' | 'mobile' = 'cpu'
   private capped = false
   private suspended = false
@@ -153,6 +156,31 @@ export class Stage {
         : 'webgl'
     this.renderer.autoClear = false
     this.rainGpu = new GpuClock(this.renderer.getContext() as WebGL2RenderingContext)
+    this.benchmark = new SceneBenchmark(gl as WebGL2RenderingContext, this.device !== 'emulated', {
+      ready: () =>
+        !this.disposed &&
+        !document.hidden &&
+        !this.suspended &&
+        !this.hold.size &&
+        !this.pending &&
+        !this.capturing &&
+        !this.frame &&
+        !this.tween &&
+        !this.interactive &&
+        !!this.proj &&
+        this.rendered === this.proj &&
+        !!this.parked &&
+        this.width > 1 &&
+        this.height > 1,
+      apply: (quality) => this.applyTier(quality),
+      draw: () => this.render(),
+      finish: () => {
+        if (this.disposed) return
+        graphics.recommended =
+          this.requested.quality === 'adaptive' ? (this.benchmark?.tier ?? 'adaptive') : 'adaptive'
+        this.invalidate()
+      },
+    })
     this.renderer.toneMapping = T.NeutralToneMapping
     this.renderer.outputColorSpace = T.SRGBColorSpace
     this.maxPrint = Math.min(this.renderer.capabilities.maxTextureSize, 4096)
@@ -160,18 +188,51 @@ export class Stage {
     this.canvas.addEventListener('webglcontextlost', this.contextLost)
     this.canvas.addEventListener('webglcontextrestored', this.restored)
   }
+  private applyTier(quality: Quality) {
+    const changed =
+      this.preferences.quality !== quality || this.preferences.clarity !== this.requested.clarity
+    this.preferences = { ...this.requested, quality }
+    if (changed && !this.disposed && !this.capturing && !this.suspended && !this.hold.has('context'))
+      this.refreshGraphics()
+  }
+  private matchScene() {
+    const m = this.benchmark,
+      scene = this.proj?.scene
+    if (m && scene)
+      m.setScope(
+        sceneKey(
+          this.width,
+          this.height,
+          window.devicePixelRatio,
+          this.device,
+          this.parkedKey || scene.scene,
+          scene.weather,
+          this.requested.clarity,
+        ),
+        this.requested.quality,
+      )
+    this.applyTier(m && scene ? m.tier : this.requested.quality)
+    graphics.recommended = this.requested.quality === 'adaptive' ? this.preferences.quality : 'adaptive'
+  }
+  runBenchmark(action: 'start' | 'stop' = this.benchmark?.running ? 'stop' : 'start') {
+    if (action === 'stop') {
+      this.benchmark?.stop()
+      return true
+    }
+    if (this.benchmark?.running) return true
+    return this.benchmark?.start() ?? false
+  }
   private onGraphics = () => {
-    const before = this.preferences
-    this.preferences = graphics.snapshot()
+    const before = this.requested
+    this.requested = graphics.snapshot()
     if (
       this.disposed ||
-      (this.preferences.quality === before.quality && this.preferences.clarity === before.clarity)
+      (this.requested.quality === before.quality && this.requested.clarity === before.clarity)
     )
       return
-    // A capture owns its resolution until restoreFrame. A change should not
-    // modify the exported view half way through a sequence of tiles.
+    this.benchmark?.interrupt()
+    this.matchScene()
     if (this.capturing || this.hold.has('context') || this.suspended) return
-    this.refreshGraphics()
     this.invalidate()
   }
   private refreshGraphics() {
@@ -182,9 +243,11 @@ export class Stage {
   graphicsInfo() {
     const width = this.canvas.width,
       height = this.canvas.height
-    const { quality, clarity, road } = this.preferences
+    const { quality, clarity, road } = this.requested
     return {
       quality,
+      effectiveQuality: this.preferences.quality,
+      benchmark: this.benchmark?.status ?? { state: 'unavailable' as const },
       clarity,
       road,
       renderer: this.software ? ('cpu' as const) : ('webgl' as const),
@@ -204,8 +267,11 @@ export class Stage {
   private contextLost = (e: Event) => {
     e.preventDefault()
     this.holdMotion('context', true)
-    const reduce = detailed(this.preferences.quality)
+    const reduce = detailed(this.preferences.quality) || this.benchmark?.status.state === 'running'
+    this.benchmark?.onContextLoss()
     if (reduce) graphics.set({ quality: 'adaptive' }, false)
+    this.applyTier(this.requested.quality)
+    graphics.recommended = 'adaptive'
     this.hooks.status(
       'failed',
       reduce ? '显存暂时不足，恢复后本次会话将切回自适应画质' : '显存暂时不足，等待恢复',
@@ -258,6 +324,7 @@ export class Stage {
   }
   update(p: Project, draft = false) {
     if (this.disposed || (draft && this.hold.has('transform') && p === this.proj)) return
+    this.benchmark?.interrupt()
     const token = ++this.revision
     const car = carById(p),
       sceneId = p.scene.scene
@@ -312,6 +379,8 @@ export class Stage {
         this.proj = p
         this.previewLayer = undefined
         parked.attach(vehicle, this.prints, p.scene)
+        this.matchScene()
+        parked.setGraphics(this.preferences)
         this.prints.detail(detailed(this.preferences.quality))
         this.prints.update(p, draft, this.textureBudget())
         vehicle.update(p)
@@ -350,6 +419,8 @@ export class Stage {
     this.right = right
     this.top = top
     this.bottom = bottom
+    this.benchmark?.interrupt()
+    this.matchScene()
     this.dirtyCamera = true
     this.invalidate()
   }
@@ -459,6 +530,7 @@ export class Stage {
           },
           draft ? 'draft' : 'edit',
           this.draftScale,
+          this.requested.quality === 'adaptive',
         )
     const { width: rw, height: rh } = output
     if (!exporting) this.capped = output.capped
@@ -479,7 +551,7 @@ export class Stage {
       undefined,
       !!this.previewLayer,
     )
-    if (!draft && !exporting && !this.pending) {
+    if (!draft && !exporting && !this.pending && !this.benchmark?.running) {
       if (this.renderer) {
         if (rw !== this.rainWidth || rh !== this.rainHeight) this.rainBudget.reset(true)
         this.rainWidth = rw
@@ -494,6 +566,7 @@ export class Stage {
     if (
       this.disposed ||
       document.hidden ||
+      this.benchmark?.running ||
       this.hold.size ||
       this.capturing ||
       this.dragging ||
@@ -530,7 +603,7 @@ export class Stage {
         if (this.renderer && this.rainGpu && this.rainWidth && this.rainHeight) {
           // Keep the full static mirror. Reduce only the live pass if the
           // current GPU cannot sustain this view's inspection resolution.
-          const scale = this.preferences.quality === 'adaptive' ? this.rainBudget.scale : 1
+          const scale = this.requested.quality === 'adaptive' ? this.rainBudget.scale : 1
           const w = Math.max(1, Math.round(this.rainWidth * scale))
           const h = Math.max(1, Math.round(this.rainHeight * scale))
           if (this.canvas.width !== w || this.canvas.height !== h) this.renderer.setSize(w, h, false)
@@ -540,7 +613,7 @@ export class Stage {
           } finally {
             this.rainGpu.end()
           }
-          this.rainBudget.record(now, this.preferences.quality, false, false, gpu)
+          this.rainBudget.record(now, this.requested.quality, false, false, gpu)
         } else this.parked!.animate(this.camera, dt)
       } catch (error) {
         console.warn('雨景动画已暂停', error)
@@ -551,6 +624,11 @@ export class Stage {
     this.animation = requestAnimationFrame(this.weatherTick)
   }
   private syncWeather = () => {
+    if (document.hidden && this.benchmark?.running) {
+      this.benchmark.interrupt()
+      this.invalidate()
+    }
+    if (!document.hidden) this.benchmark?.schedule()
     if (this.animation) cancelAnimationFrame(this.animation)
     this.animation = this.previousRain = this.rainTime = 0
     this.rainBudget.reset()
@@ -558,8 +636,12 @@ export class Stage {
   }
   holdMotion(reason: string, hold: boolean) {
     if (hold === this.hold.has(reason)) return
-    if (hold) this.hold.add(reason)
-    else this.hold.delete(reason)
+    if (hold) {
+      const running = this.benchmark?.running
+      this.benchmark?.interrupt()
+      if (running && reason !== 'context') this.invalidate()
+      this.hold.add(reason)
+    } else this.hold.delete(reason)
     if (reason === 'road') {
       if (
         hold &&
@@ -600,6 +682,7 @@ export class Stage {
     this.frame = 0
     clearTimeout(this.finishTimer)
     this.dragging = false
+    this.benchmark?.interrupt()
     this.previewLayer = layer
     this.rendered = undefined
     this.prints.preview(project, layer)
@@ -613,6 +696,7 @@ export class Stage {
   }
   invalidate(draft = false) {
     if (this.disposed || this.suspended) return
+    this.benchmark?.interrupt()
     this.dragging = draft
     clearTimeout(this.finishTimer)
     if (!this.frame && !this.capturing)
@@ -881,6 +965,7 @@ export class Stage {
     cancelAnimationFrame(this.frame)
     this.frame = 0
     clearTimeout(this.finishTimer)
+    this.benchmark?.interrupt()
     this.capturing = true
     try {
       this.prints.update(original, false, this.textureBudget())
@@ -981,6 +1066,7 @@ export class Stage {
     cancelAnimationFrame(this.frame)
     this.frame = 0
     clearTimeout(this.finishTimer)
+    this.benchmark?.interrupt()
     this.capturing = true
     const factor = Math.max(width, height) * this.cameraState.zoom
     const printSize =
@@ -1014,6 +1100,8 @@ export class Stage {
   }
   dispose() {
     this.disposed = true
+    this.benchmark?.interrupt()
+    graphics.recommended = 'adaptive'
     this.unsubscribe()
     this.revision++
     clearTimeout(this.finishTimer)

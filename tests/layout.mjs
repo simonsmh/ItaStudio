@@ -27,7 +27,7 @@ const sizes = [
 ]
 const copy = [
   'ItaStudio',
-  '莉莉 · 白夜花信',
+  '莉莉 · 蝶影鎏金',
   '画质',
   '预览',
   '导出',
@@ -57,8 +57,8 @@ const copy = [
   '绝区零',
   '流萤',
   '崩坏：星穹铁道',
-  '吟霖',
-  '鸣潮',
+  '祀',
+  '明日方舟：终末地',
   '智能布局',
 ]
 const { page, shot, design, start, close, ready, urls, errors, log, tmp, download } = await launch({
@@ -153,7 +153,9 @@ try {
     if (width === 1585) {
       log('visible text', measurement.visibleText.join(' | '))
       assert.deepEqual(measurement.visibleText.slice().sort(), copy.slice().sort())
-      assert.ok((await design()).layers.some((l) => l.text === 'LILY' && l.subtitle === 'WUTHERING WAVES'))
+      assert.ok(
+        (await design()).layers.some((l) => l.text === 'LILY' && l.slot === 'title' && l.font === 'serif'),
+      )
       await page.locator('.file-name').click()
       await download(() => page.getByRole('menuitem', { name: '下载工程' }).click(), 'lily.ita')
     }

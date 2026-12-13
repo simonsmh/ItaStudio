@@ -1,3 +1,4 @@
+import { t as tr, display } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import {
   Bot,
@@ -43,6 +44,8 @@ import { viewNames, views, type CameraState, type View } from '../studio/types'
 import { studio } from '../studio/store'
 import { drive } from '../studio/drive'
 import { saveProject, saveBlob, importImages } from '../studio/files'
+import { t, projectTitle } from '../i18n'
+import { LanguageButton } from './Language'
 import { GraphicsButton } from './Graphics'
 import { IconButton } from './Common'
 import {
@@ -105,7 +108,7 @@ function LandscapeIcon() {
 export function Rail() {
   const { panel } = useStudio()
   return (
-    <nav className="rail glass" aria-label="设计工具">
+    <nav className="rail glass" aria-label={tr('设计工具')}>
       {controls.map(([key, Icon, title]) => {
         const on = key === panel || (key === 'library' && panel === 'auto')
         return (
@@ -114,11 +117,11 @@ export function Rail() {
             onClick={() => openPanel(on ? null : key)}
             className={on ? 'active' : ''}
             aria-pressed={on}
-            aria-label={title}
-            title={key === 'paint' ? '车漆与轮毂' : undefined}
+            aria-label={display(title)}
+            title={key === 'paint' ? tr('车漆与轮毂') : undefined}
           >
             {key === 'library' ? <LibraryIcon /> : key === 'scene' ? <LandscapeIcon /> : <Icon />}
-            <span>{title}</span>
+            <span>{display(title)}</span>
           </button>
         )
       })}
@@ -150,15 +153,15 @@ export function Header() {
           className="file-name"
           aria-expanded={open}
           aria-haspopup="menu"
-          aria-label={'工程菜单，' + project.name}
+          aria-label={t('工程菜单，{0}', projectTitle(project.name))}
           onClick={() => toggle(!open)}
         >
-          <span>{project.name}</span>
+          <span>{projectTitle(project.name)}</span>
           <ChevronDown />
         </button>
         {open && (
           <div className="menu glass file-menu" role="menu">
-            <div className="menu-mobile-title">{project.name}</div>
+            <div className="menu-mobile-title">{projectTitle(project.name)}</div>
             {menu.map(([Icon, name, fn], i) => (
               <button
                 role="menuitem"
@@ -170,8 +173,8 @@ export function Header() {
                 }}
               >
                 <Icon />
-                {name}
-                {i === 4 && (
+                {display(name)}
+                {i === 6 && (
                   <i className={'live-dot' + (studio.state.mcp.includes('不可用') ? ' offline' : '')} />
                 )}
               </button>
@@ -179,10 +182,10 @@ export function Header() {
             <div className="local-status">
               <CloudCheck size={15} />
               {save === 'saved'
-                ? '工程自动保存在本机'
+                ? tr('工程自动保存在本机')
                 : save === 'unsaved'
-                  ? '请手动下载工程'
-                  : '正在保存到本机'}
+                  ? tr('请手动下载工程')
+                  : tr('正在保存到本机')}
             </div>
           </div>
         )}
@@ -233,23 +236,24 @@ export function Header() {
         }}
       />
       <i className="sep end" />
+      <LanguageButton />
       <GraphicsButton />
       <button
         className="preview-button"
-        aria-label="预览"
-        title="隐藏工具，预览车身 (P)"
+        aria-label={tr('预览')}
+        title={tr('隐藏工具，预览车身 (P)')}
         onClick={() => studio.ui({ preview: true })}
       >
         <Eye />
-        <span>预览</span>
+        <span>{tr('预览')}</span>
       </button>
       <button
         className="primary export-button"
-        aria-label="导出"
+        aria-label={tr('导出')}
         onClick={() => studio.ui({ dialog: 'export' })}
       >
         <Download />
-        <span>导出</span>
+        <span>{tr('导出')}</span>
       </button>
     </header>
   )
@@ -278,34 +282,34 @@ export function Selectors() {
     <div className="scene-selectors">
       <button
         className="glass"
-        title="选择车型"
+        title={tr('选择车型')}
         aria-expanded={panel === 'vehicles'}
         onClick={() => openPanel('vehicles', true)}
       >
         {car.id === 'model3' ? <Tesla /> : <CarFront />}
         <span>
-          {car.make} {car.model}
+          {tr(car.make)} {tr(car.model)}
         </span>
         <ChevronDown />
       </button>
       <button
         className="glass"
-        title="选择场景"
+        title={tr('选择场景')}
         aria-expanded={panel === 'scene'}
         onClick={() => openPanel('scene', true)}
       >
         <Weather />
-        <span>{scene.name}</span>
+        <span>{tr(scene.name)}</span>
         <ChevronDown />
       </button>
       <button
         className="glass try-road"
-        title={scene.id === 'studio' ? '带着当前涂装前往霓虹街区路试' : '带着当前涂装进入三维路试'}
-        aria-label="三维路试"
+        title={scene.id === 'studio' ? tr('带着当前涂装前往霓虹街区路试') : tr('带着当前涂装进入三维路试')}
+        aria-label={tr('三维路试')}
         onClick={() => drive.start(project)}
       >
         <Gauge />
-        <span>路试</span>
+        <span>{tr('路试')}</span>
       </button>
     </div>
   )
@@ -335,7 +339,7 @@ export function ViewTools({ camera }: { camera: CameraState }) {
   const box = useOutside<HTMLDivElement>(open, () => toggle(false))
   const adjust = (d: number) => viewport.stage?.zoom(Math.round((camera.zoom + d) * 100) / 100)
   return (
-    <div className="view-tools glass" role="toolbar" aria-label="视角控制">
+    <div className="view-tools glass" role="toolbar" aria-label={tr('视角控制')}>
       <div className="view-select" ref={box}>
         <button
           className="view-menu-trigger"
@@ -344,7 +348,7 @@ export function ViewTools({ camera }: { camera: CameraState }) {
           onClick={() => toggle(!open)}
         >
           <Box />
-          <span>{viewNames[camera.view]}</span>
+          <span>{display(viewNames[camera.view])}</span>
           <ChevronDown />
         </button>
         {open && (
@@ -359,7 +363,7 @@ export function ViewTools({ camera }: { camera: CameraState }) {
                 }}
                 className={camera.view === v ? 'chosen' : ''}
               >
-                {viewNames[v]}
+                {display(viewNames[v])}
                 {camera.view === v ? <Check size={16} /> : <kbd>{i + 1}</kbd>}
               </button>
             ))}
@@ -369,7 +373,11 @@ export function ViewTools({ camera }: { camera: CameraState }) {
       <i className="sep" />
       <div className="zoom-control">
         <IconButton label="缩小" icon={Minus} onClick={() => adjust(-0.1)} />
-        <button className="zoom-number" title="恢复 100% 缩放" onClick={() => viewport.stage?.zoom(1)}>
+        <button
+          className="zoom-number"
+          title={tr('恢复 100% 缩放')}
+          onClick={() => viewport.stage?.zoom(1)}
+        >
           {Math.round(camera.zoom * 100)}%
         </button>
         <IconButton label="放大" icon={Plus} onClick={() => adjust(0.1)} />
@@ -399,7 +407,8 @@ export function PreviewExit() {
   return (
     <button className="preview-exit glass" onClick={() => studio.ui({ preview: false })}>
       <EyeOff size={19} />
-      退出预览<kbd>Esc</kbd>
+      {tr('退出预览')}
+      <kbd>Esc</kbd>
     </button>
   )
 }

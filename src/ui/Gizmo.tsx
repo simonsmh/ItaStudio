@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Copy, RotateCw, Maximize2, Trash2 } from 'lucide-react'
@@ -6,6 +7,7 @@ import { carById } from '../data/library'
 import { layerPoint, onBody } from '../engine/guides'
 import { studio } from '../studio/store'
 import { clamp, type Decal } from '../studio/types'
+import { focusBox, pivotTransform } from '../studio/layout'
 import { safe, useStudio, viewport } from './session'
 import { arrangeHandles, screenOrder, type Point as Pt } from './handles'
 import { LayerTransform } from './transform'
@@ -44,6 +46,7 @@ function angle(x: number) {
   return ((((x + 540) % 360) + 360) % 360) - 180
 }
 function GripFrame({ layer, notice }: { layer: Decal; notice?: number }) {
+  const pivot = studio.focusAnchor(layer)
   const [quad, set] = useState<Quad | null>(null)
   const [value, tip] = useState('')
   const shape = useRef<SVGSVGElement>(null)
@@ -62,7 +65,8 @@ function GripFrame({ layer, notice }: { layer: Decal; notice?: number }) {
   useLayoutEffect(() => {
     const refresh = () => {
       const draft = viewport.stage?.transient
-      const next = bounds(draft?.id === layer.id ? draft : layer, action.current?.order)
+      const actual = draft?.id === layer.id ? draft : layer
+      const next = bounds(pivot ? focusBox(pivot, actual) : actual, action.current?.order)
       if (next || !action.current) set(next)
     }
     const canvas = viewport.stage?.canvas
@@ -75,7 +79,7 @@ function GripFrame({ layer, notice }: { layer: Decal; notice?: number }) {
     }
     canvas?.addEventListener('framepaint', onPaint)
     return () => canvas?.removeEventListener('framepaint', onPaint)
-  }, [layer])
+  }, [layer, pivot])
   useLayoutEffect(() => {
     if (notice === undefined || !quad || !shape.current || viewport.stage?.interactive) return
     const toast = document.querySelector<HTMLElement>('.app .toast')
@@ -160,12 +164,12 @@ function GripFrame({ layer, notice }: { layer: Decal; notice?: number }) {
       if (a.mode === 'size') {
         const width = clamp((a.layer.width * Math.hypot(x, y)) / a.radius, 0.005, 3)
         tip((width * 100).toFixed(1) + '%')
-        return { width }
+        return pivot ? pivotTransform(pivot, a.layer, { width }) : { width }
       }
       const d = a.layer.rotation + ((Math.atan2(y, x) - a.theta) * 180) / Math.PI
       const rotation = angle(snap ? Math.round(d / 15) * 15 : Math.round(d * 10) / 10)
       tip(rotation.toFixed(1) + '°')
-      return { rotation }
+      return pivot ? pivotTransform(pivot, a.layer, { rotation }) : { rotation }
     })
   }
   const up = (e: React.PointerEvent) => {
@@ -197,10 +201,11 @@ function GripFrame({ layer, notice }: { layer: Decal; notice?: number }) {
     studio.update(
       layer.id,
       mode === 'size' ? { width: layer.width + d * 0.005 } : { rotation: angle(layer.rotation + d) },
+      pivot ? 'focus' : 'center',
     )
   }
   return (
-    <div className="handles" aria-label="车身图层变换">
+    <div className="handles" aria-label={tr('车身图层变换')}>
       <svg ref={shape} aria-hidden="true" width="100%" height="100%">
         <polygon points={points} stroke="#1a093c80" strokeWidth="2.25" fill="none" />
         <polygon points={points} stroke="white" strokeWidth="1.2" strokeDasharray="5 3" fill="none" />
@@ -222,8 +227,8 @@ function GripFrame({ layer, notice }: { layer: Decal; notice?: number }) {
       <button
         type="button"
         className="handle delete-handle"
-        aria-label="删除图层"
-        title="删除图层"
+        aria-label={tr('删除图层')}
+        title={tr('删除图层')}
         style={pos(quad.handles[0])}
         onClick={() => command('delete')}
       >
@@ -232,8 +237,8 @@ function GripFrame({ layer, notice }: { layer: Decal; notice?: number }) {
       <button
         type="button"
         className="handle copy-handle"
-        aria-label="复制图层"
-        title="复制图层"
+        aria-label={tr('复制图层')}
+        title={tr('复制图层')}
         style={pos(quad.handles[3])}
         onClick={() => command('copy')}
       >
@@ -241,8 +246,8 @@ function GripFrame({ layer, notice }: { layer: Decal; notice?: number }) {
       </button>
       <button
         className="handle spin-handle"
-        aria-label="拖动旋转图层"
-        title="拖动旋转，Shift 吸附 15°"
+        aria-label={tr('拖动旋转图层')}
+        title={tr('拖动旋转，Shift 吸附 15°')}
         style={pos(quad.handles[1])}
         onPointerDown={(e) => start(e, 'spin')}
         onPointerMove={move}
@@ -255,8 +260,8 @@ function GripFrame({ layer, notice }: { layer: Decal; notice?: number }) {
       </button>
       <button
         className="handle size-handle"
-        aria-label="拖动缩放图层"
-        title="拖动缩放"
+        aria-label={tr('拖动缩放图层')}
+        title={tr('拖动缩放')}
         style={pos(quad.handles[2])}
         onPointerDown={(e) => start(e, 'size')}
         onPointerMove={move}

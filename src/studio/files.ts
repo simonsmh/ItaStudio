@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { restorePortraits } from '../data/portraits'
 import { Box3, Mesh, Vector3 } from 'three'
 import { disposeObject, loader, modelKey } from '../engine/surfaces'
 import { loadImage } from '../engine/print'
@@ -111,6 +112,7 @@ const projectSchema = z.object({
     })
     .optional(),
   version: z.literal(1),
+  artRevision: z.literal(2).optional(),
   name: z.string().min(1).max(70),
   carId: id,
   hero: z.string().max(100),
@@ -132,6 +134,7 @@ const projectSchema = z.object({
   }),
   ...savedLocation.shape,
   settings: z.object({
+    edition: id.optional(),
     kit: id.optional(),
     kitColors: z.boolean().optional(),
     mode: z.enum(layouts),
@@ -171,7 +174,7 @@ export function parseProject(data: unknown): Project & { camera?: CameraState } 
   const parsed = projectSchema.safeParse(data)
   if (!parsed.success) throw Error('无法读取设计文件，请选择本工作室导出的 .ita 文件')
   const { worlds, scene, ...design } = parsed.data
-  const p = { ...design, scene: restoreScene({ scene, worlds }) }
+  const p = restorePortraits({ ...design, scene: restoreScene({ scene, worlds }) })
   checkMediaSize(p)
   for (const a of p.uploads) checkSize(a.width, a.height)
   const vehicles = [...cars, ...p.cars]

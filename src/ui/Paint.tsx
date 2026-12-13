@@ -1,3 +1,4 @@
+import { t as tr, display } from '../i18n'
 import { Activity, useEffect, useRef, useState } from 'react'
 import {
   Check,
@@ -11,6 +12,7 @@ import {
   Upload,
   Columns2,
 } from 'lucide-react'
+import { assetName } from '../i18n'
 import { assetById } from '../data/library'
 import { hex, rgb, recommendations } from '../studio/colors'
 import { initialPaint } from '../studio/layout'
@@ -118,10 +120,10 @@ function ColorPicker({
         <span>#</span>
         <input
           value={code ?? (original ? '' : value.slice(1).toUpperCase())}
-          placeholder={original ? '自定义色值' : undefined}
+          placeholder={original ? tr('自定义色值') : undefined}
           spellCheck={false}
           maxLength={7}
-          aria-label={label + '色值'}
+          aria-label={tr(label) + tr('色值')}
           onFocus={(e) => e.target.select()}
           onChange={(e) => input(e.target.value)}
           onBlur={(e) => {
@@ -166,7 +168,7 @@ function ColorPicker({
       <div
         className="color-square"
         role="application"
-        aria-label={'调整' + label + '饱和度和明度'}
+        aria-label={tr('调整') + tr(label) + tr('饱和度和明度')}
         style={{ backgroundColor: 'hsl(' + h + ' 100% 50%)' }}
         onPointerDown={(e) => {
           if (e.button === 0) {
@@ -189,7 +191,7 @@ function ColorPicker({
         max="360"
         step="1"
         value={h}
-        aria-label="色相"
+        aria-label={tr('色相')}
         onChange={(e) => color(Number(e.target.value), s, v)}
         onPointerDown={(e) => {
           studio.begin()
@@ -210,7 +212,7 @@ export function PaintPanel() {
   const [part, setPart] = useState<'paint' | 'rims'>('paint')
   return (
     <>
-      <div role="tablist" className="library-tabs paint-tabs" aria-label="外观部件">
+      <div role="tablist" className="library-tabs paint-tabs" aria-label={tr('外观部件')}>
         {parts.map(([id, label, Icon]) => (
           <button
             key={id}
@@ -230,7 +232,7 @@ export function PaintPanel() {
             }}
           >
             <Icon />
-            {label}
+            {display(label)}
           </button>
         ))}
       </div>
@@ -291,13 +293,13 @@ function BodyPaint() {
         />
         <button className="subtle wide" onClick={() => studio.ui({ dialog: 'compare' })}>
           <Columns2 size={16} />
-          对比漆面
+          {tr('对比漆面')}
         </button>
         <div className="color-slots">
           {slots.map(([key, label]) => (
             <button aria-pressed={slot === key} key={key} onClick={() => choose(key)}>
               <i style={{ background: paint[key] }} />
-              {label}
+              {tr(label)}
             </button>
           ))}
         </div>
@@ -317,14 +319,14 @@ function BodyPaint() {
             />
           }
         >
-          {recent.length ? '最近使用' : '常用色'}
+          {recent.length ? tr('最近使用') : tr('常用色')}
         </Head>
         <div className="swatches">
           {[...new Set([...recent, ...startColors])].slice(0, 7).map((c) => (
             <button
               key={c}
               style={{ background: c }}
-              title={c}
+              title={tr(c)}
               className={paint[slot] === c ? 'used' : ''}
               onClick={() => {
                 change(c)
@@ -340,7 +342,7 @@ function BodyPaint() {
       </section>
       <section>
         <Head extra={<Segments label="推荐配色" items={schemesText} value={scheme} onChange={setScheme} />}>
-          配色推荐
+          {tr('配色推荐')}
         </Head>
         <div className="palettes">
           {choices.map((colors, i) => {
@@ -350,7 +352,7 @@ function BodyPaint() {
               paint.base === colors.base
             return (
               <button
-                title={['浅色底漆', '深色底漆', '彩色底漆'][i]}
+                title={tr(['浅色底漆', '深色底漆', '彩色底漆'][i])}
                 className={'subtle' + (match ? ' chosen' : '')}
                 key={i}
                 onClick={() =>
@@ -371,7 +373,7 @@ function BodyPaint() {
         <div className="source-palette">
           <span>
             <Sparkles size={14} />
-            {a.name}
+            {assetName(a)}
           </span>
           <div className="swatches">
             {colors.map((c) => (
@@ -379,7 +381,7 @@ function BodyPaint() {
                 key={c}
                 style={{ background: c }}
                 className={swatch === c ? 'used' : ''}
-                title={'提取色 ' + c}
+                title={tr('提取色 ') + tr(c)}
                 onClick={() => select(c)}
               />
             ))}
@@ -396,13 +398,13 @@ function BodyPaint() {
             />
           }
         >
-          原车 UV 贴图
+          {tr('原车 UV 贴图')}
         </Head>
         {current && skin ? (
           <>
             <div className="skin">
               <img src={current.thumb} alt="" />
-              <span>{current.name}</span>
+              <span>{tr(current.name)}</span>
               <IconButton icon={Trash2} label="移除原车贴图" onClick={() => studio.setSkin()} />
             </div>
             <Slider
@@ -412,7 +414,7 @@ function BodyPaint() {
             />
           </>
         ) : (
-          <p className="hint">导入与当前模型 UV 展开对应的整车贴图，图层将绘制在贴图上方。</p>
+          <p className="hint">{tr('导入与当前模型 UV 展开对应的整车贴图，图层将绘制在贴图上方。')}</p>
         )}
       </section>
     </div>

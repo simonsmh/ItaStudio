@@ -115,23 +115,26 @@ Tesla 车机导出采用 12 套官方模板识别的车身区域。详见[模板
 
 以下角色、名称、商标、立绘及相关形象的权利由其原权利人保留。涉及《鸣潮》（库洛游戏）、《原神》《崩坏：星穹铁道》《崩坏3》《绝区零》（米哈游及相关权利人）、《明日方舟》《明日方舟：终末地》（鹰角网络及相关权利人）。此版本用于个人设计试排和功能测试。链接用于出处标识或形象参考，公开可访问不等于获得复制、散发、印刷或商用许可。公开部署和生产使用前，请核实授权或替换为拥有相应权利的图片、衍生预览和示例。
 
-本版有 1061 张公开来源图和 8 张 AI 辅助角色特写。来源包括官方站点、B 站游戏 Wiki 和 PRTS。公开图经裁切、透明区域整理、尺寸优化与 WebP 转码，缩略图另行取景。AI 特写是参考图辅助的再创作，可能与官方设定存在差别。没有从游戏安装包提取文件。
+本版有 1061 张公开来源图和 14 张 AI 辅助角色特写。来源包括官方站点、B 站游戏 Wiki 和 PRTS。公开图经裁切、透明区域整理、尺寸优化与 WebP 转码，缩略图另行取景。六张精选插画分别依据游戏模型、图鉴或独立角色设定进行 AI 辅助创作，未以原立绘或旧稿作为构图参考。它们是二次创作，细节可能与官方设定有差别。初版图保留给旧工程。没有从游戏安装包提取文件。
 
 《明日方舟》条目参考 [ArknightsGameResource 干员数据](https://github.com/yuanyan3060/ArknightsGameResource/tree/37fea2c1be8dc6a6d0fbcccd2bc955e8f2871fa4)。PRTS 游戏图片归上海鹰角网络科技有限公司及关联公司，站点其他内容的许可不授予游戏图片的再许可。本项目为非官方、非商业展示。
 
+人物译名参考[库洛多语言站](https://hw-media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/en/MainMenu.json)、[原神 Enka 资料](https://github.com/EnkaNetwork/API-docs/blob/master/store/gi/locs.json)、[星穹铁道 StarRailRes](https://github.com/Mar-7th/StarRailRes/tree/master/index_new)、[绝区零 GachaBase](https://zzz.gachabase.net/)、[崩坏 3](https://honkaiimpact3.hoyoverse.com/)、[明日方舟工具箱](https://github.com/arkntools/arknights-toolbox-data)、[海外版干员资料](https://github.com/Kengxxiao/ArknightsGameData_YoStar)、[终末地官网](https://endfield.hypergryph.com/)及玩家社区资料。部分新角色暂用英文代号，版本名与贴纸名包含项目自译。
+
 | 文件 | 作品 | 角色 | 图片来源或参考 | 尺寸 |
 | --- | --- | --- | --- | --- |
-| lily.webp | 鸣潮 | 莉莉 | [AI 特写 · 形象参考](https://wutheringwaves.kurogames.com/static4.0/assets/lily-68b9efef.webp) | 1774 × 887 |
-| yae.webp | 原神 | 八重神子 | [AI 特写 · 形象参考](https://patchwiki.biligame.com/images/ys/3/3d/hy9x8mzx00o8oj5iysddzh36r460eo5.png) | 512 × 512 |
-| acheron.webp | 崩坏：星穹铁道 | 黄泉 | [AI 特写 · 形象参考](https://patchwiki.biligame.com/images/sr/7/71/fud590c54lodhhcj2bji0zucih5dzm5.png) | 512 × 512 |
-| ellen.webp | 绝区零 | 艾莲 | [AI 特写 · 形象参考](https://patchwiki.biligame.com/images/zzz/b/b1/0zf0pp4ougzv7n6rnvimn1bckp9ywdx.png) | 512 × 512 |
-| firefly.webp | 崩坏：星穹铁道 | 流萤 | [AI 特写 · 形象参考](https://patchwiki.biligame.com/images/sr/d/d3/k7g0ja362py1shisgib2uxl5s5kzbfw.png) | 512 × 512 |
-| yinlin.webp | 鸣潮 | 吟霖 | [AI 特写 · 形象参考](https://wutheringwaves.kurogames.com/static4.0/assets/yinlin-adece05c.png) | 512 × 512 |
-| raiden.webp | 原神 | 雷电将军 | [AI 特写 · 形象参考](https://patchwiki.biligame.com/images/ys/4/40/p6nf0fmeur6uyzo9b2njc0eah85iqez.png) | 1774 × 887 |
+| portraits/lily.webp | 鸣潮 | 莉莉 | [独立创作 · 人设资料](https://github.com/simonsmh/ItaStudio/blob/main/DESIGN.md) | 1774 × 887 |
+| portraits/yae.webp | 原神 | 八重神子 | [独立创作 · 人设资料](https://github.com/simonsmh/ItaStudio/blob/main/DESIGN.md) | 1254 × 1254 |
+| portraits/acheron.webp | 崩坏：星穹铁道 | 黄泉 | [独立创作 · 人设资料](https://github.com/simonsmh/ItaStudio/blob/main/DESIGN.md) | 1672 × 941 |
+| portraits/ellen.webp | 绝区零 | 艾莲 | [独立创作 · 人设资料](https://github.com/simonsmh/ItaStudio/blob/main/DESIGN.md) | 1254 × 1254 |
+| portraits/firefly.webp | 崩坏：星穹铁道 | 流萤 | [独立创作 · 人设资料](https://github.com/simonsmh/ItaStudio/blob/main/DESIGN.md) | 1536 × 1024 |
+| portraits/si.webp | 明日方舟：终末地 | 祀 | [独立创作 · 人设资料](https://github.com/simonsmh/ItaStudio/blob/main/DESIGN.md) | 1536 × 1024 |
+| yinlin.webp | 鸣潮 | 吟霖 | [AI 辅助 · 形象参考](https://wutheringwaves.kurogames.com/static4.0/assets/yinlin-adece05c.png) | 512 × 512 |
+| raiden.webp | 原神 | 雷电将军 | [AI 辅助 · 形象参考](https://patchwiki.biligame.com/images/ys/4/40/p6nf0fmeur6uyzo9b2njc0eah85iqez.png) | 1774 × 887 |
 | changli.webp | 鸣潮 | 长离 | [公开图片来源](https://wutheringwaves.kurogames.com/static4.0/assets/changli-0a88e386.png) | 869 × 1117 |
 | perlica.webp | 明日方舟：终末地 | 佩丽卡 | [公开图片来源](https://patchwiki.biligame.com/images/zmd/8/88/5bh5tuwy2oloxisg1jg9ezzfe9foupm.png) | 929 × 921 |
 | texas.webp | 明日方舟 | 德克萨斯 | [公开图片来源](https://media.prts.wiki/f/fc/立绘_德克萨斯_1.png) | 505 × 1317 |
-| kafka.webp | 崩坏：星穹铁道 | 卡芙卡 | [AI 特写 · 形象参考](https://patchwiki.biligame.com/images/sr/4/40/ohzhieftz25z05ftzetqds1km8cph4x.png) | 512 × 512 |
+| kafka.webp | 崩坏：星穹铁道 | 卡芙卡 | [AI 辅助 · 形象参考](https://patchwiki.biligame.com/images/sr/4/40/ohzhieftz25z05ftzetqds1km8cph4x.png) | 512 × 512 |
 | elysia.webp | 崩坏3 | 真我·人之律者 | [公开图片来源](https://patchwiki.biligame.com/images/bh3/2/27/pe2qmj8wfhayp8fc9frnntqcqfekwv9.png) | 1198 × 1056 |
 | hutao.webp | 原神 | 胡桃 | [公开图片来源](https://patchwiki.biligame.com/images/ys/f/f8/81z6247pn39kw3iyhss34977vlkxgvd.png) | 1401 × 1021 |
 | jinhsi.webp | 鸣潮 | 今汐 | [公开图片来源](https://wutheringwaves.kurogames.com/static4.0/assets/jinxi-422f1400.png) | 777 × 1116 |
@@ -667,7 +670,7 @@ Tesla 车机导出采用 12 套官方模板识别的车身区域。详见[模板
 | ak-140.webp | 明日方舟 | 拉普兰德 | [公开图片来源](https://media.prts.wiki/7/75/立绘_拉普兰德_1.png) | 718 × 985 |
 | ef-5ef91c.webp | 明日方舟：终末地 | 余烬 | [公开图片来源](https://web.hycdn.cn/endfield/official-v4/_next/static/media/ember.9364370e.png) | 2190 × 1604 |
 | ak-1012.webp | 明日方舟 | 浊心斯卡蒂 | [公开图片来源](https://media.prts.wiki/2/26/立绘_浊心斯卡蒂_1.png) | 1835 × 1936 |
-| ef-jsspsi.webp | 明日方舟：终末地 | 祀 | [公开图片来源](https://web.hycdn.cn/endfield/official-v4/_next/static/media/jsspsi.fea4b0c4.png) | 2143 × 2187 |
+| ef-jsspsi.webp | 明日方舟：终末地 | 祀 · 立绘 | [公开图片来源](https://web.hycdn.cn/endfield/official-v4/_next/static/media/jsspsi.fea4b0c4.png) | 2143 × 2187 |
 | ak-4087.webp | 明日方舟 | 伊内丝 | [公开图片来源](https://media.prts.wiki/0/07/立绘_伊内丝_1.png) | 1290 × 1962 |
 | ef-camille.webp | 明日方舟：终末地 | 卡缪 | [公开图片来源](https://web.hycdn.cn/endfield/official-v4/_next/static/media/camille.1e2e3447.png) | 2042 × 1829 |
 | ak-1041.webp | 明日方舟 | 新约能天使 | [公开图片来源](https://media.prts.wiki/5/56/立绘_新约能天使_1.png) | 1186 × 1332 |
@@ -1190,6 +1193,11 @@ Tesla 车机导出采用 12 套官方模板识别的车身区域。详见[模板
 | ak-e2-308.webp | 明日方舟 | 诗怀雅 · 精二 | [公开图片来源](https://media.prts.wiki/b/b8/立绘_诗怀雅_2.png) | 2020 × 1626 |
 | ak-e2-171.webp | 明日方舟 | 华法琳 · 精二 | [公开图片来源](https://media.prts.wiki/7/77/立绘_华法琳_2.png) | 2023 × 1432 |
 | ak-e2-326.webp | 明日方舟 | 格劳克斯 · 精二 | [公开图片来源](https://media.prts.wiki/4/45/立绘_格劳克斯_2.png) | 2066 × 2246 |
+| lily.webp | 鸣潮 | 莉莉 · 初版 | [AI 辅助 · 形象参考](https://wutheringwaves.kurogames.com/static4.0/assets/lily-68b9efef.webp) | 1774 × 887 |
+| yae.webp | 原神 | 八重神子 · 初版 | [AI 辅助 · 形象参考](https://patchwiki.biligame.com/images/ys/3/3d/hy9x8mzx00o8oj5iysddzh36r460eo5.png) | 512 × 512 |
+| acheron.webp | 崩坏：星穹铁道 | 黄泉 · 初版 | [AI 辅助 · 形象参考](https://patchwiki.biligame.com/images/sr/7/71/fud590c54lodhhcj2bji0zucih5dzm5.png) | 512 × 512 |
+| ellen.webp | 绝区零 | 艾莲 · 初版 | [AI 辅助 · 形象参考](https://patchwiki.biligame.com/images/zzz/b/b1/0zf0pp4ougzv7n6rnvimn1bckp9ywdx.png) | 512 × 512 |
+| firefly.webp | 崩坏：星穹铁道 | 流萤 · 初版 | [AI 辅助 · 形象参考](https://patchwiki.biligame.com/images/sr/d/d3/k7g0ja362py1shisgib2uxl5s5kzbfw.png) | 512 × 512 |
 
 早期 AI 辅助制作的贴纸包括 莉莉 · 花语、白百合、八重神子 · 小狐、春樱、雷电将军 · 团子、蝶翼、星芒。
 
@@ -2026,8 +2034,10 @@ Tesla 车机导出采用 12 套官方模板识别的车身区域。详见[模板
 | ak-mini-slug-117.webp | 明日方舟 | [源石虫 · 跳跃](https://media.prts.wiki/b/b4/%E8%A1%A8%E6%83%85%E5%A5%97%E7%BB%84_%E8%99%AB%E5%8A%A8_%E8%A6%81%E4%B8%8A%E5%95%A6%EF%BC%81.png) | 99 × 112 |
 | ak-mini-slug-118.webp | 明日方舟 | [源石虫 · 怒火](https://media.prts.wiki/7/72/%E8%A1%A8%E6%83%85%E5%A5%97%E7%BB%84_%E8%99%AB%E5%8A%A8_%E8%AF%B7%E5%BF%AB%E4%BA%9B%EF%BC%81.png) | 111 × 82 |
 
-代码绘制的矢量图案包括 棱镜、极光、电弧、花冠、疾驰、六角网、星轨、方格旗、月下百合、排位赛、汐见、群星航迹、晚樱花筏、雷切、幻棱折光、雪峰等高线、蜂巢装甲、速接回路、银翼、干涉波、六花碎冰、金箔织锦、燎原、重低音、花吹雪、相位、碳链、猫步、桂冠、流云丝带、斜纹碳纤、半调疾影、失真像素、双星环、尾焰、赛道三色。
+代码绘制的矢量图案包括 棱镜、极光、电弧、花冠、疾驰、六角网、星轨、方格旗、月下百合、排位赛、汐见、群星航迹、晚樱花筏、雷切、幻棱折光、雪峰等高线、蜂巢装甲、速接回路、银翼、干涉波、六花碎冰、金箔织锦、燎原、重低音、花吹雪、相位、碳链、猫步、桂冠、流云丝带、斜纹碳纤、半调疾影、失真像素、双星环、尾焰、赛道三色、浮香轻纱、烟紫缎带、晨露百合、百合领针、梦境香水、风过花间、夜幕流苏、绸缎尾纱、初绽晨光、绯绢 · 麻叶与青海波、朝霞 · 鸣神鸟居、金屏 · 胧月、金屏 · 花见圆窗、樱祭 · 五瓣家纹、金屏 · 绘卷流苏、御守 · 绯纹狐面、铭文 · YAE MIKO、樱祭 · 日轮绘卷、祈愿 · 金线花结、夜樱 · 结绳流霞、绯樱 · 三巴团扇与金绳、雾墨远山、飞墨归雁、朱日寒鸦、紫曜流光、飞白签、彼岸花丛、惊鸿断雨、引雷双锋、彼岸暮潮、电光掠影、雨线双弧、忘川浮花、赤潮 · 车侧涌流、双刃尾鳍 · 侧裙、赤潮 · 鲨背回浪、新艾利都 · GT 04 号牌、维多利亚家政 · 车队签名、破浪 · 前盖导流线、维多利亚家政 · 双鳍徽章、赤潮 · 鲨齿前唇、竞速方格 · 终点线、04 号车 · 队尾标、赤潮 · 穿浪鲨影、海盐珠光 · 双层流线、炫彩膜 · 叠翼、萨姆 · 肩甲、掌心 · 点萤、萨姆 · 暮光弧、格拉默蝶徽、萤群 · 逐光轨迹、晴空翼展、前盖 · 翼尖金边、天穹 · 萤轨与翼脉、前唇 · 青色焰流、尾翼 · 返光、萤光蝶、鳞光映月、千山石青、云水回纹、嵌金玉璧、祀 · 白文朱印、青铜苍龙、兽面流云、金箔云雷纹、七曜游龙。
 
 ## 软件与字体
+
+首屏题字在本地使用 [马善政毛笔楷书](https://github.com/googlefonts/mashanzheng) 的“祀”字（[许可](./ui/type/ma-shan-zheng-OFL.txt)）与 [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc) 的“八重神子”字形（[许可](./ui/type/noto-serif-sc-OFL.txt)）。字形子集由 Google Fonts 提供，均采用 SIL OFL 1.1。
 
 [运行时依赖和字体的原文许可](./third-party-notices.txt) 随站点提供。

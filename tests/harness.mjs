@@ -10,6 +10,7 @@ import assert from 'node:assert/strict'
 
 export async function launch({
   native = true,
+  locale = process.env.TEST_LOCALE || 'zh-CN',
   touch = false,
   screen = { width: 1320, height: 830 },
   engine = process.env.ENGINE || 'auto',
@@ -39,6 +40,7 @@ export async function launch({
     ],
   })
   const page = await browser.newPage({
+    locale,
     viewport: screen,
     hasTouch: touch,
     isMobile: touch,

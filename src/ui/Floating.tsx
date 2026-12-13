@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, GalleryHorizontalEnd, Grip, ScanLine, Upload, X } from 'lucide-react'
 import { studio } from '../studio/store'
@@ -148,12 +149,12 @@ function Window({ panel, compact }: { panel: Panel; compact: boolean }) {
   return (
     <aside
       className={'float-panel glass panel-' + panel + (held ? ' held' : '') + (expanded ? ' expanded' : '')}
-      aria-label={panels[panel]}
+      aria-label={tr(panels[panel])}
       ref={el}
     >
       <div
         className="panel-head"
-        title={compact ? '上下滑动以调整面板' : '拖动面板，双击复位'}
+        title={compact ? tr('上下滑动以调整面板') : tr('拖动面板，双击复位')}
         onDoubleClick={() => (compact ? expand(!expanded) : reset())}
         onPointerDown={start}
         onPointerMove={move}
@@ -165,7 +166,7 @@ function Window({ panel, compact }: { panel: Panel; compact: boolean }) {
         ) : (
           <Grip className="grip" />
         )}
-        <h2>{panels[panel]}</h2>
+        <h2>{tr(panels[panel])}</h2>
         <span className="spacer" />
         {panel === 'library' && (
           <IconButton
@@ -186,13 +187,13 @@ function Window({ panel, compact }: { panel: Panel; compact: boolean }) {
             }
           >
             <Upload />
-            导入
+            {tr('导入')}
           </button>
         )}
         {panel === 'layers' && (
           <button className="subtle import" onClick={() => studio.ui({ dialog: 'proof' })}>
             <ScanLine />
-            分面校对
+            {tr('分面校对')}
           </button>
         )}
         <IconButton

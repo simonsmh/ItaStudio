@@ -1,3 +1,4 @@
+import { t as tr, display } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { Archive, Check, ChevronRight, Download, FolderPlus, ImagePlus, Maximize2, X } from 'lucide-react'
 import { defaultTeslaTemplate, teslaTemplates } from '../engine/tesla'
@@ -34,9 +35,9 @@ function ImagePreview({ src, label }: { src: string; label: string }) {
         type="button"
         className="tw-picture"
         onClick={() => dialog.current?.showModal()}
-        aria-label={'放大' + label}
+        aria-label={tr('放大') + tr(label)}
       >
-        <img draggable={false} src={src} alt={label} />
+        <img draggable={false} src={src} alt={tr(label)} />
         <span>
           <Maximize2 size={16} />
         </span>
@@ -44,23 +45,23 @@ function ImagePreview({ src, label }: { src: string; label: string }) {
       <dialog
         className="tw-inspect"
         ref={dialog}
-        aria-label={label + '大图'}
+        aria-label={tr(label) + tr('大图')}
         onCancel={(event) => event.stopPropagation()}
         onClick={(event) => {
           if (event.target === event.currentTarget) dialog.current?.close()
         }}
       >
         <header>
-          <strong>{label}</strong>
+          <strong>{tr(label)}</strong>
           <button aria-pressed={full} onClick={() => zoom(!full)}>
-            {full ? '适应窗口' : '原始尺寸'}
+            {full ? tr('适应窗口') : tr('原始尺寸')}
           </button>
-          <button aria-label="关闭大图" onClick={() => dialog.current?.close()}>
+          <button aria-label={tr('关闭大图')} onClick={() => dialog.current?.close()}>
             <X size={18} />
           </button>
         </header>
         <div className="tw-large" data-full={full}>
-          <img alt={label + '大图'} src={src} draggable={false} onClick={() => zoom(!full)} />
+          <img alt={tr(label) + tr('大图')} src={src} draggable={false} onClick={() => zoom(!full)} />
         </div>
       </dialog>
     </>
@@ -105,11 +106,11 @@ function Proof({ file, src }: { file: TeslaFile; src: string }) {
         {picture ? (
           <ImagePreview label={mode === 'wrap' ? '车衣展开图' : '左右门板'} src={picture} />
         ) : side?.error ? (
-          <p role="alert">{side.error}</p>
+          <p role="alert">{tr(side.error)}</p>
         ) : (
           <Spinner />
         )}
-        {picture && mode === 'sides' && <span className="tw-side-key">上图为左侧，下图为右侧</span>}
+        {picture && mode === 'sides' && <span className="tw-side-key">{tr('上图为左侧，下图为右侧')}</span>}
       </div>
       <div className="tw-stat">
         <span>
@@ -117,7 +118,7 @@ function Proof({ file, src }: { file: TeslaFile; src: string }) {
           {file.width} × {file.height}
         </span>
         <span>{Math.ceil(file.blob.size / 1000)} KB</span>
-        <span>{file.mode}</span>
+        <span>{tr(file.mode)}</span>
       </div>
     </>
   )
@@ -200,13 +201,13 @@ export function TeslaExport() {
           <div className="tw-checker tw-progress" role="status">
             {current && 'error' in current ? (
               <>
-                <span role="alert">{current.error}</span>
-                <button onClick={() => refresh((n) => n + 1)}>重新生成</button>
+                <span role="alert">{tr(current.error)}</span>
+                <button onClick={() => refresh((n) => n + 1)}>{tr('重新生成')}</button>
               </>
             ) : (
               <>
                 <Spinner />
-                正在合成车衣…
+                {tr('正在合成车衣…')}
               </>
             )}
           </div>
@@ -214,7 +215,7 @@ export function TeslaExport() {
       </div>
       <div className="tw-controls">
         <label className="tw-input">
-          车型模板
+          {tr('车型模板')}
           <Select
             label="Tesla 车型模板"
             items={options}
@@ -231,9 +232,9 @@ export function TeslaExport() {
         </label>
         <p className={'tw-note' + (!exact ? ' tw-alert' : '')}>
           {exact
-            ? '合成底漆与六面可见图层，保留车窗留白。'
-            : '按所选模板重新布局，下载前请核对年款与车门接缝。'}
-          {project.skin?.carId === project.carId ? ' 原车 GLB 的 UV 底图无法直接转换。' : ''}
+            ? tr('合成底漆与六面可见图层，保留车窗留白。')
+            : tr('按所选模板重新布局，下载前请核对年款与车门接缝。')}
+          {project.skin?.carId === project.carId ? tr(' 原车 GLB 的 UV 底图无法直接转换。') : ''}
         </p>
         <div className="tw-attach">
           <input
@@ -241,7 +242,7 @@ export function TeslaExport() {
             hidden
             ref={input}
             accept="image/png,.png"
-            aria-label="已有车衣底图"
+            aria-label={tr('已有车衣底图')}
             onChange={(e) => {
               const file = e.target.files?.[0]
               e.target.value = ''
@@ -251,23 +252,23 @@ export function TeslaExport() {
           <button
             disabled={busy}
             onClick={() => input.current?.click()}
-            title={base?.name ?? '使用同款 Tesla 模板 PNG 作为底图，再叠加当前图层'}
+            title={tr(base?.name ?? '使用同款 Tesla 模板 PNG 作为底图，再叠加当前图层')}
           >
             <ImagePlus size={17} />
-            <span>{base?.name || '叠加已有车衣底图'}</span>
+            <span>{display(base?.name) || tr('叠加已有车衣底图')}</span>
             {!base && <small>PNG</small>}
           </button>
           {base && (
-            <button disabled={busy} aria-label="移除车衣底图" onClick={() => underlay(undefined)}>
+            <button disabled={busy} aria-label={tr('移除车衣底图')} onClick={() => underlay(undefined)}>
               <X size={16} />
             </button>
           )}
         </div>
         <label className="tw-input">
-          文件名
+          {tr('文件名')}
           <span className="tw-name">
             <input
-              aria-label="车衣文件名"
+              aria-label={tr('车衣文件名')}
               type="text"
               value={filename}
               maxLength={80}
@@ -279,34 +280,35 @@ export function TeslaExport() {
         </label>
         {filename + '.png' !== finalName && (
           <p className="tw-note tw-alert" role="status">
-            将保存为 {finalName}
+            {tr('将保存为')} {tr(finalName)}
           </p>
         )}
         <div className="tw-actions">
           <button className="primary" disabled={!ready || busy} onClick={() => void save('png')}>
             <Download size={17} />
-            下载 PNG
+            {tr('下载 PNG')}
           </button>
           <button className="tw-usb" disabled={!ready || busy} onClick={() => void save('usb')}>
             <Archive size={17} />
-            USB 包{extras.length ? ' · ' + (extras.length + 1) : ''}
+            {tr('USB 包')}
+            {extras.length ? ' · ' + (extras.length + 1) : ''}
           </button>
         </div>
         {error && (
           <p role="alert" className="tw-note tw-alert">
-            {error}
+            {tr(error)}
           </p>
         )}
         <details className="tw-help">
           <summary>
             <ChevronRight size={16} />
-            导入车辆与 USB 打包
+            {tr('导入车辆与 USB 打包')}
           </summary>
           <p>
-            <b>Tesla App 4.59.0+</b>　Creations → Wrap → Upload，选择下载的 PNG。
+            <b>Tesla App 4.59.0+</b>　{tr('Creations → Wrap → Upload，选择下载的 PNG。')}
           </p>
           <p>
-            <b>USB</b>　把 ZIP 解压到 U 盘根目录，保留 Wraps 文件夹。每组最多 10 张。
+            <b>USB</b>　{tr('把 ZIP 解压到 U 盘根目录，保留 Wraps 文件夹。每组最多 10 张。')}
           </p>
           <input
             type="file"
@@ -314,7 +316,7 @@ export function TeslaExport() {
             multiple
             hidden
             ref={more}
-            aria-label="追加车衣到 USB 包"
+            aria-label={tr('追加车衣到 USB 包')}
             onChange={(e) => {
               const files = Array.from(e.target.files ?? [])
               e.target.value = ''
@@ -333,14 +335,14 @@ export function TeslaExport() {
             onClick={() => more.current?.click()}
           >
             <FolderPlus size={16} />
-            追加同款车衣 PNG
+            {tr('追加同款车衣 PNG')}
           </button>
           {extras.map((f, i) => (
             <div className="tw-extra" key={i}>
-              <span>{f.name}</span>
+              <span>{tr(f.name)}</span>
               <button
                 disabled={busy}
-                aria-label={'移除 ' + f.name}
+                aria-label={tr('移除 ') + tr(f.name)}
                 onClick={() => {
                   bundle(extras.filter((_, k) => k !== i))
                   warn('')
@@ -351,15 +353,15 @@ export function TeslaExport() {
             </div>
           ))}
           <p>
-            <b>车机</b>　Toybox → Paint Shop → Wraps。
+            <b>{tr('车机')}</b>　{tr('Toybox → Paint Shop → Wraps。')}
             <a href="https://github.com/teslamotors/custom-wraps" target="_blank" rel="noreferrer">
-              查看官方说明
+              {tr('查看官方说明')}
             </a>
           </p>
         </details>
       </div>
       <p className="tw-foot">
-        用于 Tesla 车机的 3D 车辆外观。车身分片按官方模板近似对位，轮毂、光影和反射不写入图片。
+        {tr('用于 Tesla 车机的 3D 车辆外观。车身分片按官方模板近似对位，轮毂、光影和反射不写入图片。')}
       </p>
     </div>
   )

@@ -19,7 +19,11 @@ try {
     executablePath,
     args: ['--disable-dev-shm-usage', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
   })
-  const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 848, height: 496 } })
+  const page = await browser.newPage({
+    locale: 'zh-CN',
+    reducedMotion: 'reduce',
+    viewport: { width: 848, height: 496 },
+  })
   const errors = []
   page.on('console', (m) => {
     if (m.type() === 'error' || m.type() === 'warning') console.log(m.type(), m.text().slice(0, 800))
@@ -72,7 +76,8 @@ try {
       }
     }
     window.closeStage = () => stage.dispose()
-    return presets.map((item) => item.id)
+    // Featured designs use a dedicated four-angle shoot in edition-previews.mjs.
+    return presets.map((item) => item.id).filter((id) => !id.startsWith('ed-'))
   }, process.env.ENGINE || 'webgl')
   const ids = process.argv.length > 2 ? process.argv.slice(2) : presets
   for (const id of ids) {

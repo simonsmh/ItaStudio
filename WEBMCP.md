@@ -128,6 +128,14 @@ console.log(imported.assetId, imported.layer.id, mine.assets)
 
 直链由浏览器直接读取。图片站会收到访问请求和来源站点的域名。请求不携带 Cookie、登录凭据或来源页面地址，不转发到工作室后端。仅使用公开域名和默认 HTTPS 端口。会拒绝本机地址、IP 字面量和重定向。请避免在 URL 中放入密钥，导入私密图片时优先用 `dataUrl` 或 `base64`。链接需要登录、返回网页、禁止跨域或格式不符时，请改传图片内容。
 
+## 试排首屏六套方案
+
+1. 读取 `itasha_get_design` 的 `language`、`presetId` 和 `layers`。调用 `itasha_list_library` 时传 `{"kind":"assets","assetType":"hero","limit":6}`，前六项分别对应 `ed-lily`、`ed-yae`、`ed-acheron`、`ed-ellen`、`ed-firefly`、`ed-si`。界面使用其他语言时，另有 `localizedName` 和 `localizedGame`，可以用译名搜索。调用时仍使用原 ID。
+2. 用 `itasha_recommend_paint` 传 `{"assetId":"si"}`，`featured` 返回整套车漆和轮毂。要整车适配祀，调用 `itasha_apply_preset` 并传 `{"id":"ed-si","target":"wrap"}`。只想增加一张祀时，先用 `itasha_get_surface` 传 `{"face":"left","assetId":"si","x":0.64,"y":0.51,"width":0.34}`，检查 `obstructions` 与 `suggestedFocus`，再将 `suggestedLayer` 原样交给 `itasha_place_asset`。
+3. 要保留脸部中心，用 `itasha_edit_layer` 传 `{"id":"图层 ID","pivot":"focus","width":0.39,"rotation":-7}`。焦点模式下 `x` 和 `y` 表示眼部焦点的目标位置，省略的坐标保持不变。没有设置 `pivot` 时仍围绕图片中心修改。两种编辑工具都支持这个字段。
+4. 用 `itasha_inspect_view` 传 `{"points":[{"x":0.4,"y":0.5},{"x":0.6,"y":0.5}],"includeLayers":true}`。最多同时查 48 个画布归一化坐标。`samples` 与输入同序，`layerIds` 从上到下包含锁定层，`layerId` 是最上方可编辑的命中层。窗户和背景可能没有任何命中。
+5. 用 `itasha_check_layout` 传 `{"checkText":true,"minimumPpi":60}`，检查 `textSamples` 的取样对比度和 `coveredFraction`。`needReview` 统计几何风险，另看 `lowContrast`、`obscuredText` 和 `lowResolution`。图片的 `ppiExact` 用于阈值比较，估算值不能替代印前校样。测量完成后仍应转到侧视、俯视和前后视角目检。
+
 ## 套用可编辑的整车方案
 
 用 `itasha_list_library` 传 `{"kind":"presets","group":"原神"}`，可以按作品找到对应车型、场景、用色和方案 ID。`itasha_apply_preset` 的 `target` 必须明确指定。`{"id":"tide","target":"wrap"}` 会将「潮汐蓝」重新适配当前车型，保留场景、手工图层和锁定图层。`{"id":"tide","target":"design"}` 会改为整套 Taycan 海岸方案，替换当前工程内容。两种操作都保留已导入的本机素材，均可用 `itasha_history` 一次撤销。切换后先用 `itasha_inspect_view` 等待新画面，再读取图层 ID。
@@ -142,6 +150,8 @@ console.log(imported.assetId, imported.layer.id, mine.assets)
 - 给人预览可发送 [莉莉配色链接](https://itastudio.simonsmh.workers.dev/?palette=lily&colorway=theme)。链接只预选内置方案，不自动写入设计，也不包含本地文件。
 
 ## 检查渲染、换轮毂与合成 Tesla 车衣
+
+在 WebGL 编辑视图使用 `itasha_set_rendering`，传 `{"benchmark":"start"}` 开始，传 `{"benchmark":"stop"}` 中止。等待首帧完成后再启动。读 `itasha_inspect_view` 的 `graphics.benchmark` 可获取 `state`、`testing`、`trials`、`selected` 和 `measured`。结果含 FPS、P95 帧间隔及 CPU 提交耗时，GPU 时间可选，耗时单位均为毫秒。`graphics.quality` 表示用户选择，`effectiveQuality` 表示实际画质。自适应模式可以实测升级，固定画质只测当前一档。软件回退模式和路试中不能启动编辑器测速。无需为轮询提交编辑或移动镜头，这些操作会中断测速。
 
 使用上文定义的 `call`。先读取 `get_design`，通过 `canCustomizeWheels` 判断当前车模能否换轮毂。`wheels` 随工程保存，可撤销。`rendering` 是本机偏好，默认只改当前标签页。将 `persist` 设为 `true` 才会保存到本机。`road` 可独立设置路试画质，`follow` 表示跟随设计档位。全景清晰会临时关闭景深和运动模糊，工程里的景深数值保持不变。
 
@@ -196,14 +206,14 @@ console.log(report.filename, report.width, report.height, report.bytes, report.m
 | `itasha_list_library` | 搜索素材、场景、车型 | `kind` 取 `assets / scenes / cars / kits / presets / colorways / all`。支持 `query`、`group`、`assetType`，素材分页将 `nextOffset` 传给 `offset`，`limit` 为 1–100 |
 | `itasha_apply_preset` | 应用方案 | 传 `id` 和 `target`，选择 `wrap` 套用涂装或 `design` 打开整车方案。可传 `colorway` 改用立绘 ID 及对应配色 |
 | `itasha_drive` | 三维路试 | `action` 取 `start / set / status / park / stop`，可选路线、机位、时段、天气、车灯、车流与驾驶输入 |
-| `itasha_get_surface` | 查可贴范围 | 必传 `face`，可给 `x, y, width, ratio`。返回采样区间和建议位置 |
-| `itasha_check_layout` | 校对 | 可指定 `face`，查看覆盖率、估算门缝、毫米和有效 PPI |
+| `itasha_get_surface` | 查可贴范围 | 必传 `face`，可给 `x, y, width, ratio`。提供人物 `assetId` 可取得建议贴图参数和眼部焦点 |
+| `itasha_check_layout` | 校对 | 可指定 `face`、`checkText` 与 `minimumPpi`，查看覆盖率、门缝、文字遮挡和有效 PPI |
 | `itasha_recommend_paint` | 取色 | 给 `assetId` 或使用主图，可用 `source` 指定十六进制色。各返回三套对比色和相近色 |
-| `itasha_inspect_view` | 等待当前渲染并探测 | `graphics` 返回当前画质与实际画布参数。可传 `point:{x,y}`。可贴点返回 `hit` 和可能的 `layerId`，窗户或背景返回空命中 |
+| `itasha_inspect_view` | 等待当前渲染并探测 | `graphics` 返回当前画质与实际画布参数。可传 `point:{x,y}`、`points` 与 `includeLayers`。可贴点返回 `hit` 和可能的 `layerId`，窗户或背景返回空命中 |
 | `itasha_import_asset` | 导入新图片 | 传 `dataUrl`、`base64` 和 `mimeType` 组合或公开 HTTPS `url` 三者之一。可选 `name` 和 `place`。返回 `assetId`、`asset` 和 `layer` |
 | `itasha_place_asset` | 放置已有素材 | `assetId, face, x, y`，可给宽度、旋转、翻转和透明度 |
 | `itasha_add_text` | 加文字 | `text, face, x, y`，可给副标题、字体、描边和字距 |
-| `itasha_edit_layer` | 精确编辑 | `id` 加属性补丁，允许移动到画面边缘外形成出血 |
+| `itasha_edit_layer` | 精确编辑 | `id` 加属性补丁，`pivot` 可选 `center / focus`，允许移动到画面边缘外形成出血 |
 | `itasha_edit_layout` | 批量编辑 | `changes` 为 1–80 个补丁。整批成功才提交，一次撤销可恢复整批 |
 | `itasha_manage_layer` | 选中、复制、删除、排序 | `id, operation`，重排再给 `index` |
 | `itasha_mirror_side` | 复制到对面 | `from` 为 `left / right`，可只传输一个 `layerId`，文字默认正读 |

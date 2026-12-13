@@ -33,6 +33,8 @@ try {
   await tab('车漆').press('ArrowRight')
   await rims.waitFor()
   assert.equal(await rims.locator('.rim-styles svg.rim-preview').count(), 6)
+  assert.equal(before.wheels.style, 'mesh')
+  await choose('恢复原厂')
   await selected('原厂')
   await selected('缎面')
   assert(await btn('恢复原厂').isDisabled())

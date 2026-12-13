@@ -1,9 +1,11 @@
+import { editionForHero } from '../editions'
+import { featuredColors } from '../editions/colors'
 import { assetById, carById } from '../data/library'
 import { matchMotifs, type MotifKit } from '../data/motifs'
 import { loadGuide } from '../engine/guides'
 import { loadPrintAssets, titleInk } from '../engine/print'
 import { mix, recommendations, toHsl } from './colors'
-import { applyLayout, defaults, projectTemplate } from './layout'
+import { applyEdition, applyLayout, defaults, projectTemplate } from './layout'
 import type { PresetTarget } from './presets'
 import type { Asset, Paint, Project } from './types'
 
@@ -22,7 +24,8 @@ type Description = {
   paints: Record<Colorway, Pick<Paint, 'base' | 'primary' | 'accent' | 'line'>>
 }
 
-// Keep the chosen swatch and recommendation indices identical to the exported .ita collection.
+// Keep the procedural collection stable while allowing the six hand-tuned
+// editions to choose colours that suit their own artwork and title plates.
 export function describeColorway(asset: Asset): Description {
   const kit = matchMotifs(asset)
   if (!asset.colors?.length) throw Error('这张立绘尚无取色数据')
@@ -31,6 +34,18 @@ export function describeColorway(asset: Asset): Description {
       const [h, s, l] = toHsl(color)
       return s > 0.16 && l > 0.15 && l < 0.79 && !(h < 44 && l > 0.6)
     }) ?? asset.colors[0]
+  const edition = editionForHero(asset.id)
+  if (edition)
+    return {
+      kit: {
+        ...kit,
+        name: edition.name,
+        palette: [edition.paint.primary, edition.paint.accent, edition.paint.line],
+      },
+      tone,
+      mode: 'sprint',
+      paints: featuredColors(edition),
+    }
   const [primary, accent, line] = kit.palette
   const base = dark.has(kit.id) ? mix('#0a0d18', primary, 0.16) : mix('#ffffff', primary, 0.043)
   return {
@@ -57,6 +72,20 @@ function select(p: Project, id: string, target: PresetTarget) {
 
 function layout(choice: ReturnType<typeof select>) {
   const { base, hero, mode, target } = choice
+  const edition = editionForHero(hero.id)
+  if (
+    edition &&
+    (target === 'design' || (base.settings.mirror && base.settings.decoration && base.settings.avoid))
+  ) {
+    const placed = applyEdition(base, edition)
+    if (target === 'wrap') {
+      placed.name = base.name
+      placed.wheels = base.wheels
+      placed.paint = { ...base.paint }
+      placed.settings.scheme = base.settings.scheme
+    }
+    return { ...choice, placed }
+  }
   const placed = applyLayout(
     base,
     hero,
@@ -120,6 +149,7 @@ async function prepare(p: Project, id: string, target: PresetTarget, signal?: Ab
   return (variant: Colorway) => {
     signal?.throwIfAborted()
     const next = tint(plan, variant)
+    if (next.settings.edition) return next
     next.layers = next.layers.map((layer) =>
       layer.slot === 'title' && !retained.has(layer.id) ? { ...layer, ...titleInk(next, layer) } : layer,
     )

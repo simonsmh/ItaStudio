@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import type { Stage } from '../engine/stage'
 import { studio } from '../studio/store'
 import { clearUnused, loadImage } from '../engine/print'
@@ -62,7 +63,7 @@ export class DropGuide {
     this.root.hidden = false
     if (next !== this.last) {
       this.last = next
-      this.label.textContent = next
+      this.label.textContent = hit ? t('放置到') + t(faceNames[hit.face]) : t(next)
       this.root.classList.toggle('valid', !!hit)
       this.root.classList.toggle('outside', !over)
     }

@@ -1,3 +1,4 @@
+import { t as tr, display } from '../i18n'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Maximize, Minus, Plus, Redo2, Undo2, MousePointer2, Move, ShieldPlus } from 'lucide-react'
 import { inspectArtwork } from '../studio/inspection'
@@ -313,7 +314,7 @@ export function ProofDialog() {
         <div className="proof-sheet" ref={sheet} style={{ width, height: width / aspect }}>
           <canvas
             ref={canvas}
-            aria-label={faceNames[face] + '校对画布'}
+            aria-label={display(faceNames[face]) + tr('校对画布')}
             style={{ visibility: ready ? 'visible' : 'hidden' }}
           />
           {areas
@@ -334,7 +335,7 @@ export function ProofDialog() {
             />
           )}
         </div>
-        {!ready && <span className="proof-load">{fail || '正在校对图层…'}</span>}
+        {!ready && <span className="proof-load">{tr(fail) || tr('正在校对图层…')}</span>}
       </div>
       <div className="proof-foot">
         <Toggle label="显示出血图案" checked={bleed} disabled={!mask} onChange={show} />
@@ -342,19 +343,19 @@ export function ProofDialog() {
           <button
             className="review-flag subtle"
             onClick={() => studio.select(next.layerId)}
-            title={next.issues.join('，')}
+            title={tr(next.issues.join('，'))}
           >
-            {flagged.length} 项待复核
+            {flagged.length} {tr('项待复核')}
           </button>
         )}
         <span>
           <span className="proof-detail">
             {pointer
               ? 'X ' + (pointer.x * 100).toFixed(1) + '%　Y ' + (pointer.y * 100).toFixed(1) + '%'
-              : car.make + ' ' + car.model}
+              : tr(car.make) + ' ' + tr(car.model)}
             　
           </span>
-          {pointer && g ? (canPlace ? '可贴区' : '保护区') : mask ? '钣金投影' : '平面稿'}
+          {pointer && g ? (canPlace ? tr('可贴区') : tr('保护区')) : mask ? tr('钣金投影') : tr('平面稿')}
         </span>
       </div>
       {protect ? (
@@ -409,7 +410,7 @@ export function ProofDialog() {
                   />
                 </div>
                 <div>
-                  宽度
+                  {tr('宽度')}
                   <NumberBox
                     label="校对宽度"
                     min={0.5}
@@ -422,7 +423,7 @@ export function ProofDialog() {
                   />
                 </div>
                 <div>
-                  角度
+                  {tr('角度')}
                   <NumberBox
                     label="校对角度"
                     min={-360}
@@ -438,32 +439,35 @@ export function ProofDialog() {
             )}
             {selected?.locked && (
               <button className="subtle" onClick={() => edit({ locked: false })}>
-                解锁图层
+                {tr('解锁图层')}
               </button>
             )}
           </div>
           {info && (
             <div className="layer-measure">
-              <span>投影约 {info.projectedMm.join(' × ')} mm</span>
+              <span>
+                {tr('投影约')} {tr(info.projectedMm.join(' × '))} mm
+              </span>
               {info.ppi != null && (
                 <span>
-                  原图 {info.sourcePixels?.join(' × ')} px · 约 {info.ppi} PPI
+                  {tr('原图')} {display(info.sourcePixels?.join(' × '))} {tr('px · 约')} {info.ppi} PPI
                 </span>
               )}
               {info.issues.map((text) => (
                 <span className="risk" key={text}>
-                  {text}
+                  {tr(text)}
                 </span>
               ))}
-              {info.resolutionAdvice && <span className="risk">{info.resolutionAdvice}</span>}
+              {info.resolutionAdvice && <span className="risk">{tr(info.resolutionAdvice)}</span>}
             </div>
           )}
           <p className="hint">
             {mask
-              ? '亮区对应可贴钣金。拖动图案调整位置，滚轮缩放，按住 Shift 拖动平移。'
-              : '当前车型没有可用的轮廓数据，图层以完整平面稿显示。'}
-            门缝为模型深度估计，投影尺寸未补偿曲面。施工前请按实车模板校准。用盾牌工具划出自定义保护区。原车
-            UV 底图请在三维视图查看。
+              ? tr('亮区对应可贴钣金。拖动图案调整位置，滚轮缩放，按住 Shift 拖动平移。')
+              : tr('当前车型没有可用的轮廓数据，图层以完整平面稿显示。')}
+            {tr(
+              '门缝为模型深度估计，投影尺寸未补偿曲面。施工前请按实车模板校准。用盾牌工具划出自定义保护区。原车 UV 底图请在三维视图查看。',
+            )}
           </p>
         </>
       )}

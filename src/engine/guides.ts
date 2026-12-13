@@ -1,3 +1,4 @@
+import { inheritOpenings } from './openings'
 import { inflateSync } from 'fflate'
 import { Matrix3, Vector3 } from 'three'
 import type { Vehicle } from './surfaces'
@@ -378,6 +379,7 @@ function sideGuide(g: Guide, other: Guide, mode: 'mirror' | 'opposite') {
   }
   const guide = { w, h, data }
   grooves.set(guide, rows)
+  inheritOpenings(guide, g, other, mode === 'mirror')
   cache.set(mode, guide)
   return guide
 }
@@ -426,6 +428,7 @@ export function planningGuide(
   }
   const copy = { w, h, data }
   grooves.set(copy, seams(g))
+  inheritOpenings(copy, g)
   variants.set(mode, copy)
   return copy
 }

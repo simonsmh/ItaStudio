@@ -17,7 +17,7 @@
     {
       "name": "itasha_list_library",
       "title": "查找素材与车型",
-      "description": "查找已有素材，新图用 itasha_import_asset 导入。Find 3D cars by brand, scenes, graphics, kits or presets. For imports use kind=assets and assetType=custom, then pass an ID to itasha_place_asset. Use kind=colorways for character palettes by name, game, English label, ID or theme. Pass nextOffset as offset to continue. No file contents are returned.",
+      "description": "查找已有素材，新图用 itasha_import_asset 导入。Find 3D cars by brand, scenes, graphics, kits or presets. The first six hero assets have a curated car presetId. Use itasha_apply_preset to apply the character, matching panels, paint and wheels. Drag a single asset with itasha_place_asset. For imports use kind=assets and assetType=custom, then pass an ID to itasha_place_asset. Use kind=colorways for character palettes by name, game, English label, ID or theme. Pass nextOffset as offset to continue. No file contents are returned.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -273,7 +273,7 @@
     {
       "name": "itasha_get_surface",
       "title": "查询可贴区域",
-      "description": "Read measured horizontal paintable intervals in normalized coordinates on a car face, excluding glass, wheels and trim. Supply x,y together to suggest a position. A measured guide is available on supported models after loading. Seams are inferred from depth valleys.",
+      "description": "For side portraits supply assetId to return a focus-aware suggestedLayer usable by place_asset. Read measured horizontal paintable intervals in normalized coordinates on a car face, excluding glass, wheels and trim. Supply x,y together to suggest a position. A measured guide is available on supported models after loading. Seams are inferred from depth valleys. obstructions lists estimated normalized x0,y0,x1,y1 bounds of door handles and trim to keep clear of eyes and lettering.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -298,10 +298,26 @@
             "minimum": 0,
             "maximum": 1
           },
+          "assetId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "rotation": {
+            "type": "number",
+            "minimum": -360,
+            "maximum": 360
+          },
+          "flipX": {
+            "type": "boolean"
+          },
+          "flipY": {
+            "type": "boolean"
+          },
           "width": {
             "type": "number",
             "minimum": 0.005,
-            "maximum": 1
+            "maximum": 3
           },
           "ratio": {
             "type": "number",
@@ -322,7 +338,7 @@
     {
       "name": "itasha_check_layout",
       "title": "校对图层与投影",
-      "description": "Check image placement and text for possible panel clipping or door gaps. Returns estimated projected dimensions in mm, effective PPI and focus coverage. These estimates are not a cutting template.",
+      "description": "Check image placement and text for possible panel clipping, door gaps and trim across the face or lettering. Use focusCenter, eyeRisk (0–1 on calibrated portraits) and obstruction with get_surface. Returns estimated projected dimensions in mm, effective PPI and focus coverage. Pass minimumPpi to flag small sources and checkText to sample lettering contrast against the unlit background (median ratio, fraction below 3:1, excluding outlines) and coverage of actual glyphs by later layers (coveredFraction from 0 to 1, obscured when over 13%). These estimates are not a cutting template.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -336,6 +352,14 @@
               "rear",
               "roof"
             ]
+          },
+          "minimumPpi": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 1200
+          },
+          "checkText": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -407,7 +431,7 @@
     {
       "name": "itasha_recommend_paint",
       "title": "提取配色建议",
-      "description": "Read dominant colors of a character or imported image. Returns three paint profiles each for contrast and analogous colors. Each profile can be used with set_paint. No changes are made.",
+      "description": "Read dominant colors of a character or imported image. Returns three paint profiles each for contrast and analogous colors. The six featured heroes also have a separate curated paint and wheel combination in featured. Each paint profile can be used with set_paint.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -856,7 +880,7 @@
     {
       "name": "itasha_edit_layer",
       "title": "调整图层",
-      "description": "Move, resize, rotate, recolor, hide or lock a layer by its ID. Provide only changed fields. Unlock a locked layer in a separate step.",
+      "description": "Move, resize, rotate, recolor, hide or lock a layer by its ID. Use pivot=focus for portrait eye coordinates. Provide only changed fields. Unlock a locked layer in a separate step.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -864,6 +888,14 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 100
+          },
+          "pivot": {
+            "description": "For images with a calibrated focus use focus to hold the eye position through resize, rotation or flips. In focus mode x and y target the eyes on the face. Omitted axes stay put. The default center uses the image center.",
+            "type": "string",
+            "enum": [
+              "center",
+              "focus"
+            ]
           },
           "face": {
             "type": "string",
@@ -983,6 +1015,14 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 100
+                },
+                "pivot": {
+                  "description": "For images with a calibrated focus use focus to hold the eye position through resize, rotation or flips. In focus mode x and y target the eyes on the face. Omitted axes stay put. The default center uses the image center.",
+                  "type": "string",
+                  "enum": [
+                    "center",
+                    "focus"
+                  ]
                 },
                 "face": {
                   "type": "string",
@@ -1393,7 +1433,7 @@
     {
       "name": "itasha_set_rendering",
       "title": "画质与性能",
-      "description": "Adjust local rendering quality. Presets low, adaptive, high and ultra. Clarity disables depth of field and motion blur. Road can follow the editor or use a separate tier. No project change. Settings last for this tab, unless persist is explicitly true. Returns actual buffer sizes when an editor frame is available.",
+      "description": "Adjust local rendering quality. Presets low, adaptive, high and ultra. Clarity disables depth of field and motion blur. Road can follow the editor or use a separate tier. No project change. Settings last for this tab, unless persist is explicitly true. Set benchmark to start or stop a local WebGL scene measurement. Read graphics.benchmark in itasha_inspect_view to check its progress and measured tiers. Returns actual buffer sizes when an editor frame is available.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1421,6 +1461,13 @@
           },
           "persist": {
             "type": "boolean"
+          },
+          "benchmark": {
+            "type": "string",
+            "enum": [
+              "start",
+              "stop"
+            ]
           }
         },
         "additionalProperties": false
@@ -1563,7 +1610,7 @@
     {
       "name": "itasha_inspect_view",
       "title": "检查渲染与落点",
-      "description": "Check the current rendered frame and camera. Optionally pass a point normalized to the canvas (0,0 top left). Raycast returns its paintable face, normalized placement coordinates, and editable layer ID. No pixels or files leave the page.",
+      "description": "Check the current rendered frame and camera. Pass point or points (up to 48) normalized to the canvas, with (0,0) top left. Each hit returns a paintable face, placement coordinates and editable layer ID. includeLayers adds IDs top to bottom including locked artwork. Text uses its layout rectangle. No pixels or files leave the page.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1586,6 +1633,34 @@
               "y"
             ],
             "additionalProperties": false
+          },
+          "points": {
+            "minItems": 1,
+            "maxItems": 48,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "includeLayers": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false

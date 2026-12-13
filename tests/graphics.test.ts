@@ -103,7 +103,8 @@ test('rim edits are reversible and portable, old designs still restore stock whe
       data: { wheels: unknown }
     }>
   const before = studio.project
-  assert.equal(parseProject(before).wheels, undefined)
+  assert.deepEqual(parseProject(before).wheels, before.wheels)
+  assert.equal(parseProject({ ...before, wheels: undefined }).wheels, undefined)
   const wheels = { style: 'mesh', finish: 'polished', color: '#bd875a' }
   const after = await invoke('set_wheels', wheels)
   assert.deepEqual(after.data.wheels, wheels)

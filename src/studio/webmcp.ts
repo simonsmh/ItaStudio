@@ -1,3 +1,6 @@
+import { assetName, locale, t } from '../i18n'
+import { editionById, editionForHero, readablePatterns } from '../editions'
+import { trimOpenings } from '../engine/openings'
 import { z } from 'zod'
 import { inspectArtwork } from './inspection'
 import { protectedAt, zonesOn } from './zones'
@@ -16,6 +19,7 @@ import { colorways, describeColorway, prepareColorway } from './colorways'
 import {
   wheelStyles,
   wheelFinishes,
+  isSide,
   viewFace,
   faces,
   finishes,
@@ -29,13 +33,14 @@ import {
 } from './types'
 import type { Studio } from './store'
 import { recommendations, sample } from './colors'
-import { safeAnchor } from './layout'
-import { loadImage, locateLayer } from '../engine/print'
+import { character, fitCharacter, focusBox, safeAnchor } from './layout'
+import { hitLayers, inspectLettering, loadPrintAssets, loadImage, locateLayer } from '../engine/print'
 import type { Stage } from '../engine/stage'
 const key = z.string().min(1).max(100)
 const pct = z.number().min(0).max(1)
 const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/)
 const face = z.enum(faces)
+const screenPoint = z.strictObject({ x: pct, y: pct })
 const position = {
   x: pct.describe('横向中心，0 左边界，1 右边界'),
   y: pct.describe('纵向中心，0 顶边，1 底边'),
@@ -69,6 +74,12 @@ const letters = {
 }
 const editSchema = z.strictObject({
   id: key,
+  pivot: z
+    .enum(['center', 'focus'])
+    .optional()
+    .describe(
+      'For images with a calibrated focus use focus to hold the eye position through resize, rotation or flips. In focus mode x and y target the eyes on the face. Omitted axes stay put. The default center uses the image center.',
+    ),
   face: face.optional(),
   x: z.number().min(-1).max(2).optional(),
   y: z.number().min(-2).max(3).optional(),
@@ -90,6 +101,7 @@ const assetInfo = ({
   label,
   colors,
   focus,
+  eyes,
   variant,
   motif,
 }: Asset) => ({
@@ -102,8 +114,14 @@ const assetInfo = ({
   label,
   colors,
   focus,
+  eyes,
   variant,
   motif,
+  ...(locale.current().language !== 'zh-CN'
+    ? { localizedName: assetName({ name, game, type }), localizedGame: t(game) }
+    : {}),
+  presetId: editionForHero(id)?.id,
+  readable: readablePatterns.has(id) || undefined,
 })
 const plain = (d: Decal) => ({ ...d })
 const textOf = (error: unknown) => (error instanceof Error ? error.message : '无法执行这项操作')
@@ -157,6 +175,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     const p = store.project
     return {
       name: p.name,
+      language: locale.current().language,
       carId: p.carId,
       mainAsset: store.mainImage()?.assetId || p.hero,
       paint: p.paint,
@@ -168,6 +187,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
       activeFace: store.state.face,
       selected: store.state.selection,
       layout: p.settings,
+      presetId: editionById(p.settings.edition)?.id,
       skin: p.skin,
       customFocus: p.focuses || [],
       protectedAreas: zonesOn(p),
@@ -180,10 +200,10 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
         '图层按从底到顶排序。x、y 是所在面的相对中心，左上角为 0,0，右下角为 1,1。width 是占该面宽度的比例，rotation 为顺时针角度。图层只覆盖可绘制的钣金。',
     }
   }
-  const applyEdit = ({ id, ...patch }: z.infer<typeof editSchema>) => {
+  const applyEdit = ({ id, pivot, ...patch }: z.infer<typeof editSchema>) => {
     if (patch.text !== undefined && store.layer(id).kind !== 'text') throw Error('只有文字层可以修改文本')
     if (!Object.keys(patch).length) throw Error('请指定需要修改的属性')
-    return store.update(id, patch)
+    return store.update(id, patch, pivot)
   }
   return [
     tool(
@@ -197,7 +217,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     tool(
       'list_library',
       '查找素材与车型',
-      '查找已有素材，新图用 itasha_import_asset 导入。Find 3D cars by brand, scenes, graphics, kits or presets. For imports use kind=assets and assetType=custom, then pass an ID to itasha_place_asset. Use kind=colorways for character palettes by name, game, English label, ID or theme. Pass nextOffset as offset to continue. No file contents are returned.',
+      '查找已有素材，新图用 itasha_import_asset 导入。Find 3D cars by brand, scenes, graphics, kits or presets. The first six hero assets have a curated car presetId. Use itasha_apply_preset to apply the character, matching panels, paint and wheels. Drag a single asset with itasha_place_asset. For imports use kind=assets and assetType=custom, then pass an ID to itasha_place_asset. Use kind=colorways for character palettes by name, game, English label, ID or theme. Pass nextOffset as offset to continue. No file contents are returned.',
       z.strictObject({
         query: z.string().max(80).optional(),
         kind: z.enum(['cars', 'scenes', 'assets', 'kits', 'presets', 'colorways', 'all']).optional(),
@@ -213,10 +233,14 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
         if (kind === 'colorways') {
           const found = heroes.filter((hero) => {
             const { id, name, game, label } = hero
-            if (group && game !== group) return false
-            if (!q || match({ id, name, game, label })) return true
+            if (group && game !== group && t(game) !== group) return false
+            if (
+              !q ||
+              match({ id, name, game, label, localizedName: assetName(hero), localizedGame: t(game) })
+            )
+              return true
             const kit = matchMotifs(hero)
-            return match({ id: kit.id, name: kit.name })
+            return match({ id: kit.id, name: kit.name, feature: editionForHero(id)?.name })
           })
           return {
             colorways: found.slice(offset, offset + limit).map((hero) => {
@@ -234,7 +258,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
             ? [...heroes, ...stickers, ...patterns, ...store.project.uploads].filter(
                 (a) =>
                   (!assetType || a.type === assetType) &&
-                  (!group || a.game === group) &&
+                  (!group || a.game === group || t(a.game) === group) &&
                   (!q || match(assetInfo(a))),
               )
             : undefined
@@ -259,6 +283,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
                   .map(({ id, name }) => ({
                     id,
                     name,
+                    localizedName: t(name),
                     drive: id !== 'studio',
                     studio: id === 'studio',
                   }))
@@ -267,7 +292,11 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
           kits: kind === 'kits' ? motifKits.filter(match) : undefined,
           presets:
             kind === 'presets'
-              ? presets.filter((p) => (!group || p.game === group) && match(p))
+              ? presets.filter(
+                  (p) =>
+                    (!group || p.game === group || t(p.game) === group) &&
+                    (match(p) || match({ name: t(p.name), character: t(p.character), game: t(p.game) })),
+                )
               : undefined,
           recommended: kind === 'kits' && current ? matchMotifs(store.asset(current)) : undefined,
           assets: found?.slice(offset, offset + limit).map((a) => assetInfo(store.asset(a.id))),
@@ -398,20 +427,68 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     tool(
       'get_surface',
       '查询可贴区域',
-      'Read measured horizontal paintable intervals in normalized coordinates on a car face, excluding glass, wheels and trim. Supply x,y together to suggest a position. A measured guide is available on supported models after loading. Seams are inferred from depth valleys.',
+      'For side portraits supply assetId to return a focus-aware suggestedLayer usable by place_asset. Read measured horizontal paintable intervals in normalized coordinates on a car face, excluding glass, wheels and trim. Supply x,y together to suggest a position. A measured guide is available on supported models after loading. Seams are inferred from depth valleys. obstructions lists estimated normalized x0,y0,x1,y1 bounds of door handles and trim to keep clear of eyes and lettering.',
       z.strictObject({
         face,
         x: pct.optional(),
         y: pct.optional(),
-        width: z.number().min(0.005).max(1).optional(),
+        assetId: key.optional(),
+        rotation: shape.rotation,
+        flipX: shape.flipX,
+        flipY: shape.flipY,
+        width: shape.width,
         ratio: z.number().min(0.05).max(12).optional(),
       }),
-      async ({ face, x, y, width, ratio }) => {
+      async ({ face, x, y, width, ratio, assetId, rotation, flipX, flipY }, signal) => {
         const project = store.project
         const car = carById(project)
         await loadGuide(car)
+        ensureCurrent(project, signal)
         const map = planningGuide(car.id, face, project.zones)
         const p = { face, x: x ?? 0.5, y: y ?? 0.5 }
+        let suggestion
+        if (assetId) {
+          if (!isSide(face)) throw Error('按人物焦点推荐位置仅适用于左右车身')
+          const source = store.asset(assetId)
+          if (source.type !== 'hero' && source.type !== 'custom') throw Error('请指定角色或自定义图片')
+          const base = character(source, project.settings.mode, face)
+          const portrait = fitCharacter(
+            source,
+            {
+              ...base,
+              x: x ?? base.x,
+              y: y ?? base.y,
+              width: width ?? base.width,
+              rotation: rotation ?? base.rotation,
+              flipX: flipX ?? base.flipX,
+              flipY: flipY ?? base.flipY,
+            },
+            car.id,
+            project.layers.filter(
+              (l) => l.face === face && l.kind === 'text' && l.visible && l.opacity > 0,
+            ),
+            project.zones,
+          )
+          const layer = {
+            ...portrait,
+            x: Math.max(0, Math.min(1, portrait.x)),
+            y: Math.max(0, Math.min(1, portrait.y)),
+          }
+          const focus = focusBox(source, layer)
+          suggestion = {
+            suggestedLayer: {
+              assetId,
+              face,
+              x: layer.x,
+              y: layer.y,
+              width: layer.width,
+              rotation: layer.rotation,
+              flipX: layer.flipX,
+              flipY: layer.flipY,
+            },
+            suggestedFocus: { x: focus.x, y: focus.y },
+          }
+        }
         const rows = y === undefined ? Array.from({ length: 17 }, (_, i) => 0.1 + i * 0.05) : [y]
         const intervals = map
           ? rows.map((v) => {
@@ -438,8 +515,19 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
           measured: !!map,
           nativeUV: supportsSkin(car),
           intervals,
+          obstructions: map
+            ? trimOpenings(map).map(({ x0, y0, x1, y1 }) => ({
+                x0: +x0.toFixed(5),
+                y0: +y0.toFixed(5),
+                x1: +x1.toFixed(5),
+                y1: +y1.toFixed(5),
+              }))
+            : undefined,
           atPoint: map && x !== undefined && y !== undefined ? guideDepth(map, x, y) > 0 : undefined,
-          suggested: safeAnchor(car.id, p, width, ratio, project.zones),
+          suggested: suggestion
+            ? { face, x: suggestion.suggestedLayer.x, y: suggestion.suggestedLayer.y }
+            : safeAnchor(car.id, p, width, ratio, project.zones),
+          ...suggestion,
           protectedAreas: zonesOn(project, face),
           note: '水平区间由模型投影采样。范围外仍可放置图层，实际只在车身材质上显现。',
         }
@@ -449,11 +537,28 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     tool(
       'check_layout',
       '校对图层与投影',
-      'Check image placement and text for possible panel clipping or door gaps. Returns estimated projected dimensions in mm, effective PPI and focus coverage. These estimates are not a cutting template.',
-      z.strictObject({ face: face.optional() }),
-      async ({ face }) => {
-        await loadGuide(carById(store.project))
-        return inspectArtwork(store.project, face)
+      'Check image placement and text for possible panel clipping, door gaps and trim across the face or lettering. Use focusCenter, eyeRisk (0–1 on calibrated portraits) and obstruction with get_surface. Returns estimated projected dimensions in mm, effective PPI and focus coverage. Pass minimumPpi to flag small sources and checkText to sample lettering contrast against the unlit background (median ratio, fraction below 3:1, excluding outlines) and coverage of actual glyphs by later layers (coveredFraction from 0 to 1, obscured when over 13%). These estimates are not a cutting template.',
+      z.strictObject({
+        face: face.optional(),
+        minimumPpi: z.number().min(1).max(1200).optional(),
+        checkText: z.boolean().optional(),
+      }),
+      async ({ face, minimumPpi, checkText }, signal) => {
+        const p = store.project
+        await loadGuide(carById(p))
+        if (checkText && typeof document !== 'undefined') await loadPrintAssets(p)
+        ensureCurrent(p, signal)
+        const report = inspectArtwork(p, face, minimumPpi)
+        if (!checkText) return report
+        const textSamples = p.layers
+          .filter((l) => l.kind === 'text' && l.visible && l.opacity > 0 && (!face || face === l.face))
+          .map((l) => ({ layerId: l.id, face: l.face, name: l.name, ...inspectLettering(p, l) }))
+        return {
+          ...report,
+          textSamples,
+          lowContrast: textSamples.filter((t) => t.contrast?.review).length,
+          obscuredText: textSamples.filter((t) => t.obscured).length,
+        }
       },
       true,
     ),
@@ -470,7 +575,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     tool(
       'recommend_paint',
       '提取配色建议',
-      'Read dominant colors of a character or imported image. Returns three paint profiles each for contrast and analogous colors. Each profile can be used with set_paint. No changes are made.',
+      'Read dominant colors of a character or imported image. Returns three paint profiles each for contrast and analogous colors. The six featured heroes also have a separate curated paint and wheel combination in featured. Each paint profile can be used with set_paint.',
       z.strictObject({ assetId: key.optional(), source: hexColor.optional() }),
       async ({ assetId, source }, signal) => {
         const a = store.asset(assetId || store.mainImage()?.assetId || store.project.hero || 'lily')
@@ -478,7 +583,11 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
         const colors = a.colors ?? sample(await loadImage(a.image))
         signal?.throwIfAborted()
         const hue = source || colors[0]
+        const featured = editionForHero(a.id)
         return {
+          featured: featured
+            ? { presetId: featured.id, name: featured.name, paint: featured.paint, wheels: featured.wheels }
+            : undefined,
           assetId: a.id,
           colors,
           source: hue,
@@ -582,7 +691,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     tool(
       'edit_layer',
       '调整图层',
-      'Move, resize, rotate, recolor, hide or lock a layer by its ID. Provide only changed fields. Unlock a locked layer in a separate step.',
+      'Move, resize, rotate, recolor, hide or lock a layer by its ID. Use pivot=focus for portrait eye coordinates. Provide only changed fields. Unlock a locked layer in a separate step.',
       editSchema,
       (args) => applyEdit(args),
     ),
@@ -669,7 +778,16 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
         const [image] = await Promise.all([loadImage(a.image), loadGuide(carById(current))])
         const colors = a.colors ?? sample(image)
         ensureCurrent(current, signal)
-        store.layout({ ...store.project.settings, ...patch }, a.id, from, colors)
+        store.layout(
+          {
+            ...store.project.settings,
+            ...patch,
+            edition: Object.keys(patch).length ? undefined : current.settings.edition,
+          },
+          a.id,
+          from,
+          colors,
+        )
         return inspect()
       },
     ),
@@ -754,17 +872,20 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     tool(
       'set_rendering',
       '画质与性能',
-      'Adjust local rendering quality. Presets low, adaptive, high and ultra. Clarity disables depth of field and motion blur. Road can follow the editor or use a separate tier. No project change. Settings last for this tab, unless persist is explicitly true. Returns actual buffer sizes when an editor frame is available.',
+      'Adjust local rendering quality. Presets low, adaptive, high and ultra. Clarity disables depth of field and motion blur. Road can follow the editor or use a separate tier. No project change. Settings last for this tab, unless persist is explicitly true. Set benchmark to start or stop a local WebGL scene measurement. Read graphics.benchmark in itasha_inspect_view to check its progress and measured tiers. Returns actual buffer sizes when an editor frame is available.',
       z.strictObject({
         quality: z.enum(qualities).optional(),
         clarity: z.boolean().optional(),
         road: z.enum(['follow', ...qualities]).optional(),
         persist: z.boolean().optional(),
+        benchmark: z.enum(['start', 'stop']).optional(),
       }),
-      async ({ persist, ...patch }, signal) => {
+      async ({ persist, benchmark, ...patch }, signal) => {
         const engine = stage()
         if (engine?.isExporting || store.drafting) throw Error('请等待当前操作完成')
-        graphics.set(patch, persist === true)
+        if (benchmark && (drive.state.active || !engine || engine.software))
+          throw Error('请在 WebGL 设计场景中测速')
+        if (Object.keys(patch).length) graphics.set(patch, persist === true)
         if (drive.state.active) {
           const options: Partial<typeof drive.state> = {}
           if (patch.road !== undefined || (patch.quality && graphics.snapshot().road === 'follow'))
@@ -772,6 +893,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
           if (patch.clarity !== undefined) options.clarity = patch.clarity
           if (Object.keys(options).length) drive.change(options)
         } else if (engine) await engine.settled(store.project, signal)
+        if (benchmark && engine && !engine.runBenchmark(benchmark)) throw Error('请等待当前操作完成')
         return { ...graphics.snapshot(), frame: engine?.graphicsInfo(), drive: drive.summary() }
       },
     ),
@@ -843,25 +965,33 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     tool(
       'inspect_view',
       '检查渲染与落点',
-      'Check the current rendered frame and camera. Optionally pass a point normalized to the canvas (0,0 top left). Raycast returns its paintable face, normalized placement coordinates, and editable layer ID. No pixels or files leave the page.',
-      z.strictObject({ point: z.strictObject({ x: pct, y: pct }).optional() }),
-      async ({ point }, signal) => {
+      'Check the current rendered frame and camera. Pass point or points (up to 48) normalized to the canvas, with (0,0) top left. Each hit returns a paintable face, placement coordinates and editable layer ID. includeLayers adds IDs top to bottom including locked artwork. Text uses its layout rectangle. No pixels or files leave the page.',
+      z.strictObject({
+        point: screenPoint.optional(),
+        points: z.array(screenPoint).min(1).max(48).optional(),
+        includeLayers: z.boolean().optional(),
+      }),
+      async ({ point, points, includeLayers }, signal) => {
         const engine = stage()
         if (!engine) throw Error('渲染器尚未就绪')
         const project = store.project
         await engine.settled(project, signal)
         ensureCurrent(project, signal)
         const { left, top, width, height } = engine.canvas.getBoundingClientRect()
-        const hit = point ? engine.pick(left + width * point.x, top + height * point.y) : undefined
-        const layer = hit ? locateLayer(project, hit) : undefined
+        const trace = (pt: z.infer<typeof screenPoint>) => {
+          const hit = engine.pick(left + width * pt.x, top + height * pt.y)
+          const layers = includeLayers && hit ? [...hitLayers(project, hit, true)] : undefined
+          const layer = layers ? layers.find((l) => !l.locked) : hit ? locateLayer(project, hit) : undefined
+          return { hit, layerId: layer?.id ?? null, layerIds: layers?.map((l) => l.id) }
+        }
         return {
           carId: project.carId,
           canvas: { left, top, width, height },
           renderer: engine.software ? 'wasm' : 'webgl2',
           graphics: engine.graphicsInfo(),
           camera: engine.cameraState,
-          hit,
-          layerId: layer?.id ?? null,
+          ...(point ? trace(point) : { layerId: null }),
+          samples: points?.map((point) => ({ point, ...trace(point) })),
         }
       },
       true,

@@ -235,9 +235,105 @@
   object-position: 50% 34%;
   pointer-events: none;
 }
-.asset-tile img.lily-portrait {
-  object-position: 9% center;
-  background: radial-gradient(ellipse at top, #7c5b96, #44314f 74%, #392944);
+/* Each thumbnail frames its own expression. The full, transparent picture
+   still lands on the paint when a card is dragged. */
+.asset-tile .edition-thumb {
+  background: radial-gradient(ellipse at 50% 40%, var(--glow), var(--shadow) 82%);
+  transform: scale(var(--scale, 1));
+  transform-origin: 50% 44%;
+}
+.edition-thumb[data-character='lily'] {
+  --glow: #dcb6ee;
+  --shadow: #43335b;
+  --scale: 1.08;
+  object-position: 19% center;
+}
+.edition-thumb[data-character='yae'] {
+  --glow: #fdc3ae;
+  --shadow: #7c3458;
+  --scale: 1.22;
+}
+.edition-thumb[data-character='acheron'] {
+  --glow: #fa6170;
+  --shadow: #2a102c;
+  --scale: 1.13;
+  object-position: 22% center;
+}
+.edition-thumb[data-character='ellen'] {
+  --glow: #ffe5af;
+  --shadow: #c6373f;
+  --scale: 1.26;
+  transform-origin: 15% 32%;
+}
+.edition-thumb[data-character='firefly'] {
+  --glow: #93eade;
+  --shadow: #365267;
+  --scale: 1.17;
+  object-position: 24% center;
+}
+.edition-thumb[data-character='si'] {
+  --glow: #79b59f;
+  --shadow: #13343d;
+  --scale: 1.17;
+  object-position: 88% center;
+}
+.edition-swatch {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  right: 0.23rem;
+  bottom: 1.15rem;
+  min-width: 2.2rem;
+  height: 1.75rem;
+  border-radius: 0.58rem;
+  transition: background 0.15s;
+}
+.edition-swatch i {
+  display: block;
+  width: 0.42rem;
+  height: 0.74rem;
+  transform: skew(-19deg);
+  box-shadow:
+    0 0 0 0.6px #ffffff61,
+    0 1px 3px #0a0416aa;
+  transition: transform 0.17s;
+}
+.edition-swatch:is(:hover, :focus-visible) {
+  background: #15101fbf;
+}
+.edition-swatch:is(:hover, :focus-visible) i {
+  transform: skew(-19deg) scaleY(1.22);
+}
+.kit-edition {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  background: #ffffff09;
+  border-radius: 0.64rem;
+  padding: 0.45rem;
+  font-size: 0.95rem;
+}
+.kit-edition img {
+  width: 46%;
+  border-radius: 0.38rem;
+}
+@media (max-width: 740px), (max-height: 705px) {
+  .edition-swatch {
+    bottom: 0.78rem;
+    right: 0.05rem;
+  }
+}
+@media (max-width: 365px) {
+  .edition-swatch {
+    bottom: 0.06rem;
+    min-width: 1.7rem;
+  }
+  .edition-swatch i {
+    width: 0.31rem;
+    height: 0.63rem;
+  }
 }
 .asset-tile:after,
 .scene-card:after,
@@ -591,6 +687,11 @@ input[type='color']::-webkit-color-swatch {
   gap: 0.55rem;
 }
 .two-buttons button {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+  white-space: normal;
+  line-height: 1.24;
   gap: 0.42rem;
   font-size: 0.86rem;
 }
@@ -677,6 +778,9 @@ input[type='color']::-webkit-color-swatch {
   gap: 0.5rem;
   min-height: 2rem;
   font-size: 0.858rem;
+}
+.transform .slider-row {
+  grid-template-columns: 4.05rem minmax(0, 1fr) 4.7rem;
 }
 input[type='range'] {
   appearance: none;

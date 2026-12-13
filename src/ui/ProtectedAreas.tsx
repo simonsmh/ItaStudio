@@ -1,3 +1,4 @@
+import { t as tr, display } from '../i18n'
 import { Circle, Plus, RectangleHorizontal, Trash2 } from 'lucide-react'
 import { studio } from '../studio/store'
 import type { Zone } from '../studio/types'
@@ -46,14 +47,14 @@ export function AreaControls({ items, current, shape, onSelect, onShape, onDone 
               'rect',
               <>
                 <RectangleHorizontal size={16} />
-                矩形
+                {tr('矩形')}
               </>,
             ],
             [
               'ellipse',
               <>
                 <Circle size={15} />
-                椭圆
+                {tr('椭圆')}
               </>,
             ],
           ]}
@@ -83,7 +84,7 @@ export function AreaControls({ items, current, shape, onSelect, onShape, onDone 
           disabled={!current}
         />
         <button className="subtle" onClick={onDone}>
-          完成
+          {tr('完成')}
         </button>
       </div>
       {current && (
@@ -97,7 +98,7 @@ export function AreaControls({ items, current, shape, onSelect, onShape, onDone 
             ] as const
           ).map(([k, label]) => (
             <div key={k}>
-              {label}
+              {display(label)}
               <NumberBox
                 value={current[k] * 100}
                 min={k === 'x' || k === 'y' ? 0 : 0.1}
@@ -113,8 +114,9 @@ export function AreaControls({ items, current, shape, onSelect, onShape, onDone 
         </div>
       )}
       <p className="hint">
-        在车面上拖框，为把手、充电口等位置留白。拖动已有保护区可平移。保护区与车型、车面绑定，只裁切图层和分面导出，底漆与原车
-        UV 仍会显示。
+        {tr(
+          '在车面上拖框，为把手、充电口等位置留白。拖动已有保护区可平移。保护区与车型、车面绑定，只裁切图层和分面导出，底漆与原车 UV 仍会显示。',
+        )}
       </p>
     </>
   )

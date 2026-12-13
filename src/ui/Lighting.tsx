@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n'
 import { useSyncExternalStore } from 'react'
 import { graphics } from '../studio/graphics'
 import { Cloud, CloudRain, Lightbulb, Moon, Sun, Sunset } from 'lucide-react'
@@ -15,75 +16,78 @@ type Lighting = Pick<
   'time' | 'weather' | 'wetness' | 'exposure' | 'intensity' | 'backgroundBlur' | 'lights'
 >
 
-const times = [
+const times = () =>
   [
-    'day',
-    <>
-      <Sun />
-      白昼
-    </>,
-  ],
+    [
+      'day',
+      <>
+        <Sun />
+        {tr('白昼')}
+      </>,
+    ],
+    [
+      'dawn',
+      <>
+        <Sunset />
+        {tr('晨昏')}
+      </>,
+    ],
+    [
+      'night',
+      <>
+        <Moon />
+        {tr('夜晚')}
+      </>,
+    ],
+  ] as const
+const lighting = () =>
   [
-    'dawn',
-    <>
-      <Sunset />
-      晨昏
-    </>,
-  ],
+    [
+      'day',
+      <>
+        <i className="lamp-day" aria-hidden />
+        {tr('标准')}
+      </>,
+    ],
+    [
+      'dawn',
+      <>
+        <i className="lamp-dawn" aria-hidden />
+        {tr('暖调')}
+      </>,
+    ],
+    [
+      'night',
+      <>
+        <i className="lamp-night" aria-hidden />
+        {tr('冷夜')}
+      </>,
+    ],
+  ] as const
+const weather = () =>
   [
-    'night',
-    <>
-      <Moon />
-      夜晚
-    </>,
-  ],
-] as const
-const lighting = [
-  [
-    'day',
-    <>
-      <i className="lamp-day" aria-hidden />
-      标准
-    </>,
-  ],
-  [
-    'dawn',
-    <>
-      <i className="lamp-dawn" aria-hidden />
-      暖调
-    </>,
-  ],
-  [
-    'night',
-    <>
-      <i className="lamp-night" aria-hidden />
-      冷夜
-    </>,
-  ],
-] as const
-const weather = [
-  [
-    'sun',
-    <>
-      <Sun />
-      晴天
-    </>,
-  ],
-  [
-    'cloud',
-    <>
-      <Cloud />
-      多云
-    </>,
-  ],
-  [
-    'rain',
-    <>
-      <CloudRain />
-      雨天
-    </>,
-  ],
-] as const
+    [
+      'sun',
+      <>
+        <Sun />
+        {tr('晴天')}
+      </>,
+    ],
+    [
+      'cloud',
+      <>
+        <Cloud />
+        {tr('多云')}
+      </>,
+    ],
+    [
+      'rain',
+      <>
+        <CloudRain />
+        {tr('雨天')}
+      </>,
+    ],
+  ] as const
 
 /** The editor and road test expose the same light rig and numeric ranges.
  * Changing a studio light must leave the car's own lamps alone. */
@@ -109,7 +113,7 @@ export function LightControls({
         label={indoor ? '摄影棚灯光' : live ? '时段' : '三维场景时段'}
         value={value.time}
         onChange={(time) => onChange(indoor ? { time, lights: value.lights } : { time })}
-        items={indoor ? lighting : times}
+        items={indoor ? lighting() : times()}
       />
       {!indoor && (
         <>
@@ -117,7 +121,7 @@ export function LightControls({
             label={live ? '路试天气' : '天气'}
             value={value.weather}
             onChange={(weather) => onChange({ weather })}
-            items={weather}
+            items={weather()}
           />
           <Slider label="积水" value={value.wetness} onChange={(wetness) => onChange({ wetness })} />
         </>
@@ -141,7 +145,7 @@ export function LightControls({
         onChange={(intensity) => onChange({ intensity })}
       />
       {clarity ? (
-        <p className="light-clarity">全景清晰已开启，景深虚化暂停。</p>
+        <p className="light-clarity">{tr('全景清晰已开启，景深虚化暂停。')}</p>
       ) : (
         <Slider
           label="景深虚化"

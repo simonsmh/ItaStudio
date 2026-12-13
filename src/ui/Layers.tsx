@@ -1,3 +1,4 @@
+import { t as tr, display } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowDown,
@@ -23,7 +24,7 @@ import { titleInk } from '../engine/print'
 import { inspectLayer } from '../studio/inspection'
 import { acceptImages, fromFile } from '../studio/files'
 import { studio } from '../studio/store'
-import { textDecal } from '../studio/layout'
+import { textDecal, focusBox } from '../studio/layout'
 import { isSide, faceNames, opposite, type Decal, type Face } from '../studio/types'
 import { FaceSelect, FaceStrip, Head, IconButton, LayerThumb, NumberBox, Slider, Toggle } from './Common'
 import { layerMime, openPanel, preserveFace, run, safe, useStudio, viewport } from './session'
@@ -41,7 +42,7 @@ function SourceImage({ layer: l }: { layer: Decal }) {
       const asset = await fromFile(file)
       if (studio.project !== project) throw Error('设计已更改，请重新选择要替换的图层')
       const changed = studio.replaceAsset(l.id, asset, all)
-      studio.notify('已替换 ' + changed.length + ' 个图层，保留位置、宽度和旋转')
+      studio.notify(tr('已替换 {0} 个图层，保留位置、宽度和旋转', changed.length))
     }).finally(() => mark(false))
   }
   return (
@@ -49,11 +50,11 @@ function SourceImage({ layer: l }: { layer: Decal }) {
       <Head
         extra={
           <small>
-            {sourcePixels?.join(' × ')} px · 约 {ppi} PPI
+            {display(sourcePixels?.join(' × '))} {tr('px · 约')} {ppi} PPI
           </small>
         }
       >
-        原图
+        {tr('原图')}
       </Head>
       {count > 1 && (
         <Toggle label={'同步未锁定的同图层（' + count + '）'} checked={all} onChange={together} />
@@ -61,7 +62,7 @@ function SourceImage({ layer: l }: { layer: Decal }) {
       <input
         ref={input}
         type="file"
-        aria-label="选择替换图片"
+        aria-label={tr('选择替换图片')}
         accept={acceptImages}
         hidden
         onChange={(e) => {
@@ -72,21 +73,30 @@ function SourceImage({ layer: l }: { layer: Decal }) {
       />
       <button className="subtle wide" disabled={busy} onClick={() => input.current?.click()}>
         <ImageUp size={17} />
-        {busy ? '读取中…' : '原位替换图片'}
+        {busy ? tr('读取中…') : tr('原位替换图片')}
       </button>
-      {resolutionAdvice && <p className="hint">{resolutionAdvice}。</p>}
-      <p className="hint">保留位置、宽度、旋转与翻转。高度按新图比例调整，PPI 按车身投影估算。</p>
+      {resolutionAdvice && (
+        <p className="hint">
+          {tr(resolutionAdvice)}
+          {tr('。')}
+        </p>
+      )}
+      <p className="hint">{tr('保留位置、宽度、旋转与翻转。高度按新图比例调整，PPI 按车身投影估算。')}</p>
     </div>
   )
 }
 function Transform({ layer: l }: { layer: Decal }) {
   const inspection = inspectLayer(studio.project, l)
-  const patch = (changes: Partial<Decal>) => safe(() => studio.update(l.id, changes))
+  const asset = l.kind === 'image' ? studio.asset(l.assetId) : undefined
+  const pivot = studio.focusAnchor(l)
+  const position = pivot ? focusBox(pivot, l) : l
+  const patch = (changes: Partial<Decal>) =>
+    safe(() => studio.update(l.id, changes, pivot ? 'focus' : 'center'))
   if (l.locked)
     return (
       <button className="subtle wide" onClick={() => patch({ locked: false })}>
         <LockOpen size={16} />
-        解锁以调整图层
+        {tr('解锁以调整图层')}
       </button>
     )
   return (
@@ -103,22 +113,30 @@ function Transform({ layer: l }: { layer: Decal }) {
         }
       >
         <Scan size={18} />
-        变换
+        {tr('变换')}
       </Head>
       {inspection.issues.length > 0 && (
         <button
           className="subtle review-flag"
-          title="打开分面校对"
+          title={tr('打开分面校对')}
           onClick={() => studio.ui({ dialog: 'proof' })}
         >
-          {inspection.issues[0]} · 校对
+          {tr(inspection.issues[0])} {tr('· 校对')}
         </button>
+      )}
+      {asset?.focus && (
+        <Toggle
+          label="围绕焦点变换"
+          checked={!!pivot}
+          caption={pivot ? '坐标、缩放和旋转以人物焦点为准' : '坐标和变换以原图中心为准'}
+          onChange={(enabled) => studio.ui({ focusPivot: { id: l.id, enabled } })}
+        />
       )}
       <div className="xy">
         <span>X</span>
         <NumberBox
           label="水平位置"
-          value={l.x * 100}
+          value={position.x * 100}
           min={-100}
           max={200}
           digits={1}
@@ -129,7 +147,7 @@ function Transform({ layer: l }: { layer: Decal }) {
         <span>Y</span>
         <NumberBox
           label="垂直位置"
-          value={l.y * 100}
+          value={position.y * 100}
           min={-200}
           max={300}
           digits={1}
@@ -141,7 +159,7 @@ function Transform({ layer: l }: { layer: Decal }) {
       <Slider
         label="宽度"
         min={0.005}
-        max={Math.max(1.2, l.width)}
+        max={pivot || l.width > 1.2 ? 3 : 1.2}
         step={0.001}
         value={l.width}
         digits={1}
@@ -165,7 +183,7 @@ function Transform({ layer: l }: { layer: Decal }) {
           onClick={() => patch({ flipX: !l.flipX })}
         >
           <FlipHorizontal2 />
-          水平翻转
+          {tr('水平翻转')}
         </button>
         <button
           className={l.flipY ? 'active' : 'subtle'}
@@ -173,14 +191,14 @@ function Transform({ layer: l }: { layer: Decal }) {
           onClick={() => patch({ flipY: !l.flipY })}
         >
           <FlipVertical2 />
-          垂直翻转
+          {tr('垂直翻转')}
         </button>
       </div>
       {l.kind === 'image' && <SourceImage layer={l} />}
       {l.kind === 'text' && (
         <button className="subtle wide" onClick={() => openPanel('text')}>
           <Type size={17} />
-          编辑文字
+          {tr('编辑文字')}
         </button>
       )}
     </section>
@@ -230,7 +248,7 @@ function Row({ l }: { l: Decal }) {
         className="layer-select"
         onClick={() => studio.select(selected ? null : l.id)}
         aria-pressed={selected}
-        title={l.name}
+        title={l.generated ? tr(l.name) : l.name}
         onDoubleClick={() => {
           studio.select(l.id)
           if (l.kind === 'text') openPanel('text')
@@ -238,17 +256,17 @@ function Row({ l }: { l: Decal }) {
       >
         <GripVertical size={16} />
         <LayerThumb layer={l} />
-        <span style={{ opacity: l.visible ? 1 : 0.6 }}>{l.name}</span>
+        <span style={{ opacity: l.visible ? 1 : 0.6 }}>{l.generated ? tr(l.name) : l.name}</span>
       </button>
       <IconButton
         icon={l.visible ? Eye : EyeOff}
-        label={(l.visible ? '隐藏' : '显示') + l.name}
+        label={tr(l.visible ? '隐藏{0}' : '显示{0}', l.generated ? tr(l.name) : l.name)}
         size={17}
         onClick={() => studio.update(l.id, { visible: !l.visible })}
       />
       <IconButton
         icon={l.locked ? Lock : LockOpen}
-        label={(l.locked ? '解锁' : '锁定') + l.name}
+        label={tr(l.locked ? '解锁{0}' : '锁定{0}', l.generated ? tr(l.name) : l.name)}
         size={16}
         className={l.locked ? 'accent' : ''}
         onClick={() => studio.update(l.id, { locked: !l.locked })}
@@ -300,11 +318,11 @@ export function LayerPanel() {
                 <span className="spacer" />
                 <button onClick={() => safe(() => studio.duplicate(l.id))}>
                   <Copy />
-                  复制
+                  {tr('复制')}
                 </button>
                 <button disabled={l.locked} onClick={() => safe(() => studio.remove(l.id))}>
                   <Trash2 />
-                  删除
+                  {tr('删除')}
                 </button>
               </div>
             )}
@@ -312,27 +330,32 @@ export function LayerPanel() {
         ) : (
           <div className="empty">
             <Layers />
-            <strong>{faceNames[face]}尚无图层</strong>
-            <button onClick={() => openPanel('library')}>添加素材</button>
+            <strong>
+              {display(faceNames[face])}
+              {tr('尚无图层')}
+            </strong>
+            <button onClick={() => openPanel('library')}>{tr('添加素材')}</button>
           </div>
         )}
         {l ? (
           <Transform key={l.id} layer={l} />
         ) : (
           !!list.length && (
-            <p className="hint">选择图层调整位置和大小，拖动列表里的图层可以改变叠放顺序。</p>
+            <p className="hint">{tr('选择图层调整位置和大小，拖动列表里的图层可以改变叠放顺序。')}</p>
           )
         )}
         {l && (
           <p className="hint">
-            X、Y 为相对当前车面的中心位置。{l.generated ? '锁定后，智能布局会保留此图层。' : ''}
+            {tr('X、Y 为相对当前车面的中心位置。')}
+            {l.generated ? tr('锁定后，智能布局会保留此图层。') : ''}
           </p>
         )}
       </div>
       {isSide(face) && !!list.length && (
         <button className="panel-action primary" onClick={() => studio.ui({ dialog: 'transfer' })}>
           <FlipHorizontal2 />
-          镜像到{faceNames[opposite(face)]}
+          {tr('镜像到')}
+          {display(faceNames[opposite(face)])}
         </button>
       )}
     </>
@@ -375,7 +398,7 @@ export function TextPanel() {
       if (!draft.text?.trim()) throw Error('请先输入文字')
       const { id, x, y, ...parameters } = draft
       studio.addText(draft.text, face, { ...parameters, face, name: draft.text.trim() })
-      studio.notify('文字已添加到' + faceNames[face])
+      studio.notify(tr('文字已添加到{0}', tr(faceNames[face])))
     })
   }
   const changeFace = (f: Face) => {
@@ -395,7 +418,7 @@ export function TextPanel() {
                 className={'subtle' + (l.id === t.id ? ' chosen' : '')}
                 onClick={() => studio.select(t.id === text?.id ? null : t.id)}
               >
-                {t.name}
+                {t.generated ? tr(t.name) : t.name}
               </button>
             ))}
           </div>
@@ -403,13 +426,13 @@ export function TextPanel() {
         {text?.locked ? (
           <button className="subtle wide" onClick={() => studio.update(text.id, { locked: false })}>
             <LockOpen size={17} />
-            解锁以编辑文字
+            {tr('解锁以编辑文字')}
           </button>
         ) : (
           <>
             <section>
               <Head extra={<FaceSelect face={face} onChange={changeFace} />}>
-                {text ? '编辑文字' : '添加文字'}
+                {text ? tr('编辑文字') : tr('添加文字')}
               </Head>
               <input
                 className="field"
@@ -417,8 +440,8 @@ export function TextPanel() {
                 onFocus={focus}
                 onBlur={blur}
                 maxLength={96}
-                aria-label="车身文字"
-                placeholder="输入文字，例如 LILY"
+                aria-label={tr('车身文字')}
+                placeholder={tr('输入文字，例如 LILY')}
                 onChange={(e) => update({ text: e.target.value })}
               />
               <input
@@ -427,11 +450,11 @@ export function TextPanel() {
                 onFocus={focus}
                 onBlur={blur}
                 maxLength={60}
-                aria-label="副标题"
-                placeholder="副标题（可选）"
+                aria-label={tr('副标题')}
+                placeholder={tr('副标题（可选）')}
                 onChange={(e) => update({ subtitle: e.target.value })}
               />
-              <Head>字体</Head>
+              <Head>{tr('字体')}</Head>
               <div className="font-options">
                 {fonts.map(([id, name]) => (
                   <button
@@ -440,7 +463,7 @@ export function TextPanel() {
                     onClick={() => update({ font: id })}
                   >
                     <b>Aa</b>
-                    {name}
+                    {display(name)}
                   </button>
                 ))}
               </div>
@@ -448,11 +471,11 @@ export function TextPanel() {
             <section>
               <div className="paint-inputs">
                 <label>
-                  文字颜色
+                  {tr('文字颜色')}
                   <input type="color" value={l.color} onChange={(e) => update({ color: e.target.value })} />
                 </label>
                 <label>
-                  描边颜色
+                  {tr('描边颜色')}
                   <input
                     type="color"
                     value={l.stroke}
@@ -463,7 +486,7 @@ export function TextPanel() {
               {text && (
                 <button
                   className="subtle wide"
-                  title="按当前位置下方的底漆和图层调整文字及描边颜色"
+                  title={tr('按当前位置下方的底漆和图层调整文字及描边颜色')}
                   onClick={() =>
                     safe(() => {
                       update(titleInk(project, text))
@@ -472,7 +495,7 @@ export function TextPanel() {
                   }
                 >
                   <WandSparkles size={16} />
-                  根据背景调整字色
+                  {tr('根据背景调整字色')}
                 </button>
               )}
               <Slider
@@ -512,7 +535,7 @@ export function TextPanel() {
               {text && (
                 <button className="subtle wide" onClick={() => openPanel('layers')}>
                   <Scan size={16} />
-                  位置和更多变换
+                  {tr('位置和更多变换')}
                 </button>
               )}
             </section>
@@ -521,7 +544,7 @@ export function TextPanel() {
       </div>
       <button className="primary panel-action" disabled={!text && !l.text?.trim()} onClick={create}>
         <Plus />
-        {text ? '新建文字' : '添加到' + faceNames[face]}
+        {text ? tr('新建文字') : tr('添加到') + display(faceNames[face])}
       </button>
     </>
   )

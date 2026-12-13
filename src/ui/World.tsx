@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n'
 import { useRef, useState } from 'react'
 import {
   CarFront,
@@ -49,21 +50,21 @@ export function ScenePanel() {
             className="scene-active"
             ref={heading}
             onClick={browse}
-            title="切换三维场景"
-            aria-label={'切换场景，当前为' + info.name}
+            title={tr('切换三维场景')}
+            aria-label={tr('切换场景，当前为') + tr(info.name)}
             aria-controls="scene-gallery"
           >
             {indoor ? <LampDesk /> : <MapPin />}
-            <strong>{info.name}</strong>
+            <strong>{tr(info.name)}</strong>
             <ChevronDown />
           </button>
           <button
             className="subtle road-action"
             onClick={() => drive.start(project)}
-            title={indoor ? '带着当前涂装前往霓虹街区路试' : '带着当前涂装在' + info.name + '路试'}
+            title={indoor ? tr('带着当前涂装前往霓虹街区路试') : tr('带着当前涂装在{0}路试', tr(info.name))}
           >
             <Gauge />
-            {indoor ? '街区路试' : '在此路试'}
+            {indoor ? tr('街区路试') : tr('在此路试')}
           </button>
           <IconButton
             icon={RotateCcw}
@@ -82,7 +83,7 @@ export function ScenePanel() {
         <section className="parking-panel">
           <Head>
             <MoveHorizontal size={17} />
-            停车位置
+            {tr('停车位置')}
           </Head>
           <Slider
             label="沿路位置"
@@ -109,7 +110,15 @@ export function ScenePanel() {
         </section>
       )}
       <section id="scene-gallery" ref={gallery} className="scene-gallery">
-        <Head extra={<small>{sceneChoices.length} 个场景</small>}>切换场景</Head>
+        <Head
+          extra={
+            <small>
+              {sceneChoices.length} {tr('个场景')}
+            </small>
+          }
+        >
+          {tr('切换场景')}
+        </Head>
         <div className="locations">
           {sceneChoices.map((l) => (
             <button
@@ -119,9 +128,9 @@ export function ScenePanel() {
               aria-pressed={s.scene === l.id}
               onClick={() => choose(l.id)}
             >
-              <img src={'./roads/previews/' + l.id + '.webp?v=130'} alt="" decoding="async" />
+              <img src={'./roads/previews/' + l.id + '.webp?v=140'} alt="" decoding="async" />
               <span className="tile-name">
-                <strong>{l.name}</strong>
+                <strong>{tr(l.name)}</strong>
               </span>
               {s.scene === l.id && <Mark />}
             </button>
@@ -152,7 +161,7 @@ export function VehiclePanel() {
           search(v)
           setMake('')
         }}
-        placeholder="搜索品牌或车型"
+        placeholder={tr('搜索品牌或车型')}
       />
       <div className="brand-menu">
         <Select
@@ -173,10 +182,16 @@ export function VehiclePanel() {
             }),
           ]}
         />
-        <button aria-pressed={uv} title="仅看可直接套用原车 UV 贴图的车型" onClick={() => requireUV(!uv)}>
-          原车 UV
+        <button
+          aria-pressed={uv}
+          title={tr('仅看可直接套用原车 UV 贴图的车型')}
+          onClick={() => requireUV(!uv)}
+        >
+          {tr('原车 UV')}
         </button>
-        <small>{list.length} 辆</small>
+        <small>
+          {list.length} {tr('辆')}
+        </small>
       </div>
       <div className="sections garage" key={make + filter + uv}>
         <section className="car-grid">
@@ -201,9 +216,9 @@ export function VehiclePanel() {
               )}
               <span>
                 <strong>
-                  {c.make} {c.model}
+                  {tr(c.make)} {tr(c.model)}
                 </strong>
-                <small>{c.series}</small>
+                <small>{tr(c.series)}</small>
               </span>
               {c.id === car.id && <Mark />}
             </button>
@@ -212,7 +227,7 @@ export function VehiclePanel() {
         {!list.length && (
           <div className="empty">
             <SearchX />
-            <strong>没有已适配的三维模型</strong>
+            <strong>{tr('没有已适配的三维模型')}</strong>
             <button
               onClick={() => {
                 search('')
@@ -220,17 +235,25 @@ export function VehiclePanel() {
                 requireUV(false)
               }}
             >
-              清除筛选
+              {tr('清除筛选')}
             </button>
-            <button onClick={() => studio.ui({ dialog: 'vehicleImport' })}>导入本地 GLB</button>
+            <button onClick={() => studio.ui({ dialog: 'vehicleImport' })}>{tr('导入本地 GLB')}</button>
           </div>
         )}
       </div>
       <footer className="model-info">
-        <Head extra={<small>{(car.triangles / 10000).toFixed(1)} 万三角面</small>}>{car.model}</Head>
+        <Head
+          extra={
+            <small>
+              {(car.triangles / 10000).toFixed(1)} {tr('万三角面')}
+            </small>
+          }
+        >
+          {tr(car.model)}
+        </Head>
         <p>
           {Math.round(car.length * 1000)} × {Math.round(car.width * 1000)} × {Math.round(car.height * 1000)}{' '}
-          mm <span>· 模型尺寸</span>
+          mm <span>{tr('· 模型尺寸')}</span>
         </p>
         {car.source ? (
           <button
@@ -243,12 +266,12 @@ export function VehiclePanel() {
             }}
           >
             <Trash2 size={16} />
-            移除本地车型
+            {tr('移除本地车型')}
           </button>
         ) : (
           <small>
             <a href={car.credit.source} target="_blank" rel="noreferrer">
-              {name} <ExternalLink size={12} />
+              {tr(name)} <ExternalLink size={12} />
             </a>{' '}
             · CC BY 4.0
           </small>

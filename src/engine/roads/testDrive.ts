@@ -11,11 +11,12 @@ import { Lens } from './lens'
 import { Dynamics } from './simulation'
 import { District } from './world'
 import { Traffic } from './traffic'
-import { detailed } from '../../studio/graphics'
+import { detailed, graphics } from '../../studio/graphics'
 import { mobileGraphics, paintResolution, resolution } from '../resolution'
 import { FrameBudget, GpuClock } from './budget'
 
 export class TestDrive {
+  private auto = false
   private renderer: T.WebGLRenderer
   private lighting: RoadLighting
   private traffic: Traffic
@@ -119,6 +120,9 @@ export class TestDrive {
   async update(p: Project, env: RoadOptions) {
     if (this.stopped || this.lost) return
     const old = this.env
+    const auto = env.quality === 'adaptive'
+    if (auto && !this.lowPower && graphics.recommended !== 'adaptive')
+      env = { ...env, quality: graphics.recommended }
     const rebuild =
       env.route !== old?.route || (env.time === 'night') !== (old.time === 'night') || !this.district
     const swap = carById(p) !== this.vehicle?.car
@@ -177,9 +181,9 @@ export class TestDrive {
         this.last = 0
       }
       if (env.mode === 'cruise' && old?.mode !== env.mode) this.dynamics.targetLane = this.dynamics.lateral
-      if (old?.paused !== env.paused || old?.quality !== env.quality || rebuild) {
+      if (old?.paused !== env.paused || old?.quality !== env.quality || rebuild || auto !== this.auto) {
         this.last = 0
-        this.budget.reset(rebuild || old?.quality !== env.quality)
+        this.budget.reset(rebuild || old?.quality !== env.quality || auto !== this.auto)
         Object.assign(drive.telemetry, {
           fps: 0,
           frameMs: undefined,
@@ -193,6 +197,7 @@ export class TestDrive {
         this.prints.update(p, false, this.printEdge(env))
       }
       if (this.vehicle) this.lighting.configure(this.vehicle, env)
+      this.auto = auto
       this.env = env
       this.project = p
       this.vehicle?.update(
@@ -243,7 +248,7 @@ export class TestDrive {
     const width = Math.max(this.canvas.clientWidth, 2),
       height = Math.max(this.canvas.clientHeight, 2)
     const settings = this.env!
-    const factor = settings.quality === 'adaptive' && !settings.paused ? this.budget.scale : 1
+    const factor = this.auto && !settings.paused ? this.budget.scale : 1
     const size = resolution(
       {
         width,
@@ -255,6 +260,7 @@ export class TestDrive {
       },
       settings.paused ? 'paused' : 'drive',
       factor,
+      this.auto,
     )
     this.setSize(size.width, size.height)
     Object.assign(drive.telemetry, {
@@ -329,7 +335,7 @@ export class TestDrive {
       if (drive.state.status === 'loading') drive.ready()
       if (!p.paused) {
         const { mirror, probe } = this.lighting.measured
-        const result = this.budget.record(now, p.quality, mirror, probe, gpu)
+        const result = this.budget.record(now, this.auto ? 'adaptive' : p.quality, mirror, probe, gpu)
         if (result) Object.assign(drive.telemetry, result)
       }
       if (!p.paused || this.lens.transitioning) this.frame = requestAnimationFrame(this.tick)

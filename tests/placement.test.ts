@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { cars, heroes } from '../src/data/library'
 import { guideDepth, loadGuide } from '../src/engine/guides'
-import { createLayout, defaults, projectTemplate, refitVehicle } from '../src/studio/layout'
+import { createLayout, defaults, projectTemplate, refitVehicle, focusBox } from '../src/studio/layout'
 import { inspectArtwork } from '../src/studio/inspection'
 import { faces, layouts } from '../src/studio/types'
 import { parseProject } from '../src/studio/files'
@@ -37,7 +37,14 @@ test(
           const before = inspectArtwork(project, 'left')
           const main = project.layers.find((l) => l.slot === 'main' && l.face === 'left')!
           assert.equal(before.needReview, 0)
-          const moved = project.layers.map((l) => (l === main ? { ...l, x: l.x - 0.04 } : l))
+          // Place the eye line across the measured Model 3 B-pillar seam.
+          const delta =
+            0.521 -
+            focusBox(
+              heroes.find((a) => a.id === main.assetId)!,
+              main,
+            ).x
+          const moved = project.layers.map((l) => (l === main ? { ...l, x: l.x + delta } : l))
           assert.ok(
             inspectArtwork({ ...project, layers: moved }, 'left').layers.some((l) => l.seam && l.subject),
           )

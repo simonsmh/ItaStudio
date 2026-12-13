@@ -1,9 +1,10 @@
+import { editions, editionById } from '../editions'
 import { assetById, carById, cars } from '../data/library'
 import { matchMotifs } from '../data/motifs'
 import { newScene, sceneInfo } from '../data/scenes'
 import { loadGuide } from '../engine/guides'
 import { loadPrintAssets, titleInk } from '../engine/print'
-import { applyLayout, defaults, projectTemplate } from './layout'
+import { applyEdition, applyLayout, defaults, projectTemplate } from './layout'
 import type { Finish, Layout, Project, Weather } from './types'
 
 export type PresetTarget = 'wrap' | 'design'
@@ -157,7 +158,7 @@ const combinations: Direction[] = [
     0.04,
   ],
 ]
-export const presets = combinations.map(
+const standardPresets = combinations.map(
   ([id, name, art, carId, route, roadPosition, time, weather, finish, base, mode, exposure]) => {
     const hero = assetById(art)
     const car = cars.find((c) => c.id === carId)
@@ -186,6 +187,35 @@ export const presets = combinations.map(
     }
   },
 )
+export const editionPresets = editions.map((e) => {
+  const hero = assetById(e.hero)!
+  const { base, primary, accent, line, finish } = e.paint
+  const studio = newScene('studio')
+  return {
+    id: e.id,
+    name: e.name,
+    assetId: e.hero,
+    character: hero.name,
+    game: hero.game,
+    carId: 'model3',
+    vehicle: 'Tesla Model 3',
+    route: 'studio',
+    location: sceneInfo('studio').name,
+    roadPosition: 0,
+    time: 'day' as const,
+    weather: studio.weather,
+    finish,
+    base,
+    mode: 'sprint' as const,
+    exposure: studio.exposure,
+    kit: e.id,
+    palette: [primary, accent, line] as [string, string, string],
+    thumb: './presets/' + e.id + '.webp',
+    wheels: e.wheels,
+    artId: e.artId,
+  }
+})
+export const presets = [...editionPresets, ...standardPresets]
 export function presetInfo(id: string) {
   const preset = presets.find((p) => p.id === id)
   if (!preset) throw Error('找不到这个车身方案')
@@ -193,6 +223,8 @@ export function presetInfo(id: string) {
 }
 
 export function makePreset(p: Project, id: string, target: PresetTarget) {
+  const edition = editionById(id)
+  if (edition) return applyEdition(p, edition, target === 'design')
   const look = presetInfo(id)
   const full = target === 'design'
   const { uploads, cars, zones } = p
@@ -241,6 +273,7 @@ export async function preparePreset(p: Project, id: string, target: PresetTarget
   if (!guide && !car.source) throw Error('无法读取车身分区，请重试')
   const next = makePreset(p, id, target)
   await loadPrintAssets(next)
+  if (editionById(id)) return next
   const retained = new Set(p.layers.map((l) => l.id))
   next.layers = next.layers.map((l) =>
     l.slot === 'title' && !retained.has(l.id) ? { ...l, ...titleInk(next, l) } : l,

@@ -1,3 +1,4 @@
+import { t as tr, display } from '../i18n'
 import { useEffect, useState } from 'react'
 import { Check, ChevronsLeftRight, ZoomIn, ZoomOut } from 'lucide-react'
 import { finishNames, finishes, type Finish } from '../studio/types'
@@ -60,7 +61,7 @@ export function CompareDialog() {
     if (!valid || status || studio.project !== project) return
     studio.paint({ finish: right })
     studio.ui({ dialog: null })
-    studio.notify('已应用' + finishNames[right] + '漆面')
+    studio.notify(tr('已应用{0}漆面', tr(finishNames[right])))
   }
   return (
     <>
@@ -68,7 +69,7 @@ export function CompareDialog() {
         {images[left] && (
           <img
             className="finish-original"
-            alt={'当前' + finishNames[left]}
+            alt={tr('当前') + display(finishNames[left])}
             src={images[left]}
             draggable={false}
           />
@@ -76,7 +77,7 @@ export function CompareDialog() {
         {valid && (
           <>
             <div className="finish-other" style={{ clipPath: 'inset(0 0 0 ' + divider + '%)' }}>
-              <img alt={'备选' + finishNames[right]} src={images[right]} draggable={false} />
+              <img alt={tr('备选') + display(finishNames[right])} src={images[right]} draggable={false} />
             </div>
             <span className="finish-rule" style={{ left: divider + '%' }}>
               <i>
@@ -89,7 +90,7 @@ export function CompareDialog() {
               max="100"
               step="0.1"
               value={divider}
-              aria-label="漆面对比分界线"
+              aria-label={tr('漆面对比分界线')}
               aria-valuetext={
                 finishNames[left] +
                 ' ' +
@@ -102,14 +103,16 @@ export function CompareDialog() {
               }
               onChange={(e) => slide(+e.currentTarget.value)}
             />
-            {divider > 13 && <span className="finish-label current">{finishNames[left]}</span>}
-            {divider < 87 && <span className="finish-label alternative">{finishNames[right]}</span>}
+            {divider > 13 && <span className="finish-label current">{display(finishNames[left])}</span>}
+            {divider < 87 && (
+              <span className="finish-label alternative">{display(finishNames[right])}</span>
+            )}
           </>
         )}
         {!valid && !!status && (
           <span className="split-wait" role="status">
             <Spinner />
-            {status}
+            {tr(status)}
           </span>
         )}
         {valid && (
@@ -124,16 +127,16 @@ export function CompareDialog() {
       {error ? (
         <div className="finish-actions">
           <span role="alert" className="error-message">
-            {error}
+            {tr(error)}
           </span>
           <button className="subtle" onClick={() => retry(serial + 1)}>
-            重试
+            {tr('重试')}
           </button>
         </div>
       ) : (
         <div className="finish-actions">
           <p className="hint" aria-live="polite">
-            {status || '拖动分界线对比，左侧为当前' + finishNames[left] + '。'}
+            {tr(status) || tr('拖动分界线对比，左侧为当前') + display(finishNames[left]) + tr('。')}
           </p>
           <Segments
             label="右侧漆面"
@@ -143,7 +146,8 @@ export function CompareDialog() {
           />
           <button className="primary" disabled={!valid || !!status} onClick={apply}>
             <Check size={16} />
-            应用{finishNames[right]}
+            {tr('应用')}
+            {display(finishNames[right])}
           </button>
         </div>
       )}

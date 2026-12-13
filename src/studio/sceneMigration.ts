@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { priorPortrait, restorePortraits } from '../data/portraits'
 import { newScene, scenes } from '../data/scenes'
 import { weathers, type CameraState, type Environment, type Project } from './types'
 
@@ -65,8 +66,8 @@ export async function readAutosave(read: (key: string) => Promise<RecordV1 | und
   return {
     key,
     design: {
-      project: { ...data, scene: restored },
-      favorites: saved.favorites,
+      project: restorePortraits({ ...data, scene: restored }),
+      favorites: data.artRevision === 2 ? saved.favorites : saved.favorites?.map(priorPortrait),
       recent: saved.recent,
       camera: saved.camera,
       poster: currentPoster ? saved.poster : undefined,

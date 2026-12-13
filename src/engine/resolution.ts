@@ -27,7 +27,12 @@ export function mobileGraphics(
 
 // Ratios are per dimension, relative to physical display pixels. Bound the
 // allocation before creating the HDR, depth and reflection targets.
-export function resolution(screen: Display, phase: Draw, adaptiveScale = 1) {
+export function resolution(
+  screen: Display,
+  phase: Draw,
+  adaptiveScale = 1,
+  adaptive = screen.quality === 'adaptive',
+) {
   const { width, height, device, quality: q, maxSide } = screen
   const dpr = Math.max(0.5, screen.dpr)
   const cpu = device === 'cpu',
@@ -68,7 +73,7 @@ export function resolution(screen: Display, phase: Draw, adaptiveScale = 1) {
     }
   }
   const fit = Math.min(Math.sqrt(budget / (width * height)), maxSide / Math.max(width, height))
-  const scale = q === 'adaptive' && (live || draft) ? adaptiveScale : 1
+  const scale = adaptive && (live || draft) ? adaptiveScale : 1
   const px = Math.min(ratio, fit) * scale
   return {
     width: Math.max(1, Math.round(width * px)),

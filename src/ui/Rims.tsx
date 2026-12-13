@@ -1,3 +1,4 @@
+import { t as tr, display } from '../i18n'
 import { memo, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { CarFront, Check, RotateCcw, Undo2, ZoomIn } from 'lucide-react'
 import { carById } from '../data/library'
@@ -241,24 +242,24 @@ function WheelTools({ canReset }: { canReset: boolean }) {
   return (
     <div className="rim-toolbar">
       <button
-        aria-label={side ? '返回原视角' : '整车侧视'}
-        title={side ? '返回原视角' : '整车侧视'}
+        aria-label={side ? tr('返回原视角') : tr('整车侧视')}
+        title={side ? tr('返回原视角') : tr('整车侧视')}
         onClick={() => view('side')}
       >
         {side ? <Undo2 /> : <CarFront />}
-        {side ? '返回' : '侧视'}
+        {side ? tr('返回') : tr('侧视')}
       </button>
       <button onClick={() => view('front')}>
         {front ? <Undo2 /> : <ZoomIn />}
-        {front ? '返回原视角' : '前轮特写'}
+        {front ? tr('返回原视角') : tr('前轮特写')}
       </button>
       <button
         disabled={!canReset}
         onClick={() => studio.setWheels()}
-        title="恢复原车轮毂的款式、颜色和质感"
+        title={tr('恢复原车轮毂的款式、颜色和质感')}
       >
         <RotateCcw />
-        恢复原厂
+        {tr('恢复原厂')}
       </button>
     </div>
   )
@@ -285,11 +286,11 @@ export function Rims({ picker }: { picker: Picker }) {
       >
         <section className="rim-unavailable">
           <Preview style="stock" finish="satin" color={silver} />
-          <Head>该车型暂不支持轮毂定制</Head>
-          <p>导入的模型缺少轮轴位置和轮胎边界数据。切换到内置车型即可更换轮毂。</p>
+          <Head>{tr('该车型暂不支持轮毂定制')}</Head>
+          <p>{tr('导入的模型缺少轮轴位置和轮胎边界数据。切换到内置车型即可更换轮毂。')}</p>
           <button className="subtle wide" onClick={() => openPanel('vehicles')}>
             <CarFront size={17} />
-            选择内置车型
+            {tr('选择内置车型')}
           </button>
         </section>
       </div>
@@ -299,16 +300,16 @@ export function Rims({ picker }: { picker: Picker }) {
     <div className="sections rims-panel" role="tabpanel" id="panel-rims" aria-labelledby="appearance-rims">
       <section>
         <WheelTools canReset={Boolean(project.wheels)} key={project.carId} />
-        <div role="group" aria-label="轮毂样式" className="rim-styles">
+        <div role="group" aria-label={tr('轮毂样式')} className="rim-styles">
           {wheelStyles.map((id) => (
             <button
               key={id}
               aria-pressed={id === style}
               onClick={() => change({ style: id })}
-              title={id === 'stock' ? '原厂样式以当前车型为准' : profiles[id].name}
+              title={id === 'stock' ? tr('原厂样式以当前车型为准') : tr(profiles[id].name)}
             >
               <Preview style={id} color={color ?? (id === 'stock' ? '#646976' : silver)} finish={finish} />
-              <span>{profiles[id].name}</span>
+              <span>{tr(profiles[id].name)}</span>
               {id === style && <Mark />}
             </button>
           ))}
@@ -326,19 +327,19 @@ export function Rims({ picker }: { picker: Picker }) {
             color && (
               <button className="rim-clear" onClick={() => change({ color: undefined })}>
                 <RotateCcw size={13} />
-                {style === 'stock' ? '原厂色' : '默认银灰'}
+                {style === 'stock' ? tr('原厂色') : tr('默认银灰')}
               </button>
             )
           }
         >
-          轮毂色 <small>{colorName}</small>
+          {tr('轮毂色')} <small>{display(colorName)}</small>
         </Head>
-        <div className="rim-swatches" role="group" aria-label="轮毂色卡">
+        <div className="rim-swatches" role="group" aria-label={tr('轮毂色卡')}>
           {colors.map(([name, c]) => (
             <button
               key={name}
               style={{ backgroundColor: c }}
-              aria-label={name}
+              aria-label={display(name)}
               title={name + ' · ' + c.toUpperCase()}
               aria-pressed={tone === c}
               onClick={() => change({ color: c })}
@@ -347,7 +348,7 @@ export function Rims({ picker }: { picker: Picker }) {
             </button>
           ))}
         </div>
-        <div className="rim-body-colors" role="group" aria-label="沿用车身配色">
+        <div className="rim-body-colors" role="group" aria-label={tr('沿用车身配色')}>
           {(
             [
               ['base', '底漆'],
@@ -360,17 +361,17 @@ export function Rims({ picker }: { picker: Picker }) {
             return (
               <button
                 key={key}
-                aria-label={'沿用车身' + label}
+                aria-label={tr('沿用车身') + display(label)}
                 aria-pressed={tone === c.toLowerCase()}
                 onClick={() => change({ color: c })}
               >
                 <i style={{ backgroundColor: c }} />
-                {label}
+                {display(label)}
               </button>
             )
           })}
         </div>
-        {picker(color ?? silver, (c) => change({ color: c }), original)}
+        {display(picker(color ?? silver, (c) => change({ color: c }), original))}
       </section>
     </div>
   )

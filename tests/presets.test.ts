@@ -15,12 +15,15 @@ test('the editable showroom covers seven works, matching real vehicles, previews
   try {
     assert.equal(new Set(presets.map((p) => p.game)).size, 7)
     assert.equal(new Set(presets.map((p) => p.id)).size, presets.length)
-    assert.equal(new Set(presets.map((p) => p.carId)).size, presets.length)
+    const original = presets.filter((p) => !p.id.startsWith('ed-'))
+    assert.equal(original.length, 14)
+    assert.equal(presets.length, 20)
+    assert.equal(new Set(original.map((p) => p.carId)).size, original.length)
     for (const look of presets) {
       const p = projectTemplate()
       const asset = assetById(look.assetId)!
       assert.equal(asset.game, look.game)
-      assert.equal(presets.filter((item) => item.game === look.game).length, 2)
+      assert.equal(original.filter((item) => item.game === look.game).length, 2)
       assert.ok(await loadGuide(carById({ ...p, carId: look.carId })))
       assert.ok(readFileSync('public/' + look.thumb).byteLength > 10000)
       const design = makePreset(p, look.id, 'design')

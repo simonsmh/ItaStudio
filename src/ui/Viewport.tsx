@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AlertCircle, Check, LoaderCircle, Move, X } from 'lucide-react'
 import { drive } from '../studio/drive'
@@ -250,29 +251,29 @@ export function dropAsset(id: string, x: number, y: number) {
       return
     }
     const d = studio.place(id, point)
-    studio.notify('已贴到' + faceNames[d.face] + '，拖动图案可调整位置')
+    studio.notify(tr('已贴到{0}，拖动图案可调整位置', tr(faceNames[d.face])))
   })
 }
 function Opening() {
   const { project } = useStudio()
   const poster = studio.firstFrame
   if (studio.resumed) {
-    const src = poster?.image || './roads/previews/' + project.scene.scene + '.webp?v=130'
+    const src = poster?.image || './roads/previews/' + project.scene.scene + '.webp?v=140'
     return (
       <img className={'opening' + (poster ? '' : ' opening-muted')} draggable={false} src={src} alt="" />
     )
   }
   return (
     <picture>
-      <source media="(max-width:559px) and (max-height:720px)" srcSet="./ui/opening-short.webp?v=120" />
-      <source media="(max-width:559px)" srcSet="./ui/opening-phone.webp?v=120" />
-      <source media="(max-height:565px) and (max-width:875px)" srcSet="./ui/opening-landscape.webp?v=120" />
-      <source media="(max-aspect-ratio:9/10), (max-width:740px)" srcSet="./ui/opening-tablet.webp?v=120" />
-      <source media="(max-aspect-ratio:29/20)" srcSet="./ui/opening-compact.webp?v=120" />
-      <source media="(min-aspect-ratio:41/20)" srcSet="./ui/opening-wide.webp?v=120" />
+      <source media="(max-width:559px) and (max-height:720px)" srcSet="./ui/opening-short.webp?v=140" />
+      <source media="(max-width:559px)" srcSet="./ui/opening-phone.webp?v=140" />
+      <source media="(max-height:565px) and (max-width:875px)" srcSet="./ui/opening-landscape.webp?v=140" />
+      <source media="(max-aspect-ratio:9/10), (max-width:740px)" srcSet="./ui/opening-tablet.webp?v=140" />
+      <source media="(max-aspect-ratio:29/20)" srcSet="./ui/opening-compact.webp?v=140" />
+      <source media="(min-aspect-ratio:41/20)" srcSet="./ui/opening-wide.webp?v=140" />
       <img
         className="opening"
-        src="./ui/opening.webp?v=120"
+        src="./ui/opening.webp?v=140"
         alt=""
         draggable={false}
         fetchPriority="high"
@@ -406,18 +407,18 @@ export function Viewport({ onCamera }: { onCamera: (camera: CameraState) => void
         className={'render-canvas' + (loaded ? ' loaded' : '')}
         ref={canvas}
         data-state={state}
-        aria-label="三维车辆。拖动旋转，滚轮缩放，按住 Shift 拖动平移。把图片拖到车身即可添加贴纸。"
+        aria-label={tr('三维车辆。拖动旋转，滚轮缩放，按住 Shift 拖动平移。把图片拖到车身即可添加贴纸。')}
       />
       {state === 'loading' && slow && (
         <span className="loading-hint" role="status">
           <LoaderCircle className="spin" size={15} />
-          {loaded ? '切换资源' : '载入 3D'}
+          {loaded ? tr('切换资源') : tr('载入 3D')}
         </span>
       )}
       {state === 'failed' && (
         <div className="render-error glass" role="alert">
           <AlertCircle size={18} />
-          <span>{message.slice(0, 85)}</span>
+          <span>{tr(message.slice(0, 85))}</span>
           <button
             onClick={() => {
               status('loading')
@@ -425,9 +426,9 @@ export function Viewport({ onCamera }: { onCamera: (camera: CameraState) => void
               attempt((r) => r + 1)
             }}
           >
-            重试
+            {tr('重试')}
           </button>
-          {studio.state.canUndo && <button onClick={() => studio.undo()}>撤销</button>}
+          {studio.state.canUndo && <button onClick={() => studio.undo()}>{tr('撤销')}</button>}
         </div>
       )}
     </div>
@@ -441,7 +442,7 @@ export function SelectionTools() {
     <div className="selection-tools glass">
       <button onClick={() => openPanel(layer.kind === 'text' ? 'text' : 'layers')}>
         <LayerThumb layer={layer} />
-        <span>{layer.name}</span>
+        <span>{layer.generated ? tr(layer.name) : layer.name}</span>
         <Move size={15} />
       </button>
       <i className="sep" />
@@ -454,7 +455,7 @@ export function Notice() {
   return notice ? (
     <div className={'toast glass' + (notice.error ? ' error' : '')} role="status" key={notice.serial}>
       {notice.error ? <AlertCircle /> : <Check />}
-      {notice.message}
+      {tr(notice.message)}
     </div>
   ) : null
 }

@@ -27,7 +27,7 @@ test('first launch is the requested Model 3 and Lily, respecting both sides and 
   const p = projectTemplate()
   assert.equal(p.carId, 'model3')
   assert.equal(p.hero, 'lily')
-  assert.equal(p.name, '莉莉 · 白夜花信')
+  assert.equal(p.name, '莉莉 · 蝶影鎏金')
   assert.equal(p.scene.scene, 'studio')
   assert.equal(p.scene.setting, 'model')
   assert.equal(p.scene.time, 'day')
@@ -105,7 +105,7 @@ test('all characters and layouts serialize, round trip and stay within the panel
 test('manual and locked layers survive automatic layout, single side leaves opposite intact', () => {
   const p = projectTemplate(),
     t = textDecal('OFF LIMIT', 'left')
-  const locked = p.layers.find((l) => l.kind === 'image' && l.assetId === 'flower')!
+  const locked = p.layers.find((l) => l.kind === 'pattern' && l.slot === 'title-flower')!
   locked.locked = true
   p.layers.push(t)
   const original = p.layers.filter((l) => l.face === 'right')

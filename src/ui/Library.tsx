@@ -1,5 +1,8 @@
+import { t as tr, display } from '../i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Heart, ImagePlus, SearchX, SlidersHorizontal, Sparkles, Trash2, X } from 'lucide-react'
+import { assetName, locale } from '../i18n'
+import { editionForHero, editionById, editionPatterns } from '../editions'
 import { heroes, patterns, stickers, assetById, gameLabels } from '../data/library'
 import { matchMotifs, motifKits } from '../data/motifs'
 import { designKit } from '../studio/layout'
@@ -26,8 +29,12 @@ const searchable = (a: Asset, q: string) => {
   const text = compact(
     [
       a.name,
+      assetName(a),
       a.game,
+      tr(a.game),
+      tr(editionForHero(a.id)?.name ?? ''),
       a.label,
+      editionForHero(a.id)?.name,
       a.id,
       gameLabels[a.game],
       a.variant === 'chibi' ? 'Q版 表情' : '',
@@ -40,6 +47,7 @@ const searchable = (a: Asset, q: string) => {
     .every((k) => text.includes(compact(k)))
 }
 function Card({ a, selected, favorite }: { a: Asset; selected: boolean; favorite: boolean }) {
+  const edition = editionForHero(a.id)
   const drag = useRef<{
     id: number
     x: number
@@ -141,8 +149,14 @@ function Card({ a, selected, favorite }: { a: Asset; selected: boolean; favorite
     <article className={'asset-card ' + a.type + (selected ? ' selected' : '')}>
       <button
         className="asset-tile"
-        title={a.type === 'pattern' ? a.name : a.name + ' · ' + a.width + ' × ' + a.height + ' px'}
-        aria-label={a.name + ' · ' + a.game}
+        title={
+          edition
+            ? tr(edition.name) + ' · ' + tr('点选套用整车，拖动单独贴图')
+            : a.type === 'pattern'
+              ? assetName(a)
+              : assetName(a) + ' · ' + a.width + ' × ' + a.height + ' px'
+        }
+        aria-label={assetName(a) + ' · ' + tr(a.game)}
         aria-pressed={selected}
         draggable={false}
         onClick={choose}
@@ -159,18 +173,19 @@ function Card({ a, selected, favorite }: { a: Asset; selected: boolean; favorite
         ) : (
           <img
             alt=""
-            className={a.id === 'lily' ? 'lily-portrait' : undefined}
-            src={a.id === 'lily' ? a.image : a.thumb}
+            className={edition ? 'edition-thumb' : undefined}
+            data-character={edition ? a.id : undefined}
+            src={a.thumb}
             loading="lazy"
             draggable={false}
             decoding="async"
           />
         )}
         <span className="tile-name">
-          <strong>{a.name}</strong>
+          <strong>{assetName(a)}</strong>
           <small>
-            {a.game}
-            {a.type === 'sticker' && Math.max(a.width, a.height) < 400 ? ' · 小图' : ''}
+            {tr(a.game)}
+            {a.type === 'sticker' && Math.max(a.width, a.height) < 400 ? tr(' · 小图') : ''}
           </small>
         </span>
         {selected && <Mark />}
@@ -178,17 +193,29 @@ function Card({ a, selected, favorite }: { a: Asset; selected: boolean; favorite
       <button
         className={'heart' + (favorite ? ' favorite' : '')}
         aria-pressed={favorite}
-        aria-label={(favorite ? '取消收藏' : '收藏') + a.name}
+        aria-label={tr(favorite ? '取消收藏{0}' : '收藏{0}', assetName(a))}
         onClick={() => studio.toggleFavorite(a.id)}
       >
         <Heart fill={favorite ? 'currentColor' : 'none'} />
       </button>
+      {edition && (
+        <button
+          className="edition-swatch"
+          aria-label={tr('预览{0}整车方案', assetName(a))}
+          title={tr('预览「') + tr(edition.name) + tr('」整车方案')}
+          onClick={() => studio.ui({ dialog: 'presets', presetEntry: edition.id })}
+        >
+          {[edition.paint.primary, edition.paint.accent, edition.paint.line].map((color, i) => (
+            <i key={i} style={{ backgroundColor: color }} />
+          ))}
+        </button>
+      )}
       {(a.type === 'custom' || a.type === 'skin') && (
         <IconButton
           icon={Trash2}
           className="remove-asset"
           size={15}
-          label={'删除' + a.name}
+          label={tr('删除{0}', assetName(a))}
           onClick={() => safe(() => studio.removeAsset(a.id))}
         />
       )}
@@ -212,6 +239,8 @@ export function Library() {
   const suggested = useMemo(() => {
     const main = assetById(mainId, project)
     if (!main) return []
+    const edition = editionForHero(main.id)
+    if (edition) return editionPatterns.filter((part) => part.id.startsWith(edition.id + '-'))
     const match = matchMotifs(main)
     return [match.pattern, ...match.stickers].map((id) => assetById(id)).filter((a): a is Asset => !!a)
   }, [mainId, project.uploads])
@@ -242,7 +271,7 @@ export function Library() {
           (!favoritesOnly || favorites.includes(a.id)) &&
           (!search || searchable(a, search)),
       ),
-    [data, suggested, group, work, search, favoritesOnly, favorites],
+    [data, suggested, group, work, search, favoritesOnly, favorites, locale.current().language],
   )
   const change = (tab: Tab) => {
     setSearch('')
@@ -275,10 +304,10 @@ export function Library() {
   const empty = tab === 'uploads' && !data.length
   return (
     <>
-      <div className="library-tabs" role="tablist" aria-label="素材分类">
+      <div className="library-tabs" role="tablist" aria-label={tr('素材分类')}>
         {tabs.map(([v, label]) => (
           <button role="tab" aria-selected={tab === v} key={v} onClick={() => change(v)}>
-            {label}
+            {tr(label)}
           </button>
         ))}
       </div>
@@ -286,7 +315,11 @@ export function Library() {
         value={search}
         onChange={setSearch}
         placeholder={
-          tab === 'characters' ? '搜索角色或作品' : tab === 'stickers' ? '搜索贴纸或图形' : '搜索我的素材'
+          tab === 'characters'
+            ? tr('搜索角色或作品')
+            : tab === 'stickers'
+              ? tr('搜索贴纸或图形')
+              : tr('搜索我的素材')
         }
       >
         <div ref={filter} className="filter">
@@ -311,7 +344,7 @@ export function Library() {
                     setFilters(false)
                   }}
                 >
-                  {label}
+                  {tr(label)}
                   {k === group && <Check size={16} />}
                 </button>
               ))}
@@ -326,7 +359,7 @@ export function Library() {
                       setFilters(false)
                     }}
                   >
-                    {q || (tab === 'characters' ? '全部作品' : '全部类别')}
+                    {tr(q) || (tab === 'characters' ? tr('全部作品') : tr('全部类别'))}
                     {!group && q === work ? (
                       <Check size={16} />
                     ) : (
@@ -341,11 +374,15 @@ export function Library() {
       {(work || favoritesOnly || group || search) && (
         <div className="active-filter">
           <span>
-            {[favoritesOnly ? '已收藏' : '', work, groups.find(([k]) => k === group)?.[1]]
-              .filter(Boolean)
-              .join(' · ') || '搜索结果'}
+            {tr(
+              [favoritesOnly ? '已收藏' : '', work, groups.find(([k]) => k === group)?.[1]]
+                .filter(Boolean)
+                .join(' · '),
+            ) || tr('搜索结果')}
           </span>
-          <small>{items.length} 项</small>
+          <small>
+            {items.length} {tr('项')}
+          </small>
           <IconButton label="重置筛选" icon={X} size={15} onClick={() => change(tab)} />
         </div>
       )}
@@ -353,7 +390,7 @@ export function Library() {
         <div className="decor-quick">
           {groups.map(([k, label]) => (
             <button key={k} onClick={() => setGroup(k)}>
-              {label}
+              {tr(label)}
             </button>
           ))}
         </div>
@@ -362,7 +399,7 @@ export function Library() {
         className={'asset-grid' + (drag ? ' file-over' : '')}
         ref={list}
         role="tabpanel"
-        aria-label={tabs.find((t) => t[0] === tab)?.[1]}
+        aria-label={display(tabs.find((t) => t[0] === tab)?.[1])}
         onDragOver={(e) => {
           if (e.dataTransfer.types.includes('Files')) {
             e.preventDefault()
@@ -398,31 +435,34 @@ export function Library() {
         ))}
         {count < items.length && (
           <div ref={more} className="catalog-next">
-            <button onClick={() => setCount((n) => n + batch)}>继续加载 · {items.length - count}</button>
+            <button onClick={() => setCount((n) => n + batch)}>
+              {tr('继续加载 ·')} {items.length - count}
+            </button>
           </div>
         )}
         {!items.length &&
           (empty ? (
             <button className="drop-zone" onClick={() => studio.ui({ dialog: 'import' })}>
               <ImagePlus />
-              <strong>导入你的素材</strong>
+              <strong>{tr('导入你的素材')}</strong>
               <span>
-                把透明 PNG 拖到车身
+                {tr('把透明 PNG 拖到车身')}
                 <br />
-                或拖到这里加入素材库
+                {tr('或拖到这里加入素材库')}
               </span>
             </button>
           ) : (
             <div className="empty">
               <SearchX />
-              <strong>没有匹配的素材</strong>
-              <button onClick={() => change(tab)}>清除筛选</button>
+              <strong>{tr('没有匹配的素材')}</strong>
+              <button onClick={() => change(tab)}>{tr('清除筛选')}</button>
             </div>
           ))}
       </div>
       <div className="split primary">
         <button disabled={busy} onClick={start}>
-          {busy ? <Spinner /> : <Sparkles />}智能布局
+          {busy ? <Spinner /> : <Sparkles />}
+          {tr('智能布局')}
         </button>
         <IconButton label="智能布局设置" icon={SlidersHorizontal} onClick={() => openPanel('auto')} />
       </div>
@@ -448,12 +488,14 @@ export function AutoPanel() {
   const a = assetById(id, project) || heroes[0]
   const match = matchMotifs(a)
   const kit = designKit(a, { kit: settings.kit ?? 'auto' })
-  const patch = (patch: Partial<Settings>) => set({ ...settings, ...patch })
+  const feature = editionForHero(id)
+  const curated = feature && feature === editionById(settings.edition)
+  const patch = (patch: Partial<Settings>) => set({ ...settings, edition: undefined, ...patch })
   const options = project.uploads
     .filter((a) => a.type === 'custom')
     .concat(heroes)
     .filter((asset) => !search || asset.id === a.id || searchable(asset, search))
-    .map((a) => [a.id, a.name + ' · ' + a.game] as const)
+    .map((a) => [a.id, assetName(a) + ' · ' + tr(a.game)] as const)
   return (
     <>
       <div className="sections">
@@ -461,19 +503,27 @@ export function AutoPanel() {
           <Head
             extra={
               <button className="subtle preset-link" onClick={() => studio.ui({ dialog: 'presets' })}>
-                整车方案库
+                {tr('整车方案库')}
               </button>
             }
           >
-            主图
+            {tr('主图')}
           </Head>
-          <SearchBox value={search} onChange={find} placeholder="搜索主图或作品" />
+          <SearchBox value={search} onChange={find} placeholder={tr('搜索主图或作品')} />
           <div className="main-asset">
             <img src={a.thumb} alt="" />
-            <Select value={a.id} onChange={setId} items={options} label="选择主图" />
+            <Select
+              value={a.id}
+              onChange={(id) => {
+                setId(id)
+                patch({})
+              }}
+              items={options}
+              label="选择主图"
+            />
           </div>
           <FocusPicker key={a.id} asset={a} />
-          <Head>起始面</Head>
+          <Head>{tr('起始面')}</Head>
           <Segments
             label="起始面"
             items={[
@@ -483,7 +533,7 @@ export function AutoPanel() {
             value={side}
             onChange={choose}
           />
-          <Head>布局风格</Head>
+          <Head>{tr('布局风格')}</Head>
           <div className="layout-modes">
             {modes.map(([key, label]) => (
               <button
@@ -497,7 +547,7 @@ export function AutoPanel() {
                   <i />
                   <i />
                 </span>
-                {label}
+                {tr(label)}
               </button>
             ))}
           </div>
@@ -526,24 +576,46 @@ export function AutoPanel() {
             <div className="kit-box">
               <Select
                 label="选择装饰套装"
-                value={settings.kit ?? 'auto'}
+                value={curated ? feature.id : (settings.kit ?? 'auto')}
                 onChange={(kit) =>
-                  patch({ kit, kitColors: kit === 'classic' ? false : settings.kitColors })
+                  feature && kit === feature.id
+                    ? patch({
+                        kit: 'auto',
+                        edition: feature.id,
+                        mode: 'sprint',
+                        kitColors: true,
+                        mirror: true,
+                        recolor: false,
+                        avoid: true,
+                      })
+                    : patch({ kit, kitColors: kit === 'classic' ? false : settings.kitColors })
                 }
                 items={[
+                  ...(feature ? [[feature.id, '专属整车 · ' + feature.name] as const] : []),
                   ['auto', '角色推荐 · ' + match.name],
                   ['classic', '经典花饰'],
                   ...motifKits.map((k) => [k.id, k.name] as const),
                 ]}
               />
-              {kit && (
+              {curated && (
+                <button
+                  className="kit-edition"
+                  onClick={() => studio.ui({ dialog: 'presets', presetEntry: feature.id })}
+                >
+                  <img src={'./presets/' + feature.id + '.webp?v=140'} alt="" />
+                  <span>{tr('预览整车方案')}</span>
+                </button>
+              )}
+              {!curated && kit && (
                 <>
                   <div className="kit-preview">
                     {kit.stickers
                       .map((id) => assetById(id))
                       .map(
                         (item) =>
-                          item && <img key={item.id} title={item.name} alt={item.name} src={item.thumb} />,
+                          item && (
+                            <img key={item.id} title={tr(item.name)} alt={tr(item.name)} src={item.thumb} />
+                          ),
                       )}
                     <span>
                       {kit.palette.map((c) => (
@@ -574,8 +646,8 @@ export function AutoPanel() {
           />
         </section>
         <p className="hint">
-          应用后会重新排列自动生成的图层，保留手动添加和锁定的图层。
-          {!settings.mirror && '另一侧的图层保持原样。'}
+          {tr('应用后会重新排列自动生成的图层，保留手动添加和锁定的图层。')}
+          {!settings.mirror && tr('另一侧的图层保持原样。')}
         </p>
       </div>
       <button
@@ -589,7 +661,8 @@ export function AutoPanel() {
           }).finally(() => wait(false))
         }}
       >
-        {busy ? <Spinner /> : <Sparkles />}应用布局
+        {busy ? <Spinner /> : <Sparkles />}
+        {tr('应用布局')}
       </button>
     </>
   )

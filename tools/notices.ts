@@ -65,22 +65,28 @@ const copyright = [
     heroes.filter((x) => x.variant !== 'illustration').length +
     ' 张公开来源图和 ' +
     heroes.filter((x) => x.variant === 'illustration').length +
-    ' 张 AI 辅助角色特写。来源包括官方站点、B 站游戏 Wiki 和 PRTS。公开图经裁切、透明区域整理、尺寸优化与 WebP 转码，缩略图另行取景。AI 特写是参考图辅助的再创作，可能与官方设定存在差别。没有从游戏安装包提取文件。',
+    ' 张 AI 辅助角色特写。来源包括官方站点、B 站游戏 Wiki 和 PRTS。公开图经裁切、透明区域整理、尺寸优化与 WebP 转码，缩略图另行取景。六张精选插画分别依据游戏模型、图鉴或独立角色设定进行 AI 辅助创作，未以原立绘或旧稿作为构图参考。它们是二次创作，细节可能与官方设定有差别。初版图保留给旧工程。没有从游戏安装包提取文件。',
   '',
   '《明日方舟》条目参考 [ArknightsGameResource 干员数据](https://github.com/yuanyan3060/ArknightsGameResource/tree/37fea2c1be8dc6a6d0fbcccd2bc955e8f2871fa4)。PRTS 游戏图片归上海鹰角网络科技有限公司及关联公司，站点其他内容的许可不授予游戏图片的再许可。本项目为非官方、非商业展示。',
+  '',
+  '人物译名参考[库洛多语言站](https://hw-media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/en/MainMenu.json)、[原神 Enka 资料](https://github.com/EnkaNetwork/API-docs/blob/master/store/gi/locs.json)、[星穹铁道 StarRailRes](https://github.com/Mar-7th/StarRailRes/tree/master/index_new)、[绝区零 GachaBase](https://zzz.gachabase.net/)、[崩坏 3](https://honkaiimpact3.hoyoverse.com/)、[明日方舟工具箱](https://github.com/arkntools/arknights-toolbox-data)、[海外版干员资料](https://github.com/Kengxxiao/ArknightsGameData_YoStar)、[终末地官网](https://endfield.hypergryph.com/)及玩家社区资料。部分新角色暂用英文代号，版本名与贴纸名包含项目自译。',
   '',
   '| 文件 | 作品 | 角色 | 图片来源或参考 | 尺寸 |',
   '| --- | --- | --- | --- | --- |',
   ...heroes.map(
     (a) =>
       '| ' +
-      a.id +
-      '.webp | ' +
+      a.image.replace('./art/', '') +
+      ' | ' +
       a.game +
       ' | ' +
       a.name +
       ' | [' +
-      (a.variant === 'illustration' ? 'AI 特写 · 形象参考' : '公开图片来源') +
+      (a.variant === 'illustration'
+        ? a.image.includes('/portraits/')
+          ? '独立创作 · 人设资料'
+          : 'AI 辅助 · 形象参考'
+        : '公开图片来源') +
       '](' +
       a.src +
       ') | ' +
@@ -132,6 +138,8 @@ const copyright = [
   '代码绘制的矢量图案包括 ' + patterns.map((x) => x.name).join('、') + '。',
   '',
   '## 软件与字体',
+  '',
+  '首屏题字在本地使用 [马善政毛笔楷书](https://github.com/googlefonts/mashanzheng) 的“祀”字（[许可](./ui/type/ma-shan-zheng-OFL.txt)）与 [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc) 的“八重神子”字形（[许可](./ui/type/noto-serif-sc-OFL.txt)）。字形子集由 Google Fonts 提供，均采用 SIL OFL 1.1。',
   '',
   '[运行时依赖和字体的原文许可](./third-party-notices.txt) 随站点提供。',
   '',

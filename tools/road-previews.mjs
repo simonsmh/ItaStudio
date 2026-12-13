@@ -35,7 +35,7 @@ try {
     executablePath,
     args: ['--disable-dev-shm-usage', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
   })
-  const page = await browser.newPage({ viewport: { width: 848, height: 496 } })
+  const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 848, height: 496 } })
   const errors = []
   page.on('console', (m) => {
     if (m.type() === 'error' || m.type() === 'warning') console.log(m.type(), m.text().slice(0, 800))

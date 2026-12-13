@@ -1,3 +1,4 @@
+import { t as tr, display } from '../i18n'
 import {
   useEffect,
   useRef,
@@ -24,8 +25,8 @@ export function IconButton({ icon: Icon, label, size = 19, className = '', ...pr
     <button
       type="button"
       className={'icon-button ' + className}
-      aria-label={label}
-      title={label}
+      aria-label={tr(label)}
+      title={tr(label)}
       {...props}
     >
       <Icon size={size} />
@@ -45,8 +46,8 @@ export function Mark() {
 export function Head({ children, extra }: { children: ReactNode; extra?: ReactNode }) {
   return (
     <div className="section-title">
-      <strong>{children}</strong>
-      {extra}
+      <strong>{display(children)}</strong>
+      {display(extra)}
     </div>
   )
 }
@@ -64,7 +65,7 @@ export function Segments<T extends string>({
   className?: string
 }) {
   return (
-    <div className={'segments ' + className} role="group" aria-label={label}>
+    <div className={'segments ' + className} role="group" aria-label={tr(label)}>
       {items.map(([k, text]) => (
         <button
           type="button"
@@ -73,7 +74,7 @@ export function Segments<T extends string>({
           aria-pressed={k === value}
           onClick={() => onChange(k)}
         >
-          {text}
+          {display(text)}
         </button>
       ))}
     </div>
@@ -98,7 +99,7 @@ export function Toggle({
     <button
       type="button"
       role="switch"
-      aria-label={label}
+      aria-label={tr(label)}
       aria-checked={checked}
       disabled={disabled}
       className={'toggle-row' + (checked ? ' checked' : '')}
@@ -106,8 +107,8 @@ export function Toggle({
     >
       <span>
         {Icon && <Icon size={18} />}
-        {label}
-        {caption && <small>{caption}</small>}
+        {tr(label)}
+        {caption && <small>{tr(caption)}</small>}
       </span>
       <i />
     </button>
@@ -130,14 +131,14 @@ export function SearchBox({
         <Search size={19} />
         <input
           type="search"
-          placeholder={placeholder}
-          aria-label={placeholder}
+          placeholder={tr(placeholder)}
+          aria-label={tr(placeholder)}
           value={value}
           onChange={(e) => onChange(e.target.value)}
         />
         {value && <IconButton label="清空搜索" size={15} icon={X} onClick={() => onChange('')} />}
       </label>
-      {children}
+      {display(children)}
     </div>
   )
 }
@@ -154,10 +155,10 @@ export function Select<T extends string>({
 }) {
   return (
     <span className="select-box">
-      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value as T)}>
+      <select aria-label={tr(label)} value={value} onChange={(e) => onChange(e.target.value as T)}>
         {items.map(([id, name]) => (
           <option key={id} value={id}>
-            {name}
+            {tr(name)}
           </option>
         ))}
       </select>
@@ -226,7 +227,7 @@ export function NumberBox({
     <label className="number-box">
       <input
         type="number"
-        aria-label={label}
+        aria-label={tr(label)}
         min={min}
         max={max}
         step={step}
@@ -245,7 +246,7 @@ export function NumberBox({
           }
         }}
       />
-      {unit && <span>{unit}</span>}
+      {unit && <span>{tr(unit)}</span>}
     </label>
   )
 }
@@ -275,10 +276,10 @@ export function Slider({
   const scale = percent ? 100 : 1
   return (
     <div className="slider-row">
-      <span>{label}</span>
+      <span>{tr(label)}</span>
       <input
         type="range"
-        aria-label={label}
+        aria-label={tr(label)}
         disabled={disabled}
         min={min}
         max={max}
@@ -304,7 +305,7 @@ export function Slider({
         onChange={(value) => onChange(value / scale)}
         unit={unit}
         disabled={disabled}
-        label={label + '数值'}
+        label={tr('{0}数值', tr(label))}
       />
     </div>
   )

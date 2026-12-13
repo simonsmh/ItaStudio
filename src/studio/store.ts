@@ -1,3 +1,5 @@
+import { assetName, t } from '../i18n'
+import { editionForHero, editionById } from '../editions'
 import { boundZone } from './zones'
 import { titleInk } from '../engine/print'
 import { get, set } from 'idb-keyval'
@@ -5,7 +7,9 @@ import { assetById, cars, heroes, gameLabels, carById, supportsSkin } from '../d
 import { newScene } from '../data/scenes'
 import { projectKey, readAutosave } from './sceneMigration'
 import {
+  applyEdition,
   applyLayout,
+  defaults,
   createLayout,
   designKit,
   character,
@@ -14,6 +18,7 @@ import {
   textDecal,
   transfer,
   fitCharacter,
+  pivotTransform,
   suggestPlacement,
   refitVehicle,
 } from './layout'
@@ -91,6 +96,15 @@ export class Studio {
   get selected() {
     return this.project.layers.find((l) => l.id === this.data.selection)
   }
+  // Keep a manual pivot choice local to the selection. Existing projects
+  // retain their exact coordinates and WebMCP defaults to image-centre edits.
+  focusAnchor(l: Decal) {
+    const a = l.kind === 'image' ? assetById(l.assetId, this.project) : undefined
+    if (!a?.focus) return
+    const choice = this.state.focusPivot
+    const oversized = l.width > 1 || l.y < 0 || l.y > 1
+    return (choice?.id === l.id ? choice.enabled : oversized) ? a : undefined
+  }
   mainImage(face = this.data.face) {
     return this.project.layers.find(
       (l) =>
@@ -109,6 +123,13 @@ export class Studio {
     return () => this.subscriptions.delete(fn)
   }
   ui(patch: Partial<Omit<State, 'project'>>) {
+    if (patch.selection !== undefined && patch.selection !== this.data.selection) {
+      const layer = patch.selection && this.project.layers.find((l) => l.id === patch.selection)
+      // Hold this choice until deselection. Zooming below 100% must not
+      // suddenly switch a continuous drag back to the centre of the image.
+      patch.focusPivot =
+        layer && layer.kind === 'image' ? { id: layer.id, enabled: !!this.focusAnchor(layer) } : undefined
+    }
     this.data = { ...this.data, ...patch }
     this.subscriptions.forEach((fn) => fn())
   }
@@ -225,7 +246,15 @@ export class Studio {
   replace(p: Project) {
     this.finish()
     this.record(this.project)
-    this.ui({ tab: 'characters', face: 'left', panel: 'library', dialog: null, preview: false })
+    this.ui({
+      tab: 'characters',
+      face: 'left',
+      panel: 'library',
+      dialog: null,
+      presetEntry: undefined,
+      focusPivot: undefined,
+      preview: false,
+    })
     this.adopt(p, null)
   }
   reset(blank: boolean) {
@@ -327,11 +356,16 @@ export class Studio {
     if (!l) throw Error('图层不存在')
     return l
   }
-  update(id: string, patch: Partial<Omit<Decal, 'id' | 'kind'>>) {
+  update(id: string, patch: Partial<Omit<Decal, 'id' | 'kind'>>, pivot: 'focus' | 'center' = 'center') {
     const old = this.layer(id)
     if (old.locked && Object.keys(patch).some((k) => k !== 'visible' && k !== 'locked'))
       throw Error('图层已锁定，请先解锁')
     if (patch.width !== undefined) patch.width = clamp(patch.width, 0.005, 3)
+    if (pivot === 'focus') {
+      if (old.kind !== 'image') throw Error('只有带焦点的图片可围绕焦点变换')
+      if (['x', 'y', 'width', 'rotation', 'flipX', 'flipY', 'face'].some((key) => key in patch))
+        patch = pivotTransform(this.asset(old.assetId), old, patch)
+    }
     if (patch.x !== undefined) patch.x = clamp(patch.x, -1, 2)
     if (patch.y !== undefined) patch.y = clamp(patch.y, -2, 3)
     if (patch.opacity !== undefined) patch.opacity = clamp(patch.opacity)
@@ -480,18 +514,64 @@ export class Studio {
     }
     if (asset.type !== 'hero') {
       const initial = imageDecal(asset, { face: this.state.face, x: 0.46, y: 0.5 })
-      const d = this.insert(asset.type === 'pattern' ? initial : suggestPlacement(p, initial))
-      this.notify('已添加「' + d.name + '」，拖动可调整位置')
+      this.insert(asset.type === 'pattern' ? initial : suggestPlacement(p, initial))
+      this.notify(t('已添加「{0}」，拖动可调整位置', assetName(asset)))
       return
     }
     const face = this.data.face
     const current = this.mainImage(face)
-    if (current?.assetId === id) {
+    const edition = editionForHero(id)
+    const whole =
+      isSide(face) &&
+      p.settings.mirror &&
+      p.settings.decoration &&
+      p.settings.mode !== 'clean' &&
+      (!p.settings.kit || p.settings.kit === 'auto')
+    if (
+      current?.assetId === id &&
+      (!whole || !edition || edition.id === p.settings.edition || current.locked)
+    ) {
       this.select(current.id)
       this.ui({ panel: 'layers' })
       return
     }
     if (current?.locked) throw Error('此面的主图已锁定，请先解锁或拖入新图层')
+    if (whole && edition) {
+      const next = applyEdition(p, edition)
+      this.change(next, null)
+      this.notify(t('已套用「{0}」 · 拖动卡片可单独添加立绘', t(edition.name)))
+      return
+    }
+    const theme = editionById(p.settings.edition)
+    if (whole && theme) {
+      // Do not leave a character-specific wordmark or colour scheme under
+      // a different illustration when leaving a featured composition.
+      const neutral = projectTemplate(true)
+      const keepName = p.name !== assetById(theme.hero)?.name + ' · ' + theme.name
+      const next = applyLayout(
+        {
+          ...p,
+          name: keepName ? p.name : asset.name + ' · ' + designKit(asset, { kit: 'auto' })!.name,
+          paint: {
+            ...p.paint,
+            base: p.paint.base === theme.paint.base ? neutral.paint.base : p.paint.base,
+          },
+          wheels:
+            p.wheels &&
+            Object.keys(theme.wheels).every(
+              (k) =>
+                p.wheels?.[k as keyof typeof theme.wheels] === theme.wheels[k as keyof typeof theme.wheels],
+            )
+              ? undefined
+              : p.wheels,
+        },
+        asset,
+        { ...defaults, kit: 'auto', kitColors: true, recolor: false },
+        face,
+      )
+      this.change(next, null)
+      return
+    }
     const old = assetById(current?.assetId ?? p.hero, p)
     const priorLayers = p.layers.filter(
       (l) => l.generated && l.kind === 'image' && (l.slot === 'main' || l.assetId === p.hero) && !l.locked,
@@ -622,13 +702,31 @@ export class Studio {
     const asset = this.asset(id)
     if (!['hero', 'custom'].includes(asset.type)) throw Error('请选择一张角色或导入图片作为主图')
     const face = side ?? (this.data.face === 'right' ? 'right' : 'left')
+    const edition = editionById(settings.edition)
+    if (
+      edition &&
+      (edition.hero === id || edition.artId === id) &&
+      settings.mirror &&
+      settings.decoration &&
+      settings.mode !== 'clean'
+    ) {
+      const next = applyEdition(this.project, edition)
+      const repeat = this.project.settings.edition === edition.id
+      if (repeat) {
+        next.paint = this.project.paint
+        next.wheels = this.project.wheels
+      }
+      this.change(next, null)
+      this.notify(t(repeat ? '已按「{0}」重排，保留当前车漆和轮毂' : '已按「{0}」重排', t(edition.name)))
+      return
+    }
     const next = applyLayout(this.project, asset, settings, face, colors ?? asset.colors)
     const original = new Set(this.project.layers.map((l) => l.id))
     next.layers = next.layers.map((l) =>
       l.slot === 'title' && !l.locked && !original.has(l.id) ? { ...l, ...titleInk(next, l) } : l,
     )
     this.change(next, null)
-    this.notify(settings.mirror ? '已完成双侧布局，文字保持正读' : '已完成' + faceNames[face] + '布局')
+    this.notify(settings.mirror ? '已完成双侧布局，文字保持正读' : t('已完成{0}布局', t(faceNames[face])))
   }
   copySide(from: Face, mirror: boolean, replace: boolean, onlyId?: string, readable = true) {
     if (!isSide(from)) throw Error('请在左侧或右侧执行双向复制')
@@ -646,7 +744,9 @@ export class Studio {
     if (layers.length + extra.length > 240) throw Error('图层过多，请先清理再复制')
     this.change({ layers: layers.concat(extra) }, onlyId ? extra[0].id : null)
     this.face(to)
-    this.notify('已将 ' + targets.length + ' 个图层' + (mirror ? '镜像' : '复制') + '到' + faceNames[to])
+    this.notify(
+      t(mirror ? '已将 {0} 个图层镜像到{1}' : '已将 {0} 个图层复制到{1}', targets.length, t(faceNames[to])),
+    )
     return extra
   }
   checkUpload(count: number, place: boolean) {
@@ -678,7 +778,7 @@ export class Studio {
       nativeUV
         ? '已按车型原始 UV 应用贴图'
         : pt
-          ? '图片已贴到' + faceNames[pt.face]
+          ? t('图片已贴到{0}', t(faceNames[pt.face]))
           : '已加入我的素材，可直接拖到车身',
     )
     return this.selected

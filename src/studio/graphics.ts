@@ -50,6 +50,8 @@ function initial() {
   return readGraphics(saved, window.location?.search)
 }
 class Graphics {
+  // Last verified tier of the active view, never a saved preference.
+  recommended: Quality = 'adaptive'
   private value = initial()
   private listeners = new Set<() => void>()
   snapshot = () => this.value

@@ -1,3 +1,5 @@
+import { editionPatterns, featured } from '../editions'
+import { portraitCollection } from './portraits'
 import legacyMotifs from './legacy-motifs.json'
 import raw from './art.json'
 import arkArt from './ark-art.json'
@@ -31,15 +33,20 @@ const archiveMotifs: Record<string, string> = {
 }
 type Entry = Omit<Asset, 'type' | 'image' | 'thumb'>
 const colors: Record<string, string[]> = tones
-const artwork: Entry[] = [...raw, ...seriesArt, ...arkArt]
+const allArt: Entry[] = [...raw, ...seriesArt, ...arkArt]
+const artwork = portraitCollection(allArt, featured)
 const emblems: Entry[] = [...seriesStickers, ...arkStickers]
 export const heroes: Asset[] = artwork.map((i) => ({
   ...i,
-  colors: i.colors ?? colors[i.id],
+  colors: i.colors ?? colors[i.id] ?? colors[i.id === 'si' ? 'ef-jsspsi' : i.id.replace(/^v1-/, '')],
   motif: i.motif ?? archiveMotifs[i.id],
   type: 'hero',
-  image: './art/' + i.id + '.webp',
-  thumb: './art/thumbs/' + i.id + '.webp',
+  image: featured.includes(i.id)
+    ? './art/portraits/' + i.id + '.webp'
+    : './art/' + i.id.replace(/^v1-/, '') + '.webp',
+  thumb: featured.includes(i.id)
+    ? './art/portraits/' + i.id + '-thumb.webp'
+    : './art/thumbs/' + i.id.replace(/^v1-/, '') + '.webp',
 }))
 const originalStickers: Asset[] = (
   [
@@ -92,7 +99,7 @@ const originalPatterns: Asset[] = (
   image: '',
   thumb: '',
 }))
-export const patterns: Asset[] = [...originalPatterns, ...extraPatterns]
+export const patterns: Asset[] = [...originalPatterns, ...extraPatterns, ...editionPatterns]
 export const cars: Car[] = vehicles
 for (const sticker of stickers) sticker.colors ??= colors[sticker.id]
 const index = new Map([...heroes, ...stickers, ...patterns].map((a) => [a.id, a]))
@@ -105,7 +112,7 @@ export function assetById(id: string, p?: Pick<Project, 'uploads' | 'focuses'>) 
   if (!source || !point) return source
   const saved = overrides.get(point)
   if (saved?.source === source) return saved.asset
-  const asset = { ...source, focus: [point.x, point.y, point.width] }
+  const asset = { ...source, eyes: undefined, focus: [point.x, point.y, point.width] }
   overrides.set(point, { source, asset })
   return asset
 }

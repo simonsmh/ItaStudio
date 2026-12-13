@@ -1,3 +1,4 @@
+import { projectTitle, t as tr, display } from '../i18n'
 import {
   useEffect,
   useLayoutEffect,
@@ -102,10 +103,10 @@ function Readout({ p }: { p: DriveState }) {
       </div>
       <div className="rd-mode">
         <button aria-pressed={p.mode === 'cruise'} onClick={() => drive.change({ mode: 'cruise' })}>
-          巡航
+          {tr('巡航')}
         </button>
         <button aria-pressed={p.mode === 'manual'} onClick={() => drive.change({ mode: 'manual' })}>
-          手动
+          {tr('手动')}
         </button>
         {p.mode === 'cruise' && (
           <div className="rd-speed-keys">
@@ -116,7 +117,7 @@ function Readout({ p }: { p: DriveState }) {
               size={16}
               onClick={() => drive.change({ speed: p.speed - 10 })}
             />
-            <span aria-label="目标时速">{p.speed}</span>
+            <span aria-label={tr('目标时速')}>{p.speed}</span>
             <IconButton
               label="提高巡航速度"
               disabled={p.speed >= 150}
@@ -156,7 +157,7 @@ function FrameReadout({ paused }: { paused: boolean }) {
   }, [])
   const { fps, width, height, frameScale, frameMs, reflectionFps, probeFps } = sample
   return (
-    <div className="rd-frame" role="group" aria-label="实时渲染数据" aria-live="off">
+    <div className="rd-frame" role="group" aria-label={tr('实时渲染数据')} aria-live="off">
       <span className="rd-fps" data-running={!!fps}>
         <i aria-hidden />
         {fps ? (
@@ -164,24 +165,28 @@ function FrameReadout({ paused }: { paused: boolean }) {
             <strong>{Math.round(fps)}</strong> FPS
           </>
         ) : paused ? (
-          '已暂停'
+          tr('已暂停')
         ) : (
-          '采样中'
+          tr('采样中')
         )}
       </span>
       {width && height ? (
-        <span title="实际渲染分辨率">
+        <span title={tr('实际渲染分辨率')}>
           {Math.round(width)} × {Math.round(height)}
         </span>
       ) : null}
       {frameScale && frameScale <= 1 ? (
-        <span title="相对于该档位上限的当前动态比例">{Math.round(frameScale * 100)}%</span>
+        <span title={tr('相对于该档位上限的当前动态比例')}>{Math.round(frameScale * 100)}%</span>
       ) : null}
-      {frameMs ? <span title="平均帧间隔">{frameMs.toFixed(1)} ms</span> : null}
+      {frameMs ? <span title={tr('平均帧间隔')}>{frameMs.toFixed(1)} ms</span> : null}
       {fps && reflectionFps != null && probeFps != null ? (
-        <div className="rd-reflection" title="每秒更新次数。车身反射分方向轮换，静止时复用上次结果。">
-          <span>地面倒影 {reflectionFps} 次/秒</span>
-          <span>车身反射 {probeFps} 次/秒</span>
+        <div className="rd-reflection" title={tr('每秒更新次数。车身反射分方向轮换，静止时复用上次结果。')}>
+          <span>
+            {tr('地面倒影')} {reflectionFps} {tr('次/秒')}
+          </span>
+          <span>
+            {tr('车身反射')} {probeFps} {tr('次/秒')}
+          </span>
         </div>
       ) : null}
     </div>
@@ -203,7 +208,7 @@ function Settings({ p }: { p: DriveState }) {
   return (
     <>
       <div className="rd-quality">
-        <Head extra={<span className="rd-target">目标 60 FPS</span>}>画质</Head>
+        <Head extra={<span className="rd-target">{tr('目标 60 FPS')}</span>}>{tr('画质')}</Head>
         <Segments
           label="路试画质"
           value={p.quality}
@@ -234,11 +239,19 @@ function Settings({ p }: { p: DriveState }) {
         />
         <p>
           {software
-            ? '当前使用软件渲染，部分光效已简化。开启浏览器硬件加速可改善流畅度。'
-            : qualityText[p.quality]}
+            ? tr('当前使用软件渲染，部分光效已简化。开启浏览器硬件加速可改善流畅度。')
+            : tr(qualityText[p.quality])}
         </p>
       </div>
-      <Head extra={<small>原稿 · {finishNames[project.paint.finish]}</small>}>试漆</Head>
+      <Head
+        extra={
+          <small>
+            {tr('原稿 ·')} {display(finishNames[project.paint.finish])}
+          </small>
+        }
+      >
+        {tr('试漆')}
+      </Head>
       <Segments
         label="路试漆面"
         value={finish}
@@ -246,9 +259,13 @@ function Settings({ p }: { p: DriveState }) {
         items={finishes.map((f) => [f, finishNames[f]])}
       />
       {p.finish !== 'project' && (
-        <p>当前试用{finishNames[finish]}。选「在此处设计」会保留试漆，直接返回则沿用原稿。</p>
+        <p>
+          {tr('当前试用')}
+          {display(finishNames[finish])}
+          {tr('。选「在此处设计」会保留试漆，直接返回则沿用原稿。')}
+        </p>
       )}
-      <Head>{indoor ? '摄影棚灯光' : '光线与天气'}</Head>
+      <Head>{indoor ? tr('摄影棚灯光') : tr('光线与天气')}</Head>
       <LightControls
         value={p}
         indoor={indoor}
@@ -266,8 +283,8 @@ function Settings({ p }: { p: DriveState }) {
       )}
       <p>
         {indoor
-          ? '从左上角切换到室外场景即可继续巡航。'
-          : '暂停后点「在此处设计」，可将当前道路位置和光照带入编辑器。'}
+          ? tr('从左上角切换到室外场景即可继续巡航。')
+          : tr('暂停后点「在此处设计」，可将当前道路位置和光照带入编辑器。')}
       </p>
     </>
   )
@@ -277,7 +294,7 @@ function Steering({ action }: { action: (key: string, on: boolean) => void }) {
   const pad = (key: string, label: string, Icon: LucideIcon) => (
     <button
       key={key}
-      aria-label={label}
+      aria-label={tr(label)}
       className={'rd-press ' + key}
       onPointerDown={(e) => {
         e.preventDefault()
@@ -290,7 +307,7 @@ function Steering({ action }: { action: (key: string, on: boolean) => void }) {
       onContextMenu={(e) => e.preventDefault()}
     >
       <Icon />
-      <span>{label}</span>
+      <span>{tr(label)}</span>
     </button>
   )
   return (
@@ -492,14 +509,14 @@ export default function Drive() {
       className="road-mode"
       role="dialog"
       aria-modal="true"
-      aria-label="三维路试"
+      aria-label={tr('三维路试')}
       data-status={p.status}
       data-renderer={backend}
     >
       <canvas
         key={backend + instance}
         ref={ref}
-        aria-label="三维道路和当前涂装"
+        aria-label={tr('三维道路和当前涂装')}
         tabIndex={-1}
         className="rd-view"
         onPointerDown={down}
@@ -515,11 +532,11 @@ export default function Drive() {
       {p.status === 'failed' && (
         <div className="rd-error">
           <Gauge size={42} />
-          <b>路试暂时不可用</b>
-          <p>{p.error}</p>
+          <b>{tr('路试暂时不可用')}</b>
+          <p>{display(p.error)}</p>
           <div>
             <button className="subtle" onClick={drive.stop}>
-              返回设计
+              {tr('返回设计')}
             </button>
             <button
               className="primary"
@@ -528,7 +545,7 @@ export default function Drive() {
                 if (backend === 'webgl') switchBackend('cpu')
               }}
             >
-              {backend === 'webgl' ? '切换软件渲染' : '重新载入'}
+              {backend === 'webgl' ? tr('切换软件渲染') : tr('重新载入')}
             </button>
           </div>
         </div>
@@ -537,11 +554,12 @@ export default function Drive() {
         <>
           <div
             className="rd-splash"
-            style={{ backgroundImage: 'url(./roads/previews/' + p.route + '.webp?v=130)' }}
+            style={{ backgroundImage: 'url(./roads/previews/' + p.route + '.webp?v=140)' }}
           />
           <div className="rd-busy" role="status">
             <Spinner />
-            正在载入{sceneInfo(p.route).name}
+            {tr('正在载入')}
+            {tr(sceneInfo(p.route).name)}
           </div>
         </>
       )}
@@ -549,9 +567,14 @@ export default function Drive() {
         <>
           <div className="rd-top">
             <div className="rd-pocket">
-              <button className="rd-back" title="返回设计  Esc" aria-label="返回设计" onClick={drive.stop}>
+              <button
+                className="rd-back"
+                title={tr('返回设计  Esc')}
+                aria-label={tr('返回设计')}
+                onClick={drive.stop}
+              >
                 <ArrowLeft />
-                <span>返回设计</span>
+                <span>{tr('返回设计')}</span>
               </button>
               <i />
               <button
@@ -560,18 +583,18 @@ export default function Drive() {
                 aria-expanded={drawer === 'location'}
               >
                 <MapPin />
-                {sceneInfo(p.route).name}
+                {tr(sceneInfo(p.route).name)}
                 <ChevronDown />
               </button>
               {p.paused && p.status === 'ready' && (
                 <button
                   className="rd-park"
-                  aria-label="在此处设计"
-                  title="带着当前光照和位置返回设计"
+                  aria-label={tr('在此处设计')}
+                  title={tr('带着当前光照和位置返回设计')}
                   onClick={park}
                 >
                   <CarFront />
-                  <span>在此处设计</span>
+                  <span>{tr('在此处设计')}</span>
                 </button>
               )}
             </div>
@@ -614,7 +637,11 @@ export default function Drive() {
           {drawer && (
             <div key={drawer} className={'rd-sheet rd-' + drawer}>
               <Head extra={<IconButton label="关闭路试面板" icon={X} onClick={() => open(null)} />}>
-                {drawer === 'location' ? '三维场景' : drawer === 'settings' ? '路试设置' : '驾驶帮助'}
+                {drawer === 'location'
+                  ? tr('三维场景')
+                  : drawer === 'settings'
+                    ? tr('路试设置')
+                    : tr('驾驶帮助')}
               </Head>
               {drawer === 'location' ? (
                 <div className="rd-grid">
@@ -628,8 +655,8 @@ export default function Drive() {
                         open(null)
                       }}
                     >
-                      <img src={'./roads/previews/' + s.id + '.webp?v=130'} alt="" />
-                      <span>{s.name}</span>
+                      <img src={'./roads/previews/' + s.id + '.webp?v=140'} alt="" />
+                      <span>{tr(s.name)}</span>
                       {s.id === p.route && <Mark />}
                     </button>
                   ))}
@@ -639,10 +666,12 @@ export default function Drive() {
               ) : (
                 <>
                   <p>
-                    {car.make} {car.model} · {project.name}
+                    {tr(car.make)} {tr(car.model)} · {projectTitle(project.name)}
                   </p>
                   <p>
-                    按方向键或下方踏板接管巡航。松开方向键，车轮会跟着弯道回正。重新点「巡航」可保持当前车道。
+                    {tr(
+                      '按方向键或下方踏板接管巡航。松开方向键，车轮会跟着弯道回正。重新点「巡航」可保持当前车道。',
+                    )}
                   </p>
                   <ul>
                     {[
@@ -658,13 +687,15 @@ export default function Drive() {
                       ['Esc', '返回设计'],
                     ].map(([k, v]) => (
                       <li key={k}>
-                        <kbd>{k}</kbd>
-                        {v}
+                        <kbd>{tr(k)}</kbd>
+                        {tr(v)}
                       </li>
                     ))}
                   </ul>
                   <p>
-                    拖动绕车查看，滚轮或双指缩放，双击恢复。摄影棚仅用于静态看车。导入的自定义车辆可能无法独立转动车轮。
+                    {tr(
+                      '拖动绕车查看，滚轮或双指缩放，双击恢复。摄影棚仅用于静态看车。导入的自定义车辆可能无法独立转动车轮。',
+                    )}
                   </p>
                 </>
               )}
@@ -694,7 +725,7 @@ export default function Drive() {
                     else drive.change({ camera })
                   }}
                 >
-                  {angleLabel[camera]}
+                  {tr(angleLabel[camera])}
                 </button>
               ))}
             <i />
@@ -707,10 +738,10 @@ export default function Drive() {
                 <kbd>W</kbd>
                 <kbd>A</kbd>
                 <kbd>S</kbd>
-                <kbd>D</kbd> 驾驶
+                <kbd>D</kbd> {tr('驾驶')}
               </span>
               <span>
-                <kbd>空格</kbd> 刹车
+                <kbd>{tr('空格')}</kbd> {tr('刹车')}
               </span>
             </div>
           )}
@@ -724,10 +755,10 @@ export default function Drive() {
           {shooting ? (
             <>
               <Spinner />
-              正在渲染高清照片…
+              {tr('正在渲染高清照片…')}
             </>
           ) : (
-            tip
+            tr(tip)
           )}
         </div>
       )}

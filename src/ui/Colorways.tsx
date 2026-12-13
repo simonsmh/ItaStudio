@@ -1,3 +1,4 @@
+import { assetName, locale, t as tr, display } from '../i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Check,
@@ -10,6 +11,7 @@ import {
   RefreshCcw,
   SearchX,
 } from 'lucide-react'
+import { editionForHero } from '../editions'
 import { heroes, assetById, carById } from '../data/library'
 import { matchMotifs, motifKits } from '../data/motifs'
 import { clearUnused, renderPrint } from '../engine/print'
@@ -43,15 +45,21 @@ const captions = ['底漆', '主色', '辅色', '描线']
 function catalog() {
   return heroes.map((asset) => {
     const kit = matchMotifs(asset)
+    const featured = editionForHero(asset.id)
     const names = [
       asset.id,
       asset.label,
       asset.name,
+      assetName(asset),
+      tr(asset.game),
+      tr(kit.name),
+      tr(featured?.name ?? ''),
       asset.game,
       kit.name,
+      featured?.name,
       ...kit.stickers.map((id) => assetById(id)?.name),
     ]
-    return { asset, kit, key: normalize(names.join(' ')) }
+    return { asset, kit: featured ? { ...kit, name: featured.name } : kit, key: normalize(names.join(' ')) }
   })
 }
 type Candidate = { design: Project; preview: string }
@@ -104,7 +112,7 @@ function useSamples(source: Project, asset: Asset | undefined, target: PresetTar
 
 export function ColorwayDialog() {
   const { project, paletteEntry } = useStudio()
-  const data = useMemo(catalog, [])
+  const data = useMemo(catalog, [locale.current().language])
   const [id, choose] = useState(() => paletteEntry?.id || activeHero().id)
   const [variant, select] = useState<Colorway>(paletteEntry?.variant || 'theme')
   const [target, setTarget] = useState<PresetTarget>(paletteEntry ? 'design' : 'wrap')
@@ -182,7 +190,9 @@ export function ColorwayDialog() {
       studio.change(selected, null)
       studio.ui({ dialog: null })
     }
-    studio.notify('已套用「' + asset.name + ' · ' + colorwayNames[variant] + '」，撤销可恢复原稿')
+    studio.notify(
+      tr('已应用「{0}」，撤销可恢复原稿', assetName(asset) + ' · ' + tr(colorwayNames[variant])),
+    )
   }
   return (
     <>
@@ -194,7 +204,7 @@ export function ColorwayDialog() {
               find(v)
               choose('')
             }}
-            placeholder="搜索角色、英文名或贴纸"
+            placeholder={tr('搜索角色、英文名或贴纸')}
           />
           <div className="colorway-selects">
             <Select
@@ -218,19 +228,19 @@ export function ColorwayDialog() {
           </div>
         </div>
         <div className="colorway-catalog">
-          <div ref={list} className="colorway-heroes" aria-label="选择角色">
+          <div ref={list} className="colorway-heroes" aria-label={tr('选择角色')}>
             {slice.map(({ asset: a, kit }) => (
               <button
                 key={a.id}
                 aria-pressed={a.id === asset?.id}
                 onClick={() => choose(a.id)}
-                title={a.name + ' · ' + a.game + ' · ' + kit.name}
+                title={assetName(a) + ' · ' + tr(a.game) + ' · ' + tr(kit.name)}
               >
                 <img src={a.thumb} loading="lazy" alt="" />
                 <span>
-                  <b>{a.name}</b>
+                  <b>{assetName(a)}</b>
                   <small>
-                    {a.game} · {kit.name}
+                    {tr(a.game)} · {tr(kit.name)}
                   </small>
                 </span>
                 {a.id === asset?.id && <Check size={17} />}
@@ -238,7 +248,9 @@ export function ColorwayDialog() {
             ))}
           </div>
           <div className="colorway-pages">
-            <span>{choices.length.toLocaleString('en-US')} 张</span>
+            <span>
+              {choices.length.toLocaleString('en-US')} {tr('张')}
+            </span>
             <IconButton
               icon={ChevronLeft}
               label="配色上一页"
@@ -256,18 +268,18 @@ export function ColorwayDialog() {
             />
           </div>
         </div>
-        <section className="colorway-proof" aria-label="左侧配色对照">
+        <section className="colorway-proof" aria-label={tr('左侧配色对照')}>
           {asset ? (
             <>
               <div className="colorway-heading">
                 <div>
-                  <h3 title={asset.name + ' · ' + row.kit.name}>
-                    {asset.name} · {row.kit.name}
+                  <h3 title={assetName(asset) + ' · ' + tr(row.kit.name)}>
+                    {assetName(asset)} · {tr(row.kit.name)}
                   </h3>
                   <small>
                     {asset.width} × {asset.height} px
                     {placement?.ppi
-                      ? '　约 ' + placement.projectedMm[0] + ' mm · ' + placement.ppi + ' PPI'
+                      ? tr('　约 ') + placement.projectedMm[0] + ' mm · ' + placement.ppi + ' PPI'
                       : ''}
                   </small>
                 </div>
@@ -281,12 +293,17 @@ export function ColorwayDialog() {
                   onChange={setTarget}
                 />
               </div>
-              <div className="colorway-samples" role="group" aria-label="三种配色" aria-busy={!current}>
+              <div
+                className="colorway-samples"
+                role="group"
+                aria-label={tr('三种配色')}
+                aria-busy={!current}
+              >
                 {!current?.samples &&
                   colorways.map((k) => (
                     <div key={k} className="colorway-sample" aria-hidden="true">
                       <div className="colorway-placeholder" />
-                      <span>{colorwayNames[k]}</span>
+                      <span>{display(colorwayNames[k])}</span>
                     </div>
                   ))}
                 {current?.samples ? (
@@ -296,17 +313,17 @@ export function ColorwayDialog() {
                       <button
                         key={k}
                         className="colorway-sample"
-                        aria-label={colorwayNames[k]}
+                        aria-label={display(colorwayNames[k])}
                         aria-pressed={k === variant}
                         onClick={() => select(k)}
                       >
                         <img
                           src={candidate.preview}
-                          alt={asset.name + ' · ' + colorwayNames[k] + ' 左侧展开'}
+                          alt={assetName(asset) + ' · ' + display(colorwayNames[k]) + tr(' 左侧展开')}
                         />
                         <span>
                           <b>
-                            {colorwayNames[k]}
+                            {display(colorwayNames[k])}
                             {k === variant && <Check size={16} />}
                           </b>
                           <span className="colorway-dots">
@@ -316,7 +333,7 @@ export function ColorwayDialog() {
                                 <i
                                   key={key}
                                   style={{ background: value }}
-                                  title={captions[i] + ' ' + value.toUpperCase()}
+                                  title={tr(captions[i]) + ' ' + value.toUpperCase()}
                                 />
                               )
                             })}
@@ -327,16 +344,16 @@ export function ColorwayDialog() {
                   })
                 ) : current?.error ? (
                   <div className="colorway-empty" role="alert">
-                    <p>{current.error}</p>
+                    <p>{tr(current.error)}</p>
                     <button className="subtle" onClick={() => reload(retry + 1)}>
                       <RefreshCcw size={15} />
-                      重试
+                      {tr('重试')}
                     </button>
                   </div>
                 ) : (
                   <div className="colorway-empty" role="status">
                     <Spinner />
-                    正在排版并取色…
+                    {tr('正在排版并取色…')}
                   </div>
                 )}
               </div>
@@ -344,9 +361,9 @@ export function ColorwayDialog() {
           ) : (
             <div className="colorway-empty">
               <SearchX />
-              <strong>没有匹配的角色</strong>
+              <strong>{tr('没有匹配的角色')}</strong>
               <button className="subtle" onClick={reset}>
-                清空配色筛选
+                {tr('清空配色筛选')}
               </button>
             </div>
           )}
@@ -356,28 +373,30 @@ export function ColorwayDialog() {
         <div>
           <p>
             {!asset
-              ? '换一个关键词，或清空筛选。'
+              ? tr('换一个关键词，或清空筛选。')
               : selected && !placement
-                ? '当前车保留了原来的主图。解锁后再试，或选择「新建 Model 3」。'
+                ? tr('当前车保留了原来的主图。解锁后再试，或选择「新建 Model 3」。')
                 : target === 'wrap'
-                  ? '套用到 ' + car.make + ' ' + car.model + '，保留取景、手动层和锁定层。'
-                  : '新建 Model 3，替换当前设计与场景。可撤销。'}
+                  ? tr('套用到 ') + tr(car.make) + ' ' + tr(car.model) + tr('，保留取景、手动层和锁定层。')
+                  : tr('新建 Model 3，替换当前设计与场景。可撤销。')}
           </p>
           {asset && (
             <div className="colorway-share">
-              <button onClick={share} title="分享这张内置立绘的标准方案，不含本地素材">
+              <button onClick={share} title={tr('分享这张内置立绘的标准方案，不含本地素材')}>
                 <Link2 size={15} />
-                {shared?.url === shareURL && shared.copied ? '已复制标准方案链接' : '复制标准方案链接'}
+                {shared?.url === shareURL && shared.copied
+                  ? tr('已复制标准方案链接')
+                  : tr('复制标准方案链接')}
               </button>
               {shared?.url === shareURL && !shared.copied ? (
                 <input
                   readOnly
-                  aria-label="标准方案链接"
+                  aria-label={tr('标准方案链接')}
                   onFocus={(e) => e.target.select()}
                   value={shareURL}
                 />
               ) : (
-                <span>平面预览含出血，请上车校对。</span>
+                <span>{tr('平面预览含出血，请上车校对。')}</span>
               )}
             </div>
           )}
@@ -385,18 +404,18 @@ export function ColorwayDialog() {
         <div className="look-actions">
           <button className="subtle" disabled={!selected} onClick={save}>
             <Download size={16} />
-            下载色样工程
+            {tr('下载色样工程')}
           </button>
           <button className="primary" disabled={!selected} onClick={apply}>
             {target === 'design' ? (
               <>
                 <Plus size={18} />
-                以此新建
+                {tr('以此新建')}
               </>
             ) : (
               <>
                 <Paintbrush size={18} />
-                套用到当前车
+                {tr('套用到当前车')}
               </>
             )}
           </button>

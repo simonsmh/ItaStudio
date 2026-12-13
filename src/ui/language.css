@@ -1,0 +1,103 @@
+.language-select {
+  flex: none;
+}
+.topbar .language-select svg {
+  stroke-width: 1.65;
+}
+.language-select button[aria-expanded='true'],
+.language-menu button[aria-pressed='true'] {
+  color: #dfbdff;
+  background: #b574ff21;
+}
+.language-menu {
+  position: absolute;
+  right: var(--side-margin);
+  top: calc(100% + 0.7rem);
+  width: min(17rem, calc(100vw - 2 * var(--side-margin)));
+  padding: 0.46rem;
+  max-height: calc(100dvh - var(--header) - 1.5rem);
+  overflow: auto;
+}
+.language-menu button {
+  justify-content: space-between;
+  min-height: 2.85rem;
+}
+.language-menu button:first-child {
+  margin-bottom: 0.36rem;
+}
+.language-menu button:first-child:after {
+  content: '';
+  height: 1px;
+  background: #ffffff24;
+  position: absolute;
+  left: 0.9rem;
+  right: 0.9rem;
+  top: 3.46rem;
+}
+:lang(en) .rail-button span,
+:lang(en) .rail button span {
+  font-size: 0.9rem;
+  letter-spacing: 0;
+}
+:lang(en) .topbar .file-name {
+  letter-spacing: 0;
+}
+:lang(en) .menu.file-menu,
+:lang(ja) .menu.file-menu,
+:lang(ko) .menu.file-menu {
+  min-width: min(18rem, calc(100vw - 2rem));
+}
+@media (max-width: 410px) {
+  .topbar .language-select .icon-button {
+    width: 2.1rem;
+  }
+  .topbar .file-name span {
+    max-width: 10vw;
+  }
+}
+@media (max-width: 357px) {
+  .topbar {
+    padding-inline: 0.3rem;
+    gap: 0.04rem;
+  }
+  .topbar .language-select .icon-button,
+  .topbar .icon-button,
+  .topbar .gfx-trigger,
+  .topbar .preview-button {
+    width: 2rem;
+  }
+}
+html:not(:lang(zh)) .panel-head {
+  gap: 0.36rem;
+}
+html:not(:lang(zh)) .panel-head h2 {
+  font-size: 1.14rem;
+  line-height: 1.15;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html:not(:lang(zh)) .panel-head .import {
+  padding: 0 0.54rem;
+  gap: 0.3rem;
+}
+html:not(:lang(zh)) .panel-head .grip {
+  margin-right: 0;
+  width: 1.18rem;
+}
+html:not(:lang(zh)) .color-slots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+html:not(:lang(zh)) .color-slots button {
+  flex-direction: column;
+  gap: 0.3rem;
+}
+html:not(:lang(zh)) .color-slots i {
+  width: 100%;
+  height: 0.76rem;
+  border-radius: 0.22rem;
+}
+html:not(:lang(zh)) .library-tabs button {
+  font-size: 0.93rem;
+}

@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n'
 import { useState } from 'react'
 import { ChevronDown, Crosshair, RotateCcw } from 'lucide-react'
 import { studio } from '../studio/store'
@@ -29,7 +30,8 @@ export function FocusPicker({ asset: a }: { asset: Asset }) {
       <div className="focus-head">
         <button aria-expanded={open} onClick={() => set(!open)}>
           <Crosshair size={17} />
-          主图焦点<small>{edited ? '已标记' : a.focus ? '内置' : '图片中心'}</small>
+          {tr('主图焦点')}
+          <small>{edited ? tr('已标记') : a.focus ? tr('内置') : tr('图片中心')}</small>
           <ChevronDown size={14} />
         </button>
         {edited && (
@@ -47,7 +49,7 @@ export function FocusPicker({ asset: a }: { asset: Asset }) {
             <button
               className="focus-canvas"
               style={{ width: 'min(100%, ' + ratio * 15 + 'rem)', aspectRatio: ratio }}
-              aria-label="标记主图焦点"
+              aria-label={tr('标记主图焦点')}
               onKeyDown={key}
               onPointerDown={(e) => {
                 if (e.button === 0) {
@@ -76,7 +78,9 @@ export function FocusPicker({ asset: a }: { asset: Asset }) {
             onChange={(v) => update(x, y, v)}
           />
           <p className="hint">
-            点按或拖动十字标记对准双眼。智能布局会优先让这个区域避开门缝和保护区，手动放置的主图保持原位。
+            {tr(
+              '点按或拖动十字标记对准双眼。智能布局会优先让这个区域避开门缝和保护区，手动放置的主图保持原位。',
+            )}
           </p>
         </>
       )}

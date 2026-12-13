@@ -63,6 +63,9 @@ export interface Asset {
   label?: string
   src?: string
   focus?: number[]
+  eyes?: number[][]
+  /** Prefer a complete silhouette for die-cut or full-body art. */
+  contain?: boolean
   colors?: string[]
   variant?: string
   motif?: string
@@ -142,6 +145,7 @@ export interface Car {
   nativeUV?: boolean
 }
 export interface Settings {
+  edition?: string
   kit?: string
   kitColors?: boolean
   mode: Layout
@@ -164,6 +168,7 @@ export interface Zone {
 }
 export interface Project {
   version: 1
+  artRevision?: 2
   name: string
   carId: string
   hero: string
@@ -190,6 +195,8 @@ export interface State {
   panel: Panel | null
   dialog: Dialog | null
   exportTemplate?: string
+  presetEntry?: string
+  focusPivot?: { id: string; enabled: boolean }
   paletteEntry?: { id: string; variant: 'theme' | Scheme }
   preview: boolean
   save: SaveState

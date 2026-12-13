@@ -1,3 +1,4 @@
+import { t as tr, display } from '../i18n'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   AlertCircle,
@@ -62,7 +63,7 @@ type Props = {
   loading: string
 }
 function close() {
-  studio.ui({ dialog: null, paletteEntry: undefined, exportTemplate: undefined })
+  studio.ui({ dialog: null, presetEntry: undefined, paletteEntry: undefined, exportTemplate: undefined })
 }
 function FileArea({
   label,
@@ -84,7 +85,7 @@ function FileArea({
   return (
     <>
       <input
-        aria-label={label}
+        aria-label={tr(label)}
         hidden
         type="file"
         multiple={multiple}
@@ -113,8 +114,8 @@ function FileArea({
         }}
       >
         <CloudUpload />
-        <strong>{label}</strong>
-        <span>{caption}</span>
+        <strong>{tr(label)}</strong>
+        <span>{display(caption)}</span>
       </button>
     </>
   )
@@ -157,27 +158,26 @@ function ImportDialog({ start, busy, progress }: Props) {
         studio.insert(l, { uploads: [a, ...studio.project.uploads] })
         studio.ui({ dialog: null, panel: 'layers', tab: 'uploads' })
         preserveFace(face)
-        studio.notify('已适配到' + faceNames[face] + '整个投影面')
+        studio.notify(tr('已适配到{0}整个投影面', tr(faceNames[face])))
       } else studio.upload(assets, undefined, mode === 'skin')
     })
   const desc =
     mode === 'assets'
       ? '保留透明通道和原图分辨率。导入后从「我的素材」拖到车身，或在智能布局中选作主图。'
       : mode === 'flat'
-        ? '图片会铺满当前投影面，车窗、轮胎等区域由模型遮罩保护。建议使用 ' +
-          printWidth(face, 4096) +
-          ' × ' +
-          Math.round(printWidth(face, 4096) / printRatios[face]) +
-          ' px。'
-        : '套用到 ' +
-          car.make +
-          ' ' +
-          car.model +
-          ' 的原始 UV。贴图必须与这一模型的展开方式一致。UV 底图在所有设计图层下方。'
+        ? tr(
+            '图片会铺满当前投影面，车窗、轮胎等区域由模型遮罩保护。建议使用 {0} × {1} px。',
+            printWidth(face, 4096),
+            Math.round(printWidth(face, 4096) / printRatios[face]),
+          )
+        : tr(
+            '套用到 {0} 的原始 UV。贴图必须与这一模型的展开方式一致。UV 底图在所有设计图层下方。',
+            car.make + ' ' + car.model,
+          )
   return (
     <>
       <Segments value={mode} items={imports} onChange={choose} label="素材用途" />
-      {mode === 'flat' && <Head extra={<FaceSelect face={face} onChange={set} />}>车身区域</Head>}
+      {mode === 'flat' && <Head extra={<FaceSelect face={face} onChange={set} />}>{tr('车身区域')}</Head>}
       <FileArea
         accept={acceptImages}
         label={mode === 'assets' ? '点选或拖入透明 PNG' : '点选或拖入贴图'}
@@ -185,7 +185,8 @@ function ImportDialog({ start, busy, progress }: Props) {
           <>
             PNG、JPG、WebP、AVIF、TGA、DDS
             <br />
-            {mode === 'assets' ? '支持多选 · ' : ''}单个文件最大 95 MB
+            {mode === 'assets' ? tr('支持多选 · ') : ''}
+            {tr('单个文件最大 95 MB')}
           </>
         }
         multiple={mode === 'assets'}
@@ -193,9 +194,11 @@ function ImportDialog({ start, busy, progress }: Props) {
         onFiles={select}
       />
       <p className={'hint' + (blocked ? ' caution' : '')}>
-        {blocked ? '此车的原始 UV 坐标不足以套用整车贴图，请使用「分面贴图」或「图片素材」。' : desc}
+        {blocked
+          ? tr('此车的原始 UV 坐标不足以套用整车贴图，请使用「分面贴图」或「图片素材」。')
+          : tr(desc)}
       </p>
-      <p className="fine-print">仅处理本机文件。请使用有权使用的素材。</p>
+      <p className="fine-print">{tr('仅处理本机文件。请使用有权使用的素材。')}</p>
     </>
   )
 }
@@ -270,7 +273,7 @@ function ExportDialog({ start, progress, loading, busy }: Props) {
       close()
       studio.notify(
         kind === 'photo'
-          ? '已生成 ' + W + ' × ' + H + ' 照片'
+          ? tr('已生成 {0} × {1} 照片', W, H)
           : kind === 'flat'
             ? '分面图已生成'
             : '工程已打包',
@@ -282,15 +285,15 @@ function ExportDialog({ start, progress, loading, busy }: Props) {
       {kind === 'photo' ? (
         <>
           <label className="labeled">
-            画面比例
+            {tr('画面比例')}
             <Select label="画面比例" items={aspectOptions} value={aspect} onChange={shape} />
           </label>
           <label className="labeled">
-            最长边
+            {tr('最长边')}
             <Select label="渲染尺寸" items={widths} value={size} onChange={quality} />
           </label>
           <label className="labeled">
-            图片格式
+            {tr('图片格式')}
             <Segments
               label="图片格式"
               items={[
@@ -309,14 +312,14 @@ function ExportDialog({ start, progress, loading, busy }: Props) {
             px
           </div>
           <p className="hint">
-            保留当前视角和缩放，自动去除界面并按所选比例重新构图。
-            {Number(size) > 3840 ? '8K 导出占用较多显存，建议使用桌面显卡。' : ''}
+            {tr('保留当前视角和缩放，自动去除界面并按所选比例重新构图。')}
+            {Number(size) > 3840 ? tr('8K 导出占用较多显存，建议使用桌面显卡。') : ''}
           </p>
         </>
       ) : kind === 'flat' ? (
         <>
           <label className="labeled">
-            车身区域
+            {tr('车身区域')}
             <Select
               value={face}
               onChange={(next) => {
@@ -328,7 +331,7 @@ function ExportDialog({ start, progress, loading, busy }: Props) {
             />
           </label>
           <label className="labeled">
-            最长边
+            {tr('最长边')}
             <Select
               label="分面尺寸"
               value={flat}
@@ -352,20 +355,20 @@ function ExportDialog({ start, progress, loading, busy }: Props) {
             <Layers size={23} />
             <strong>
               {face === 'all'
-                ? '6 张 PNG + 布局信息'
+                ? tr('6 张 PNG + 布局信息')
                 : width + ' × ' + Math.round(width / printRatios[face]) + ' px'}
             </strong>
           </div>
           {face !== 'all' && (
             <p className="hint">
-              按模型投影尺寸估算约 {dpi} PPI。
+              {tr('按模型投影尺寸估算约')} {dpi} {tr('PPI。')}
               {+flat > 8192
-                ? '分块绘制后合成一张 PNG，建议使用桌面浏览器。'
-                : '图像细节受原始素材分辨率限制。'}
+                ? tr('分块绘制后合成一张 PNG，建议使用桌面浏览器。')
+                : tr('图像细节受原始素材分辨率限制。')}
             </p>
           )}
           <p className="hint">
-            原车 UV、光影和漆面反射不参与平面导出。投影轮廓仅供校对，施工前需按实车模板调整。
+            {tr('原车 UV、光影和漆面反射不参与平面导出。投影轮廓仅供校对，施工前需按实车模板调整。')}
           </p>
         </>
       ) : (
@@ -375,29 +378,31 @@ function ExportDialog({ start, progress, loading, busy }: Props) {
             <strong>{project.name}.ita</strong>
           </div>
           <p className="hint">
-            工程文件包含 {project.layers.length} 个图层、{project.uploads.length} 张导入图片、
-            {project.cars.length} 个本地模型、当前视角，以及车漆、轮毂和环境设置。内置资源按编号引用。
+            {tr('工程文件包含')} {project.layers.length} {tr('个图层、')}
+            {project.uploads.length} {tr('张导入图片、')}
+            {project.cars.length}{' '}
+            {tr('个本地模型、当前视角，以及车漆、轮毂和环境设置。内置资源按编号引用。')}
           </p>
-          <p className="hint">点击顶部工程名，选择「打开工程」可继续编辑。</p>
+          <p className="hint">{tr('点击顶部工程名，选择「打开工程」可继续编辑。')}</p>
         </>
       )}
       <button className="primary wide" disabled={busy} onClick={run}>
         {busy ? (
           <>
             <Spinner />
-            {loading || '生成中…'}
+            {tr(loading) || tr('生成中…')}
           </>
         ) : (
           <>
             <Download size={18} />
-            导出
+            {tr('导出')}
             {kind === 'photo'
               ? format.toUpperCase()
               : kind === 'flat'
                 ? face === 'all'
                   ? ' ZIP'
                   : ' PNG'
-                : '工程'}
+                : tr('工程')}
           </>
         )}
       </button>
@@ -427,9 +432,9 @@ function MirrorDialog({ start }: Props) {
   return (
     <>
       <div className="output-total">
-        <strong>{faceNames[face]}</strong>
+        <strong>{display(faceNames[face])}</strong>
         <FlipHorizontal2 />
-        <strong>{faceNames[other]}</strong>
+        <strong>{display(faceNames[other])}</strong>
       </div>
       {l && (
         <Segments
@@ -460,8 +465,10 @@ function MirrorDialog({ start }: Props) {
         />
       )}
       <button className="primary wide" onClick={submit}>
-        {mirror ? '镜像' : '复制'}
-        {scope === 'all' ? '整侧' : '所选图层'}到{faceNames[other]}
+        {mirror ? tr('镜像') : tr('复制')}
+        {scope === 'all' ? tr('整侧') : tr('所选图层')}
+        {tr('到')}
+        {display(faceNames[other])}
       </button>
     </>
   )
@@ -512,7 +519,7 @@ function VehicleImportDialog({ start, busy, progress, loading }: Props) {
       studio.addCar(car)
       studio.ui({ panel: 'vehicles', dialog: null })
       go('free')
-      studio.notify('已导入 ' + car.model + '，请确认车头朝向和保护区域')
+      studio.notify(tr('已导入 {0}，请确认车头朝向和保护区域', car.model))
     })
   const matches = Object.entries(catalog).find(([k]) => k.toLowerCase() === make.toLowerCase())?.[1] || []
   return (
@@ -520,17 +527,17 @@ function VehicleImportDialog({ start, busy, progress, loading }: Props) {
       {info ? (
         <button className="subtle wide" onClick={() => put(undefined)}>
           <CarFront size={18} />
-          <span className="file-label">{info.name}.glb</span> · {Math.round(info.triangles / 1000)}k 面 ·
-          更换
+          <span className="file-label">{info.name}.glb</span> · {Math.round(info.triangles / 1000)}
+          {tr('k 面 · 更换')}
         </button>
       ) : (
         <FileArea
           label="点选或拖入 .glb 文件"
           caption={
             <>
-              GLB 2.0 · 内嵌纹理 · Y 轴向上
+              {tr('GLB 2.0 · 内嵌纹理 · Y 轴向上')}
               <br />
-              支持 Meshopt 或未压缩网格，最大 110 MB
+              {tr('支持 Meshopt 或未压缩网格，最大 110 MB')}
             </>
           }
           accept=".glb,model/gltf-binary"
@@ -541,30 +548,30 @@ function VehicleImportDialog({ start, busy, progress, loading }: Props) {
       {busy && (
         <p className="result">
           <Spinner />
-          {loading}
+          {tr(loading)}
         </p>
       )}
       <div className="pair">
         <label>
-          品牌
+          {tr('品牌')}
           <input
             className="field"
             maxLength={60}
             list="vehicle-makes"
-            placeholder="输入或选择品牌"
-            aria-label="品牌"
+            placeholder={tr('输入或选择品牌')}
+            aria-label={tr('品牌')}
             value={make}
             onChange={(e) => brand(e.target.value)}
           />
         </label>
         <label>
-          车型
+          {tr('车型')}
           <input
             className="field"
             maxLength={80}
             list="vehicle-models"
-            placeholder="输入或选择车型"
-            aria-label="车型"
+            placeholder={tr('输入或选择车型')}
+            aria-label={tr('车型')}
             value={model}
             onChange={(e) => name(e.target.value)}
           />
@@ -586,11 +593,11 @@ function VehicleImportDialog({ start, busy, progress, loading }: Props) {
         <>
           <div className="pair">
             <label>
-              实际车长（米）
+              {tr('实际车长（米）')}
               <input
                 type="number"
                 className="field"
-                aria-label="实际车长"
+                aria-label={tr('实际车长')}
                 value={length}
                 min={1}
                 max={20}
@@ -599,7 +606,7 @@ function VehicleImportDialog({ start, busy, progress, loading }: Props) {
               />
             </label>
             <label>
-              原模型车头朝向
+              {tr('原模型车头朝向')}
               <Select
                 value={rotation}
                 label="原模型车头朝向"
@@ -613,7 +620,15 @@ function VehicleImportDialog({ start, busy, progress, loading }: Props) {
               />
             </label>
           </div>
-          <Head extra={<small>已选 {body.length} 项</small>}>指定可贴图的车漆材质</Head>
+          <Head
+            extra={
+              <small>
+                {tr('已选')} {body.length} {tr('项')}
+              </small>
+            }
+          >
+            {tr('指定可贴图的车漆材质')}
+          </Head>
           <div className="materials">
             {info.materials.map((m) => (
               <label key={m.name} className={m.blocked ? 'blocked' : ''}>
@@ -626,12 +641,12 @@ function VehicleImportDialog({ start, busy, progress, loading }: Props) {
                   }
                 />
                 <span>{m.name}</span>
-                <small>{m.blocked ? '已保护' : m.triangles.toLocaleString() + ' 面'}</small>
+                <small>{m.blocked ? tr('已保护') : m.triangles.toLocaleString() + tr(' 面')}</small>
               </label>
             ))}
           </div>
           <p className="hint">
-            只选择钣金。车窗、车牌、轮胎等部件应使用独立材质。保存前请检查模型已去除地板和摄影棚。
+            {tr('只选择钣金。车窗、车牌、轮胎等部件应使用独立材质。保存前请检查模型已去除地板和摄影棚。')}
           </p>
           <button
             className="primary wide"
@@ -639,16 +654,18 @@ function VehicleImportDialog({ start, busy, progress, loading }: Props) {
             onClick={submit}
           >
             <Plus size={18} />
-            添加并切换车型
+            {tr('添加并切换车型')}
           </button>
         </>
       ) : (
         <p className="hint">
-          品牌和型号支持手动输入。
+          {tr('品牌和型号支持手动输入。')}
           {Object.keys(catalog).length > 0
-            ? '内置 NHTSA vPIC 的 ' + Object.keys(catalog).length + ' 个品牌索引，用于填写车型信息。'
+            ? tr('内置 NHTSA vPIC 的 ') +
+              Object.keys(catalog).length +
+              tr(' 个品牌索引，用于填写车型信息。')
             : ''}
-          三维网格由你导入的模型提供。
+          {tr('三维网格由你导入的模型提供。')}
         </p>
       )}
     </>
@@ -669,7 +686,7 @@ function RenameDialog() {
     >
       <input
         className="field"
-        aria-label="工程名称"
+        aria-label={tr('工程名称')}
         autoFocus
         onFocus={(e) => e.target.select()}
         value={name}
@@ -678,7 +695,7 @@ function RenameDialog() {
       />
       <button type="submit" disabled={!name.trim()} className="primary wide">
         <Check size={17} />
-        保存名称
+        {tr('保存名称')}
       </button>
     </form>
   )
@@ -692,19 +709,19 @@ function NewDialog() {
   return (
     <>
       <p className="hint">
-        新的设计会替换本机的自动保存。已导入的素材和车型会保留。切换前可以先下载当前工程。
+        {tr('新的设计会替换本机的自动保存。已导入的素材和车型会保留。切换前可以先下载当前工程。')}
       </p>
       <button className="subtle wide" onClick={() => saveProject(studio.project)}>
         <FileDown size={18} />
-        下载当前工程
+        {tr('下载当前工程')}
       </button>
       <div className="two-buttons">
         <button className="subtle" onClick={() => create(false)}>
-          从莉莉示例开始
+          {tr('从莉莉示例开始')}
         </button>
         <button className="primary" onClick={() => create(true)}>
           <Plus />
-          新建空白设计
+          {tr('新建空白设计')}
         </button>
       </div>
     </>
@@ -761,7 +778,7 @@ function Surface({ kind }: { kind: Dialog }) {
     <dialog
       className={'modal modal-' + kind}
       ref={node}
-      aria-label={titles[kind]}
+      aria-label={tr(titles[kind])}
       onCancel={(e) => {
         e.preventDefault()
         if (task.current) {
@@ -776,16 +793,20 @@ function Surface({ kind }: { kind: Dialog }) {
     >
       <div className="modal-inner">
         <div className="modal-head">
-          <h2>{titles[kind]}</h2>
+          <h2>{tr(titles[kind])}</h2>
           {(kind === 'presets' || kind === 'palette') && (
             <button
               className="book-switch"
               disabled={busy}
               onClick={() =>
-                studio.ui({ dialog: kind === 'presets' ? 'palette' : 'presets', paletteEntry: undefined })
+                studio.ui({
+                  dialog: kind === 'presets' ? 'palette' : 'presets',
+                  presetEntry: undefined,
+                  paletteEntry: undefined,
+                })
               }
             >
-              {kind === 'presets' ? '角色配色册' : '整车方案库'}
+              {kind === 'presets' ? tr('角色配色册') : tr('整车方案库')}
             </button>
           )}
           <IconButton disabled={busy} label="关闭对话框" icon={X} onClick={closeDialog} />
@@ -795,19 +816,19 @@ function Surface({ kind }: { kind: Dialog }) {
         </fieldset>
         {busy && task.current && (
           <button type="button" className="subtle wide" onClick={() => task.current?.abort()}>
-            {kind === 'presets' ? '取消载入' : '取消导出'}
+            {kind === 'presets' ? tr('取消载入') : tr('取消导出')}
           </button>
         )}
         {busy && kind === 'import' && (
           <p className="result">
             <Spinner />
-            {loading}
+            {tr(loading)}
           </p>
         )}
         {error && (
           <p role="alert" className="error-message">
             <AlertCircle size={17} />
-            {error}
+            {tr(error)}
           </p>
         )}
       </div>

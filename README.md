@@ -1,10 +1,31 @@
 # ItaStudio · 痛车设计工作室
 
-[打开在线工作室](https://itastudio.simonsmh.workers.dev/) · [莉莉配色册](https://itastudio.simonsmh.workers.dev/?palette=lily&colorway=theme) · [霓虹雨夜巡航](https://itastudio.simonsmh.workers.dev/?drive=neon&camera=quarter&speed=55&time=night&weather=rain) · [海岸跟车](https://itastudio.simonsmh.workers.dev/?drive=coast&camera=chase&speed=85&time=dawn&weather=sun) · [线上版本](https://itastudio.simonsmh.workers.dev/version.json)
+[打开在线工作室](https://itastudio.simonsmh.workers.dev/) · [首屏六套设计](./DESIGN.md) · [预览祀](https://itastudio.simonsmh.workers.dev/?edition=si) · [莉莉配色册](https://itastudio.simonsmh.workers.dev/?palette=lily&colorway=theme) · [霓虹雨夜巡航](https://itastudio.simonsmh.workers.dev/?drive=neon&camera=quarter&speed=55&time=night&weather=rain) · [海岸跟车](https://itastudio.simonsmh.workers.dev/?drive=coast&camera=chase&speed=85&time=dawn&weather=sun) · [线上版本](https://itastudio.simonsmh.workers.dev/version.json)
 
-一个可静态托管的中文 Three.js 车身设计器。首次进入会在三维摄影棚打开「莉莉 · 白夜花信」，车型为第一代 Tesla Model 3。新建工程也从摄影棚开始。再次进入会恢复这个浏览器上次保存的工程，包括三维场景、机位和涂装。
+一个可静态托管的多语言 Three.js 车身设计器。首次进入会在三维摄影棚打开「莉莉 · 蝶影鎏金」，车型为第一代 Tesla Model 3。新建工程也从摄影棚开始。再次进入会恢复这个浏览器上次保存的工程，包括三维场景、机位和涂装。
 
 ![三维摄影棚中的默认设计](./public/ui/opening.webp)
+
+## 首屏精选
+
+| [莉莉 · 蝶影鎏金](https://itastudio.simonsmh.workers.dev/?edition=lily) | [八重神子 · 绯樱金屏](https://itastudio.simonsmh.workers.dev/?edition=yae) |
+| --- | --- |
+| [![珍珠白、紫金线与百合](./public/presets/ed-lily-side.webp)](https://itastudio.simonsmh.workers.dev/?edition=lily) | [![绯红漆、樱花与金边圆窗](./public/presets/ed-yae-side.webp)](https://itastudio.simonsmh.workers.dev/?edition=yae) |
+| [黄泉 · 一刃渡川](https://itastudio.simonsmh.workers.dev/?edition=acheron) | [艾莲 · 赤潮巡鲨](https://itastudio.simonsmh.workers.dev/?edition=ellen) |
+| [![墨线、彼岸花与朱月](./public/presets/ed-acheron-side.webp)](https://itastudio.simonsmh.workers.dev/?edition=acheron) | [![04 号赛车与旗格](./public/presets/ed-ellen-side.webp)](https://itastudio.simonsmh.workers.dev/?edition=ellen) |
+| [流萤 · 萤海折光](https://itastudio.simonsmh.workers.dev/?edition=firefly) | [祀 · 山海留名](https://itastudio.simonsmh.workers.dev/?edition=si) |
+| [![薄荷绿、光圈与机翼](./public/presets/ed-firefly-side.webp)](https://itastudio.simonsmh.workers.dev/?edition=firefly) | [![山水、玉璧和白文朱印](./public/presets/ed-si-side.webp)](https://itastudio.simonsmh.workers.dev/?edition=si) |
+
+- 点卡片右下角的三条色带，查看棚拍、左右侧、前后杠、机盖、顶盖、实顶和雨夜。选「立绘」可单看人物的透明主图。点图可打开高清预览，用方向键换角度，原始尺寸下可拖动查看细节。点「复制示例链接」只分享内置示例，打开不会覆盖接收方的草稿。吟霖仍在第七位。
+- 默认双侧自动搭配下，点首屏人物会套用配套的车漆、图层、题字和轮毂。直接拖动人物只会添加一张图。切到「装饰贴纸 → 主图搭配」可以把 66 个专属矢量部件拆开用。
+- 六套主图均独立绘制，原来的五幅初版图和「祀 · 立绘」仍在素材库，旧工程自动保留原图。选中后在「图层」里可以围绕人物焦点缩放、旋转和翻转，两侧的车号、印章和落款保持正读。点「角色配色册」可试主题、对比、相近三套配色。
+- [设计说明与实车参考](./DESIGN.md) 收录 54 张高清图、角色资料、车聚和赛事案例、WebMCP 试排反馈和施工限制。
+
+## 界面语言
+
+首次打开依次匹配浏览器偏好语言，支持简体中文、繁体中文、英语、日语和韩语。没有可用语言时显示英语。点顶部地球图标可切换或恢复「跟随浏览器」。设置只保存在本机。可临时使用 `?lang=zh-CN`、`?lang=zh-Hant`、[`?lang=en`](https://itastudio.simonsmh.workers.dev/?lang=en)、`?lang=ja`、`?lang=ko` 或 `?lang=auto`。
+
+界面切换会保留镜头、选区和撤销记录，也不会改写工程中的题字、素材名或用户输入的内容。素材搜索可用本地化名称，WebMCP 始终使用稳定 ID。部分新角色暂用英文代号或社区译名。
 
 ## 画质和轮毂
 
@@ -13,9 +34,13 @@
 | 档位 | 适合的操作 | 桌面硬件 WebGL 的静止画面上限 |
 | --- | --- | --- |
 | 流畅 | 低功耗设备和长时间路试 | 约 207 万像素，侧面贴图 2K |
-| 自适应 | 日常编辑，按实时负载调节雨景和路试 | 约 829 万像素，贴图随放大提升 |
+| 自适应 | 空闲后按实景测速选档，雨景和路试可继续调节 | 标准起点约 829 万像素，实测通过可升至极致 |
 | 高质量 | 放大看文字、漆面高光和轮辐 | 约 1475 万像素，提高阴影和反射分辨率 |
 | 极致 | 高性能显卡精查成图 | 每个方向以 2 倍物理像素为目标，约 2123 万像素，侧面贴图最高 8K |
+
+**场景测速**　硬件 WebGL 2 的自适应档会等当前画面稳定，空闲约一秒后逐档渲染。用浏览器 Performance API 测帧间隔、P95 和 CPU 提交时间，支持 GPU 计时器时还会异步读取 GPU 时间。标准档实测接近 60 FPS 且慢帧达标才会尝试高质量和极致，未达标则保留已测过的较低档。测速不写进工程，切后台、拖拽或编辑会中断。画质面板可停止或重新测速。手选档只测当前档，软件渲染不会在后台自动升级。
+
+同一设备按视口像素、场景、时段、天气、清晰度等条件在本机保留最多八份结果，七天后失效。它们反映当前静止视角的绘制负载，行驶、雨夜和不同显卡的帧率会有差别。
 
 画布按视口比例分配像素。移动设备、软件渲染和行驶中的预算更低，超出设备能力时也会限制尺寸。拖动中暂用较低分辨率，松手后恢复。路试可单独选档或跟随设计画质。高质量和极致以细节优先，帧率取决于设备。开启「全景清晰」暂时关闭景深与行驶模糊，拍照时同样生效，关闭后恢复工程原来的景深值。
 
@@ -46,7 +71,7 @@
 
 1. 把透明 PNG 从文件管理器直接拖到车门。落点提示会告诉你命中的车面，玻璃、轮毂和独立车牌不会接受贴花。手机上可长按素材卡片约三分之一秒后拖出。普通滑动用于浏览。
 2. 点车上的图案再拖动调整位置。选框左上角可删除，左下角可复制并选中新副本。右上角旋转、右下角缩放。松开后记录一次修改，拖动中按 Esc 可取消。旋转时按 Shift 以 15° 为步长吸附。双击图案打开图层参数。可从图层底部原位换成高清图，并选择是否同步未锁定的同源图层。
-3. 首次试排可点选角色卡片替换主图。**点击角色会换主图，拖动角色会新增一层**。「智能布局」右侧的设置可选主图、标记眼睛或关键图案、选起始侧和布局风格，并决定是否镜像、自动点缀和从立绘取色。
+3. **拖动角色会新增一层**。默认在车侧点选首屏六张角色卡片可套用专属方案，其他角色按当前设置替换主图。「智能布局」右侧的设置可选主图、标记眼睛或关键图案、选起始侧和布局风格，并决定是否镜像、自动点缀和从立绘取色。
 4. 「图层」中选左/右侧，点底部的镜像按钮，可指定整侧或单层、同向复制或镜像、保留文字正读。复制后两边能独立修改。锁定已定稿的图层可以在重新排版时保留它。
 5. 在「图层 → 分面校对」查看车身投影。可拖动图层、切换出血显示、放大看门缝。盾牌工具可画矩形或椭圆保护区，给门把手、油箱盖、充电口等需要额外留白的位置做标记。
 6. 点击顶部「预览」隐藏浮窗。点「导出」保存照片、分面 PNG、Tesla 车衣或工程。点击工程名还可以查看 WebMCP、操作指南与素材授权。
@@ -59,7 +84,7 @@
 
 ### 先比较同一张立绘的三种配色
 
-打开 [莉莉的三种配色](https://itastudio.simonsmh.workers.dev/?palette=lily&colorway=theme)，或从左上角工程名菜单、整车方案库进入「角色配色册」。可以按作品和主题筛选，也可以输入中文名、英文名或装饰贴纸名。1,069 张立绘分别提供主题色、对比色和相近色，共 3,207 种配色组合。
+打开 [莉莉的三种配色](https://itastudio.simonsmh.workers.dev/?palette=lily&colorway=theme)，或从左上角工程名菜单、整车方案库进入「角色配色册」。可以按作品和主题筛选，也可以输入中文名、英文名或装饰贴纸名。1,075 张立绘分别提供主题色、对比色和相近色，共 3,225 种配色组合。
 
 - 三种预览共用一组图层位置。主题色来自 32 套角色主题与个别角色的专属调色。对比色从立绘中选一个有代表性的色相，用相反色相强调辅助图案。相近色采用邻近色相和浅色底漆。文字与描边依据各自的背景重新取样。
 - 选「当前车」可在自己的车型上试排，保留当前取景、手动层、锁定层和漆面材质。选择「新建 Model 3」可对照三维霓虹街区的标准搭配。点色样只切换选择，确认套用或新建才会改变设计。两者都可撤销。
@@ -69,7 +94,7 @@
 
 ### 选车和搭配
 
-从顶部工程名或「素材库」标题栏的图册图标打开「整车方案库」。七款作品各有两套，预览用编辑器中的真实模型与图层渲染。可以先按作品筛选，再选「套用到当前车」保留自己的车型、取景和手工图层，也可以选「以整车方案新建」连同车辆和环境一起打开。两种操作都支持撤销。打开后可逐层换图、改字、调整颜色或直接路试。
+从顶部工程名或「素材库」标题栏的图册图标打开「整车方案库」。共有 20 套，包括首屏六套精选，以及下表中七款作品各两套。预览用编辑器中的实际模型与图层渲染。可以先按作品筛选，再选「套用到当前车」保留自己的车型、取景和手工图层，也可以选「以整车方案新建」连同车辆和环境一起打开。两种操作都支持撤销。打开后可逐层换图、改字、调整颜色或直接路试。
 
 | 作品 | 方案一 | 方案二 |
 | --- | --- | --- |
@@ -137,7 +162,7 @@ macOS 可用 Command 代替 Ctrl。
 
 在「导出 → 分面图」选择具体车面，切换到 16K 或 32K，再点「导出 PNG」。浏览器逐块绘制，按行合成一张带透明通道的 sRGB PNG，无需手工拼接。可点「取消导出」或按 Esc。大幅输出需要支持 `CompressionStream` 的新版浏览器，推荐使用桌面电脑。部分看图软件会对超过 16384 像素或 2.68 亿像素的图片设限。修改设计时请保留并打开 .ita 工程，分面稿用于查看、排版与校对。
 
-以车长约 4694 mm 的旧款 Model 3 为例，整侧 8K、16K、32K 分面分别约为 44、89、177 PPI。图层要单独算。默认莉莉主图原宽 1774 像素，占约 2194 mm，有效精度约 21 PPI。导出大画布可以保留线条和文字的锐度，无法补回人物原图没有的细节。若打样要求主图达到 60 PPI，同一摆放宽度可准备至少 5184 像素宽的原图，再选 16K 或更高的侧面输出。在「分面校对」中选中图层可查看估值，实际尺寸与曲面留量以实车为准。
+以车长约 4694 mm 的旧款 Model 3 为例，整侧 8K、16K、32K 分面分别约为 44、89、177 PPI。图层要单独算。默认莉莉主图原宽 1774 像素，占约 2197 mm，有效精度约 21 PPI。导出大画布可以保留线条和文字的锐度，无法补回人物原图没有的细节。若打样要求主图达到 60 PPI，同一摆放宽度可准备至少 5191 像素宽的原图，再选 16K 或更高的侧面输出。在「分面校对」中选中图层可查看估值，实际尺寸与曲面留量以实车为准。
 
 ### 保存与隐私
 
@@ -215,7 +240,7 @@ Windows 上可使用 `py -m http.server 3000 --bind 127.0.0.1`。模块、Web Wo
 - `src/engine/picking.ts` 在后台线程构建网格空间索引，保留玻璃、轮毂等遮挡物。鼠标与触屏拖动每帧只处理最后一个指针位置，松手时精确定位。移动已有图层时暂存它上下的静态图案，松手后按原图精度重新合成并保存。
 - `src/engine/projection.ts`、`surfaces.ts` 与 `print.ts` 处理六分面投影和 UV。内置 85 辆实模和 510 张遮罩，本地车模交给 Worker 计算深度和可贴区域。`src/studio/zones.ts` 处理按车型分开的手绘保护区，作用于贴花和分面稿，保留原车底漆和整车 UV。
 - `src/studio/layout.ts` 综合源图焦点、门缝深度、保护轮廓、手动图层占位和候选位置评分做排版。`colors.ts` 过滤透明像素和低信息背景，提取主色并给出对比与相近色。`inspection.ts` 估算裁切、门缝、投影长度和有效 PPI。`webmcp.ts` 按同一套操作及校验对外注册工具。
-- `src/data`、`public/art`、`public/vehicles` 和 `public/roads` 保存本地目录与素材。车型导入的名称联想含 48 个品牌、2113 条车型名称，来自 vPIC。可直接预览 31 个品牌的 85 辆车。素材包含 1,069 张角色图、927 张装饰贴纸、36 种图案和 32 套主题。默认莉莉是 AI 辅助特写，库内还可搜索「莉莉 · 立绘」与「莉莉 · 幻境」。
+- `src/data`、`public/art`、`public/vehicles` 和 `public/roads` 保存本地目录与素材。车型导入的名称联想含 48 个品牌、2113 条车型名称，来自 vPIC。可直接预览 31 个品牌的 85 辆车。素材包含 1,075 张角色图、927 张装饰贴纸、102 种图案、32 套通用主题与 6 套首屏精选。默认莉莉是 AI 辅助特写，库内还可搜索「莉莉 · 立绘」与「莉莉 · 幻境」。
 
 ### 验证
 
@@ -229,15 +254,17 @@ npm run test:webgl
 
 测试默认在本机 3182 端口启动临时静态服务。可设 `CHROME` 指向已安装的 Chromium、`URL` 指向带末尾斜杠的本地站点、`CAPTURES` 指定测试产物目录。Chromium 原生 WebMCP 测试使用实验性平台特性，另有关闭原生功能的兼容路径测试。WebGL 自动测试使用 SwiftShader，耗时可能比真实显卡长得多。`UHD=1 npm run test:webgl -- quality` 额外验证 WebGL 8K。针对单项可执行 `npm run test:browser -- examples proof`。
 
-`npm run test:matrix` 校验每款内置车、每张角色立绘、三种版式和两侧的自动排版。`npm run test:browser -- drive parked roadlink catalog presets colorways` 检查路试、停车、直达链接和素材浏览。
+`npm run test:matrix` 校验每款内置车、每张角色立绘、三种版式和两侧的自动排版。`npm run test:browser -- drive parked roadlink catalog presets colorways editions pivot` 检查路试、停车、直达链接和素材浏览。
 
 在支持原生 WebMCP 调试域的 Chromium 上，还可运行 `npm run test:browser -- external`。这会启动隔离的客户端，通过浏览器协议在标签页外完成工具发现、执行和结果核对。详见 [WebMCP 实例](./WEBMCP.md)。
+
+`npm run test:browser -- language editions pivot` 检查语言优先级、原图预览、图层堆叠和焦点操作。`npm run test:webgl -- benchmark` 用正在绘制的 WebGL 画面检查 Performance 条目、手选档与中断恢复。`node tools/edition-previews.mjs` 重新拍摄首屏六套方案的九组机位，使用 `VIEWS=studio,side` 可只更新棚拍和左侧。
 
 `npm run test:webgl -- lens` 和 `npm run test:browser -- lens` 在同一个外滩夜景机位分别导出带景深与全景清晰的佩丽卡涂装，比较五段远景和车门文字的边缘细节。
 
 `node tests/tesla-render.mjs` 验证全部车衣模板、分面方向、底图合成和保护区。`npm run test:browser -- tesla graphics rims` 从界面和 WebMCP 检查 PNG、ZIP、画质切换、轮毂、工程回读及路试往返。`npm run test:browser -- atlases` 从真实浏览器下载全部 12 款模板的合成文件，逐像素核对可填色区域，并用一张难压缩的 PNG 验证超限时的编码结果。`npx tsx tools/teslaMasks.ts` 可按[来源说明](./public/tesla/NOTICE.md)重新生成官方模板掩模。
 
-本地备齐内置原图和车型并构建后，运行 `CAPTURES=scratch/model3 node tools/tesla-samples.mjs` 可生成莉莉、佩丽卡、千咲三套旧款 Model 3 的 PNG、左右侧校样、工程和 USB 包。示例脚本会逐一核对 ZIP 内的文件与单独下载的 PNG。
+本地备齐内置原图和车型并构建后，运行 `CAPTURES=scratch/model3 node tools/tesla-samples.mjs` 可生成首屏六套旧款 Model 3 的 PNG、左右侧校样、工程和 USB 包。加 `--classic` 可生成莉莉、佩丽卡、千咲三套配色样例。示例脚本会逐一核对 ZIP 内的文件与单独下载的 PNG。
 
 运行 `npm run test:browser -- wide` 会检查大幅导出取消、16K 图像解码、车轮开孔和跨分块的椭圆保护区。在前面加上 `UHD=1` 可额外下载并完整解码一张 32768 × 8192 的透明侧面图。建议预留至少 500 MiB 临时空间。
 
@@ -246,7 +273,8 @@ npm run test:webgl
 下列步骤均属于可选的离线制作流程。正常安装使用随包预计算的资产，不依赖原始车模、Python 环境或编译器。
 
 - `npm run notices` 根据实际注册表和依赖锁文件更新素材出处、许可正文和 WebMCP 参考，构建时自动执行。
-- 构建后可用 `node tools/samples.mjs` 复现交付样例。工具通过浏览器下载「白夜花信」工程和六面出血图，通过 WebMCP 用莉莉官网立绘在同一辆车上重新排版，切换海岸环境，另存并回读「海岸晴光」工程，输出 4K JPEG。产物默认位于 `scratch/browser/`。可用 `SKIP_SHEETS=1` 跳过大尺寸分面导出。
+- 构建后可用 `node tools/samples.mjs` 复现交付样例。工具通过浏览器下载「蝶影鎏金」工程和六面出血图，通过 WebMCP 用莉莉官网立绘在同一辆车上重新排版，切换海岸环境，另存并回读「海岸晴光」工程，输出 4K JPEG。产物默认位于 `scratch/browser/`。可用 `SKIP_SHEETS=1` 跳过大尺寸分面导出。
+- 运行 `CAPTURES=scratch/editions/full node tools/edition-previews.mjs`，以真实 WebGL 渲染重拍六套方案的四个角度。指定 `ed-si` 可只重拍祀，指定 `VIEWS=side,night` 可只拍正侧和雨夜。其余 14 套由 `tools/preset-previews.mjs` 生成。
 - 调整默认上车方案后，先构建，再用 `node tools/openings.mjs` 从真实视口重拍冷启动占位图，完成后重新构建。该过程使用与浏览器测试相同的运行环境。
 - `node tools/vehicles.mjs /path/to/originals model3` 根据已适配的原始 GLB 制作网格。目录中的原始文件名以来源资产 UID 开头，保留来源许可元数据。烘焙依赖 Python、NumPy、SciPy 和 embreex。增加新车要逐一配置单位、朝向和材质编号。`npx tsx tools/guides.ts model3` 重建六面深度与保护轮廓。
 - `python3 tools/catalog.py` 可选联网刷新 vPIC 索引，需要 requests。`bash tools/wasm.sh` 可用 Zig 0.12 工具链重编译 `public/renderer.wasm`，可通过 `ZIG` 指定工具路径。

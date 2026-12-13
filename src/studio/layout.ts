@@ -1,5 +1,7 @@
+import { blocksFocus } from '../engine/openings'
+import { editionById, readablePatterns, type StudioEdition } from '../editions'
 import { planningGuide, seamScore, rangeCoverage, layerPoint, type Guide } from '../engine/guides'
-import { assetById, gameLabels, heroes } from '../data/library'
+import { assetById, gameLabels } from '../data/library'
 import { newScene } from '../data/scenes'
 import {
   clamp,
@@ -116,7 +118,10 @@ export function transfer(layer: Decal, face: Face, mirror = true, readable = tru
     face,
     x: mirror ? 1 - layer.x : layer.x,
     rotation: mirror ? -layer.rotation : layer.rotation,
-    flipX: mirror && !(readable && layer.kind === 'text') ? !layer.flipX : layer.flipX,
+    flipX:
+      mirror && !(readable && (layer.kind === 'text' || readablePatterns.has(layer.assetId)))
+        ? !layer.flipX
+        : layer.flipX,
   }
 }
 export function layerBounds(l: Decal) {
@@ -178,6 +183,47 @@ export function focusBox(asset: Asset, d: Decal): Decal {
   const width = clamp(fw * d.width * (asset.variant === 'illustration' ? 0.75 : 0.8), 0.05, 0.155)
   return { ...d, ...at, width, ratio: 1.32 }
 }
+// For tall artwork (e.g. Si), the image centre can be below the door.
+// Solve the image origin from a requested position of the portrait's eyes,
+// accounting for the physical aspect ratio, mirrors and rotation.
+export function pivotTransform(a: Asset, old: Decal, patch: Partial<Decal>) {
+  if (old.kind !== 'image' || !a.focus) throw Error('请先给这张图片标记人物焦点')
+  const current = focusBox(a, old)
+  const offset = focusBox(a, { ...old, ...patch, x: 0, y: 0 })
+  const x = (patch.x ?? current.x) - offset.x
+  const y = (patch.y ?? current.y) - offset.y
+  if (x < -1 || x > 2 || y < -2 || y > 3)
+    throw Error('此变换会将图片中心移出可编辑范围，请减小宽度或旋转角度')
+  return { ...patch, x, y }
+}
+// The eye line can be strongly tilted within an illustration. Sample both
+// pupils after rotation and flipping, including the local depth curvature.
+// A painted handle may not be a hole, yet still distort an eye in projection.
+export function eyeRelief(g: Guide | undefined, a: Asset, d: Decal) {
+  if (!a.eyes || !g || !isSide(d.face)) return 0
+  const { w, h, data } = g
+  const radius = clamp(Math.round((a.focus?.[2] ?? 0.3) * d.width * w * 0.093), 4, 20)
+  let worst = 0
+  for (const [u, v] of a.eyes) {
+    const point = layerPoint(d, d.flipX ? 1 - u : u, d.flipY ? 1 - v : v)
+    const x = Math.floor(point.x * w),
+      y = Math.floor(point.y * h)
+    if (x - radius < 4 || y - radius < 4 || x + radius >= w - 4 || y + radius >= h - 4) return 1
+    let sum = 0
+    for (let j = -2; j <= 2; j++)
+      for (let i = -2; i <= 2; i++) {
+        const k = (y + Math.round(j * radius * 0.5)) * w + x + Math.round(i * radius * 0.5)
+        if (!data[k]) return 1
+        const bend = Math.max(
+          Math.abs(data[k - 4] + data[k + 4] - 2 * data[k]),
+          Math.abs(data[k - w * 4] + data[k + w * 4] - 2 * data[k]),
+        )
+        sum += Math.min(4, Math.max(0, bend - 1))
+      }
+    worst = Math.max(worst, Math.min(1, sum / 22))
+  }
+  return worst
+}
 function coverage(g: Guide | undefined, d: Decal) {
   if (!g) return 1
   const b = layerBounds(d)
@@ -189,22 +235,30 @@ function bestCandidate(
   obstacles: Decal[],
   candidates: Decal[],
   a?: Asset,
+  linkedScore?: (candidate: Decal) => number,
 ) {
   let best = original,
     minimum = Infinity
   for (const d of candidates) {
     const f = a ? focusBox(a, d) : d
-    const seam = seamScore(g, layerBounds(f))
+    const bounds = layerBounds(f)
+    const seam = seamScore(g, bounds)
+    const relief = a ? eyeRelief(g, a, d) : 0
+    const trim = (!!a || d.kind === 'text') && blocksFocus(g, bounds, !!a)
     const paint = coverage(g, f)
     const score =
-      (paint < 0.88 || seam > 0.14 ? 3.8 : 0) +
+      (paint < 0.88 || seam > 0.14 || trim ? 3.8 : 0) +
+      (trim ? 1.5 : 0) +
+      relief * 1.8 +
+      (a?.contain ? (1 - coverage(g, d)) * 6 : 0) +
+      (linkedScore?.(d) ?? 0) +
       (1 - paint) * 17 +
       seam * (a ? 2.6 : 1.25) +
       Math.max(0, seam - 0.075) * 5.4 +
       obstacles.reduce((sum, l) => sum + collision(f, l) * 95, 0) +
       Math.abs(d.x - original.x) * 2.84 +
       Math.abs(d.y - original.y) * 0.9 +
-      Math.abs(1 - d.width / original.width) * 0.4
+      Math.abs(1 - d.width / original.width) * (a?.contain ? 0.8 : 0.4)
     if (score < minimum) {
       minimum = score
       best = d
@@ -223,19 +277,38 @@ export function fitCharacter(
   const g = planningGuide(carId, original.face, zones, mode)
   if (!isSide(original.face) || (!g && !obstacles.length)) return original
   const variants: Decal[] = []
-  for (const dx of [0, -0.022, 0.022, -0.045, 0.045, -0.08, 0.08, -0.12, 0.12])
+  const shifts = [0, -0.022, 0.022, -0.045, 0.045, -0.08, 0.08, -0.12, 0.12]
+  for (const dx of shifts)
     for (const dy of [0, 0.035, -0.035, 0.075, -0.075]) {
       const d = { ...original, x: original.x + dx, y: original.y + dy }
       const pt = focusBox(asset, d)
       if (pt.x > 0.29 && pt.x < 0.71 && pt.y > 0.23 && pt.y < 0.72) variants.push(d)
     }
+  if (asset.contain && g) {
+    // Fast area queries reject cut-off silhouettes before checking the
+    // detailed body seams, window masks, handles and face clearance.
+    for (const k of [1, 0.92, 0.84, 0.76, 0.68, 0.6, 0.52, 0.44])
+      for (const dx of shifts)
+        for (let i = -6; i <= 5; i++) {
+          const d = {
+            ...original,
+            width: original.width * k,
+            x: original.x + dx,
+            y: original.y + i * 0.028,
+          }
+          if (coverage(g, d) > 0.95) variants.push(d)
+        }
+  }
   // When the illustration is tall, its center can be far below the eyes.
   // Also solve from the desired eye position, allowing a little scale reduction.
   const best = bestCandidate(g, original, obstacles, variants, asset)
   const focus = focusBox(asset, best)
   if (
+    (!asset.contain || coverage(g, best) > 0.94) &&
     coverage(g, focus) > 0.963 &&
     seamScore(g, layerBounds(focus)) < 0.06 &&
+    !blocksFocus(g, layerBounds(focus), true) &&
+    eyeRelief(g, asset, best) < 0.45 &&
     !obstacles.some((l) => collision(focus, l) > 0.00035)
   )
     return best
@@ -249,7 +322,14 @@ export function fitCharacter(
   }
   const fitted = bestCandidate(g, original, obstacles, variants, asset)
   const target = focusBox(asset, fitted)
-  if (coverage(g, target) > 0.9 && seamScore(g, layerBounds(target)) <= 0.135) return fitted
+  if (
+    (!asset.contain || coverage(g, fitted) > 0.94) &&
+    coverage(g, target) > 0.9 &&
+    seamScore(g, layerBounds(target)) <= 0.135 &&
+    !blocksFocus(g, layerBounds(target), true) &&
+    eyeRelief(g, asset, fitted) < 0.65
+  )
+    return fitted
   // Narrow side trim or a divided truck door may require a smaller portrait
   // and a finer vertical step. Only pay for this search on a difficult panel.
   for (const k of [1, 0.88, 0.75, 0.65, 0.55, 0.46]) {
@@ -266,14 +346,59 @@ export function fitCharacter(
   }
   return bestCandidate(g, original, obstacles, variants, asset)
 }
-function fitWord(g: Guide | undefined, word: Decal, obstacles: Decal[], options: number[][]) {
+function followAnchor(layer: Decal, from: Decal, to: Decal): Decal {
+  const scale = to.width / from.width
+  return {
+    ...layer,
+    width: layer.width * scale,
+    x: to.x + (layer.x - from.x) * scale,
+    y: to.y + (layer.y - from.y) * scale,
+  }
+}
+
+function fitWord(
+  g: Guide | undefined,
+  word: Decal,
+  obstacles: Decal[],
+  options: number[][],
+  linked: Decal[] = [],
+) {
+  // Score the actual companions separately. Fitting one large bounding box
+  // would treat the negative space around a badge as printable lettering.
+  const linkedScore = !linked.length
+    ? undefined
+    : (next: Decal) => {
+        let score = 0
+        for (const source of linked) {
+          const part = followAnchor(source, word, next)
+          const bounds = layerBounds(part)
+          const paint = coverage(g, part)
+          const label = source.kind === 'text' || readablePatterns.has(source.assetId)
+          const crease = label ? seamScore(g, bounds) : 0
+          const obstruction = label && blocksFocus(g, bounds, false)
+          if (paint < 0.88 || crease > 0.14 || obstruction) score += label ? 6 : 0.5
+          score += (1 - paint) * (label ? 4 : 1) + crease
+          if (label) score += obstacles.reduce((n, l) => n + collision(part, l) * 35, 0)
+        }
+        return score
+      }
+  const choose = (sample: Decal[]) => {
+    const score =
+      linkedScore &&
+      ((d: Decal) =>
+        linkedScore(d) +
+        Math.max(0, Math.min(word.width, 0.064, Math.max(0.041, word.width * 0.64)) - d.width) * 120)
+    return bestCandidate(g, word, obstacles, sample, undefined, score)
+  }
   const candidates = options.flatMap(([x, y]) =>
     [1, 0.88, 0.75].map((k) => ({ ...word, x, y, width: word.width * k })),
   )
-  const best = bestCandidate(g, word, obstacles, candidates)
+  const best = choose(candidates)
   if (
+    (linkedScore?.(best) ?? 0) < 0.3 &&
     coverage(g, best) > 0.96 &&
     seamScore(g, layerBounds(best)) < 0.06 &&
+    !blocksFocus(g, layerBounds(best), false) &&
     !obstacles.some((l) => collision(best, l) > 0.0003)
   )
     return best
@@ -282,47 +407,152 @@ function fitWord(g: Guide | undefined, word: Decal, obstacles: Decal[], options:
       for (const k of [1, 0.85, 0.73, 0.64, 0.56, 0.49])
         candidates.push({ ...word, x, y, width: word.width * k })
     }
-  const fitted = bestCandidate(g, word, obstacles, candidates)
-  if (coverage(g, fitted) > 0.9 && seamScore(g, layerBounds(fitted)) <= 0.135) return fitted
+  const fitted = choose(candidates)
+  if (
+    (linkedScore?.(fitted) ?? 0) < 0.5 &&
+    coverage(g, fitted) > 0.9 &&
+    seamScore(g, layerBounds(fitted)) <= 0.135 &&
+    !blocksFocus(g, layerBounds(fitted), false)
+  )
+    return fitted
   for (let x = 0.245; x < 0.772; x += 0.017)
     for (let y = 0.276; y < 0.797; y += 0.029)
       for (const k of [1, 0.82, 0.68, 0.56, 0.49]) candidates.push({ ...word, x, y, width: word.width * k })
-  return bestCandidate(g, word, obstacles, candidates)
+  return choose(candidates)
 }
+// A plate recess, a vent, or an unpainted inset can change location across
+// vehicles. Move the signature with its badge, and solve for a second
+// portrait's eye position instead of the center of its transparent artwork.
+function fitPanel(g: Guide | undefined, base: Decal, linked: Decal[], asset?: Asset) {
+  if (!g) return base
+  const focus = (l: Decal) => (asset ? focusBox(asset, l) : l)
+  let best = base,
+    min = Infinity
+  function score(d: Decal) {
+    const visible = coverage(g, focus(d))
+    const cost =
+      (visible < 0.88 ? 12 : 0) +
+      (1 - visible) * 5 +
+      Math.abs(d.x - base.x) * 4 +
+      Math.abs(d.y - base.y) * 1.3 +
+      (1 - d.width / base.width) * 0.85
+    if (cost >= min) return
+    let total = cost
+    if (base.slot?.endsWith('-crest')) {
+      // A thin horizontal recess can remove the race number even if the rest
+      // of the team crest is visible. Weight its central glyph separately.
+      const core = coverage(g, { ...d, width: d.width * 0.3, ratio: (d.ratio * 0.3) / 0.72 })
+      total += (core < 0.92 ? 12 : 0) + (1 - core) * 4
+    }
+    for (const item of linked) {
+      const ratio = coverage(g, followAnchor(item, base, d))
+      total += (ratio < 0.86 ? 2 : 0) + (1 - ratio) * 1.8
+    }
+    if (total < min) {
+      min = total
+      best = d
+    }
+  }
+  score(base)
+  if (min < 0.08) return base
+  for (const k of [1, 0.88, 0.73, 0.61, 0.49, 0.38, 0.32, 0.28, 0.24, 0.2, 0.16]) {
+    if (k < 0.38 && (min < 12 || !base.slot?.endsWith('-crest'))) break
+    const scaled = { ...base, width: base.width * k }
+    const f = focus(scaled)
+    for (let j = 1; j < 49; j++) {
+      const y = j / 50
+      for (let i = 0; i < 25; i++) {
+        const x = i === 0 ? f.x : 0.5 + (i % 2 === 0 ? 1 : -1) * Math.ceil(i / 2) * 0.034
+        score({ ...scaled, x: scaled.x + x - f.x, y: scaled.y + y - f.y })
+      }
+    }
+  }
+  return best
+}
+
 // Keep vehicle fitting independent of the route through the car picker. A
 // narrow panel may force smaller type, but it must not redefine the template.
-export function refitVehicle(p: Project, carId: string) {
-  if (!p.settings.avoid || carId === p.carId) return p.layers
+export function refitVehicle(p: Project, carId: string, force = false) {
+  if (!p.settings.avoid || (!force && carId === p.carId)) return p.layers
   function fitFromOrigin(layer: Decal, fit: (base: Decal) => Decal): Decal {
     const { fitOrigin, ...current } = layer
     const { x, y, width } = fitOrigin ?? layer
     const originalCar = fitOrigin?.carId ?? p.carId
     const base = { ...current, x, y, width }
-    if (originalCar === carId) return base
+    if (originalCar === carId) return force ? fit(base) : base
     return { ...fit(base), fitOrigin: { carId: originalCar, x, y, width } }
+  }
+  const origin = (l: Decal) =>
+    l.fitOrigin ? { ...l, x: l.fitOrigin.x, y: l.fitOrigin.y, width: l.fitOrigin.width } : l
+  const home = (l: Decal) => l.fitOrigin?.carId ?? p.carId
+  const movable = (l: Decal) => l.generated && !l.locked
+  const groups = new Map<string, Decal[]>()
+  const anchors = new Map<string, Decal>()
+  if (p.settings.edition) {
+    for (const item of p.layers) {
+      if (!movable(item) || !/^(main|title|signature)-/.test(item.slot ?? '')) continue
+      const slot = item.slot!.split('-')[0]
+      // A locked or independently repositioned element keeps its own origin.
+      const anchor = p.layers.find((l) => l.slot === slot && l.face === item.face && movable(l))
+      if (!anchor || home(anchor) !== home(item)) continue
+      anchors.set(item.id, anchor)
+      const group = groups.get(anchor.id) ?? []
+      group.push(origin(item))
+      groups.set(anchor.id, group)
+    }
   }
   const fixed = p.layers.filter((l) => l.visible && (l.locked || !l.generated) && l.kind !== 'pattern')
   const layers = p.layers.map((l) => {
-    if (!l.generated || l.locked || !isSide(l.face) || !(l.assetId === p.hero || l.slot === 'main'))
-      return l
+    if (!movable(l) || anchors.has(l.id)) return l
+    if (!isSide(l.face)) {
+      if (!p.settings.edition) return l
+      const source = assetById(l.assetId, p)
+      const portrait = source?.type === 'hero' ? source : undefined
+      if (!portrait && l.kind !== 'text' && !l.slot?.endsWith('-crest')) return l
+      const g = planningGuide(carId, l.face, p.zones)
+      return fitFromOrigin(l, (base) => fitPanel(g, base, groups.get(l.id) ?? [], portrait))
+    }
+    if (!(l.assetId === p.hero || l.slot === 'main')) return l
     const a = assetById(l.assetId, p)
     return a ? fitFromOrigin(l, (base) => fitCharacter(a, base, carId, fixed, p.zones)) : l
   })
-  return layers.map((l) => {
-    if (!l.generated || l.locked || !isSide(l.face) || l.kind !== 'text') return l
+  const ready = layers.map((l) => {
+    if (!movable(l) || !isSide(l.face) || l.kind !== 'text' || anchors.has(l.id)) return l
     const g = planningGuide(carId, l.face, p.zones)
     if (!g) return fitFromOrigin(l, (base) => base)
     const from = layers.find((h) => h.face === l.face && (h.slot === 'main' || h.assetId === p.hero))
     const a = from && assetById(from.assetId, p)
     const obstacles = from && a ? [...fixed, focusBox(a, from)] : fixed
+    if (p.settings.edition && from && a?.variant === 'illustration') {
+      const face = focusBox(a, from)
+      const square = from.ratio <= 1.05
+      const rim = groups
+        .get(from.id)
+        ?.find((part) => part.slot === 'main-rim' && part.ratio <= 1.25 && part.width < 0.38)
+      if (rim) obstacles.push(followAnchor(rim, origin(from), from))
+      else
+        obstacles.push({
+          ...face,
+          x: square ? from.x : face.x,
+          width: square ? from.width * 0.88 : face.width * 1.25,
+          ratio: 1.18,
+        })
+    }
     return fitFromOrigin(l, (base) => {
       const options = [[base.x, base.y]]
       // Prefer a small translation to shrinking the word across a door seam.
       for (const dx of [-0.018, 0.018, -0.039, 0.039, -0.062, 0.062]) {
         for (const dy of [0, -0.042, 0.042, -0.085]) options.push([base.x + dx, base.y + dy])
       }
-      return fitWord(g, base, obstacles, options)
+      return fitWord(g, base, obstacles, options, groups.get(l.id))
     })
+  })
+  if (!anchors.size) return ready
+  return ready.map((l) => {
+    const anchor = anchors.get(l.id)
+    if (!anchor) return l
+    const destination = ready.find((item) => item.id === anchor.id)!
+    return fitFromOrigin(l, (base) => followAnchor(base, origin(anchor), destination))
   })
 }
 export function safeAnchor(
@@ -514,7 +744,7 @@ export function applyLayout(
   face: Face = 'left',
   colors?: string[],
 ) {
-  settings = { ...settings, kit: settings.kit ?? 'auto' }
+  settings = { ...settings, edition: undefined, kit: settings.kit ?? 'auto' }
   const existing = p.layers.filter(
     (l) => !l.generated || l.locked || (!settings.mirror && isSide(l.face) && l.face !== face),
   )
@@ -546,17 +776,91 @@ export function applyLayout(
   if (layers.length + remaining.length > 240) throw Error('自动排版后会超过 240 层，请先清理重复图层')
   return { ...p, settings, hero: asset.id, paint, layers: layers.concat(remaining) }
 }
+// A featured design is a stack of the same editable layers used elsewhere.
+// Keep each part separate through fitting, undo, export and project reload.
+export function applyEdition(p: Project, e: StudioEdition, full = false): Project {
+  const character = assetById(e.hero)!
+  const nextName = character.name + ' · ' + e.name
+  const current = editionById(p.settings.edition)
+  const standardName = current && p.name === assetById(current.hero)?.name + ' · ' + current.name
+  const prior = full ? [] : p.layers.filter((l) => !l.generated || l.locked)
+  const used = new Set<string>()
+  const left: Decal[] = [],
+    right: Decal[] = []
+  let firstTitle = true,
+    firstGround = true,
+    ornaments = 0
+  for (const [index, piece] of e.layers.entries()) {
+    const { main, asset, part, text, face = 'left', readable, slot, ...geometry } = piece
+    let d: Decal
+    if (text) {
+      d = textDecal(text, face, geometry)
+    } else {
+      const id = main ? e.artId : (asset ?? e.id + '-' + part)
+      const src = assetById(id)
+      if (!src) throw Error('缺少整车设计素材 ' + id)
+      d = { ...imageDecal(src, { face, x: geometry.x, y: geometry.y }, geometry.width), ...geometry }
+    }
+    d.generated = true
+    if (slot) d.slot = slot
+    else if (main) d.slot = 'main'
+    else if (text && face === 'left' && firstTitle) d.slot = 'title'
+    else if (face === 'left' && part && firstGround && geometry.width >= 0.95) d.slot = 'background'
+    else if (face === 'left' && (asset || part) && geometry.width < 0.25) d.slot = 'accent-' + ornaments++
+    else d.slot = e.id + '-' + index
+    if (d.slot === 'title') firstTitle = false
+    if (d.slot === 'background') firstGround = false
+    left.push(d)
+    if (face === 'left') {
+      const other = transfer(d, 'right')
+      if (readable) other.flipX = d.flipX
+      right.push(other)
+    }
+  }
+  const layers = [...left, ...right].map((next) => {
+    let keep = prior.find(
+      (l) => l.face === next.face && l.locked && templateSlot(l, p) === next.slot && !used.has(l.id),
+    )
+    if (!keep && next.slot === 'main')
+      keep = [...prior].reverse().find((l) => l.visible && l.assetId === e.artId && l.face === next.face)
+    if (!keep) return next
+    used.add(keep.id)
+    return keep
+  })
+  layers.push(...prior.filter((l) => !used.has(l.id)))
+  if (layers.length > 240) throw Error('套用后会超过 240 层，请先清理重复图层')
+  const next: Project = {
+    ...(full ? { ...projectTemplate(true), uploads: p.uploads, cars: p.cars, zones: p.zones } : p),
+    hero: e.artId,
+    name:
+      full || standardName || p.name === '未命名设计' || p.name === '莉莉 · 白夜花信' ? nextName : p.name,
+    paint: { ...e.paint },
+    wheels: { ...e.wheels },
+    settings: { ...defaults, kit: 'auto', edition: e.id, recolor: false, kitColors: true },
+    layers,
+  }
+  if (p.cars.some((c) => c.id === next.carId && c.source)) next.wheels = p.wheels
+  if (next.carId !== 'model3') next.layers = refitVehicle({ ...next, carId: 'model3' }, next.carId)
+  else if (
+    next.zones?.some((z) => z.carId === next.carId) ||
+    next.focuses?.some((f) => f.assetId === e.artId)
+  )
+    next.layers = refitVehicle(next, next.carId, true)
+  return next
+}
 export function projectTemplate(blank = false): Project {
-  return {
+  const p: Project = {
     version: 1,
-    name: blank ? '未命名设计' : '莉莉 · 白夜花信',
+    artRevision: 2,
+    name: '未命名设计',
     carId: 'model3',
-    hero: blank ? '' : heroes[0].id,
+    hero: '',
     paint: { ...initialPaint },
     scene: newScene('studio'),
-    layers: blank ? [] : createLayout(heroes[0], defaults),
+    layers: [],
     settings: { ...defaults },
     uploads: [],
     cars: [],
   }
+  return blank ? p : applyEdition(p, editionById('ed-lily')!)
 }

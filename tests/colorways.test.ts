@@ -76,15 +76,15 @@ test('a sample download excludes unrelated local media without changing the libr
   assert.ok(!('worlds' in used))
 })
 
-test('Lily reproduces the three exported paint samples and flow layout', () => {
+test('Lily keeps the jewellery palette and coordinated alternatives on one composition', () => {
   const lily = assetById('lily')!
   const desc = describeColorway(lily)
-  assert.equal(desc.mode, 'flow')
-  assert.equal(desc.tone, '#bf99cd')
+  assert.equal(desc.mode, 'sprint')
+  assert.equal(desc.tone, '#a88fc4')
   assert.deepEqual(desc.paints, {
-    theme: { base: '#f8f6fd', primary: '#6529ce', accent: '#ec48be', line: '#ffdc94' },
-    contrast: { base: '#f9f6fa', primary: '#962fbc', accent: '#71f740', line: '#97f79d' },
-    analogous: { base: '#ecacea', primary: '#682183', accent: '#da2bd4', line: '#d9bfee' },
+    theme: { base: '#fcf9fb', primary: '#2b2544', accent: '#b099e2', line: '#e7c792' },
+    contrast: { base: '#fff7e5', primary: '#102e30', accent: '#43887a', line: '#ffc577' },
+    analogous: { base: '#f6edf5', primary: '#4c2449', accent: '#cb8fb9', line: '#f8d8ca' },
   })
   const dark = describeColorway(assetById('raiden')!)
   assert.equal(dark.mode, 'sprint')
@@ -99,12 +99,13 @@ test('design starts a fresh Model 3 scene and carries local media and zones forw
   const previous = structuredClone(source)
   for (const variant of colorways) {
     const result = makeColorway(source, 'lily', variant, 'design')
-    assert.equal(result.name, '莉莉 · 白夜花信 · ' + colorwayNames[variant])
+    assert.equal(result.name, '莉莉 · 蝶影鎏金 · ' + colorwayNames[variant])
     assert.equal(result.carId, 'model3')
     assert.equal(result.scene.scene, 'studio')
     assert.equal(result.scene.setting, 'model')
     assert.equal(result.paint.finish, 'gloss')
-    assert.equal(result.settings.mode, 'flow')
+    assert.equal(result.settings.mode, 'sprint')
+    assert.equal(result.settings.edition, 'ed-lily')
     assert.equal(result.settings.kit, 'auto')
     assert.equal(result.settings.kitColors, variant === 'theme')
     assert.equal(result.settings.recolor, variant !== 'theme')
@@ -140,7 +141,7 @@ test('wrap respects custom vehicles, local paint finishes, manual layers, locks 
   assert.deepEqual(current, before)
 })
 
-test('three previews share one fitted, exclusion-aware layout but have their own title inks', async () => {
+test('three curated samples preserve the clasp and avoid custom masks, procedural titles still adapt', async () => {
   const fetch = globalThis.fetch
   globalThis.fetch = async (url) => new Response(readFileSync('public/' + String(url)))
   try {
@@ -164,8 +165,14 @@ test('three previews share one fitted, exclusion-aware layout but have their own
       assert.ok(check.measured)
       assert.equal(check.needReview, 0)
       const title = current.layers.find((l) => l.slot === 'title')!
-      const ink = titleInk(current, title)
-      assert.deepEqual({ color: title.color, stroke: title.stroke, outline: title.outline }, ink)
+      assert.equal(title.color, base.layers.find((l) => l.slot === 'title')?.color)
+      assert.ok(current.layers.some((l) => l.slot === 'title-clasp'))
+      const auto = await prepareColorway(source, 'raiden', variant, 'design')
+      const word = auto.layers.find((l) => l.slot === 'title')!
+      assert.deepEqual(
+        { color: word.color, stroke: word.stroke, outline: word.outline },
+        titleInk(auto, word),
+      )
     }
     const focus = (p: Project) =>
       focusBox(

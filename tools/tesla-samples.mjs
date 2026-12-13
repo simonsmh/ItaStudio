@@ -1,4 +1,4 @@
-// Export three example wraps for the original Model 3 via the registered
+// Export the six featured designs for the original Model 3 via the registered
 // browser tools. Check the download bytes and package through the normal UI.
 import { strict as assert } from 'node:assert'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -15,19 +15,46 @@ const templateId = 'model3'
 try {
   await start()
   await ready()
-  for (const [id, name, style, color, finish] of [
-    ['lily', 'Lily', 'split', '#d3c8df', 'satin'],
-    ['perlica', 'Perlica', 'mesh', '#d8a343', 'polished'],
-    ['wu-qianxiao', 'Chisa', 'five', '#a43541', 'satin'],
-  ]) {
-    if (id !== 'lily') await call('apply_preset', { id, target: 'design', colorway: 'theme' })
-    await call('set_wheels', { style, color, finish })
+  const classic = process.argv.includes('--classic')
+  const examples = classic
+    ? [
+        ['lily', 'Lily', 'split', '#d3c8df', 'satin'],
+        ['perlica', 'Perlica', 'mesh', '#d8a343', 'polished'],
+        ['wu-qianxiao', 'Chisa', 'five', '#a43541', 'satin'],
+      ]
+    : [
+        ['lily', 'Lily'],
+        ['yae', 'Yae'],
+        ['acheron', 'Acheron'],
+        ['ellen', 'Ellen'],
+        ['firefly', 'Firefly'],
+        ['si', 'Si'],
+      ]
+  for (const [id, name, ...custom] of examples) {
+    if (classic) {
+      await call('apply_preset', { id, target: 'design', colorway: 'theme' })
+      const [style, color, finish] = custom
+      await call('set_wheels', { style, color, finish })
+    } else {
+      await call('apply_preset', { id: 'ed-' + name.toLowerCase(), target: 'design' })
+    }
     await call('inspect_view')
     const p = await design()
+    const { style, color, finish } = p.wheels
     assert.equal(p.carId, templateId)
     assert.equal(p.mainAsset, id)
-    const character = { Lily: '莉莉', Perlica: '佩丽卡', Chisa: '千咲' }[name]
+    const character = {
+      Lily: '莉莉',
+      Perlica: '佩丽卡',
+      Chisa: '千咲',
+      Yae: '八重神子',
+      Acheron: '黄泉',
+      Ellen: '艾莲',
+      Firefly: '流萤',
+      Si: '祀',
+    }[name]
     assert.ok(p.name.includes(character), p.name)
+    log('Export', p.name)
     const label = name + '-Model3'
     const projectPath = await download(async () => {
       await page.locator('.file-name').click()
@@ -48,7 +75,16 @@ try {
     const image = await sharp(expected).metadata()
     assert.ok(image.format === 'png' && image.hasAlpha && image.width === 1024 && image.height === 1024)
     files.push(wrap)
-    manifest.push({ id, style, color, finish, layers: p.layers.filter((l) => l.visible).length, ...result })
+    manifest.push({
+      id,
+      title: p.name,
+      presetId: p.presetId,
+      style,
+      color,
+      finish,
+      layers: p.layers.filter((l) => l.visible).length,
+      ...result,
+    })
     await click('导出')
     await click('Tesla 车衣')
     await page.locator('.tw-picture').waitFor()
@@ -62,13 +98,13 @@ try {
     })
     writeFileSync(join(tmp, label + '-sides.png'), Buffer.from(bytes))
     await shot(label + '-export')
-    if (files.length === 3) {
+    if (files.length === examples.length) {
       await page.getByLabel('车衣文件名').fill(label)
       await page.locator('.tw-help summary').click()
       await page.getByLabel('追加车衣到 USB 包').setInputFiles(files.slice(0, -1))
-      const archive = await download(() => click('USB 包 · 3'), 'Model3-Wraps.zip')
+      const archive = await download(() => click('USB 包 · ' + examples.length), 'Model3-Wraps.zip')
       const entries = unzipSync(readFileSync(archive))
-      assert.equal(Object.keys(entries).length, 3)
+      assert.equal(Object.keys(entries).length, examples.length)
       for (const item of manifest)
         assert.deepEqual(
           Buffer.from(entries['Wraps/' + item.filename]),
@@ -82,7 +118,7 @@ try {
   assert.deepEqual(errors, [])
   assert.deepEqual(urls, [])
   log(
-    'Verified three example wraps',
+    'Verified ' + examples.length + ' example wraps',
     manifest.map((m) => [m.filename, m.bytes, m.mode]),
   )
 } catch (e) {
