@@ -19,14 +19,29 @@
 
 | 主图 | 重点核对 | 角色资料 |
 | --- | --- | --- |
-| [莉莉](./public/art/portraits/lily.webp) | 淡紫发辫、白百合、黑纱和星形瞳孔 | [库洛的角色介绍](https://hw-media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/en/article/5710.json)中的[唤取画面](https://hw-media-cdn-mingchao.kurogame.com/object/1793980800000/ml7w600ov3a6ugaq5w-1794018261297.gif)和[角色菜单](https://hw-media-cdn-mingchao.kurogame.com/object/1793980800000/w4ndvnf7vul319xx0c-1794018155716.gif) |
+| [莉莉](./public/art/portraits/lily.webp) | 淡紫发辫、白百合、黑纱和星形瞳孔 | [库洛的角色介绍](https://hw-media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/en/article/5710.json)中的[唤取动画第 81 帧](https://hw-media-cdn-mingchao.kurogame.com/object/1793980800000/ml7w600ov3a6ugaq5w-1794018261297.gif)和[角色菜单第 18 帧](https://hw-media-cdn-mingchao.kurogame.com/object/1793980800000/w4ndvnf7vul319xx0c-1794018155716.gif) |
 | [八重神子](./public/art/portraits/yae.webp) | 侧垂狐耳、绯发、金冠和紫色耳饰 | [米游社图鉴](https://uploadstatic.mihoyo.com/ys-obc/2022/02/15/6276411/2a54cd4008e8bc398f3f8bdc08225048_2883595654384922672.jpg)及游戏头像的[正面](https://enka.network/ui/UI_AvatarIcon_Yae.png)和[侧面](https://enka.network/ui/UI_AvatarIcon_Side_Yae.png) |
-| [黄泉](./public/art/portraits/acheron.webp) | 遮住单眼的长发、紫瞳、颈饰和肩甲 | [星穹铁道 Wiki](https://wiki.biligame.com/sr/黄泉) 的[角色待机动作](https://patchwiki.biligame.com/images/sr/4/45/4cl11vqq75m6qle363inkmdb0omemn5.gif)及星魂细节 |
+| [黄泉](./public/art/portraits/acheron.webp) | 遮住单眼的长发、紫瞳、颈饰和肩甲 | [星穹铁道 Wiki](https://wiki.biligame.com/sr/黄泉) 的[待机动画 2.5 秒和 9.6 秒](https://patchwiki.biligame.com/images/sr/0/0b/avb1nnp1a9af6vbfdw22okcu99ggs03.gif)及星魂界面的[发扣](https://patchwiki.biligame.com/images/sr/b/b2/hxwafa7pffiuvcg2thfqfnw9tmgstkq.png)、[眼睛](https://patchwiki.biligame.com/images/sr/3/3b/6ribbj00yalj2cuwdftz3eycsuc98s0.png)和[上装](https://patchwiki.biligame.com/images/sr/0/0f/rqfdwk4fsyk4v5c1x18ajx3eojw6y8r.png) |
 | [艾莲](./public/art/portraits/ellen.webp) | 交叉发夹、挑染、女仆装、棒棒糖和鲨鱼尾 | [游戏模型多视角](https://models.spriters-resource.com/pc_computer/zenlesszonezero/asset/565206/)，只比对服装和外形 |
-| [流萤](./public/art/portraits/firefly.webp) | 青色发饰、渐变瞳、蝴蝶结和身后的萨姆 | [星穹铁道 Wiki](https://wiki.biligame.com/sr/流萤) 的[人物资料](https://patchwiki.biligame.com/images/sr/a/a6/fyhpm6ajyes912xuccchk274rd877kn.png)及游戏内角色视图 |
-| [祀](./public/art/portraits/si.webp) | 折角、低双髻、尖耳、星瞳和黑白胸甲 | 《明日方舟：终末地》的[演示视频](https://web.hycdn.cn/upload/video/20261013/3c786d1e0769b716fad18336b6e43b5d.mp4)及[人物资料](https://web.hycdn.cn/upload/image/20261013/8d941e9d4f5162941a07df3ee6bf3231.png) |
+| [流萤](./public/art/portraits/firefly.webp) | 青色发饰、渐变瞳、蝴蝶结和身后的萨姆 | [星穹铁道 Wiki](https://wiki.biligame.com/sr/流萤) 的[正面待机](https://patchwiki.biligame.com/images/sr/c/c1/oatljouy1j2awdq90zni6vcv5snjmva.gif)、[侧面发饰](https://patchwiki.biligame.com/images/sr/5/51/aix3947led67zq7iyp4sycz2q96nxed.gif)、[眼部特写](https://patchwiki.biligame.com/images/sr/4/41/hb0c2irxo8119shu6qauzm5989hkqg1.gif)及[萨姆面甲](https://patchwiki.biligame.com/images/sr/a/a6/fyhpm6ajyes912xuccchk274rd877kn.png) |
+| [祀](./public/art/portraits/si.webp) | 折角、低双髻、尖耳、星瞳和黑白胸甲 | 《明日方舟：终末地》的[演示视频 0.95 秒、3.95 秒和 5.15 秒](https://web.hycdn.cn/upload/video/20261013/3c786d1e0769b716fad18336b6e43b5d.mp4)及[人物资料](https://web.hycdn.cn/upload/image/20261013/8d941e9d4f5162941a07df3ee6bf3231.png) |
 
 打开预览链接只显示选中的示例，不会覆盖浏览器上的草稿。「套用到当前车」会保留手工图层与锁定图层。1.3 及更早的工程和自动保存仍引用对应的初版图片。`v1-lily` 等五个旧版 ID 可用于找回原图，`ef-jsspsi` 仍是库中的「祀 · 立绘」。
+
+## 主图清晰度
+
+以下使用旧款 Model 3 的左侧方案，以 4694 mm 车长和图层的实际比例估算，表中投影宽度取整。人物原图的有效 PPI 等于原图宽度（像素）乘 25.4 再除以投影宽度（毫米）。最后一列举例说明，如果打样方要求达到 60 PPI，需要至少多宽的原图。按未取整的投影宽度向上计算。
+
+| 角色 | 人物原图（像素） | 车长占比 | 投影宽度 | 有效 PPI | 达到 60 PPI 所需原图宽度 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 莉莉 | 1774 × 887 | 45.4% | 2131 mm | 21.14 | 5035 px |
+| 八重神子 | 1254 × 1254 | 16.5% | 775 mm | 41.12 | 1830 px |
+| 黄泉 | 1672 × 941 | 39.1% | 1835 mm | 23.14 | 4336 px |
+| 艾莲 | 1254 × 1254 | 16.6% | 779 mm | 40.88 | 1841 px |
+| 流萤 | 1536 × 1024 | 31.9% | 1497 mm | 26.06 | 3538 px |
+| 祀 | 1536 × 1024 | 29.7% | 1394 mm | 27.99 | 3294 px |
+
+可以在「图层 → 分面校对」查看当前车型的估算值。换车型、缩放或更换主图后请重新检查。8K 棚拍适合检查车漆、边缘和文字。实际制版还需要高分辨率人物原稿、车型的展开模板和现场测量。
 
 ## 怎样从实车得到设计选择
 
