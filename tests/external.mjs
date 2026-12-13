@@ -31,7 +31,7 @@ try {
   })
   await client.send('WebMCP.enable')
   assert.deepEqual([...tools.keys()].sort(), schema.map((t) => t.name).sort())
-  assert.equal(tools.size, 30)
+  assert.equal(tools.size, 31)
   log('Native discovery', browser.version(), tools.size)
   const call = async (name, input = {}) => {
     const t = tools.get('itasha_' + name)
@@ -206,6 +206,28 @@ try {
   assert.ok(focus.zoom > 1)
   await call('set_camera', { view: 'free' })
   log('Area checks, edit, mirror, text, undo, focus and placement passed')
+  const template = await call('export_uv_template', { layout: 'studio', size: 2048 })
+  assert.ok(template.bytes > 1000)
+  assert.equal(template.carId, 'model3')
+  const uvA = await call('import_asset', {
+    name: 'Satin',
+    base64,
+    mimeType: 'image/png',
+    uvLayout: 'native',
+  })
+  const uvB = await call('import_asset', {
+    name: 'Door',
+    base64,
+    mimeType: 'image/png',
+    uvLayout: 'studio',
+    uvSide: 'left',
+  })
+  await call('set_uv', { assetId: uvB.assetId, side: 'left', opacity: 0.68 })
+  const uv = (await call('get_design')).uv
+  assert.deepEqual(uv.left, { assetId: uvB.assetId, layout: 'studio', opacity: 0.68 })
+  assert.deepEqual(uv.right, { assetId: uvA.assetId, layout: 'native', opacity: 1 })
+  await call('set_uv', { assetId: null, side: 'left' })
+  assert.equal((await call('get_design')).uv.right.assetId, uvA.assetId)
   await call('set_uv', { assetId: null })
   const origin = (await call('get_design')).layers
   await call('set_vehicle', { id: 'supra' })

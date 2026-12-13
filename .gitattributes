@@ -4,3 +4,5 @@
 *.deflate binary
 *.wasm binary
 *.hdr binary
+# Saved examples include base64-encoded PNGs.
+*.ita -diff

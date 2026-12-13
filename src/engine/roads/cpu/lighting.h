@@ -92,7 +92,10 @@ static inline Surface surface(Hit hit,vec3 p,vec3 ray,vec3 *color){
  vec3 n=xyz(m->normal)*interpolate(nx)+xyz(m->normal+3)*interpolate(ny)+xyz(m->normal+6)*interpolate(nz);
  n=norm(n);if(dot(n,ray)>0.f)n=-n;
  vec2 uv=V2(interpolate(u),interpolate(v));
- *color=V3(interpolate(r),interpolate(g),interpolate(b));
+ if(m->flags&BODY){
+  if(f[1036]!=0.f && ((p.z>=0.f)==(f[1036]>0.f)))uv=V2(interpolate(g),interpolate(b));
+  float ao=interpolate(r); *color=V3(ao,ao,ao);
+ }else *color=V3(interpolate(r),interpolate(g),interpolate(b));
  float level=(m->flags&CAR)?a->level:interpolate(level);
  #undef interpolate
  return (Surface){p,n,uv,level};

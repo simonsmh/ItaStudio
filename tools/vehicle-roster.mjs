@@ -2,10 +2,42 @@
 // orientation and material IDs from each unmodified CC BY 4.0 source GLB.
 // The imported cars below use per-panel projections. UVs are preserved when
 // present, but we do not advertise a factory atlas for unverified UV sets.
-// The visible panels in each of these models map to distinct UV islands
-// in [0,1]². Other sources often share one mirrored, tiled or collapsed UV.
-export const verifiedAtlases = new Set(['xpeng-p7', 'mustang', 'skyline-c110', 'etron'])
+// Inspected the paint materials after quantization, including neighbouring
+// tiles (the 190 E uses V in [1,2]). Keep collapsed UVs and repeated surface
+// grain out of the native template picker.
+export const verifiedAtlases = new Set([
+  'xpeng-p7',
+  'mustang',
+  'skyline-c110',
+  'etron',
+  'modelx',
+  'abarth500',
+  '190e',
+  'evoque',
+])
+// Valid source UVs with mirrored sides. Keep them available for existing
+// textures, but direct new designs to independent ItaStudio UVs by default.
+export const mirroredAtlases = new Set(['civic', 'roadster', 'aventador', 'model3'])
 export const extraVehicles = [
+  [
+    'cybertruck',
+    '2c784eb',
+    'Tesla',
+    'Cybertruck',
+    '概念版',
+    5.683,
+    0,
+    {
+      paint: [0],
+      trim: [1, 3, 8, 9, 11, 12, 13],
+      glass: [2],
+      dark: [4, 6, 14],
+      light: [5],
+      rear: [7, 10],
+      rim: [18, 19],
+      rubber: [20],
+    },
+  ],
   // The P7Show archive contains a second set of wheels superimposed on
   // the original ones. Keep the factory wheel set only.
   [

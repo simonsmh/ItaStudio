@@ -99,10 +99,15 @@ typedef struct {
 } InkProjection;
 static LOCAL InkProjection projectedInk;
 static inline vec3 paint(Surface s,vec3 base,int capture){
- if(f[32]>0&&maps[6].data){
-   float a;
-   vec3 original=texel(maps[6],fract(s.uv.x),fract(s.uv.y),&a);
-   base=mixv(base,linear(original),a*f[32]);
+ float strength=s.p.z>=0.f?f[32]:f[1037];
+ if(strength>0&&(s.uv.x!=0.f||s.uv.y!=0.f)){
+   int other=f[1035]!=0.f && ((f[1035]>0.f)!=(s.p.z>=0.f));
+   Map skin=maps[other?511:6];
+   if(skin.data&&(!other||absf(f[1035])>1.5f)){
+     float a;
+     vec3 original=texel(skin,fract(s.uv.x),fract(s.uv.y),&a);
+     base=mixv(base,linear(original),a*strength);
+   }
  }
  vec2 uv={0};
  int face=faceUV(s,&uv);

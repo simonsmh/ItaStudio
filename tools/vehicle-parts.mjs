@@ -345,7 +345,7 @@ function splitWuling(doc, mesh, prim, source) {
   applyGroups(doc, mesh, prim, groups)
 }
 
-function connectedParts(prim) {
+export function connectedParts(prim) {
   const position = prim.getAttribute('POSITION')
   const faces = prim.getIndices().getArray()
   const count = position.getCount()

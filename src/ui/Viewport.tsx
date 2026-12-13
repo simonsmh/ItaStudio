@@ -4,7 +4,7 @@ import { AlertCircle, Check, LoaderCircle, Move, X } from 'lucide-react'
 import { drive } from '../studio/drive'
 import { Stage } from '../engine/stage'
 import { locateLayer } from '../engine/print'
-import { clamp, faceNames, type SurfacePoint, type CameraState, type Decal } from '../studio/types'
+import { clamp, faceNames, halfAt, type SurfacePoint, type CameraState, type Decal } from '../studio/types'
 import { studio } from '../studio/store'
 import { importImages } from '../studio/files'
 import { assetMime, openProjectFile, restoreCamera, openPanel, run, useStudio, viewport } from './session'
@@ -246,7 +246,13 @@ export function dropAsset(id: string, x: number, y: number) {
   void run(async () => {
     const point = await resolveDrop(x, y)
     if (studio.asset(id).type === 'skin') {
-      studio.choose(id)
+      const p = studio.project
+      const split = p.skin?.carId === p.carId && p.skin.side
+      if (split || point.face === 'left' || point.face === 'right') {
+        const side = halfAt(point)
+        studio.setSkin(id, undefined, side)
+        studio.notify(tr('已更新{0}贴图，另一侧保持不变', tr(faceNames[side])))
+      } else studio.choose(id)
       openPanel('paint')
       return
     }

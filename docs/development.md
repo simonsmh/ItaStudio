@@ -50,6 +50,7 @@ npm run test:webgl
 | 实际标签页中的 [WebMCP](../WEBMCP.md) 工具发现与执行 | `npm run test:browser -- external examples` |
 | Tesla 车衣分区、PNG 合成、ZIP 和车型校样 | `node tests/tesla-render.mjs` 和 `npm run test:browser -- tesla atlases` |
 | 天空转向、反射着色器、透明玻璃与车身边缘 | `npm run test:webgl -- optics` |
+| 原车 UV 分侧替换、混合模板、强度、重开工程和 Tesla 图片往返 | `npm run test:browser -- bodyuv uvreuse uvbake teslauv` 和 `npm run test:webgl -- bodyuv uvreuse uvbake teslauv` |
 | 同机位的远景细节与车门字样 | `npm run test:browser -- lens` 和 `npm run test:webgl -- lens` |
 | 画质、测速、轮毂和雨天 | `npm run test:webgl -- graphics benchmark benchauto rims weather` |
 
@@ -67,8 +68,14 @@ npm run test:webgl
 node tools/vehicles.mjs /path/to/originals model3
 node tools/vehicle-axles.mjs model3
 npx tsx tools/guides.ts model3
+# 在另一终端运行 npm run dev 后，从实际模型渲染透明缩略图
+node tools/vehicle-thumbs.mjs model3
 npx tsx tools/vehicle-check.ts model3
 ```
+
+新年款的基础模型、目标车长、轴距和车高见 [tesla-models.mjs](../tools/tesla-models.mjs)。按上面顺序将 `model3` 换成 `model3-2024-performance` 即可从旧款源模型重做高性能版预览。`derivedFrom` 记录原始来源。请勿覆盖旧 ID。S 和 X 的尺寸分别参考 Tesla 车主手册的 [Model S](https://www.tesla.com/ownersmanual/models/en_us/GUID-91E5877F-3CD2-4B3B-B2B8-B5DB4A6C0A05.html) 和 [Model X](https://www.tesla.com/ownersmanual/modelx/en_us/GUID-91E5877F-3CD2-4B3B-B2B8-B5DB4A6C0A05.html) 尺寸表。原始模型沿用各自的轮距，悬架取中位高度。
+
+[独立展开算法](../src/engine/bodyUV.ts)在建立拾取索引之前按三角面选择区域，只拆开跨区共享的顶点。`_nativeuv` 保留原坐标。左右混用两种展开方式时，WebGL 和 WebAssembly 都按像素判断车身中心线。新模板必须保留[已有的坐标约定](../src/engine/uvCharts.ts)，或单独引入带兼容逻辑的新格式。Tesla 预览复用[导出分区](../src/engine/teslaProjection.ts)，在 Worker 中生成反查表，工程始终保存原图。[展开已有底图](../src/engine/uvBake.ts)按三角面插值原始坐标和车身横坐标，逐块选择最外层车漆，写入带透明通道的 PNG。Tesla 导出优先保留车机原图，按模板中线限制其余类型的采样范围。
 
 检查六个方向的可贴区域、轮轴和车窗遮挡。模型自带纹理坐标时，也要确认车身覆盖率和 UV 岛是否重叠。`python3 tools/catalog.py` 使用 requests 联网刷新 vPIC 车型索引，索引本身不包含三维几何。
 

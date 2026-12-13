@@ -1,9 +1,17 @@
-import { model3Trim } from './trim'
+import { model3Trim, plateMaterial } from './trim'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { MeshoptDecoder } from 'meshoptimizer/decoder'
-import { type Project, type Car, type WheelSpec, clamp } from '../studio/types'
+import {
+  type Project,
+  type Car,
+  type WheelSpec,
+  clamp,
+  skinChannel,
+  nativeUVSide,
+  skinOpacityOn,
+} from '../studio/types'
 import type { WheelRig } from './wheels'
 import { Prints } from './print'
 import { headlights } from './lights'
@@ -32,9 +40,12 @@ export const uvProjection = `
     if(u<.1)ink.a*=smoothstep(.128,.14,az);
     if(q.y>.194&&region<2.5)ink.a*=1.-smoothstep(.194,.213,q.y);
   }
-  if(skinStrength>0.){
-    vec4 original=texture2D(oemPrint,fract(rawUV));
-    diffuseColor.rgb=mix(diffuseColor.rgb,original.rgb,original.a*skinStrength);
+  float strength=q.z>=0. ? skinStrength.x : skinStrength.y;
+  vec2 paintUV=skinNative!=0. && (q.z>=0.)==(skinNative>0.) ? rawUV.zw : rawUV.xy;
+  if(strength>0. && any(notEqual(paintUV,vec2(0.)))){
+    bool other=skinSide!=0. && (skinSide>0.)!=(q.z>=0.);
+    vec4 original = other ? texture2D(oemOther,fract(paintUV)) : texture2D(oemPrint,fract(paintUV));
+    diffuseColor.rgb=mix(diffuseColor.rgb,original.rgb,original.a*strength);
   }
   diffuseColor.rgb=mix(diffuseColor.rgb,ink.rgb,ink.a);
 `
@@ -73,7 +84,7 @@ function finishVertex(body: boolean) {
   return `
     varying vec3 bodyPos;
     varying vec3 bodyNormal;
-    ${body ? 'varying float region; varying vec2 rawUV;' : ''}
+    ${body ? 'varying float region; varying vec4 rawUV;' : ''}
   `
 }
 
@@ -91,18 +102,29 @@ function installFinish(
     if (body) {
       for (const [key, texture] of Object.entries(prints.textures))
         shader.uniforms[key + 'Print'] = { value: texture }
-      shader.uniforms.oemPrint = { value: prints.skin }
+      // A previously uploaded texture retains a nonzero version after dispose.
+      // Bind the renderer's empty sampler while no image is assigned.
+      shader.uniforms.oemPrint = {
+        get value() {
+          return prints.skin.image ? prints.skin : null
+        },
+      }
+      shader.uniforms.oemOther = {
+        get value() {
+          return prints.oppositeSkin.image ? prints.oppositeSkin : null
+        },
+      }
     }
     const varying = finishVertex(body)
     shader.vertexShader =
-      (body ? 'attribute float _region;\n' : '') +
+      (body ? 'attribute float _region; attribute vec2 _nativeuv;\n' : '') +
       varying +
       shader.vertexShader.replace(
         '#include <project_vertex>',
         `
           bodyPos = (modelMatrix * vec4(transformed, 1.)).xyz;
           bodyNormal = normalize((vec4(transformedNormal, 0.) * viewMatrix).xyz);
-          ${body ? 'rawUV = uv; region = _region;' : ''}
+          ${body ? 'rawUV = vec4(uv,_nativeuv); region = _region;' : ''}
           #include <project_vertex>
         `,
       )
@@ -112,8 +134,9 @@ function installFinish(
         ? `
           const float pane = 0.;
           uniform sampler2D leftPrint, rightPrint, hoodPrint, frontPrint, rearPrint, roofPrint;
-          uniform sampler2D oemPrint;
-          uniform float carLength, skinStrength;
+          uniform sampler2D oemPrint, oemOther;
+          uniform float carLength, skinSide, skinNative;
+          uniform vec2 skinStrength;
         `
         : '#define WINDOW_GLASS\nconst float pane = 1.;\n') +
       filmUniforms +
@@ -222,6 +245,13 @@ export class Vehicle {
   readonly trims: T.MeshStandardMaterial[] = []
   readonly optics: T.MeshStandardMaterial[] = []
   readonly car: Car
+  studioUV = false
+  async unwrap() {
+    if (this.studioUV) return
+    const { applyBodyUV } = await import('./bodyUV')
+    applyBodyUV(this)
+    this.studioUV = true
+  }
   readonly points: T.Vector3[] = []
   constructor(group: T.Group, car: Car, prints: Prints, roadProbe?: T.CubeTexture) {
     this.group = group
@@ -239,7 +269,9 @@ export class Vehicle {
       probeBias: { value: probeBias(roadProbe) },
       polish: { value: 1 },
       lightPower: { value: 1 },
-      skinStrength: { value: 0 },
+      skinStrength: { value: new T.Vector2() },
+      skinNative: { value: 0 },
+      skinSide: { value: 0 },
       ...(roadProbe ? { roadProbe: { value: roadProbe } } : {}),
     }
     installFinish(this.paint, prints, true, this.params)
@@ -252,7 +284,10 @@ export class Vehicle {
       light: this.led,
       rear: this.tail,
       trim: steel(0x17171c, 0.62, 0.23),
-      rim: car.id === 'model3' ? steel(0x424050, 0.855, 0.21) : steel(0x6c6b74, 0.86, 0.195),
+      rim:
+        car.derivedFrom || car.id === 'model3'
+          ? steel(0x424050, 0.855, 0.21)
+          : steel(0x6c6b74, 0.86, 0.195),
       chrome: steel(0xc1c5cd, 0.98, 0.12),
       lens: new T.MeshPhysicalMaterial({
         color: 0x455269,
@@ -272,7 +307,11 @@ export class Vehicle {
         clearcoat: 0.9,
         depthWrite: false,
       }),
-      brake: steel(0x9757ea, 0.36, 0.32),
+      brake: steel(
+        car.id.endsWith('-performance') ? 0xd0171f : car.derivedFrom ? 0x55565f : 0x9757ea,
+        0.36,
+        0.32,
+      ),
       dark: steel(0x141418, 0.24, 0.47),
     }
     const replace = (original: T.MeshStandardMaterial) => {
@@ -284,7 +323,9 @@ export class Vehicle {
             ? 'glass'
             : 'standard'
       }
-      if (car.id === 'model3' && original.name === 'standard__4__Disk') return steel(0x51525d, 0.68, 0.41)
+      if (car.derivedFrom && role === 'plate') return plateMaterial()
+      if ((car.id === 'model3' || car.derivedFrom === 'model3') && original.name === 'standard__4__Disk')
+        return steel(0x51525d, 0.68, 0.41)
       if (car.id === 'model3' && original.name === 'chrome__31__Phare_alu') {
         const lightTrim = steel(0xc3d4ec, 0.78, 0.12)
         lightTrim.side = T.DoubleSide
@@ -425,7 +466,10 @@ export class Vehicle {
     this.params.wet.value = water
     this.params.lightPower.value = scene.intensity
     this.params.polish.value = paint.coat * (matte ? 0.03 : satin ? 0.27 : 1)
-    this.params.skinStrength.value = p.skin?.carId === p.carId ? p.skin.opacity : 0
+    const skin = p.skin?.carId === p.carId ? p.skin : undefined
+    this.params.skinSide.value = skinChannel(skin)
+    this.params.skinNative.value = nativeUVSide(skin)
+    this.params.skinStrength.value.set(skinOpacityOn(skin, 'left'), skinOpacityOn(skin, 'right'))
     if (this.beams) this.beams.visible = scene.lights
     this.led.emissiveIntensity = scene.lights ? 7 : 0.01
     for (const trim of this.trims) {

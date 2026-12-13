@@ -1,6 +1,6 @@
 /** Offline credits and machine-readable WebMCP reference, generated from the live registries. */
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { cars, heroes, patterns, stickers, supportsSkin } from '../src/data/library'
+import { cars, heroes, patterns, stickers, layoutsFor } from '../src/data/library'
 import { scenes } from '../src/data/scenes'
 import { toolsFor } from '../src/studio/webmcp'
 import { Studio } from '../src/studio/store'
@@ -19,7 +19,11 @@ const copyright = [
   '',
   '本项目对模型进行了朝向与比例校正、按材质分区、物理材质调整、环境遮蔽烘焙、Meshopt 压缩，并从网格计算缩略图、深度投影和保护轮廓。部分车型还做了独立修整，包括 Model 3 灯组与饰件细节、Taycan 玻璃分离与 R8 法线修正。车型年份为选型参考，模型未经过厂商工程认证。',
   '',
-  '| 文件 | 原作及原始页面 | 原作者 | 许可 | 原车 UV |',
+  '所有车型均可在 ItaStudio 中生成独立展开图。标有“模型”的车型同时保留原作者的 UV 坐标。即使原图重用一片区域，仍可分别替换左右半车。标有“Tesla”的车型可导入对应的 Paint Shop 图片。三维映射用于预览。',
+  '',
+  'Model 3、Y、Y L、S 和 X 的新年款为改型预览。它们沿用表内原作的车门、内饰和轮组，调整轴距、车身比例、前后杠和灯组，并重建部分格栅、尾标和饰件。Y L 加长轴距并抬高后部车顶。Cybertruck 以早期概念车为基础，调整轮胎、轮拱和面数。改型不代表厂商提供了新款车辆的网格。',
+  '',
+  '| 文件 | 原作及原始页面 | 原作者 | 许可 | 可用 UV |',
   '| --- | --- | --- | --- | --- |',
   ...cars.map((c) => {
     const { title, source, license, author } = c.credit
@@ -35,7 +39,9 @@ const copyright = [
       ') | ' +
       link +
       ' | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | ' +
-      (supportsSkin(c) ? '可套用' : '仅投影贴花') +
+      layoutsFor(c)
+        .map((k) => ({ studio: 'ItaStudio', native: '模型', tesla: 'Tesla' })[k])
+        .join('、') +
       ' |'
     )
   }),

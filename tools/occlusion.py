@@ -74,7 +74,7 @@ def bake(v,n,f,num):
 for i,part in enumerate(parts):
     v,n,f=geometry(i)
     role=part['role']
-    if role=='paint' and sys.argv[2]=='model3':
+    if role=='paint' and sys.argv[2].split('-')[0]=='model3':
         zones=regions(v,f)
         zones.tofile(directory/(str(i)+'.regions'))
     if role in ('glass','lens','red','light','rear'):continue

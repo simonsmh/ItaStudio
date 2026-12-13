@@ -23,6 +23,7 @@ function fingerprint(frame: DriveFrame, prints: Prints) {
     frame.car.wheelRevision,
     frame.car.wheelFinishRevision,
     prints.skin.version,
+    prints.oppositeSkin.version,
   ])
 }
 

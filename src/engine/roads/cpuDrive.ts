@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { carById } from '../../data/library'
+import { carById, usesStudioUV } from '../../data/library'
 import axleData from '../../data/axles.json'
 import { drive, type RoadOptions } from '../../studio/drive'
 import { clamp, type Project } from '../../studio/types'
@@ -74,6 +74,7 @@ export class CpuDrive {
     }
     const vehicle = new Vehicle(gltf.scene, car, this.prints)
     try {
+      if (usesStudioUV(p)) await vehicle.unwrap()
       const wheels = await rigWheels(vehicle)
       return { vehicle, wheels }
     } catch (err) {
@@ -88,7 +89,7 @@ export class CpuDrive {
       revision = ++this.revision
     const rebuild =
       !this.district || env.route !== old?.route || (env.time === 'night') !== (old?.time === 'night')
-    const swap = carById(p) !== this.vehicle?.car
+    const swap = carById(p) !== this.vehicle?.car || this.vehicle.studioUV !== usesStudioUV(p)
     const next = rebuild ? new District(env, this.sky, 5) : undefined
     const pending = swap ? this.getVehicle(p) : undefined
     this.loading = true

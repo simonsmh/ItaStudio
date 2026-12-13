@@ -272,6 +272,25 @@ export function HelpPanel() {
         </p>
       </section>
       <section>
+        <Head>{tr('拆分左右 UV')}</Head>
+        <p>
+          {tr(
+            '在「车漆」里拆分左右 UV，可独立替换车身两侧的底图和强度。点「展开当前底图」可把左右两侧导出到同一张 PNG。',
+          )}
+        </p>
+        <p>
+          {tr('Model 3 双侧示例')}
+          <br />
+          <a href="./examples/model3-sides.ita" download="Model3-Sides.ita">
+            {tr('下载工程')} (.ita)
+          </a>
+          {' · '}
+          <a href="./examples/model3-sides.png" download="Model3-Sides.png">
+            {tr('下载展开贴图')} (4K)
+          </a>
+        </p>
+      </section>
+      <section>
         <Head>{tr('导出 Tesla 车衣')}</Head>
         <p>
           {tr(

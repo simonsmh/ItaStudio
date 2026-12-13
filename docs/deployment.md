@@ -20,7 +20,7 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory dist
 
 打开 [localhost:3000](http://localhost:3000/)。Windows 可用 `py -m http.server 3000 --bind 127.0.0.1 --directory dist`。直接双击 HTML 文件时，浏览器会限制模块、Worker 和模型的加载。
 
-独立构建先执行 `npm run media:pull`，按[清单](../cloudflare/media.json)校验文件大小与 SHA-256，再构建前端。首次下载约 770 MiB，已有且校验通过的文件会复用。设置 `ITA_MEDIA_ORIGIN` 可指定保留相同路径结构的镜像，`ITA_MEDIA_JOBS` 可调整下载并发数。
+独立构建先执行 `npm run media:pull`，按[清单](../cloudflare/media.json)校验文件大小与 SHA-256，再构建前端。首次下载约 837 MiB，已有且校验通过的文件会复用。设置 `ITA_MEDIA_ORIGIN` 可指定保留相同路径结构的镜像，`ITA_MEDIA_JOBS` 可调整下载并发数。
 
 将 `dist/` 的内容完整发布到静态主机。`.assetsignore` 专供 Wrangler 排除已由 R2 托管的文件，独立部署时请忽略这份规则。普通构建在干净仓库中只包含基础素材。开发和预览服务提供的按需下载功能不会随静态文件发布。
 

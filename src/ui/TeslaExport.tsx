@@ -13,7 +13,7 @@ import {
 import { saveBlob } from '../studio/files'
 import { studio } from '../studio/store'
 import { Segments, Select, Spinner } from './Common'
-import { useStudio } from './session'
+import { useStudio, viewport } from './session'
 import type { Project } from '../studio/types'
 import './tesla.css'
 
@@ -143,7 +143,7 @@ export function TeslaExport() {
     let src = ''
     const current = { project, base, template, retry }
     setResult(undefined)
-    void composeTeslaFile(project, template, task.signal, base)
+    void composeTeslaFile(project, template, task.signal, base, viewport.stage)
       .then((file) => {
         if (task.signal.aborted) return
         src = URL.createObjectURL(file.blob)
@@ -189,9 +189,9 @@ export function TeslaExport() {
       wait(false)
     }
   }
-  const exact = teslaTemplates.some(
-    (t) => t.carId === project.carId && t.id === template && ['model3', 'modely'].includes(project.carId),
-  )
+  const exact = project.carId === template
+  const skin = project.skin?.carId === project.carId ? project.skin : null
+  const nativeUV = skin && ((skin.layout ?? 'native') === 'native' || skin.oppositeLayout === 'native')
   return (
     <div className="tw-export">
       <div className="tw-left">
@@ -234,7 +234,15 @@ export function TeslaExport() {
           {exact
             ? tr('合成底漆与六面可见图层，保留车窗留白。')
             : tr('按所选模板重新布局，下载前请核对年款与车门接缝。')}
-          {project.skin?.carId === project.carId ? tr(' 原车 GLB 的 UV 底图无法直接转换。') : ''}
+          {skin && ' '}
+          {skin &&
+            (base
+              ? tr('手动选择的车衣底图优先。')
+              : !exact
+                ? tr('跨车型导出不包含 UV 底图。')
+                : nativeUV
+                  ? tr('模型自带 UV 会按车身重投影，请核对接缝。')
+                  : tr('将合成当前左右贴图与各自的强度。'))}
         </p>
         <div className="tw-attach">
           <input

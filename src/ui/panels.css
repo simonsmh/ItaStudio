@@ -1258,6 +1258,69 @@ input.hue-range::-webkit-slider-thumb {
   height: 3.1rem;
   object-fit: contain;
 }
+.skin-half {
+  display: grid;
+  min-width: 0;
+  gap: 0.45rem;
+}
+.skin-half .slider-row {
+  grid-template-columns: minmax(5.3rem, auto) minmax(3.2rem, 1fr) 3.89rem;
+}
+.skin-half .slider-row > span {
+  max-width: 7.4rem;
+  line-height: 1.35;
+}
+.split-skin span small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.65rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.uv-existing {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.uv-existing img {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.32rem;
+  object-fit: contain;
+}
+.uv-existing .select-box {
+  min-width: 0;
+  flex: 1;
+}
+.uv-existing select {
+  min-width: 0;
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.uv-existing button {
+  font-size: 0.86rem;
+  flex-shrink: 0;
+  min-height: 2.55rem;
+  padding: 0.35rem 0.7rem;
+}
+.uv-format {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.split-skin strong {
+  font-size: 0.79rem;
+  color: #dec8ff;
+}
+.split-skin img {
+  width: 2.1rem;
+  height: 2.1rem;
+}
+.vehicle-uv {
+  margin: 0.4rem 0;
+  min-height: 2.4rem;
+  gap: 0.6rem;
+}
 .skin span {
   white-space: nowrap;
   flex: 1;
@@ -1332,7 +1395,16 @@ input.hue-range::-webkit-slider-thumb {
   width: 2.7rem;
   height: 4rem;
 }
-.garage-card > span:not(.check-mark) {
+.garage-card .model-preview {
+  position: absolute;
+  top: 0.27rem;
+  left: 0.37rem;
+  font-size: 0.64rem;
+  letter-spacing: 0.02em;
+  font-weight: 550;
+  color: #dabbff;
+}
+.garage-card > span:not(.check-mark, .model-preview) {
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -1351,6 +1423,115 @@ input.hue-range::-webkit-slider-thumb {
 }
 .garage-card small {
   font-size: 0.746rem;
+}
+.uv-filter {
+  margin: 0 0 0.68rem;
+  flex: none;
+}
+.uv-filter button {
+  gap: 0.2rem;
+  padding-inline: 0.25rem;
+  min-width: 0;
+  font-size: 0.78rem;
+}
+.uv-filter small {
+  margin: 0;
+  font-size: 0.74rem;
+  opacity: 0.8;
+}
+.vehicle-uv small {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.garage-search {
+  display: contents;
+}
+.garage-search.compact {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.52rem;
+  margin-bottom: 0.6rem;
+}
+.garage-search.compact .search-row,
+.garage-search.compact .brand-menu {
+  margin: 0;
+  min-width: 0;
+}
+.garage-search.compact .search,
+.garage-search.compact .brand-menu select {
+  height: 2.6rem;
+  padding-left: 0.45rem;
+}
+.garage-search.compact .search input,
+.garage-search.compact .brand-menu select {
+  font-size: 0.82rem;
+  min-width: 0;
+}
+.garage-search.compact .brand-menu > small {
+  display: none;
+}
+.model-info:has(details) {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.52rem;
+  padding-top: 0.52rem;
+}
+.model-info:has(details[open]) {
+  flex-wrap: wrap;
+}
+.model-info details {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.model-info details[open] {
+  flex-basis: 100%;
+}
+.model-info summary {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.81rem;
+  line-height: 1.35;
+  color: #decbff;
+  min-height: 2.65rem;
+}
+.model-info summary::-webkit-details-marker {
+  display: none;
+}
+.model-info summary svg {
+  margin-left: 0.24rem;
+  flex: none;
+}
+.model-info details[open] summary svg {
+  transform: rotate(180deg);
+}
+.model-more {
+  max-height: 9.2rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 0.35rem;
+  font-size: 0.82rem;
+}
+.model-info details + .vehicle-uv {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 2.65rem;
+  font-size: 0.85rem;
+  margin: 0;
+}
+.model-info details[open] + .vehicle-uv {
+  flex-grow: 1;
+}
+.model-info details:not([open]) + .vehicle-uv small {
+  display: none;
+}
+.model-info .variant-note {
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: #dabbff;
 }
 .model-info {
   padding-top: 0.71rem;
@@ -1566,6 +1747,61 @@ input.hue-range::-webkit-slider-thumb {
   border-radius: 0.96rem;
   white-space: normal;
   line-height: 1.6;
+}
+.uv-panel,
+.uv-controls {
+  display: grid;
+  min-width: 0;
+  gap: 0.65rem;
+}
+.uv-row,
+.uv-controls > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 0.8rem;
+}
+.uv-controls > div {
+  gap: 0.45rem;
+  grid-template-columns: minmax(0, 1fr) 5rem;
+}
+.uv-swatch {
+  display: grid;
+  place-items: center;
+  border-radius: 0.65rem;
+  border: 1px solid #b99cdc47;
+  background: #13121d;
+  aspect-ratio: 1;
+  overflow: hidden;
+  color: #b692fc;
+}
+.uv-swatch img {
+  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  padding: 0.3rem;
+  opacity: 0.95;
+}
+.uv-panel .select-box,
+.uv-panel select {
+  min-width: 0;
+  width: 100%;
+}
+.uv-panel .section-title .select-box {
+  max-width: 52%;
+}
+.uv-controls button {
+  min-height: 2.7rem;
+  gap: 0.6rem;
+  font-weight: 600;
+}
+.modal-import:has(.uv-panel) .file-area {
+  min-height: 8rem;
+  gap: 0.28rem;
+  padding: 0.5rem;
+}
+.modal-import:has(.uv-panel) .file-area > svg {
+  height: 1.7rem;
 }
 .file-area.over {
   background: #b783f724;

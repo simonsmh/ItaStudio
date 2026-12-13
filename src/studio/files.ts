@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { restorePortraits } from '../data/portraits'
 import { Box3, Mesh, Vector3 } from 'three'
 import { disposeObject, loader, modelKey } from '../engine/surfaces'
+import { checkTeslaUV } from '../engine/tesla'
 import { loadImage } from '../engine/print'
 import { assetById, cars } from '../data/library'
 import { restoreScene, savedLocation } from './sceneMigration'
@@ -9,6 +10,7 @@ import { sample } from './colors'
 import { decodeDds, decodeTga, checkSize } from './texture'
 import {
   uid,
+  uvLayouts,
   views,
   type CameraState,
   faces,
@@ -41,6 +43,8 @@ const asset = z.object({
   name: z.string().max(150),
   game: z.string().max(50),
   type: z.enum(['custom', 'skin']),
+  uvLayout: z.enum(uvLayouts).optional(),
+  uvCarId: id.optional(),
   width: z.number().int().positive(),
   height: z.number().int().positive(),
   image: img,
@@ -168,7 +172,18 @@ const projectSchema = z.object({
   layers: z.array(decal).max(240),
   uploads: z.array(asset).max(500),
   cars: z.array(car).max(50),
-  skin: z.object({ assetId: id, opacity: proportion, carId: id }).optional(),
+  skin: z
+    .object({
+      assetId: id,
+      opacity: proportion,
+      carId: id,
+      layout: z.enum(uvLayouts).optional(),
+      side: z.enum(['left', 'right']).optional(),
+      oppositeId: id.optional(),
+      oppositeLayout: z.enum(uvLayouts).optional(),
+      oppositeOpacity: proportion.optional(),
+    })
+    .optional(),
 })
 export function parseProject(data: unknown): Project & { camera?: CameraState } {
   const parsed = projectSchema.safeParse(data)
@@ -180,10 +195,21 @@ export function parseProject(data: unknown): Project & { camera?: CameraState } 
   const vehicles = [...cars, ...p.cars]
   if (!vehicles.some((c) => c.id === p.carId) || (p.skin && !vehicles.some((c) => c.id === p.skin?.carId)))
     throw Error('找不到这个车型')
-  if (
-    (p.hero && !['custom', 'hero'].includes(assetById(p.hero, p)?.type || '')) ||
-    (p.skin && assetById(p.skin.assetId, p)?.type !== 'skin')
-  )
+  if (p.skin) {
+    if (p.skin.oppositeId && !p.skin.side) throw Error('贴图与车型或 UV 模板不匹配')
+    if (!p.skin.oppositeId && (p.skin.oppositeLayout || p.skin.oppositeOpacity !== undefined))
+      throw Error('贴图与车型或 UV 模板不匹配')
+    for (const [i, key] of [p.skin.assetId, p.skin.oppositeId].entries()) {
+      if (!key) continue
+      const uv = assetById(key, p)
+      if (uv?.type !== 'skin') throw Error('缺少主图或车身贴图')
+      const layout = (i && p.skin.oppositeLayout) || p.skin.layout || 'native'
+      if (layout === 'tesla') checkTeslaUV(p.skin.carId, uv.width, uv.height)
+      if ((uv.uvCarId && uv.uvCarId !== p.skin.carId) || (uv.uvLayout ?? 'native') !== layout)
+        throw Error('贴图与车型或 UV 模板不匹配')
+    }
+  }
+  if (p.hero && !['custom', 'hero'].includes(assetById(p.hero, p)?.type || ''))
     throw Error('缺少主图或车身贴图')
   if (
     p.layers.some((l) =>

@@ -1,5 +1,5 @@
 import { t as tr, display } from '../i18n'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   AlertCircle,
   Camera,
@@ -13,9 +13,7 @@ import {
   Plus,
   X,
 } from 'lucide-react'
-import { TeslaExport } from './TeslaExport'
-import { ProofDialog } from './Proof'
-import { CompareDialog } from './Compare'
+import { UVPanel } from './UVPanel'
 import { studio } from '../studio/store'
 import {
   faceNames,
@@ -25,8 +23,11 @@ import {
   type Dialog,
   type Face,
   type Asset,
+  type UVLayout,
+  skinLayoutOn,
+  type UVSide,
 } from '../studio/types'
-import { carById, supportsSkin } from '../data/library'
+import { carById, layoutsFor } from '../data/library'
 import {
   acceptImages,
   carFromModel,
@@ -41,8 +42,33 @@ import { panelWidth } from '../studio/inspection'
 import { makeLayer } from '../studio/layout'
 import { FaceSelect, Head, IconButton, Segments, Select, Spinner, Toggle } from './Common'
 import { go, preserveFace, useStudio, viewport } from './session'
-import { PresetsDialog } from './Presets'
-import { ColorwayDialog } from './Colorways'
+
+// Loading an optional panel must never unmount the active 3D editor. Keep
+// file import and the project save action available without another request.
+function unavailable() {
+  return {
+    default: () => (
+      <p role="alert" className="error-message">
+        {tr('面板加载失败，请下载工程后刷新页面。')}
+      </p>
+    ),
+  }
+}
+const TeslaExport = lazy(() =>
+  import('./TeslaExport').then((m) => ({ default: m.TeslaExport })).catch(unavailable),
+)
+const ProofDialog = lazy(() =>
+  import('./Proof').then((m) => ({ default: m.ProofDialog })).catch(unavailable),
+)
+const CompareDialog = lazy(() =>
+  import('./Compare').then((m) => ({ default: m.CompareDialog })).catch(unavailable),
+)
+const PresetsDialog = lazy(() =>
+  import('./Presets').then((m) => ({ default: m.PresetsDialog })).catch(unavailable),
+)
+const ColorwayDialog = lazy(() =>
+  import('./Colorways').then((m) => ({ default: m.ColorwayDialog })).catch(unavailable),
+)
 
 const titles: Record<Dialog, string> = {
   presets: '整车方案库',
@@ -127,11 +153,34 @@ const imports: [ImportMode, string][] = [
   ['skin', '原车 UV'],
 ]
 function ImportDialog({ start, busy, progress }: Props) {
-  const { project, face: active, panel } = useStudio()
+  const { project, face: active, panel, uvTarget, uvPreset, uvExisting } = useStudio()
+  const [target, aim] = useState<UVSide | 'both'>(uvTarget ?? 'both')
   const [mode, choose] = useState<ImportMode>(panel === 'paint' ? 'skin' : 'assets')
   const [face, set] = useState<Face>(active)
   const car = carById(project)
-  const blocked = mode === 'skin' && !supportsSkin(car)
+  const [preferred, pickLayout] = useState<UVLayout>(
+    uvPreset ??
+      (project.skin?.carId === car.id
+        ? uvTarget
+          ? skinLayoutOn(project.skin, uvTarget)
+          : (project.skin.layout ?? 'native')
+        : car.source
+          ? 'native'
+          : 'studio'),
+  )
+  const layout = layoutsFor(car).includes(preferred) ? preferred : 'studio'
+  const [chosen, chooseExisting] = useState(uvExisting ?? '')
+  const stored = project.uploads.filter(
+    (a) => a.type === 'skin' && (!a.uvCarId || a.uvCarId === car.id) && (a.uvLayout ?? 'native') === layout,
+  )
+  const existing = stored.find((a) => a.id === chosen)
+  const reuse = () =>
+    start(async () => {
+      if (!existing || studio.project.carId !== car.id) throw Error('贴图与车型或 UV 模板不匹配')
+      studio.setSkin(existing.id, undefined, target === 'both' ? undefined : target)
+      studio.ui({ dialog: null, panel: 'paint' })
+      if (target !== 'both') studio.notify(tr('已更新{0}贴图，另一侧保持不变', tr(faceNames[target])))
+    })
   const select = (files: File[]) =>
     start(async () => {
       if (mode !== 'assets' && files.length > 1) throw Error('请选择一张贴图')
@@ -141,7 +190,13 @@ function ImportDialog({ start, busy, progress }: Props) {
       const assets: Asset[] = []
       for (const f of files) {
         progress('读取素材 ' + (assets.length + 1) + ' / ' + files.length)
-        assets.push(await fromFile(f, mode === 'skin'))
+        const asset = await fromFile(f, mode === 'skin')
+        if (mode === 'skin') {
+          if (studio.project.carId !== car.id) throw Error('车型已切换，请重新选择放置位置')
+          asset.uvLayout = layout
+          asset.uvCarId = car.id
+        }
+        assets.push(asset)
       }
       if (mode === 'flat') {
         const a = assets[0]
@@ -159,7 +214,13 @@ function ImportDialog({ start, busy, progress }: Props) {
         studio.ui({ dialog: null, panel: 'layers', tab: 'uploads' })
         preserveFace(face)
         studio.notify(tr('已适配到{0}整个投影面', tr(faceNames[face])))
-      } else studio.upload(assets, undefined, mode === 'skin')
+      } else
+        studio.upload(
+          assets,
+          undefined,
+          mode === 'skin',
+          mode === 'skin' && target !== 'both' ? target : undefined,
+        )
     })
   const desc =
     mode === 'assets'
@@ -170,13 +231,41 @@ function ImportDialog({ start, busy, progress }: Props) {
             printWidth(face, 4096),
             Math.round(printWidth(face, 4096) / printRatios[face]),
           )
-        : tr(
-            '套用到 {0} 的原始 UV。贴图必须与这一模型的展开方式一致。UV 底图在所有设计图层下方。',
-            car.make + ' ' + car.model,
-          )
+        : target === 'both'
+          ? tr('UV 底图位于涂装图层下方，可在车漆面板调整强度。')
+          : tr('以车身中线为界，另一侧保留原贴图或底漆。')
   return (
     <>
       <Segments value={mode} items={imports} onChange={choose} label="素材用途" />
+      {mode === 'skin' && (
+        <>
+          <UVPanel layout={layout} select={pickLayout} busy={busy} progress={progress} start={start} />
+          <Segments
+            label="UV 应用范围"
+            value={target}
+            onChange={aim}
+            items={[
+              ['both', '整车'],
+              ['left', '仅左半车'],
+              ['right', '仅右半车'],
+            ]}
+          />
+          {stored.length > 0 && (
+            <div className="uv-existing">
+              {existing && <img src={existing.thumb} alt="" />}
+              <Select
+                label="已有 UV 贴图"
+                value={existing?.id ?? ''}
+                onChange={chooseExisting}
+                items={[['', '从已有贴图中选'], ...stored.map((a) => [a.id, a.name] as const)]}
+              />
+              <button type="button" className="subtle" onClick={reuse} disabled={busy || !existing}>
+                {tr('套用到{0}', tr(target === 'both' ? '整车' : faceNames[target]))}
+              </button>
+            </div>
+          )}
+        </>
+      )}
       {mode === 'flat' && <Head extra={<FaceSelect face={face} onChange={set} />}>{tr('车身区域')}</Head>}
       <FileArea
         accept={acceptImages}
@@ -190,14 +279,10 @@ function ImportDialog({ start, busy, progress }: Props) {
           </>
         }
         multiple={mode === 'assets'}
-        disabled={busy || blocked}
+        disabled={busy}
         onFiles={select}
       />
-      <p className={'hint' + (blocked ? ' caution' : '')}>
-        {blocked
-          ? tr('此车的原始 UV 坐标不足以套用整车贴图，请使用「分面贴图」或「图片素材」。')
-          : tr(desc)}
-      </p>
+      <p className="hint">{tr(desc)}</p>
       <p className="fine-print">{tr('仅处理本机文件。请使用有权使用的素材。')}</p>
     </>
   )
@@ -812,7 +897,15 @@ function Surface({ kind }: { kind: Dialog }) {
           <IconButton disabled={busy} label="关闭对话框" icon={X} onClick={closeDialog} />
         </div>
         <fieldset className="form-stack" disabled={busy}>
-          {Panel && <Panel start={start} busy={busy} progress={progress} loading={loading} />}
+          <Suspense
+            fallback={
+              <div role="status" className="result">
+                <Spinner />
+              </div>
+            }
+          >
+            {Panel && <Panel start={start} busy={busy} progress={progress} loading={loading} />}
+          </Suspense>
         </fieldset>
         {busy && task.current && (
           <button type="button" className="subtle wide" onClick={() => task.current?.abort()}>

@@ -17,9 +17,10 @@ import {
   type View,
   type Decal,
   type SurfacePoint,
+  type UVLayout,
 } from '../studio/types'
 import { focusBox } from '../studio/layout'
-import { assetById, carById } from '../data/library'
+import { assetById, carById, usesStudioUV } from '../data/library'
 import type { Parked } from './roads/parked'
 import { FrameBudget, GpuClock, nextDeadline } from './roads/budget'
 import { sceneInfo } from '../data/scenes'
@@ -67,7 +68,7 @@ export class Stage {
   private car?: Vehicle
   private assets?: Promise<void>
   private indexing?: AbortController
-  private carRequest?: { car: Car; job: Promise<Vehicle> }
+  private carRequest?: { car: Car; studioUV: boolean; job: Promise<Vehicle> }
   private parked?: Parked
   private parkedKey = ''
   private parkedRequest?: { key: string; job: Promise<Parked> }
@@ -285,10 +286,14 @@ export class Stage {
     this.hooks.status('loading')
     this.invalidate()
   }
-  private loadCar(car: Car) {
-    if (this.car?.car === car) return Promise.resolve(this.car)
-    if (!car.source && this.car?.car.id === car.id) return Promise.resolve(this.car)
-    if (this.carRequest?.car === car) return this.carRequest.job
+  private loadCar(car: Car, studioUV: boolean) {
+    if (
+      this.car &&
+      this.car.studioUV === studioUV &&
+      (this.car.car === car || (!car.source && this.car.car.id === car.id))
+    )
+      return Promise.resolve(this.car)
+    if (this.carRequest?.car === car && this.carRequest.studioUV === studioUV) return this.carRequest.job
     this.indexing?.abort()
     const indexing = (this.indexing = new AbortController())
     const job = loader(!!car.source)
@@ -299,10 +304,16 @@ export class Stage {
           throw Error('已关闭')
         }
         const loaded = new Vehicle(g.scene, car, this.prints)
-        await indexVehicle(loaded.meshes, indexing.signal)
-        return loaded
+        try {
+          if (studioUV) await loaded.unwrap()
+          await indexVehicle(loaded.meshes, indexing.signal)
+          return loaded
+        } catch (err) {
+          loaded.dispose()
+          throw err
+        }
       })
-    this.carRequest = { job, car }
+    this.carRequest = { job, car, studioUV }
     return job
   }
   private road(key: string, p: Project) {
@@ -330,9 +341,10 @@ export class Stage {
       sceneId = p.scene.scene
     const night = (p.scene.time ?? sceneInfo(sceneId).time) === 'night'
     const key = sceneId + (night ? '-night' : '-day')
-    const nextCar = this.loadCar(car)
+    const studioUV = usesStudioUV(p)
+    const nextCar = this.loadCar(car, studioUV)
     const nextRoad = this.road(key, p)
-    const loading = this.car?.car !== car || key !== this.parkedKey
+    const loading = this.car?.car !== car || this.car.studioUV !== studioUV || key !== this.parkedKey
     if (loading) {
       this.pending = true
       this.hooks.status('loading')
@@ -886,6 +898,25 @@ export class Stage {
     )
       throw Error('画布正在更新，请稍后重试')
     if (this.rendered !== project || this.frame || this.tween) throw Error('请等待视角或设计更新后再试')
+  }
+  async uvTemplate(project: Project, layout: UVLayout, size: number, wire: boolean, signal?: AbortSignal) {
+    const { drawUVTemplate } = await import('./uvTemplate')
+    await this.settled(project, signal)
+    return drawUVTemplate(this.car!, layout, size, wire, signal)
+  }
+  async uvUnderlay(project: Project, size: number, signal?: AbortSignal, progress?: (n: number) => void) {
+    const skin = project.skin
+    if (!skin || skin.carId !== project.carId) throw Error('请先应用一张 UV 贴图')
+    const { downloadUnderlay } = await import('./uvBake')
+    await this.settled(project, signal)
+    return downloadUnderlay(this.car!, this.prints, skin, size, signal, progress)
+  }
+  async projectedUnderlay(project: Project, signal?: AbortSignal) {
+    const skin = project.skin
+    if (!skin || skin.carId !== project.carId) throw Error('请先应用一张 UV 贴图')
+    const { reprojectForTesla } = await import('./uvBake')
+    await this.settled(project, signal)
+    return reprojectForTesla(this.car!, this.prints, skin, signal)
   }
   pick(x: number, y: number): SurfacePoint | null {
     const point = this.hitTest(x, y)

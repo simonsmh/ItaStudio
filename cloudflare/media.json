@@ -9349,6 +9349,11 @@
     1907324,
     "2ac270cc485261a4a60cef8b4884310c"
   ],
+  "/vehicles/cybertruck.glb": [
+    "e359029b7a76b2eb773922c300f6a1f08bcd753894352752f83c22cfacd4a53b",
+    6600956,
+    "20d0a2cd5f01c6448fd3184f2a970c7d"
+  ],
   "/vehicles/defender.glb": [
     "d56368760615d3aa925af14d28c78554a5b266ffd641d0204ae924c2b0467f30",
     6336056,
@@ -9464,15 +9469,60 @@
     9246304,
     "9f862526202824a3d577baa0c893bc9f"
   ],
+  "/vehicles/model3-2024-base.glb": [
+    "8e97c7510e2cc58517c8bb326785d6ac8f94fe4cc92bed378231a0c8d262efe2",
+    5588756,
+    "cdf626696fa31e107a9cb4fa2ed665ac"
+  ],
+  "/vehicles/model3-2024-performance.glb": [
+    "9a3757c7b16c796e65b692efd41f4b442aefcd2f76f5799b40c050e5b447bf08",
+    5755784,
+    "3013c031143b33920011e0417f53343e"
+  ],
+  "/vehicles/models-2021.glb": [
+    "316f9f266e2f99f623a4d4f447c284e3179012174f323624987bf3e10e8b655e",
+    1669884,
+    "875c28d645d021990d08426136b06107"
+  ],
+  "/vehicles/models-2025-plaid.glb": [
+    "175ef5d08ce90d63a9bcd1aed8504d2337eded3ace9f5bfc89cf9e0bc16d147f",
+    1818560,
+    "768fae500fd97015768872b7e123ec7b"
+  ],
   "/vehicles/models.glb": [
     "8b98f0a8b90af687cc0bf22d1e20a5a4cdd16ef2828adece0a4e586230d31787",
     1280712,
     "39348a14e2585c3ad2e8b4e09297759e"
   ],
+  "/vehicles/modelx-2021.glb": [
+    "c3d24a768987f4b8866d8143458e915e691cdb16907d1afbb823877502f5ce72",
+    8008128,
+    "4a0ed17cdd18def4a90e58fd846d9487"
+  ],
   "/vehicles/modelx.glb": [
     "fb6a49f4e4d2bf5ac80bf0fff7b79637049440b1b34a55b5eb5d60a2f4c30b94",
     7681524,
     "5a636fc50c1c5a00ebcdad5a351e1c67"
+  ],
+  "/vehicles/modely-2025-base.glb": [
+    "bf7e90040490235470b0b7ec066a52b55d2c472ada8608fb556cfff0f1f9af4a",
+    10006900,
+    "135a66fd49c15add3ffc049dbd4abe75"
+  ],
+  "/vehicles/modely-2025-performance.glb": [
+    "cf494377725e2a06a6f11c8fe3c303e64c58b9caed83c7162dcb1a34b5a7ff6c",
+    10180696,
+    "b9d967b2b9a589974cff290099ea0cfe"
+  ],
+  "/vehicles/modely-2025-premium.glb": [
+    "c02e046b29fca985bf65b84dea44503adac3eb5f3621361decf94d72092b2fdf",
+    10005748,
+    "64c10088e44fd60dfc562ad1e0ce52aa"
+  ],
+  "/vehicles/modely-l.glb": [
+    "8c81ed10bf9da529812e1b9a3faa440248a9e8c1d2c6d563cd32314bce921391",
+    10024800,
+    "2f625e8b6fec825364737941e98afc08"
   ],
   "/vehicles/modely.glb": [
     "45fe5388d1f54bfb15c7c73e81f9835ec62986f5d293307f01e98a1b5e1baf45",

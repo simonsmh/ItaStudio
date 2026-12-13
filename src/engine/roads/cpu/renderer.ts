@@ -1,3 +1,4 @@
+import { skinChannel, nativeUVSide, skinOpacityOn } from '../../../studio/types'
 import * as T from 'three'
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier'
 import axleData from '../../../data/axles.json'
@@ -56,7 +57,7 @@ export class CpuRenderer {
   private lastRoute = ''
   private images = ''
   private frameBase = 0
-  private readonly frameState = new Float32Array(522 + 64 * 8 + 1)
+  private readonly frameState = new Float32Array(522 + 64 * 8 + 4)
   private readonly retainedView = new Float32Array(14)
   private retainedKey = ''
   private lightingKey = ''
@@ -127,8 +128,8 @@ export class CpuRenderer {
     this.lightingKey = ''
   }
   private layers(prints: Prints) {
-    const textures = [...faces.map((face) => prints.textures[face]), prints.skin]
-    const signature = textures.map((t) => t.version).join(',') + (prints.skin.image ? '+' : '-')
+    const textures = [...faces.map((face) => prints.textures[face]), prints.skin, prints.oppositeSkin]
+    const signature = textures.map((t) => (t.image ? t.version : '-')).join(',')
     if (signature === this.images) return
     this.memory.next = this.staticEnd
     const limit = mapLimit(
@@ -136,7 +137,8 @@ export class CpuRenderer {
       this.staticEnd,
       this.editing ? 8192 : 4096,
     )
-    textures.forEach((texture, id) => this.memory.upload(id, texture, limit))
+    // Slots 7–10 belong to the road. Scene materials occupy 11–510.
+    textures.forEach((texture, id) => this.memory.upload(id === 7 ? 511 : id, texture, limit))
     this.images = signature
     this.frameBase = this.memory.next
     this.edge = 0
@@ -189,7 +191,7 @@ export class CpuRenderer {
       +d.brake,
       +env.lights,
       env.intensity,
-      project.skin?.carId === project.carId ? project.skin.opacity : 0,
+      project.skin?.carId === project.carId ? skinOpacityOn(project.skin, 'left') : 0,
     ])
     const write = (index: number, c: T.Color, intensity = 1) => {
       f[index] = c.r * intensity
@@ -241,6 +243,10 @@ export class CpuRenderer {
     f[70] = projection[9]
     f[71] = aperture
     f[1034] = focusDistance(camera, car.car)
+    const skin = project.skin?.carId === project.carId ? project.skin : undefined
+    f[1035] = skinChannel(skin)
+    f[1036] = nativeUVSide(skin)
+    f[1037] = skinOpacityOn(skin, 'right')
     f[521] = env.lights ? Math.min(64, world.lamps.length) : 0
     for (let i = 0; i < f[521]; i++) {
       const lamp = world.lamps[i]

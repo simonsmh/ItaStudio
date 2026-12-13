@@ -1,6 +1,7 @@
 import { renderTeslaWrap, teslaTemplates } from '../engine/tesla'
 import { encodeTeslaWrap, wrapArchive, wrapFilename } from '../engine/wrapFile'
 import type { Project } from './types'
+import type { Stage } from '../engine/stage'
 
 export type TeslaFile = Awaited<ReturnType<typeof encodeTeslaWrap>> & { templateId: string }
 export type TeslaFormat = 'png' | 'usb'
@@ -59,6 +60,7 @@ export async function composeTeslaFile(
   templateId: string,
   signal?: AbortSignal,
   underlay?: Blob,
+  stage?: Pick<Stage, 'projectedUnderlay'> | null,
 ): Promise<TeslaFile> {
   signal?.throwIfAborted()
   if (!teslaTemplates.some((t) => t.id === templateId)) throw Error('请选择受支持的 Tesla 模板')
@@ -67,7 +69,15 @@ export async function composeTeslaFile(
   try {
     await document.fonts.ready
     signal?.throwIfAborted()
-    output = await renderTeslaWrap(project, templateId, signal, base)
+    const { skin, carId } = project
+    const needProjection =
+      !base &&
+      templateId === carId &&
+      skin?.carId === carId &&
+      (skin.layout !== 'tesla' || (skin.oppositeLayout !== undefined && skin.oppositeLayout !== 'tesla'))
+    if (needProjection && !stage) throw Error('三维视图尚未就绪')
+    const sheet = needProjection ? await stage!.projectedUnderlay(project, signal) : undefined
+    output = await renderTeslaWrap(project, templateId, signal, base, sheet)
     const result = await encodeTeslaWrap(output, signal)
     signal?.throwIfAborted()
     return { ...result, templateId }

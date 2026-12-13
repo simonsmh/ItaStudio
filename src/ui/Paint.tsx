@@ -4,6 +4,8 @@ import {
   Check,
   Copy,
   Disc3,
+  Download,
+  Split,
   Paintbrush,
   Pipette,
   RotateCcw,
@@ -16,7 +18,17 @@ import { assetName } from '../i18n'
 import { assetById } from '../data/library'
 import { hex, rgb, recommendations } from '../studio/colors'
 import { initialPaint } from '../studio/layout'
-import { clamp, finishNames, type Finish, type Scheme } from '../studio/types'
+import {
+  clamp,
+  faceNames,
+  skinOn,
+  skinOpacityOn,
+  skinLayoutOn,
+  uvNames,
+  finishNames,
+  type Finish,
+  type Scheme,
+} from '../studio/types'
 import { studio } from '../studio/store'
 import { Head, IconButton, Segments, Slider } from './Common'
 import { activeHero, colorsFor, copyText, useStudio } from './session'
@@ -402,16 +414,69 @@ function BodyPaint() {
         </Head>
         {current && skin ? (
           <>
-            <div className="skin">
-              <img src={current.thumb} alt="" />
-              <span>{tr(current.name)}</span>
-              <IconButton icon={Trash2} label="移除原车贴图" onClick={() => studio.setSkin()} />
-            </div>
-            <Slider
-              label="贴图强度"
-              value={skin.opacity}
-              onChange={(opacity) => studio.setSkin(skin.assetId, opacity)}
-            />
+            {!skin.side && <p className="hint">{tr(uvNames[skin.layout ?? 'native'])}</p>}
+            {skin.side ? (
+              (['left', 'right'] as const).map((side) => {
+                const id = skinOn(skin, side)
+                const asset = id ? assetById(id, project) : null
+                const label = tr(faceNames[side])
+                return (
+                  <div className="skin-half" key={side}>
+                    <div className="skin split-skin">
+                      <strong>{label}</strong>
+                      {asset && <img src={asset.thumb} alt="" />}
+                      <span title={asset?.name}>
+                        {asset ? tr(asset.name) : tr('底漆')}
+                        {asset && <small>{tr(uvNames[skinLayoutOn(skin, side)])}</small>}
+                      </span>
+                      <IconButton
+                        icon={Upload}
+                        label={tr('替换{0}贴图', label)}
+                        onClick={() => studio.ui({ dialog: 'import', uvTarget: side })}
+                      />
+                      {asset && (
+                        <IconButton
+                          icon={Trash2}
+                          label={tr('移除{0}贴图', label)}
+                          onClick={() => studio.setSkin(undefined, undefined, side)}
+                        />
+                      )}
+                    </div>
+                    {asset && (
+                      <Slider
+                        label={tr('{0}贴图强度', label)}
+                        value={skinOpacityOn(skin, side)}
+                        onChange={(opacity) => studio.skinOpacity(opacity, side)}
+                      />
+                    )}
+                  </div>
+                )
+              })
+            ) : (
+              <>
+                <div className="skin">
+                  <img src={current.thumb} alt="" />
+                  <span>{tr(current.name)}</span>
+                  <IconButton icon={Trash2} label="移除原车贴图" onClick={() => studio.setSkin()} />
+                </div>
+                <button className="subtle wide vehicle-uv" onClick={() => studio.splitSkin()}>
+                  <Split size={15} />
+                  {tr('拆分左右 UV')}
+                </button>
+                <Slider
+                  label="贴图强度"
+                  value={skin.opacity}
+                  onChange={(opacity) => studio.skinOpacity(opacity)}
+                />
+              </>
+            )}
+            <button
+              className="subtle wide vehicle-uv"
+              onClick={() => studio.ui({ dialog: 'import', uvPreset: 'studio', uvBake: true })}
+            >
+              <Download size={15} />
+              {tr('展开当前底图')}
+            </button>
           </>
         ) : (
           <p className="hint">{tr('导入与当前模型 UV 展开对应的整车贴图，图层将绘制在贴图上方。')}</p>

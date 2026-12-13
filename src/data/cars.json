@@ -185,7 +185,7 @@
     "height": 1.421,
     "width": 2.029,
     "triangles": 594854,
-    "nativeUV": false,
+    "nativeUV": true,
     "credit": {
       "author": "shindedhirendra780 (https://sketchfab.com/shindedhirendra780)",
       "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
@@ -1001,7 +1001,7 @@
     "height": 1.517,
     "width": 1.892,
     "triangles": 783133,
-    "nativeUV": false,
+    "nativeUV": true,
     "credit": {
       "author": "attix84work (https://sketchfab.com/attix84work)",
       "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
@@ -1086,7 +1086,7 @@
     "height": 1.54,
     "width": 1.942,
     "triangles": 178477,
-    "nativeUV": false,
+    "nativeUV": true,
     "credit": {
       "author": "Betier Models (https://sketchfab.com/betier)",
       "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
@@ -1120,7 +1120,7 @@
     "height": 1.619,
     "width": 2.119,
     "triangles": 40216,
-    "nativeUV": false,
+    "nativeUV": true,
     "credit": {
       "author": "David_Holiday (https://sketchfab.com/David_Holiday)",
       "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
@@ -1154,7 +1154,7 @@
     "height": 1.071,
     "width": 1.717,
     "triangles": 608850,
-    "nativeUV": false,
+    "nativeUV": true,
     "credit": {
       "author": "metarex.4d (https://sketchfab.com/metarex.4d)",
       "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
@@ -1205,7 +1205,7 @@
     "height": 1.676,
     "width": 2.147,
     "triangles": 907048,
-    "nativeUV": false,
+    "nativeUV": true,
     "credit": {
       "author": "The Exceptionist (https://sketchfab.com/rajj91783)",
       "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
@@ -1290,7 +1290,7 @@
     "height": 1.144,
     "width": 2.275,
     "triangles": 508324,
-    "nativeUV": false,
+    "nativeUV": true,
     "credit": {
       "author": "SDC PERFORMANCE™️ (https://sketchfab.com/3Duae)",
       "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
@@ -1432,6 +1432,185 @@
       "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
       "source": "https://sketchfab.com/3d-models/toyota-land-cruiser-j200-2017-374e85a6e18743429f6d9c0e7bbffb3c",
       "title": "Toyota Land Cruiser J200 2017"
+    }
+  },
+  {
+    "id": "cybertruck",
+    "make": "Tesla",
+    "model": "Cybertruck",
+    "series": "概念版",
+    "length": 5.683,
+    "height": 1.863,
+    "width": 2.224,
+    "triangles": 337617,
+    "nativeUV": false,
+    "credit": {
+      "author": "Takeit Slow (https://sketchfab.com/verygoodman)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/tesla-cybertruck-2c784eb8384649588704d01cebb6e6b7",
+      "title": "Tesla Cybertruck."
+    }
+  },
+  {
+    "id": "model3-2024-base",
+    "make": "Tesla",
+    "model": "Model 3",
+    "series": "2024+ · 焕新版",
+    "length": 4.72,
+    "height": 1.442,
+    "width": 2.115,
+    "triangles": 746159,
+    "derivedFrom": "model3",
+    "nativeUV": true,
+    "credit": {
+      "author": "David_Holiday (https://sketchfab.com/David_Holiday)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/tesla-model-3-bcecd9bf5ffe43d7bac744332fc12d82",
+      "title": "Tesla Model 3"
+    }
+  },
+  {
+    "id": "model3-2024-performance",
+    "make": "Tesla",
+    "model": "Model 3",
+    "series": "2024+ · 高性能版",
+    "length": 4.724,
+    "height": 1.431,
+    "width": 2.115,
+    "triangles": 755579,
+    "derivedFrom": "model3",
+    "nativeUV": true,
+    "credit": {
+      "author": "David_Holiday (https://sketchfab.com/David_Holiday)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/tesla-model-3-bcecd9bf5ffe43d7bac744332fc12d82",
+      "title": "Tesla Model 3"
+    }
+  },
+  {
+    "id": "modely-2025-premium",
+    "make": "Tesla",
+    "model": "Model Y",
+    "series": "2025+ · 焕新版",
+    "length": 4.797,
+    "height": 1.624,
+    "width": 2.029,
+    "triangles": 978183,
+    "derivedFrom": "modely",
+    "nativeUV": false,
+    "credit": {
+      "author": "763468712 (https://sketchfab.com/763468712)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/tesla-model-y-2021-c0a86cac582d4b33aba0fb1b1912d970",
+      "title": "Tesla Model Y 2021"
+    }
+  },
+  {
+    "id": "modely-l",
+    "make": "Tesla",
+    "model": "Model Y L",
+    "series": "2025+ · 长轴六座",
+    "length": 4.976,
+    "height": 1.668,
+    "width": 2.029,
+    "triangles": 978183,
+    "derivedFrom": "modely",
+    "nativeUV": false,
+    "credit": {
+      "author": "763468712 (https://sketchfab.com/763468712)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/tesla-model-y-2021-c0a86cac582d4b33aba0fb1b1912d970",
+      "title": "Tesla Model Y 2021"
+    }
+  },
+  {
+    "id": "modely-2025-performance",
+    "make": "Tesla",
+    "model": "Model Y",
+    "series": "2025+ · 高性能版",
+    "length": 4.796,
+    "height": 1.611,
+    "width": 2.029,
+    "triangles": 988303,
+    "derivedFrom": "modely",
+    "nativeUV": false,
+    "credit": {
+      "author": "763468712 (https://sketchfab.com/763468712)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/tesla-model-y-2021-c0a86cac582d4b33aba0fb1b1912d970",
+      "title": "Tesla Model Y 2021"
+    }
+  },
+  {
+    "id": "modely-2025-base",
+    "make": "Tesla",
+    "model": "Model Y",
+    "series": "2025+ · 标准版",
+    "length": 4.794,
+    "height": 1.624,
+    "width": 2.029,
+    "triangles": 973983,
+    "derivedFrom": "modely",
+    "nativeUV": false,
+    "credit": {
+      "author": "763468712 (https://sketchfab.com/763468712)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/tesla-model-y-2021-c0a86cac582d4b33aba0fb1b1912d970",
+      "title": "Tesla Model Y 2021"
+    }
+  },
+  {
+    "id": "models-2021",
+    "make": "Tesla",
+    "model": "Model S",
+    "series": "2021+ · 焕新版",
+    "length": 5.021,
+    "height": 1.43,
+    "width": 2.208,
+    "triangles": 192735,
+    "derivedFrom": "models",
+    "nativeUV": false,
+    "credit": {
+      "author": "Sengchor (https://sketchfab.com/Sengchor)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/tesla-model-s-05fc567cc4e644d5bd3098cb521ab609",
+      "title": "Tesla Model S"
+    }
+  },
+  {
+    "id": "models-2025-plaid",
+    "make": "Tesla",
+    "model": "Model S",
+    "series": "2025+ · Plaid",
+    "length": 5.046,
+    "height": 1.43,
+    "width": 2.208,
+    "triangles": 200407,
+    "derivedFrom": "models",
+    "nativeUV": false,
+    "credit": {
+      "author": "Sengchor (https://sketchfab.com/Sengchor)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/tesla-model-s-05fc567cc4e644d5bd3098cb521ab609",
+      "title": "Tesla Model S"
+    }
+  },
+  {
+    "id": "modelx-2021",
+    "make": "Tesla",
+    "model": "Model X",
+    "series": "2021+ · 焕新版",
+    "length": 5.057,
+    "height": 1.68,
+    "width": 2.147,
+    "triangles": 953550,
+    "derivedFrom": "modelx",
+    "nativeUV": true,
+    "credit": {
+      "author": "The Exceptionist (https://sketchfab.com/rajj91783)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/tesla-model-x-f7058c61cfb04f2c8ab2ead42401b29a",
+      "title": "Tesla Model X"
     }
   }
 ]

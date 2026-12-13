@@ -207,7 +207,11 @@ function uploadMesh(mem: Arena, partAddress: number, part: Part) {
     vertices[k + 7] = flipY ? 1 - (a.uv?.getY(j) ?? 0) : (a.uv?.getY(j) ?? 0)
     if (part.flags & CAR && !(part.flags & WHEEL && part.material.vertexColors)) {
       const shadow = 0.4 + 0.6 * (color?.getX(j) ?? 1)
-      vertices[k + 8] = vertices[k + 9] = vertices[k + 10] = shadow
+      // The paint's AO is monochrome. Reuse G/B for the artist's UV set,
+      // leaving the vertex stride unchanged even for dual-layout projects.
+      vertices[k + 8] = shadow
+      vertices[k + 9] = part.flags & BODY ? (a._nativeuv?.getX(j) ?? 0) : shadow
+      vertices[k + 10] = part.flags & BODY ? (a._nativeuv?.getY(j) ?? 0) : shadow
     } else {
       vertices[k + 8] = color?.getX(j) ?? 1
       vertices[k + 9] = color?.getY(j) ?? 1

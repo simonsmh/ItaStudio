@@ -1,6 +1,6 @@
 import { CanvasTexture, SRGBColorSpace, Texture } from 'three'
 import { maskZones, protectedAt, zonesOn } from '../studio/zones'
-import { assetById } from '../data/library'
+import { assetById, carById } from '../data/library'
 import {
   faces,
   printRatios,
@@ -14,6 +14,22 @@ import { drawLetters, pattern } from './graphics'
 import { labelContrast, textContrast } from '../studio/colors'
 const images = new Map<string, Promise<HTMLImageElement>>()
 const loaded = new Map<string, HTMLImageElement>()
+type Preview = { carId: string; ready: Promise<HTMLCanvasElement>; canvas?: HTMLCanvasElement }
+const previews = new WeakMap<HTMLImageElement, Preview>()
+async function loadTesla(project: Project, src: string) {
+  const image = await loadImage(src)
+  const cached = previews.get(image)
+  if (cached?.carId === project.carId) return cached.ready
+  const ready = import('./teslaUV').then(({ previewAtlas }) => previewAtlas(carById(project), image))
+  const preview: Preview = { carId: project.carId, ready }
+  previews.set(image, preview)
+  try {
+    preview.canvas = await ready
+  } catch (error) {
+    if (previews.get(image) === preview) previews.delete(image)
+    throw error
+  }
+}
 export function loadImage(src: string): Promise<HTMLImageElement> {
   if (!images.has(src)) {
     const image = new Image()
@@ -35,7 +51,9 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
 }
 export function clearUnused(p: Project) {
   const urls = new Set(
-    [...p.layers.map((l) => l.assetId), p.hero, p.skin?.assetId].map((id) => assetById(id || '', p)?.image),
+    [...p.layers.map((l) => l.assetId), p.hero, p.skin?.assetId, p.skin?.oppositeId].map(
+      (id) => assetById(id || '', p)?.image,
+    ),
   )
   // Keep only a small pool of decoded, inactive artwork. Counting pixels also
   // bounds the cache for 8K imports where one decoded image can exceed 250 MiB.
@@ -43,7 +61,8 @@ export function clearUnused(p: Project) {
     px = 0
   for (const [url, img] of Array.from(loaded).reverse()) {
     if (urls.has(url)) continue
-    const cost = img.naturalWidth * img.naturalHeight
+    const preview = previews.get(img)?.canvas
+    const cost = img.naturalWidth * img.naturalHeight + (preview ? preview.width * preview.height : 0)
     if (idle >= 10 || px + cost > 16 * 1024 * 1024) {
       images.delete(url)
       loaded.delete(url)
@@ -100,10 +119,19 @@ function loadTitles(p: Project) {
 }
 export function loadPrintAssets(project: Project) {
   const sources = new Set(project.layers.filter((l) => l.visible).map((l) => l.assetId))
-  if (project.skin && project.skin.carId === project.carId) sources.add(project.skin.assetId)
+  const prepared: Promise<unknown>[] = []
+  if (project.skin && project.skin.carId === project.carId) {
+    for (const id of [project.skin.assetId, project.skin.oppositeId]) {
+      if (!id || sources.has(id)) continue
+      const asset = assetById(id, project)
+      if (asset?.uvLayout === 'tesla' && asset.image) prepared.push(loadTesla(project, asset.image))
+      else sources.add(id)
+    }
+  }
   return Promise.all([
     loadFonts(),
     loadTitles(project),
+    ...prepared,
     ...[...sources]
       .map((id) => assetById(id, project)?.image)
       .filter((v): v is string => !!v)
@@ -366,9 +394,9 @@ export class Prints {
   region?: InkRegion
   readonly textures = {} as Record<Face, CanvasTexture>
   readonly skin = new Texture()
+  readonly oppositeSkin = new Texture()
   private keys = new Map<Face, string>()
   private uploads?: Project['uploads']
-  private skinURL = ''
   private max: number
   private maxAniso: number
   private sharp = false
@@ -385,14 +413,16 @@ export class Prints {
       t.colorSpace = SRGBColorSpace
       this.textures[face] = t
     }
-    this.skin.flipY = false
-    this.skin.colorSpace = SRGBColorSpace
-    this.skin.anisotropy = Math.min(8, aniso)
+    for (const texture of [this.skin, this.oppositeSkin]) {
+      texture.flipY = false
+      texture.colorSpace = SRGBColorSpace
+      texture.anisotropy = Math.min(8, aniso)
+    }
   }
   detail(sharp: boolean) {
     if (this.sharp === sharp) return
     this.sharp = sharp
-    for (const texture of [...Object.values(this.textures), this.skin]) {
+    for (const texture of [...Object.values(this.textures), this.skin, this.oppositeSkin]) {
       const value = Math.min(this.maxAniso, sharp ? 16 : 8)
       if (value === texture.anisotropy) continue
       texture.anisotropy = value
@@ -458,17 +488,17 @@ export class Prints {
       renderPrint(p, face, width, false, t.image)
       t.needsUpdate = true
     }
-    const url = p.skin?.carId === p.carId ? assetById(p.skin.assetId, p)?.image : ''
-    if (url && url !== this.skinURL) {
-      this.skin.dispose()
-      this.skinURL = url
-      this.skin.image = loaded.get(url)
-      this.skin.needsUpdate = true
-    }
-    if (!url && this.skinURL) {
-      this.skin.dispose()
-      this.skinURL = ''
-      this.skin.image = null
+    const skin = p.skin?.carId === p.carId ? p.skin : undefined
+    const ids = [skin?.assetId, skin?.oppositeId === skin?.assetId ? undefined : skin?.oppositeId]
+    for (const [i, texture] of [this.skin, this.oppositeSkin].entries()) {
+      const id = ids[i]
+      const asset = id ? assetById(id, p) : undefined
+      const source = asset?.image && loaded.get(asset.image)
+      const img = source && asset?.uvLayout === 'tesla' ? previews.get(source)?.canvas : source
+      if (texture.image === (img || null)) continue
+      texture.dispose()
+      texture.image = img || null
+      if (img) texture.needsUpdate = true
     }
     clearUnused(p)
   }
@@ -477,5 +507,6 @@ export class Prints {
     this.region = undefined
     Object.values(this.textures).forEach((t) => t.dispose())
     this.skin.dispose()
+    this.oppositeSkin.dispose()
   }
 }

@@ -1,5 +1,6 @@
+import { remodel, teslaVariants } from './tesla-models.mjs'
 import { restoreParts } from './vehicle-parts.mjs'
-import { extraVehicles, verifiedAtlases } from './vehicle-roster.mjs'
+import { extraVehicles, verifiedAtlases, mirroredAtlases } from './vehicle-roster.mjs'
 import { occlusion } from './occlusion.mjs'
 // Offline preparation with the licensed source GLBs. Build an individual
 // car with node tools/vehicles.mjs <source-directory> <id>, then run
@@ -197,6 +198,10 @@ const vehicles = [
   ],
   ...extraVehicles,
 ]
+for (const [id, [base, model, series]] of Object.entries(teslaVariants)) {
+  const [, key, make, , , length, rotation, roles] = vehicles.find(([name]) => name === base)
+  vehicles.push([id, key, make, model, series, length, rotation, roles])
+}
 const directory = process.argv[2]
 if (!directory) throw Error('Usage: node tools/vehicles.mjs <source-directory> [vehicle-id ...]')
 const requested = new Set(process.argv.slice(3))
@@ -213,6 +218,7 @@ const out = 'src/data/cars.json'
 const data = existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : []
 for (const [id, key, make, model, series, length, rotation, roles] of vehicles) {
   if (requested.size && !requested.has(id)) continue
+  const variant = teslaVariants[id]
   const name = files.find(
     (f) => (f.startsWith(key) && f.endsWith('.glb')) || (id === 'xpeng-p7' && f === 'myp7mod.glb'),
   )
@@ -235,7 +241,11 @@ for (const [id, key, make, model, series, length, rotation, roles] of vehicles) 
     }
   }
   const credit = root.getAsset().extras
-  if (extraVehicles.some((v) => v[0] === id) && id !== 'xpeng-p7' && !credit?.source?.includes(key))
+  if (
+    (variant || extraVehicles.some((v) => v[0] === id)) &&
+    id !== 'xpeng-p7' &&
+    !credit?.source?.includes(key)
+  )
     throw Error('Unexpected vehicle source for ' + id)
   // Bake the rest pose. Animated parent transforms would move the headlamp covers twice.
   for (const a of root.listAnimations()) a.dispose()
@@ -403,7 +413,8 @@ for (const [id, key, make, model, series, length, rotation, roles] of vehicles) 
         ]
       : []),
     textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [2048, 2048], quality: 91 }),
-    async (d) => restoreParts(d, id),
+    async (d) => restoreParts(d, variant?.[0] ?? id),
+    async (d) => remodel(d, id, length, (bounds.max.y - bounds.min.y) * scale),
     prune(keep),
     async (d) => occlusion(d, id),
     meshopt({
@@ -438,11 +449,19 @@ for (const [id, key, make, model, series, length, rotation, roles] of vehicles) 
     make,
     model,
     series,
-    length,
-    height: +((bounds.max.y - bounds.min.y) * scale).toFixed(3),
+    length: variant?.[3] ?? length,
+    height: variant?.[5] ?? +((bounds.max.y - bounds.min.y) * scale).toFixed(3),
     width: +((bounds.max.z - bounds.min.z) * scale).toFixed(3),
     triangles: count,
-    ...(extraVehicles.some((v) => v[0] === id) ? { nativeUV: verifiedAtlases.has(id) } : {}),
+    ...(variant
+      ? {
+          derivedFrom: variant[0],
+          nativeUV: verifiedAtlases.has(variant[0]) || mirroredAtlases.has(variant[0]),
+        }
+      : {}),
+    ...(extraVehicles.some((v) => v[0] === id)
+      ? { nativeUV: verifiedAtlases.has(id) || mirroredAtlases.has(id) }
+      : {}),
     credit,
   }
   console.log(id, entry.width, entry.height, count, Math.round(statSync(dest).size / 1000) + ' kB')

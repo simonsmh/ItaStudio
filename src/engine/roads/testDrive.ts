@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { carById } from '../../data/library'
+import { carById, usesStudioUV } from '../../data/library'
 import { drive, type RoadOptions } from '../../studio/drive'
 import { clamp, type Project } from '../../studio/types'
 import axleData from '../../data/axles.json'
@@ -110,6 +110,7 @@ export class TestDrive {
     }
     const vehicle = new Vehicle(gltf.scene, car, this.prints, this.lighting.probe.texture)
     try {
+      if (usesStudioUV(p)) await vehicle.unwrap()
       const wheels = await rigWheels(vehicle)
       return { vehicle, wheels }
     } catch (err) {
@@ -125,7 +126,7 @@ export class TestDrive {
       env = { ...env, quality: graphics.recommended }
     const rebuild =
       env.route !== old?.route || (env.time === 'night') !== (old.time === 'night') || !this.district
-    const swap = carById(p) !== this.vehicle?.car
+    const swap = carById(p) !== this.vehicle?.car || this.vehicle.studioUV !== usesStudioUV(p)
     const generation = ++this.revision
     const fresh = rebuild ? new District(env, this.lighting.sky, this.lowPower ? 4 : 7) : undefined
     let result: Awaited<ReturnType<TestDrive['getVehicle']>>

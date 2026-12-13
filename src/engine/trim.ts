@@ -14,14 +14,7 @@ function graphic(w: number, h: number, draw: (c: CanvasRenderingContext2D) => vo
   map.anisotropy = 8
   return map
 }
-export function model3Trim() {
-  const group = new T.Group()
-  const paint = (color: number, metalness: number, roughness: number) =>
-    new T.MeshStandardMaterial({ color, metalness, roughness })
-  group.add(projectorCells())
-  const plate = new T.Group()
-  const dark = paint(0x18171f, 0.59, 0.26)
-  const steel = paint(0xaaaabd, 0.88, 0.17)
+export function plateMaterial() {
   const badge = graphic(1024, 300, (c) => {
     c.fillStyle = '#12111a'
     c.fillRect(0, 0, 1024, 300)
@@ -38,10 +31,17 @@ export function model3Trim() {
     c.fillStyle = '#a969ff'
     c.fill(new Path2D('M92 216L176 98 236 82 150 199Z M165 216L249 98 309 82 223 199Z'))
   })
-  const placard = new T.Mesh(
-    new T.PlaneGeometry(0.465, 0.137),
-    new T.MeshStandardMaterial({ roughness: 0.32, metalness: 0.16, map: badge }),
-  )
+  return new T.MeshStandardMaterial({ roughness: 0.32, metalness: 0.16, map: badge })
+}
+export function model3Trim() {
+  const group = new T.Group()
+  const paint = (color: number, metalness: number, roughness: number) =>
+    new T.MeshStandardMaterial({ color, metalness, roughness })
+  group.add(projectorCells())
+  const plate = new T.Group()
+  const dark = paint(0x18171f, 0.59, 0.26)
+  const steel = paint(0xaaaabd, 0.88, 0.17)
+  const placard = new T.Mesh(new T.PlaneGeometry(0.465, 0.137), plateMaterial())
   placard.position.z = 0.013
   plate.add(new T.Mesh(new RoundedBoxGeometry(0.483, 0.153, 0.024, 3, 0.01), dark), placard)
   for (const x of [-0.208, 0.208])

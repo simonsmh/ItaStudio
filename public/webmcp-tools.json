@@ -578,7 +578,7 @@
     {
       "name": "itasha_import_asset",
       "title": "导入图片素材",
-      "description": "导入 PNG、JPEG、WebP 或 AVIF 到「我的素材」，可一步贴到车身。Import one image (up to 95 MiB) using exactly one source: dataUrl, base64 with mimeType, or a direct public HTTPS url with CORS. Optional place adds and selects a layer. Omit place for library only. Returns assetId, asset metadata and layer or null. Undo removes the import and its optional layer together. No file paths.",
+      "description": "导入 PNG、JPEG、WebP 或 AVIF 到「我的素材」，可一步贴到车身。Import one image (up to 95 MiB) using exactly one source: dataUrl, base64 with mimeType, or a direct public HTTPS url with CORS. Optional place adds and selects a layer. Alternatively uvLayout=studio, native or tesla (an exact-size Paint Shop image for the current car) imports a matching UV template as a whole-car underlay. Specify uvSide=left or right for independent replacement even on a mirrored GLB. Omit both for library only. Returns assetId, asset metadata and layer or null. Undo removes the import and its optional layer together. No file paths.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -615,6 +615,23 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 2048
+          },
+          "uvLayout": {
+            "description": "Import and apply a whole-car UV underlay instead of a decal. Match the downloaded template. Mutually exclusive with place.",
+            "type": "string",
+            "enum": [
+              "studio",
+              "native",
+              "tesla"
+            ]
+          },
+          "uvSide": {
+            "description": "Replace only this half of the vehicle. Requires uvLayout. Omit to apply the entire texture.",
+            "type": "string",
+            "enum": [
+              "left",
+              "right"
+            ]
           },
           "place": {
             "description": "可选落点 / Place and select a new editable layer in the same undo step.",
@@ -1296,9 +1313,63 @@
       }
     },
     {
+      "name": "itasha_export_uv_template",
+      "title": "下载 UV 模板",
+      "description": "Download a PNG guide for the current paint mesh. studio uses separate left, right, top, front and rear islands. native uses original model UVs, if available, which may repeat. tesla downloads the matching Paint Shop mask at its fixed 1024-pixel width without wireframe. Use import_asset with the same uvLayout to apply the edited image. By default the guide is empty. Use underlay=true with layout=studio and wire=false to transfer the currently applied textures and side opacities to one editable PNG without decals or lighting.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "layout": {
+            "default": "studio",
+            "type": "string",
+            "enum": [
+              "studio",
+              "native",
+              "tesla"
+            ]
+          },
+          "size": {
+            "description": "Width. 1024 for Tesla only. Other templates support 2048, 4096 (default) and 8192.",
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 1024
+              },
+              {
+                "type": "number",
+                "const": 2048
+              },
+              {
+                "type": "number",
+                "const": 4096
+              },
+              {
+                "type": "number",
+                "const": 8192
+              }
+            ]
+          },
+          "wire": {
+            "default": false,
+            "type": "boolean"
+          },
+          "underlay": {
+            "default": false,
+            "description": "Include both current underlays in an independent studio sheet. Studio only, no wireframe.",
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
       "name": "itasha_set_uv",
       "title": "套用原车贴图",
-      "description": "Use a previously imported skin asset ID on the current vehicle. Requires usable native UV coordinates. Pass null to remove the active skin. All decals remain above the skin.",
+      "description": "Use a previously imported skin asset ID on the current vehicle. Matches the layout and vehicle from import_asset. Native layouts require usable original UV coordinates. Optional side=left or right changes only one half, preserving the opposite texture, opacity and UV layout. Pass null to remove the specified half or, without side, the entire active skin. All decals remain above the skin.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1318,6 +1389,13 @@
             "type": "number",
             "minimum": 0,
             "maximum": 1
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right"
+            ]
           }
         },
         "required": [
@@ -1480,7 +1558,7 @@
     {
       "name": "itasha_export_tesla_wrap",
       "title": "合成 Tesla 车衣",
-      "description": "Compose visible body layers and paint into one Tesla Paint Shop PNG. Use check to validate the export without a download. png and usb request a local browser download (ZIP contains Wraps/). Optionally use a matching previously imported PNG as a Tesla template underlay. Template alignment is approximate. Original GLB UV skins, wheels and lighting are excluded. Returns metadata only.",
+      "description": "Compose visible body layers and paint into one Tesla Paint Shop PNG. Use check to validate the export without a download. png and usb request a local browser download (ZIP contains Wraps/). Optionally use a matching previously imported PNG as a Tesla template underlay. For matching trims, includes the current UV skins with independent side opacities unless a manual underlay is supplied. Studio and original GLB UV skins are reprojected approximately. Wheels and lighting are excluded. Returns metadata only.",
       "inputSchema": {
         "type": "object",
         "properties": {

@@ -32,7 +32,7 @@ function fixture(parallel = false) {
     return lane
   }
   const lanes: RasterApi[] = parallel ? [worker(), worker()] : [api]
-  const params = arena.allocate(1034 * 4)
+  const params = arena.allocate(1038 * 4)
   const depth = arena.allocate(2 * size * 20)
   const pixels = arena.allocate(size * 4)
   const shadow = arena.allocate(height * height * 4)
@@ -47,7 +47,7 @@ function fixture(parallel = false) {
     group = new T.Group()
   const paint = new T.MeshPhysicalMaterial({ color: 0xe30909 })
   const glass = new T.MeshBasicMaterial({ color: 0x101829, transparent: true, opacity: 0.78 })
-  const f = new Float32Array(1034)
+  const f = new Float32Array(1038)
   f.set([0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, -1, 1, 1, 1])
   f[19] = 1
   f[22] = 1

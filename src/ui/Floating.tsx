@@ -62,8 +62,8 @@ export function Floating() {
   const { panel } = useStudio()
   const compact = useMedia(compactQuery)
   if (!panel) return null
-  // Keep the active wheel controls and inspection camera when a phone rotates.
-  const key = compact && panel !== 'paint' ? panel + '-mobile' : panel
+  // Retain wheel controls, the inspection camera and garage filters on rotation.
+  const key = compact && panel !== 'paint' && panel !== 'vehicles' ? panel + '-mobile' : panel
   return <Window key={key} panel={panel} compact={compact} />
 }
 function Window({ panel, compact }: { panel: Panel; compact: boolean }) {
@@ -89,7 +89,7 @@ function Window({ panel, compact }: { panel: Panel; compact: boolean }) {
   useLayoutEffect(() => {
     if (!el.current) return
     if (compact) {
-      if (panel === 'paint') settleWindow(el.current)
+      if (panel === 'paint' || panel === 'vehicles') settleWindow(el.current)
       return
     }
     const node = el.current

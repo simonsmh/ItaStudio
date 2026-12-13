@@ -141,8 +141,21 @@ function Card({ a, selected, favorite }: { a: Asset; selected: boolean; favorite
       return
     }
     safe(() => {
-      studio.choose(a.id)
-      if (a.type === 'skin') openPanel('paint')
+      if (a.type !== 'skin') {
+        studio.choose(a.id)
+        return
+      }
+      const p = studio.project
+      if (a.uvCarId && a.uvCarId !== p.carId) throw Error('这张贴图属于其他车型，请先切回对应车辆')
+      const split = p.skin?.carId === p.carId && p.skin.side
+      const face = studio.state.face
+      studio.ui({
+        dialog: 'import',
+        panel: 'paint',
+        uvExisting: a.id,
+        uvPreset: a.uvLayout ?? 'native',
+        uvTarget: split ? (face === 'right' || face === 'left' ? face : split) : undefined,
+      })
     })
   }
   return (
@@ -428,7 +441,8 @@ export function Library() {
               a.type === 'hero'
                 ? mainId === a.id
                 : a.type === 'skin'
-                  ? project.skin?.assetId === a.id && project.skin.carId === project.carId
+                  ? (project.skin?.assetId === a.id || project.skin?.oppositeId === a.id) &&
+                    project.skin.carId === project.carId
                   : (!!selection && selectedAsset === a.id) || a.id === mainId
             }
           />

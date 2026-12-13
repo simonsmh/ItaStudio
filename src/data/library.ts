@@ -9,7 +9,8 @@ import seriesStickers from './series-stickers.json'
 import { extraPatterns, extraStickers } from './motifs'
 import tones from './motifs/tones.json'
 import vehicles from './cars.json'
-import type { Asset, Car, Project, Focus } from '../studio/types'
+import { supportsTeslaUV } from '../engine/tesla'
+import type { Asset, Car, Project, Focus, UVLayout } from '../studio/types'
 export const gameLabels: Record<string, string> = {
   鸣潮: 'WUTHERING WAVES',
   原神: 'GENSHIN IMPACT',
@@ -118,6 +119,21 @@ export function assetById(id: string, p?: Pick<Project, 'uploads' | 'focuses'>) 
 }
 export const carById = (p: Pick<Project, 'carId' | 'cars'>) =>
   cars.find((c) => c.id === p.carId) ?? p.cars.find((c) => c.id === p.carId) ?? cars[0]
+export function usesStudioUV(project: Pick<Project, 'skin' | 'carId'>) {
+  const { skin } = project
+  return (
+    skin?.carId === project.carId &&
+    ((skin.layout ?? 'native') !== 'native' || (!!skin.oppositeLayout && skin.oppositeLayout !== 'native'))
+  )
+}
+// The model's original texture coordinates (including legacy projects).
+// Every paint mesh can also be unwrapped to an independent ItaStudio UV set.
 export function supportsSkin(car: Car) {
   return car.nativeUV ?? !['nsx', 'amg', 'r8', 'taycan'].includes(car.id)
+}
+export function layoutsFor(car: Car): UVLayout[] {
+  const layouts: UVLayout[] = ['studio']
+  if (supportsTeslaUV(car.id)) layouts.push('tesla')
+  if (supportsSkin(car)) layouts.push('native')
+  return layouts
 }

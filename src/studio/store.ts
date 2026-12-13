@@ -1,6 +1,7 @@
 import { assetName, t } from '../i18n'
 import { editionForHero, editionById } from '../editions'
 import { boundZone } from './zones'
+import { checkTeslaUV } from '../engine/tesla'
 import { titleInk } from '../engine/print'
 import { get, set } from 'idb-keyval'
 import { assetById, cars, heroes, gameLabels, carById, supportsSkin } from '../data/library'
@@ -29,6 +30,11 @@ import {
   isSide,
   faceNames,
   checkMediaSize,
+  skinOn,
+  skinLayoutOn,
+  skinOpacityOn,
+  type Skin,
+  type UVSide,
   type State,
   type CameraState,
   type Focus,
@@ -129,6 +135,12 @@ export class Studio {
       // suddenly switch a continuous drag back to the centre of the image.
       patch.focusPivot =
         layer && layer.kind === 'image' ? { id: layer.id, enabled: !!this.focusAnchor(layer) } : undefined
+    }
+    if ('dialog' in patch && patch.dialog !== 'import') {
+      patch.uvTarget = undefined
+      patch.uvPreset = undefined
+      patch.uvExisting = undefined
+      patch.uvBake = undefined
     }
     this.data = { ...this.data, ...patch }
     this.subscriptions.forEach((fn) => fn())
@@ -495,15 +507,89 @@ export class Studio {
     this.change({ layers, uploads, hero, focuses }, layerId)
     return updated
   }
-  setSkin(assetId?: string, opacity = 1) {
-    const carId = this.project.carId
-    if (assetId) {
-      if (!supportsSkin(carById(this.project))) throw Error('当前车型缺少可用的整车 UV，请使用分面贴图')
-      if (this.asset(assetId).type !== 'skin') throw Error('请指定已导入的原车 UV 贴图')
+  private activeSkin() {
+    const { skin, carId } = this.project
+    return skin?.carId === carId ? skin : undefined
+  }
+  private skinFor(asset: Asset, opacity: number | undefined, side?: UVSide): Skin {
+    const car = carById(this.project)
+    if (asset.type !== 'skin') throw Error('请指定已导入的原车 UV 贴图')
+    if (asset.uvCarId && asset.uvCarId !== car.id) throw Error('这张贴图属于其他车型，请先切回对应车辆')
+    const layout = asset.uvLayout ?? 'native'
+    if (layout === 'native' && !supportsSkin(car)) throw Error('此模型没有可用的原始 UV')
+    if (layout === 'tesla') checkTeslaUV(car.id, asset.width, asset.height)
+    const current = this.activeSkin()
+    const amount = clamp(opacity ?? (side && skinOn(current, side) ? skinOpacityOn(current, side) : 1))
+    const result: Skin = {
+      carId: car.id,
+      assetId: asset.id,
+      opacity: amount,
+      ...(asset.uvLayout ? { layout: asset.uvLayout } : {}),
     }
-    const skin = assetId ? { carId, assetId, opacity: clamp(opacity) } : undefined
+    if (!side) return result
+    result.side = side
+    const other = side === 'left' ? 'right' : 'left'
+    const keep = skinOn(current, other)
+    if (current && keep) {
+      result.oppositeId = keep
+      const otherLayout = skinLayoutOn(current, other)
+      const otherStrength = skinOpacityOn(current, other)
+      if (otherLayout !== layout) result.oppositeLayout = otherLayout
+      if (otherStrength !== amount) result.oppositeOpacity = otherStrength
+    }
+    return result
+  }
+  setSkin(assetId?: string, opacity?: number, side?: UVSide) {
+    const current = this.activeSkin()
+    if (!assetId && (!current || (side && !skinOn(current, side)))) return current ?? null
+    let skin: Skin | undefined
+    if (assetId) skin = this.skinFor(this.asset(assetId), opacity, side)
+    else if (side && current) {
+      const other = side === 'left' ? 'right' : 'left'
+      const keep = skinOn(current, other)
+      if (keep)
+        skin = {
+          carId: current.carId,
+          assetId: keep,
+          side: other,
+          layout: skinLayoutOn(current, other),
+          opacity: skinOpacityOn(current, other),
+        }
+    }
     this.change({ skin })
     return skin ?? null
+  }
+  splitSkin() {
+    const current = this.activeSkin()
+    if (!current) throw Error('请先应用一张整车 UV 贴图')
+    if (current.side) return current
+    const skin: Skin = { ...current, side: 'left', oppositeId: current.assetId }
+    this.change({ skin })
+    return skin
+  }
+  skinOpacity(opacity: number, side?: UVSide) {
+    const current = this.activeSkin()
+    if (!current) return
+    if (!side) {
+      const skin = { ...current, opacity: clamp(opacity) }
+      delete skin.oppositeOpacity
+      this.change({ skin })
+      return
+    }
+    if (!skinOn(current, side)) return
+    // Keep each texture bound to its slot while the user drags a slider.
+    // Swapping primary and opposite otherwise forces two full GPU uploads.
+    const skin = { ...current }
+    if (!skin.side) {
+      skin.side = side
+      skin.oppositeId = skin.assetId
+    }
+    if (skin.side === side) {
+      if (skin.oppositeId) skin.oppositeOpacity = skin.oppositeOpacity ?? skin.opacity
+      skin.opacity = clamp(opacity)
+    } else skin.oppositeOpacity = clamp(opacity)
+    if (skin.oppositeOpacity === skin.opacity) delete skin.oppositeOpacity
+    this.change({ skin })
   }
   choose(id: string) {
     const asset = this.asset(id)
@@ -753,7 +839,7 @@ export class Studio {
     if (this.project.uploads.length + count > 500) throw Error('个人素材上限为 500 张')
     if (place) ensureRoom(this.project.layers.length + count)
   }
-  upload(assets: Asset[], pt?: Placement, nativeUV = false) {
+  upload(assets: Asset[], pt?: Placement, nativeUV = false, side?: UVSide) {
     const p = this.project
     if (!assets.length) return
     this.checkUpload(assets.length, !!pt && !nativeUV)
@@ -761,8 +847,8 @@ export class Studio {
     const extra: Change = { uploads }
     let selection: string | null = null
     if (nativeUV) {
-      if (!supportsSkin(carById(p))) throw Error('当前车型缺少可用的整车 UV，请使用分面贴图')
-      extra.skin = { assetId: assets[0].id, carId: p.carId, opacity: 1 }
+      if (assets.length !== 1) throw Error('请选择一张贴图')
+      extra.skin = this.skinFor(assets[0], undefined, side)
     } else if (pt) {
       const { face, x, y, width, ...transform } = pt
       const layers = assets.map((a, i) => ({
@@ -775,16 +861,26 @@ export class Studio {
     this.change(extra, selection)
     this.ui({ tab: 'uploads', dialog: null, panel: pt ? 'layers' : nativeUV ? 'paint' : 'library' })
     this.notify(
-      nativeUV
-        ? '已按车型原始 UV 应用贴图'
-        : pt
-          ? t('图片已贴到{0}', t(faceNames[pt.face]))
-          : '已加入我的素材，可直接拖到车身',
+      side
+        ? t('已更新{0}贴图，另一侧保持不变', t(faceNames[side]))
+        : nativeUV
+          ? assets[0].uvLayout === 'studio'
+            ? '已按 ItaStudio 展开图应用贴图'
+            : assets[0].uvLayout === 'tesla'
+              ? '已应用 Tesla 车衣贴图'
+              : '已按车型原始 UV 应用贴图'
+          : pt
+            ? t('图片已贴到{0}', t(faceNames[pt.face]))
+            : '已加入我的素材，可直接拖到车身',
     )
     return this.selected
   }
   removeAsset(id: string) {
-    if (this.project.layers.some((l) => l.assetId === id) || this.project.skin?.assetId === id)
+    if (
+      this.project.layers.some((l) => l.assetId === id) ||
+      this.project.skin?.assetId === id ||
+      this.project.skin?.oppositeId === id
+    )
       throw Error('这个素材正在使用，请先移除对应图层')
     this.change({
       uploads: this.project.uploads.filter((a) => a.id !== id),

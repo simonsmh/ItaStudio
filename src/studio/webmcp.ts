@@ -7,9 +7,9 @@ import { protectedAt, zonesOn } from './zones'
 import { assetFile, oneSource, sourceError, sourceFields } from './assetImport'
 import { fromFile, saveBlob } from './files'
 import { graphics, qualities } from './graphics'
-import { defaultTeslaTemplate, teslaTemplates } from '../engine/tesla'
+import { defaultTeslaTemplate, teslaTemplates, teslaHeight, supportsTeslaUV } from '../engine/tesla'
 import { loadGuide, planningGuide, seams, guideDepth } from '../engine/guides'
-import { carById, cars, heroes, patterns, stickers, supportsSkin } from '../data/library'
+import { carById, cars, heroes, patterns, stickers, supportsSkin, layoutsFor } from '../data/library'
 import { brandName, matchVehicle } from '../data/brands'
 import { matchMotifs, motifKits } from '../data/motifs'
 import { scenes } from '../data/scenes'
@@ -18,6 +18,11 @@ import { presets, preparePreset } from './presets'
 import { colorways, describeColorway, prepareColorway } from './colorways'
 import {
   wheelStyles,
+  uvLayouts,
+  skinOn,
+  skinLayoutOn,
+  skinOpacityOn,
+  type UVSide,
   wheelFinishes,
   isSide,
   viewFace,
@@ -56,6 +61,18 @@ const placement = z.strictObject({ face, ...position, ...shape })
 const importSchema = z
   .strictObject({
     ...sourceFields.shape,
+    uvLayout: z
+      .enum(uvLayouts)
+      .optional()
+      .describe(
+        'Import and apply a whole-car UV underlay instead of a decal. Match the downloaded template. Mutually exclusive with place.',
+      ),
+    uvSide: z
+      .enum(['left', 'right'])
+      .optional()
+      .describe(
+        'Replace only this half of the vehicle. Requires uvLayout. Omit to apply the entire texture.',
+      ),
     place: placement
       .optional()
       .describe('可选落点 / Place and select a new editable layer in the same undo step.'),
@@ -104,6 +121,8 @@ const assetInfo = ({
   eyes,
   variant,
   motif,
+  uvLayout,
+  uvCarId,
 }: Asset) => ({
   id,
   name,
@@ -117,6 +136,7 @@ const assetInfo = ({
   eyes,
   variant,
   motif,
+  ...(uvLayout ? { uvLayout, uvCarId } : {}),
   ...(locale.current().language !== 'zh-CN'
     ? { localizedName: assetName({ name, game, type }), localizedGame: t(game) }
     : {}),
@@ -173,6 +193,14 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
   }
   const inspect = () => {
     const p = store.project
+    const assigned = (side: UVSide) => {
+      const skin = p.skin?.carId === p.carId ? p.skin : null
+      if (!skin) return null
+      const assetId = skinOn(skin, side)
+      return assetId
+        ? { assetId, layout: skinLayoutOn(skin, side), opacity: skinOpacityOn(skin, side) }
+        : null
+    }
     return {
       name: p.name,
       language: locale.current().language,
@@ -189,6 +217,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
       layout: p.settings,
       presetId: editionById(p.settings.edition)?.id,
       skin: p.skin,
+      uv: { layouts: layoutsFor(carById(p)), left: assigned('left'), right: assigned('right') },
       customFocus: p.focuses || [],
       protectedAreas: zonesOn(p),
       layers: p.layers.map(plain),
@@ -274,7 +303,14 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
                     brand: brandName(c.make),
                     model: c.model,
                     series: c.series,
+                    ...(c.derivedFrom
+                      ? { approximate: true, derivedFrom: c.derivedFrom }
+                      : c.id === 'cybertruck'
+                        ? { approximate: true, concept: true }
+                        : {}),
+                    independentSides: true,
                     nativeUV: supportsSkin(c),
+                    uvLayouts: layoutsFor(c),
                   }))
               : undefined,
           scenes:
@@ -513,7 +549,9 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
           carId: car.id,
           face,
           measured: !!map,
+          independentSides: true,
           nativeUV: supportsSkin(car),
+          uvLayouts: layoutsFor(car),
           intervals,
           obstructions: map
             ? trimOpenings(map).map(({ x0, y0, x1, y1 }) => ({
@@ -628,9 +666,9 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     tool(
       'import_asset',
       '导入图片素材',
-      '导入 PNG、JPEG、WebP 或 AVIF 到「我的素材」，可一步贴到车身。Import one image (up to 95 MiB) using exactly one source: dataUrl, base64 with mimeType, or a direct public HTTPS url with CORS. Optional place adds and selects a layer. Omit place for library only. Returns assetId, asset metadata and layer or null. Undo removes the import and its optional layer together. No file paths.',
+      '导入 PNG、JPEG、WebP 或 AVIF 到「我的素材」，可一步贴到车身。Import one image (up to 95 MiB) using exactly one source: dataUrl, base64 with mimeType, or a direct public HTTPS url with CORS. Optional place adds and selects a layer. Alternatively uvLayout=studio, native or tesla (an exact-size Paint Shop image for the current car) imports a matching UV template as a whole-car underlay. Specify uvSide=left or right for independent replacement even on a mirrored GLB. Omit both for library only. Returns assetId, asset metadata and layer or null. Undo removes the import and its optional layer together. No file paths.',
       importSchema,
-      async ({ place, ...source }, signal) => {
+      async ({ place, uvLayout, uvSide, ...source }, signal) => {
         const current = store.project
         const ensureEditable = () => {
           ensureCurrent(current, signal)
@@ -638,6 +676,11 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
           if (stage()?.isExporting) throw Error('正在导出照片，请稍后重试')
         }
         ensureEditable()
+        if (uvSide && !uvLayout) throw Error('指定半侧时请选择 UV 类型')
+        if (uvLayout && place) throw Error('UV 贴图不能指定贴花落点')
+        if (uvLayout === 'tesla' && !supportsTeslaUV(current.carId))
+          throw Error('当前车型没有匹配的 Tesla Paint Shop 模板')
+        if (uvLayout === 'native' && !supportsSkin(carById(current))) throw Error('此模型没有可用的原始 UV')
         store.checkUpload(1, !!place)
         if (place) {
           const car = carById(current)
@@ -649,10 +692,19 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
         }
         const file = await assetFile(source, signal)
         ensureEditable()
-        const asset = await fromFile(file, false, { signal, requireVisible: true })
+        const asset = await fromFile(file, !!uvLayout, { signal, requireVisible: true })
+        if (uvLayout) {
+          asset.uvLayout = uvLayout
+          asset.uvCarId = current.carId
+        }
         ensureEditable()
-        const layer = store.upload([asset], place)
-        return { assetId: asset.id, asset: assetInfo(asset), layer: layer ? plain(layer) : null }
+        const layer = store.upload([asset], place, !!uvLayout, uvSide)
+        return {
+          assetId: asset.id,
+          asset: assetInfo(asset),
+          layer: layer ? plain(layer) : null,
+          ...(uvLayout ? { skin: store.project.skin } : {}),
+        }
       },
     ),
     tool(
@@ -806,11 +858,59 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
       },
     ),
     tool(
+      'export_uv_template',
+      '下载 UV 模板',
+      'Download a PNG guide for the current paint mesh. studio uses separate left, right, top, front and rear islands. native uses original model UVs, if available, which may repeat. tesla downloads the matching Paint Shop mask at its fixed 1024-pixel width without wireframe. Use import_asset with the same uvLayout to apply the edited image. By default the guide is empty. Use underlay=true with layout=studio and wire=false to transfer the currently applied textures and side opacities to one editable PNG without decals or lighting.',
+      z.strictObject({
+        layout: z.enum(uvLayouts).default('studio'),
+        size: z
+          .union([z.literal(1024), z.literal(2048), z.literal(4096), z.literal(8192)])
+          .optional()
+          .describe('Width. 1024 for Tesla only. Other templates support 2048, 4096 (default) and 8192.'),
+        wire: z.boolean().default(false),
+        underlay: z
+          .boolean()
+          .default(false)
+          .describe(
+            'Include both current underlays in an independent studio sheet. Studio only, no wireframe.',
+          ),
+      }),
+      async ({ layout, size: requested, wire, underlay }, signal) => {
+        const size = requested ?? (layout === 'tesla' ? 1024 : 4096)
+        const current = store.project
+        const engine = stage()
+        if (!engine || drive.state.active) throw Error('请先结束当前操作，返回设计界面')
+        if (underlay && (layout !== 'studio' || wire))
+          throw Error('已有底图只能展开到 ItaStudio 模板，不能叠加网格')
+        const blob = underlay
+          ? await engine.uvUnderlay(current, size, signal)
+          : await engine.uvTemplate(current, layout, size, wire, signal)
+        ensureCurrent(current, signal)
+        const filename = `ItaStudio-${current.carId}-${layout}-${underlay ? 'underlay' : wire ? 'wire' : 'mask'}-${size}.png`
+        saveBlob(blob, filename)
+        return {
+          carId: current.carId,
+          filename,
+          layout,
+          size,
+          width: size,
+          height: layout === 'tesla' ? teslaHeight(current.carId) : size,
+          wire,
+          underlay,
+          bytes: blob.size,
+        }
+      },
+    ),
+    tool(
       'set_uv',
       '套用原车贴图',
-      'Use a previously imported skin asset ID on the current vehicle. Requires usable native UV coordinates. Pass null to remove the active skin. All decals remain above the skin.',
-      z.strictObject({ assetId: key.nullable(), opacity: pct.optional() }),
-      ({ assetId, opacity }) => ({ skin: store.setSkin(assetId ?? undefined, opacity) }),
+      'Use a previously imported skin asset ID on the current vehicle. Matches the layout and vehicle from import_asset. Native layouts require usable original UV coordinates. Optional side=left or right changes only one half, preserving the opposite texture, opacity and UV layout. Pass null to remove the specified half or, without side, the entire active skin. All decals remain above the skin.',
+      z.strictObject({
+        assetId: key.nullable(),
+        opacity: pct.optional(),
+        side: z.enum(['left', 'right']).optional(),
+      }),
+      ({ assetId, opacity, side }) => ({ skin: store.setSkin(assetId ?? undefined, opacity, side) }),
     ),
     tool(
       'set_paint',
@@ -900,7 +1000,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     tool(
       'export_tesla_wrap',
       '合成 Tesla 车衣',
-      'Compose visible body layers and paint into one Tesla Paint Shop PNG. Use check to validate the export without a download. png and usb request a local browser download (ZIP contains Wraps/). Optionally use a matching previously imported PNG as a Tesla template underlay. Template alignment is approximate. Original GLB UV skins, wheels and lighting are excluded. Returns metadata only.',
+      'Compose visible body layers and paint into one Tesla Paint Shop PNG. Use check to validate the export without a download. png and usb request a local browser download (ZIP contains Wraps/). Optionally use a matching previously imported PNG as a Tesla template underlay. For matching trims, includes the current UV skins with independent side opacities unless a manual underlay is supplied. Studio and original GLB UV skins are reprojected approximately. Wheels and lighting are excluded. Returns metadata only.',
       z.strictObject({
         templateId: z
           .enum(teslaTemplates.map((t) => t.id))
@@ -924,7 +1024,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
         const underlay = base ? await assetFile({ dataUrl: base.image }, signal) : undefined
         const { composeTeslaFile, describeTeslaFile, teslaDownload, defaultWrapName } =
           await import('./teslaExport')
-        const file = await composeTeslaFile(current, template, signal, underlay)
+        const file = await composeTeslaFile(current, template, signal, underlay, stage())
         ensureCurrent(current, signal)
         const info = describeTeslaFile(file, name ?? defaultWrapName(current, template))
         if (format === 'check') return { ...info, format, downloadRequested: false }

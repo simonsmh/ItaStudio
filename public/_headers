@@ -28,3 +28,9 @@
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /version.json
   Cache-Control: no-store
+/examples/model3-sides.ita
+  Content-Type: application/octet-stream
+  Content-Disposition: attachment; filename="Model3-Sides.ita"
+  Cache-Control: public, max-age=3600
+/examples/model3-sides.png
+  Cache-Control: public, max-age=3600

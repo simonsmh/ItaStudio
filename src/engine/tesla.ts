@@ -17,18 +17,33 @@ export const teslaTemplates: readonly { id: string; name: string; carId?: string
   { id: 'cybertruck', name: 'Cybertruck' },
 ]
 
+// Link only models with their own matching template. The historic S and X
+// meshes remain usable as export suggestions, never as a claimed UV match.
+export const supportsTeslaUV = (carId: string) => teslaTemplates.some((t) => t.id === carId)
+export const teslaHeight = (id: string) => (id === 'cybertruck' ? 768 : 1024)
+export function checkTeslaUV(id: string, width: number, height: number) {
+  if (!supportsTeslaUV(id)) throw Error('当前车型没有匹配的 Tesla Paint Shop 模板')
+  if (width !== 1024 || height !== teslaHeight(id))
+    throw Error(
+      id === 'cybertruck' ? '请使用 1024 × 768 的 Tesla 车衣贴图' : '请使用 1024 × 1024 的 Tesla 车衣贴图',
+    )
+}
+
 export function defaultTeslaTemplate(carId: string): string {
   return teslaTemplates.find((t) => t.carId === carId || t.id === carId)?.id ?? 'model3'
 }
+
+export type ProjectedUnderlay = Pick<ImageData, 'width' | 'height' | 'data'>
 
 export async function renderTeslaWrap(
   project: Project,
   templateId: string,
   signal?: AbortSignal,
   base?: HTMLCanvasElement,
+  projected?: ProjectedUnderlay,
 ): Promise<HTMLCanvasElement> {
   signal?.throwIfAborted()
   if (!teslaTemplates.some((t) => t.id === templateId)) throw Error('未知的 Tesla 车衣模板')
   const { renderAtlas } = await import('./teslaRenderer')
-  return renderAtlas(project, templateId, signal, base)
+  return renderAtlas(project, templateId, signal, base, projected)
 }

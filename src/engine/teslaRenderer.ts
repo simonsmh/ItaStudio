@@ -1,5 +1,8 @@
-import { faces, type Face, type Project } from '../studio/types'
-import { loadPrintAssets, renderPrint } from './print'
+import { assetById, carById } from '../data/library'
+import type { ProjectedUnderlay } from './tesla'
+import { atlasSide, projectedTexel } from './teslaLookup'
+import { faces, skinOn, skinOpacityOn, type Face, type Project } from '../studio/types'
+import { loadPrintAssets, loadImage, renderPrint } from './print'
 import { atlasWidth, fetchMask, registerPanels, type Sample } from './teslaProjection'
 
 const sourceWidths: Record<Face, number> = {
@@ -77,7 +80,87 @@ export function bleedEdges(data: Uint8ClampedArray, width: number, height: numbe
   }
 }
 
-export async function renderAtlas(p: Project, id: string, signal?: AbortSignal, base?: HTMLCanvasElement) {
+// Preserve uploaded Paint Shop pixels at their original coordinates. Never
+// round-trip through the approximate 3D preview. For all other layouts the
+// sheet contains the visible paint surface with each side's opacity baked in.
+// Extend its exposed edges to match the official panel outlines and avoid
+// losing color when the user reimports an edited sheet.
+async function projectUnderlay(
+  p: Project,
+  id: string,
+  mask: Uint8Array,
+  panels: ReturnType<typeof registerPanels>,
+  signal?: AbortSignal,
+  projected?: ProjectedUnderlay,
+) {
+  const skin = p.skin
+  if (!skin || skin.carId !== p.carId || p.carId !== id) return
+  const car = carById(p)
+  const paint = Number.parseInt(p.paint.base.slice(1), 16)
+  const out = new Uint8ClampedArray(mask.length * 4)
+  for (let j = 0; j < out.length; j += 4) {
+    out[j] = paint >> 16
+    out[j + 1] = (paint >> 8) & 255
+    out[j + 2] = paint & 255
+    out[j + 3] = 255
+  }
+  const point: Sample = { x: 0, y: 0, face: null }
+  let used = false
+  const left = skinOn(skin, 'left')
+  const right = skinOn(skin, 'right')
+  for (const key of new Set([left, right])) {
+    if (!key) continue
+    const asset = assetById(key, p)
+    if (!asset?.image) continue
+    const exact = asset.uvLayout === 'tesla'
+    let mapped: ProjectedUnderlay
+    if (!exact) {
+      if (!projected) throw Error('三维视图尚未就绪')
+      mapped = projected
+    } else {
+      const source = await loadImage(asset.image)
+      signal?.throwIfAborted()
+      const canvas = document.createElement('canvas')
+      const w = (canvas.width = atlasWidth)
+      const h = (canvas.height = mask.length / atlasWidth)
+      const ctx = canvas.getContext('2d', { willReadFrequently: true })
+      if (!ctx) throw Error('无法创建车衣画布')
+      ctx.drawImage(source, 0, 0, w, h)
+      mapped = ctx.getImageData(0, 0, w, h)
+      canvas.width = canvas.height = 0
+    }
+    const { width: w, height: h, data: rgba } = mapped
+    used = true
+    for (let i = 0; i < mask.length; i++) {
+      if (!mask[i]) continue
+      const x = i % atlasWidth,
+        y = (i / atlasWidth) | 0
+      const side = atlasSide(id, x, y)
+      if ((side === 'left' ? left : right) !== key) continue
+      let src = i * 4
+      if (!exact) {
+        panels[mask[i]](x + 0.5, y + 0.5, point)
+        const texel = projectedTexel(car, point, side, w, h)
+        if (texel < 0) continue
+        src = texel * 4
+      }
+      const alpha = ((exact ? skinOpacityOn(skin, side) : 1) * rgba[src + 3]) / 255
+      for (let k = 0; k < 3; k++) {
+        const j = i * 4 + k
+        out[j] += (rgba[src + k] - out[j]) * alpha
+      }
+    }
+  }
+  return used ? out : undefined
+}
+
+export async function renderAtlas(
+  p: Project,
+  id: string,
+  signal?: AbortSignal,
+  base?: HTMLCanvasElement,
+  projected?: ProjectedUnderlay,
+) {
   signal?.throwIfAborted()
   const expectedHeight = id === 'cybertruck' ? 768 : 1024
   if (base && (base.width !== atlasWidth || base.height !== expectedHeight))
@@ -100,6 +183,8 @@ export async function renderAtlas(p: Project, id: string, signal?: AbortSignal, 
     underlay = ctx.getImageData(0, 0, width, height).data
   }
   const panels = registerPanels(id, mask)
+  if (!base) underlay = await projectUnderlay(p, id, mask, panels, signal, projected)
+  signal?.throwIfAborted()
   const textures: Partial<Record<Face, ImageData>> = {}
   for (const face of faces)
     if (p.layers.some((l) => l.visible && l.face === face)) {

@@ -286,9 +286,10 @@ export function Selectors() {
         aria-expanded={panel === 'vehicles'}
         onClick={() => openPanel('vehicles', true)}
       >
-        {car.id === 'model3' ? <Tesla /> : <CarFront />}
+        {car.make === 'Tesla' ? <Tesla /> : <CarFront />}
         <span>
           {tr(car.make)} {tr(car.model)}
+          {car.derivedFrom && ' · ' + tr(car.series)}
         </span>
         <ChevronDown />
       </button>

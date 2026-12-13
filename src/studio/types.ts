@@ -51,7 +51,55 @@ export type Dialog =
   | 'proof'
   | 'compare'
 export type Source = 'hero' | 'sticker' | 'custom' | 'pattern' | 'skin'
+export const uvLayouts = ['studio', 'native', 'tesla'] as const
+export type UVLayout = (typeof uvLayouts)[number]
+export const uvNames: Record<UVLayout, string> = {
+  studio: 'ItaStudio 展开图',
+  native: '模型自带 UV',
+  tesla: 'Tesla Paint Shop',
+}
+export type UVSide = 'left' | 'right'
+export interface Skin {
+  carId: string
+  assetId: string
+  opacity: number
+  layout?: UVLayout
+  // A legacy or whole-car file has neither field. A split assignment can
+  // refer to the same asset on both sides without duplicating its pixels.
+  side?: UVSide
+  oppositeId?: string
+  // Omitted on legacy/shared assignments and when both settings match.
+  oppositeLayout?: UVLayout
+  oppositeOpacity?: number
+}
+export const skinOn = (skin: Skin | undefined, side: UVSide) =>
+  !skin?.side || skin.side === side ? skin?.assetId : skin.oppositeId
+
+export const skinLayoutOn = (skin: Skin, side: UVSide): UVLayout =>
+  (skin.side && skin.side !== side && skin.oppositeLayout) || skin.layout || 'native'
+export function skinOpacityOn(skin: Skin | undefined, side: UVSide) {
+  if (!skin || !skinOn(skin, side)) return 0
+  return skin.side && skin.side !== side ? (skin.oppositeOpacity ?? skin.opacity) : skin.opacity
+}
+// When a split mixes an original GLB with an unwrapped texture the geometry
+// carries both coordinate pairs. Select per fragment, even on the centerline.
+export function nativeUVSide(skin?: Skin) {
+  if (!skin?.oppositeId || !skin.side || !skin.oppositeLayout) return 0
+  const left = skinLayoutOn(skin, 'left') === 'native'
+  const right = skinLayoutOn(skin, 'right') === 'native'
+  return left === right ? 0 : left ? 1 : -1
+}
+
+// The renderers share this encoding. The sign identifies the primary side.
+// 0 = shared texture, 1 = unpainted opposite half, 2 = independent texture.
+export function skinChannel(skin?: Skin) {
+  if (!skin?.side || skin.assetId === skin.oppositeId) return 0
+  return (skin.side === 'left' ? 1 : -1) * (skin.oppositeId ? 2 : 1)
+}
 export interface Asset {
+  /** Present for UV imports made after the multi-atlas editor was added. */
+  uvLayout?: UVLayout
+  uvCarId?: string
   id: string
   name: string
   game: string
@@ -143,6 +191,8 @@ export interface Car {
   rotation?: number
   body?: string[]
   nativeUV?: boolean
+  /** ID of the credited vehicle used as the basis for this approximate remodel. */
+  derivedFrom?: string
 }
 export interface Settings {
   edition?: string
@@ -179,7 +229,7 @@ export interface Project {
   focuses?: Focus[]
   layers: Decal[]
   settings: Settings
-  skin?: { assetId: string; opacity: number; carId: string }
+  skin?: Skin
   uploads: Asset[]
   cars: Car[]
 }
@@ -194,6 +244,10 @@ export interface State {
   canRedo: boolean
   panel: Panel | null
   dialog: Dialog | null
+  uvTarget?: UVSide
+  uvPreset?: UVLayout
+  uvExisting?: string
+  uvBake?: boolean
   exportTemplate?: string
   presetEntry?: string
   focusPivot?: { id: string; enabled: boolean }
@@ -209,6 +263,12 @@ export interface SurfacePoint {
   face: Face
   x: number
   y: number
+}
+// front, hood and roof are viewed from the nose. Only the rear view
+// reverses the lateral coordinate. The sign matches the fragment shader.
+export function halfAt(point: SurfacePoint): UVSide {
+  if (point.face === 'left' || point.face === 'right') return point.face
+  return (point.face === 'rear' ? point.x <= 0.5 : point.x >= 0.5) ? 'left' : 'right'
 }
 export type CameraState = {
   angle: number

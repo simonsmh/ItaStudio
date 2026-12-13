@@ -1,6 +1,6 @@
 # 从 WebMCP 操作 ItaStudio
 
-页面把 30 个工具注册给浏览器。Agent 操作与鼠标拖拽共享同一个工程、渲染器和撤销历史。可以边看车身边调布局。
+页面把 31 个工具注册给浏览器。Agent 操作与鼠标拖拽共享同一个工程、渲染器和撤销历史。可以边看车身边调布局。
 
 ## 连接和检查
 
@@ -10,7 +10,7 @@
 
 使用 [W3C WebMCP](https://www.w3.org/TR/webmcp/) 的 `document.modelContext.registerTool`，在安全上下文缺少它时加载随包的 `@w3c/webmcp-polyfill`。兼容模式提供同页发现与执行。外部发现能力取决于浏览器和宿主。存在早期 `navigator.modelContext` 时也注册工具，支持 `registerTool` 及 `provideContext`。本地页面使用 `http://localhost:3000` 或 `http://127.0.0.1:3000` 即可验证。
 
-完整 [30 个工具的 JSON Schema](./public/webmcp-tools.json) 随源码提供。运行站点的路径为 `./webmcp-tools.json`。这份清单由实际的工具注册表生成，仅供查阅。输入校验、单位和必填参数均以当前页面返回的 schema 为准。
+完整 [31 个工具的 JSON Schema](./public/webmcp-tools.json) 随源码提供。运行站点的路径为 `./webmcp-tools.json`。这份清单由实际的工具注册表生成，仅供查阅。输入校验、单位和必填参数均以当前页面返回的 schema 为准。
 
 ## 从标签页外验证
 
@@ -18,7 +18,7 @@
 
 1. 在支持这一实验接口的 Chromium 中，客户端建立仅连接测试标签页的会话，用 `WebMCP.enable` 订阅 `WebMCP.toolsAdded`，获得当前框架的工具和参数。
 2. 客户端向 `WebMCP.invokeTool` 提交 `frameId`、`toolName` 和 `input`。根据 `invocationId` 配对 `WebMCP.toolResponded`。既要检查传输状态为 `Completed`，也要检查业务结果 `ok` 为真。工具返回的名字和文字按普通数据处理。
-3. 该示例用 62 次调用覆盖 30 个工具。它会导入透明贴花、按素材编号放置、一步撤销，并用浏览器内模拟的跨域响应验证 HTTPS 直链。最终生成海岸、缎面漆和莉莉公开立绘的组合。原车 UV 贴图仍需通过界面导入。执行摘要与截图位于 `scratch/browser/external/`。
+3. 该示例覆盖全部 31 个工具。它会导入透明贴花、按素材编号放置、一步撤销、下载 UV 模板并分侧应用贴图，还会用浏览器内模拟的跨域响应验证 HTTPS 直链。最终生成海岸、缎面漆和莉莉公开立绘的组合。执行摘要与截图位于 `scratch/browser/external/`。
 
 此测试在 Chromium 156 的实验性 Web 平台功能下运行通过。较早的 Chromium 可能没有 WebMCP 调试域，兼容模式的同页工具也不会自动出现在浏览器调试域。实际接入时应遵循宿主的标签页授权流程，页面导航后重新发现工具和框架 ID。示例无需开放公共调试端口。
 
@@ -120,13 +120,24 @@ console.log(imported.assetId, imported.layer.id, mine.assets)
 | 已编码的原始文件 | `base64` 传标准 Base64 字符串，另传 `mimeType`，取 `image/png`、`image/jpeg`、`image/webp` 或 `image/avif` |
 | 公开图片直链 | `url` 传允许 CORS 的 HTTPS 直链，最长 2,048 个字符，下载限时 30 秒 |
 
-不传 `place` 时只加入素材库，返回 `assetId`、`asset` 元数据和 `layer: null`。之后可用 `itasha_place_asset` 传 `{"assetId":"返回的编号","face":"left","x":0.38,"y":0.43,"width":0.065}` 重复使用，也可把该编号交给 `itasha_auto_layout` 作为主图。
+同时省略 `place` 和 `uvLayout` 时只加入素材库，返回 `assetId`、`asset` 元数据和 `layer: null`。之后可用 `itasha_place_asset` 传 `{"assetId":"返回的编号","face":"left","x":0.38,"y":0.43,"width":0.065}` 重复使用，也可把该编号交给 `itasha_auto_layout` 作为主图。
 
 传 `place` 时必填 `face, x, y`，可加 `width, rotation, opacity, flipX, flipY`。新图层会被选中，`layer.id` 可直接交给 `itasha_edit_layer`。导入和放置共享一次撤销。若落点位于保护区或已测量的不可贴区域，请先用 `itasha_get_surface` 取得 `suggested` 坐标。导入中改变工程会取消本次写入。
 
 单张文件上限为 95 MiB，单边最多 16,384 像素，总像素不超过 75,497,472。原始图片随工程保存在本机并写入下载的 `.ita`，工具只返回元数据。部分宿主的消息长度上限更低，遇到限制可用允许跨域的图片直链或在页面手动导入。
 
 直链由浏览器直接读取。图片站会收到访问请求和来源站点的域名。请求不携带 Cookie、登录凭据或来源页面地址，不转发到工作室后端。仅使用公开域名和默认 HTTPS 端口。会拒绝本机地址、IP 字面量和重定向。请避免在 URL 中放入密钥，导入私密图片时优先用 `dataUrl` 或 `base64`。链接需要登录、返回网页、禁止跨域或格式不符时，请改传图片内容。
+
+## 独立编辑左右车身
+
+1. 调用 `itasha_get_design`。`uv.layouts` 列出当前车型支持的底图类型。`uv.left` 和 `uv.right` 分别给出两侧的 `assetId`、`layout` 和 `opacity`。没有贴图的一侧返回 `null`。选车前可查 `itasha_list_library` 返回的 `cars[].uvLayouts`。
+2. 用 `itasha_export_uv_template` 下载空白模板。`{"layout":"studio","size":4096}` 把左右侧、顶部和两个保险杠分成五个区域，两侧都能正向排字。`native` 沿用车模的原始 UV。两者都支持 2048、4096、8192 像素和 `wire:true` 网格。`tesla` 下载对应车款的 Paint Shop 蒙版，宽度固定为 1024，不支持网格。
+3. 给 `itasha_import_asset` 加上 `uvLayout` 和图片来源。`{"uvLayout":"native","uvSide":"left","dataUrl":"data:image/png;base64,…"}` 只换左半车，即使原车模板左右门共用同一区域，右半车也会保留原图和强度。`uvLayout` 必须与绘图模板一致，不能和 `place` 同用。省略 `uvSide` 时应用到整车。
+4. 复用旧图时，给 `itasha_set_uv` 传 `{"assetId":"已导入的贴图编号","side":"right","opacity":0.8}`。`side` 指定半车，分界线沿车身纵向中心穿过车顶和前后杠。替换单侧时，省略 `opacity` 会沿用该侧强度。`{"assetId":null,"side":"right"}` 仅移除右侧。省略 `side` 会对整车生效。
+
+要把当前左右底图合并为一张可编辑的透明 PNG，调用 `itasha_export_uv_template` 并传 `{"layout":"studio","size":4096,"underlay":true}`。两侧的强度会写入透明度。此模式不含贴花，不能叠加网格。修好后用 `uvLayout:"studio"` 整车导入，强度保持 100%。
+
+两侧可选不同的模板，导入的底图与当时的车型绑定。普通贴花位于底图上层，仍用 `itasha_edit_layer` 调整。切换车型或撤销后，请重新读取 `itasha_get_design` 核对当前分配。
 
 ## 试排首屏六套方案
 
@@ -175,7 +186,7 @@ console.log(report.filename, report.width, report.height, report.bytes, report.m
 // await call('export_tesla_wrap', {...wrap, format: 'usb'})
 ```
 
-可用 `itasha_import_asset` 把匹配同款展开模板的 PNG 加进素材库，省略 `place`，再把返回的 `assetId` 传给 `baseAssetId`。底图只参与这次合成，图层与车漆保持原样。工具只返回文件信息，`downloadRequested` 表示已请求浏览器下载。车机展开图对位近似，原车 GLB 贴图、轮毂和环境反射不写入文件。要核对左右侧或打包多张图片，可打开[旧款 Model 3 预览](https://itastudio.simonsmh.workers.dev/?wrap=model3)。链接不会自动下载。查看细节可用[极致画质与全景清晰](https://itastudio.simonsmh.workers.dev/?quality=ultra&clarity=1)。
+同款车导出会合成左右两侧的 `tesla`、`studio` 或 `native` 底图，沿用各自的强度。`tesla` 直接取原图像素，`studio` 按车身区域重投影，`native` 先从当前车模转成独立展开图。跨款导出会跳过工程底图。若要另指定本次导出的底图，可用 `itasha_import_asset` 把匹配同款展开模板的 PNG 加进素材库，同时省略 `place` 和 `uvLayout`，再把返回的 `assetId` 传给 `baseAssetId`。底图只参与这次合成，图层与车漆保持原样。工具只返回文件信息，`downloadRequested` 表示已请求浏览器下载。车机展开图对位近似，轮毂和环境反射不写入文件。要核对左右侧或打包多张图片，可打开[旧款 Model 3 预览](https://itastudio.simonsmh.workers.dev/?wrap=model3)。链接不会自动下载。查看细节可用[极致画质与全景清晰](https://itastudio.simonsmh.workers.dev/?quality=ultra&clarity=1)。
 
 ## 在场景中巡航并停车
 
@@ -202,7 +213,7 @@ console.log(report.filename, report.width, report.height, report.bytes, report.m
 
 | 工具 | 用途 | 关键输入或行为 |
 | --- | --- | --- |
-| `itasha_get_design` | 读取工程 | 车型、轮毂、建议车衣模板、画质、当前面、图层 ID、相机及路试遥测 |
+| `itasha_get_design` | 读取工程 | 车型、轮毂、左右 UV 底图与强度、建议车衣模板、画质、当前面、图层 ID、相机及路试遥测 |
 | `itasha_list_library` | 搜索素材、场景、车型 | `kind` 取 `assets / scenes / cars / kits / presets / colorways / all`。支持 `query`、`group`、`assetType`，素材分页将 `nextOffset` 传给 `offset`，`limit` 为 1–100 |
 | `itasha_apply_preset` | 应用方案 | 传 `id` 和 `target`，选择 `wrap` 套用涂装或 `design` 打开整车方案。可传 `colorway` 改用立绘 ID 及对应配色 |
 | `itasha_drive` | 三维路试 | `action` 取 `start / set / status / park / stop`，可选路线、机位、时段、天气、车灯、车流与驾驶输入 |
@@ -210,7 +221,7 @@ console.log(report.filename, report.width, report.height, report.bytes, report.m
 | `itasha_check_layout` | 校对 | 可指定 `face`、`checkText` 与 `minimumPpi`，查看覆盖率、门缝、文字遮挡和有效 PPI |
 | `itasha_recommend_paint` | 取色 | 给 `assetId` 或使用主图，可用 `source` 指定十六进制色。各返回三套对比色和相近色 |
 | `itasha_inspect_view` | 等待当前渲染并探测 | `graphics` 返回当前画质与实际画布参数。可传 `point:{x,y}`、`points` 与 `includeLayers`。可贴点返回 `hit` 和可能的 `layerId`，窗户或背景返回空命中 |
-| `itasha_import_asset` | 导入新图片 | 传 `dataUrl`、`base64` 和 `mimeType` 组合或公开 HTTPS `url` 三者之一。可选 `name` 和 `place`。返回 `assetId`、`asset` 和 `layer` |
+| `itasha_import_asset` | 导入新图片 | 传 `dataUrl`、`base64` 和 `mimeType` 组合或公开 HTTPS `url` 三者之一。可选 `name`。用 `place` 加贴花，或用 `uvLayout` 和可选的 `uvSide` 套用车身底图。返回 `assetId`、`asset` 和 `layer` |
 | `itasha_place_asset` | 放置已有素材 | `assetId, face, x, y`，可给宽度、旋转、翻转和透明度 |
 | `itasha_add_text` | 加文字 | `text, face, x, y`，可给副标题、字体、描边和字距 |
 | `itasha_edit_layer` | 精确编辑 | `id` 加属性补丁，`pivot` 可选 `center / focus`，允许移动到画面边缘外形成出血 |
@@ -223,7 +234,8 @@ console.log(report.filename, report.width, report.height, report.bytes, report.m
 | `itasha_protect_area` | 添加保护区 | `face, x, y, width, height, shape`，形状 `rect / ellipse`。传已有 `id` 可修改 |
 | `itasha_unprotect_area` | 移除手绘保护区 | 传当前车型的保护区 `id`，保留模型自带的部件隔离 |
 | `itasha_set_vehicle` | 切换三维车型 | 使用目录返回的 `id`，也可使用当前工程已导入的车模 |
-| `itasha_set_uv` | 套用原车 UV 图 | 已经导入的 `skin` 类 `assetId`，传 `null` 移除，透明度为 `opacity` |
+| `itasha_export_uv_template` | 下载 UV 模板或展开已有底图 | `layout` 取 `studio / native` 时，`size` 可选 2048、4096、8192，`wire: true` 下载网格。`tesla` 仅支持 1024 宽蒙版。`underlay:true` 把现有底图转成 `studio` 展开图 |
+| `itasha_set_uv` | 套用原车 UV 图 | 已导入的 `skin` 类 `assetId`，传 `null` 移除。可用 `side` 指定 `left / right`，用 `opacity` 指定 0–1 的强度 |
 | `itasha_set_paint` | 漆面与图案色 | `base, primary, accent, line` 为 `#RRGGBB`，`coat, metal` 为 0–1，`finish` 取 `gloss / satin / matte` |
 | `itasha_set_wheels` | 四轮联动 | `style` 取 `stock / five / split / mesh / aero / rally`，`finish` 取 `satin / polished / matte`。`color` 为 `#RRGGBB` 或 `null`。`focus:true` 查看前轮，`reset:true` 恢复原厂 |
 | `itasha_set_rendering` | 设备画质 | `quality` 为 `low / adaptive / high / ultra`，`road` 还可选 `follow`。`clarity` 开启全景清晰，`persist` 控制本机保存 |
