@@ -70,9 +70,9 @@ try {
   assert.equal((await list('아케론')).assets[0].id, 'acheron')
   assert.ok(await canvas.evaluate((n) => n === document.querySelector('.render-canvas')))
   const after = await design()
-  for (const k of ['camera', 'layers', 'name', 'settings', 'paint', 'wheels', 'canUndo'])
+  for (const k of ['camera', 'layers', 'name', 'layout', 'paint', 'wheels', 'canUndo'])
     assert.deepEqual(after[k], before[k])
-  await page.locator('.saved').waitFor()
+  await page.locator('.saved:not(.saving):not(.unsaved)').waitFor()
   await page.goto(base + '?renderer=cpu&lang=zh-TW', { waitUntil: 'domcontentloaded' })
   await ready()
   await expect('zh-Hant', '介面語言')
@@ -83,6 +83,29 @@ try {
   assert.equal(new URL(page.url()).searchParams.get('lang'), null)
   assert.equal(await preference(), null)
   await expect('en', 'Language')
+  // Every view remains reachable on a phone, including the transparent source.
+  const screen = page.locator('.look-angles')
+  await page.locator('.file-name').click()
+  await page.getByRole('menuitem').nth(2).click()
+  await screen.waitFor()
+  await screen.getByRole('button', { name: 'Art', exact: true }).click()
+  const picture = page.locator('.look-art img')
+  await picture.evaluate((e) => e.decode())
+  assert.equal(await screen.locator('button').count(), 10)
+  for (const language of ['en', 'ko', 'ja', 'zh-CN', 'zh-Hant']) {
+    await select(language)
+    await page.locator('html[lang="' + language + '"] .look-art img').waitFor()
+    const fits = await screen.evaluate(
+      (n) =>
+        n.scrollWidth <= n.clientWidth + 1 &&
+        [...n.children].every((b) => b.scrollWidth <= b.clientWidth + 1),
+    )
+    assert.ok(fits, language + ' gallery controls overflow')
+    assert.ok((await picture.getAttribute('src')).endsWith('/art/portraits/lily.webp'))
+    await shot('gallery-' + language)
+  }
+  await page.keyboard.press('Escape')
+  await screen.waitFor({ state: 'detached' })
   await select('zh-HK')
   await expect('zh-Hant', '介面語言')
   await select('zh-CN')

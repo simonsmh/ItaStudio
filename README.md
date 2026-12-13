@@ -258,7 +258,7 @@ npm run test:webgl
 
 在支持原生 WebMCP 调试域的 Chromium 上，还可运行 `npm run test:browser -- external`。这会启动隔离的客户端，通过浏览器协议在标签页外完成工具发现、执行和结果核对。详见 [WebMCP 实例](./WEBMCP.md)。
 
-`npm run test:browser -- language editions pivot` 检查语言优先级、原图预览、图层堆叠和焦点操作。`npm run test:webgl -- benchmark` 用正在绘制的 WebGL 画面检查 Performance 条目、手选档与中断恢复。`node tools/edition-previews.mjs` 重新拍摄首屏六套方案的九组机位，使用 `VIEWS=studio,side` 可只更新棚拍和左侧。
+`npm run test:browser -- language editions pivot` 检查语言优先级、原图预览、图层堆叠和焦点操作。`npm run test:webgl -- benchmark` 用正在绘制的 WebGL 画面检查 Performance 条目、手选档与中断恢复。`npm run test:webgl -- benchauto` 在浏览器隐藏显卡型号时实测自动选档、刷新后复用测速结果和转动镜头中断。`node tools/edition-previews.mjs` 重新拍摄首屏六套方案的九组机位，使用 `VIEWS=studio,side` 可只更新棚拍和左侧。
 
 `npm run test:webgl -- lens` 和 `npm run test:browser -- lens` 在同一个外滩夜景机位分别导出带景深与全景清晰的佩丽卡涂装，比较五段远景和车门文字的边缘细节。
 
@@ -274,7 +274,7 @@ npm run test:webgl
 
 - `npm run notices` 根据实际注册表和依赖锁文件更新素材出处、许可正文和 WebMCP 参考，构建时自动执行。
 - 构建后可用 `node tools/samples.mjs` 复现交付样例。工具通过浏览器下载「蝶影鎏金」工程和六面出血图，通过 WebMCP 用莉莉官网立绘在同一辆车上重新排版，切换海岸环境，另存并回读「海岸晴光」工程，输出 4K JPEG。产物默认位于 `scratch/browser/`。可用 `SKIP_SHEETS=1` 跳过大尺寸分面导出。
-- 运行 `CAPTURES=scratch/editions/full node tools/edition-previews.mjs`，以真实 WebGL 渲染重拍六套方案的四个角度。指定 `ed-si` 可只重拍祀，指定 `VIEWS=side,night` 可只拍正侧和雨夜。其余 14 套由 `tools/preset-previews.mjs` 生成。
+- 运行 `CAPTURES=scratch/editions/full node tools/edition-previews.mjs`，以 WebGL 渲染重拍六套方案的九个机位。指定 `ed-si` 可只重拍祀，指定 `VIEWS=side,night` 可只拍正侧和雨夜。其余 14 套由 `tools/preset-previews.mjs` 生成。
 - 调整默认上车方案后，先构建，再用 `node tools/openings.mjs` 从真实视口重拍冷启动占位图，完成后重新构建。该过程使用与浏览器测试相同的运行环境。
 - `node tools/vehicles.mjs /path/to/originals model3` 根据已适配的原始 GLB 制作网格。目录中的原始文件名以来源资产 UID 开头，保留来源许可元数据。烘焙依赖 Python、NumPy、SciPy 和 embreex。增加新车要逐一配置单位、朝向和材质编号。`npx tsx tools/guides.ts model3` 重建六面深度与保护轮廓。
 - `python3 tools/catalog.py` 可选联网刷新 vPIC 索引，需要 requests。`bash tools/wasm.sh` 可用 Zig 0.12 工具链重编译 `public/renderer.wasm`，可通过 `ZIG` 指定工具路径。
