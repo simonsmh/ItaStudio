@@ -235,7 +235,7 @@ npm run test:webgl
 
 `npm run test:webgl -- lens` 和 `npm run test:browser -- lens` 在同一个外滩夜景机位分别导出带景深与全景清晰的佩丽卡涂装，比较五段远景和车门文字的边缘细节。
 
-`node tests/tesla-render.mjs` 验证全部车衣模板、分面方向、底图合成和保护区。`npm run test:browser -- tesla graphics rims` 从界面和 WebMCP 检查 PNG、ZIP、画质切换、轮毂、工程回读及路试往返。`npx tsx tools/teslaMasks.ts` 可按[来源说明](./public/tesla/NOTICE.md)重新生成官方模板掩模。
+`node tests/tesla-render.mjs` 验证全部车衣模板、分面方向、底图合成和保护区。`npm run test:browser -- tesla graphics rims` 从界面和 WebMCP 检查 PNG、ZIP、画质切换、轮毂、工程回读及路试往返。`npm run test:browser -- atlases` 从真实浏览器下载全部 12 款模板的合成文件，逐像素核对可填色区域，并用一张难压缩的 PNG 验证超限时的编码结果。`npx tsx tools/teslaMasks.ts` 可按[来源说明](./public/tesla/NOTICE.md)重新生成官方模板掩模。
 
 本地备齐内置原图和车型并构建后，运行 `CAPTURES=scratch/model3 node tools/tesla-samples.mjs` 可生成莉莉、佩丽卡、千咲三套旧款 Model 3 的 PNG、左右侧校样、工程和 USB 包。示例脚本会逐一核对 ZIP 内的文件与单独下载的 PNG。
 

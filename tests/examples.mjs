@@ -16,7 +16,7 @@ try {
     commands.map((c) => c.action),
     ['start', 'set', 'set', 'park'],
   )
-  assert.equal(snippets.length, 4)
+  assert.equal(snippets.length, 6)
   await start()
   await ready()
   const before = await design()
@@ -50,7 +50,7 @@ try {
   assert.equal((await call('list_library', { kind: 'assets', assetType: 'custom' })).totalAssets, 0)
   assert.deepEqual((await design()).layers, before.layers)
   const original = await page.evaluate(
-    '(async()=>{' + snippets.join('\n') + '\nreturn stamp.toDataURL("image/png")})()',
+    '(async()=>{' + snippets.slice(0, 4).join('\n') + '\nreturn stamp.toDataURL("image/png")})()',
   )
   await ready()
   const after = await design()
@@ -86,6 +86,25 @@ try {
   await page.getByText('工程已打开', { exact: true }).waitFor()
   await call('inspect_view')
   assert.deepEqual((await design()).layers, after.layers)
+  const report = await page.evaluate(
+    '(async()=>{' + [snippets[0], ...snippets.slice(4)].join('\n') + '\nreturn report})()',
+  )
+  const inspected = await design()
+  assert.deepEqual(inspected.wheels, { style: 'mesh', color: '#d8a343', finish: 'polished' })
+  assert.deepEqual(inspected.rendering, { quality: 'ultra', clarity: true, road: 'adaptive' })
+  assert.partialDeepStrictEqual(report, {
+    filename: 'Lily-Model3.png',
+    templateId: 'model3',
+    format: 'check',
+    downloadRequested: false,
+  })
+  assert.ok(report.bytes > 0 && report.bytes <= 1_000_000)
+  assert.equal(report.width, report.height)
+  assert.ok(report.width >= 512 && report.width <= 1024)
+  assert.deepEqual(inspected.layers, after.layers)
+  await call('set_rendering', before.rendering)
+  await call('history', { action: 'undo' })
+  assert.deepEqual((await design()).wheels, after.wheels)
   for (const command of commands) {
     await call('drive', command)
     if (command.action !== 'park')
@@ -109,7 +128,7 @@ try {
   assert.deepEqual(urls, [])
   assert.deepEqual(errors, [])
   log(
-    'All four WebMCP examples, original PNG, thumbnail alpha and import round trip passed. Matched all',
+    'All six WebMCP examples, original PNG, thumbnail alpha and import round trip passed. Matched all',
     tools.length,
     'tool names and read packaged notices.',
   )
