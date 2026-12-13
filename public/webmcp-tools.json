@@ -17,7 +17,7 @@
     {
       "name": "itasha_list_library",
       "title": "查找素材与车型",
-      "description": "Find actual 3D cars by Chinese or English brand, scenes, recommended kits or graphics. Search by name, game, label or ID. Assets are paged, pass nextOffset as offset to continue. No file contents are returned.",
+      "description": "Find 3D cars by Chinese or English brand, scenes, graphics, kits or presets. Use kind=colorways for built-in character palettes, searchable by character, game, English label, ID or theme. Assets and colorways are paged. Pass nextOffset as offset to continue. No file contents are returned.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -33,6 +33,7 @@
               "assets",
               "kits",
               "presets",
+              "colorways",
               "all"
             ]
           },
@@ -73,7 +74,7 @@
     {
       "name": "itasha_apply_preset",
       "title": "套用整车方案",
-      "description": "Apply an editable recipe from list_library (kind=presets). Choose wrap for the current vehicle with its current location, manual and locked layers. Choose design only to replace the entire design, vehicle and location. Both actions keep local imports and may be undone in one step.",
+      "description": "Apply a preset ID from list_library (kind=presets), or pass a colorway and a character ID from kind=colorways. Choose wrap to keep the current vehicle, location, manual and locked layers. Choose design only to replace the entire design, vehicle and location. Both actions keep local imports and may be undone in one step.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -87,6 +88,15 @@
             "enum": [
               "wrap",
               "design"
+            ]
+          },
+          "colorway": {
+            "description": "Use id as a built-in character ID and apply this palette.",
+            "type": "string",
+            "enum": [
+              "theme",
+              "contrast",
+              "analogous"
             ]
           }
         },

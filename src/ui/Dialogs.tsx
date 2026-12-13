@@ -42,9 +42,11 @@ import { makeLayer } from '../studio/layout'
 import { FaceSelect, Head, IconButton, Segments, Select, Spinner, Toggle } from './Common'
 import { go, preserveFace, useStudio, viewport } from './session'
 import { PresetsDialog } from './Presets'
+import { ColorwayDialog } from './Colorways'
 
 const titles: Record<Dialog, string> = {
   presets: '整车方案库',
+  palette: '角色配色册',
   export: '导出设计',
   import: '导入素材',
   vehicleImport: '导入车辆',
@@ -62,7 +64,7 @@ type Props = {
   loading: string
 }
 function close() {
-  studio.ui({ dialog: null })
+  studio.ui({ dialog: null, paletteEntry: undefined })
 }
 function FileArea({
   label,
@@ -791,6 +793,7 @@ function NewDialog() {
 }
 const components: Partial<Record<Dialog, React.ComponentType<Props>>> = {
   presets: PresetsDialog,
+  palette: ColorwayDialog,
   proof: ProofDialog,
   compare: CompareDialog,
   sceneImport: SceneImportDialog,
@@ -856,6 +859,17 @@ function Surface({ kind }: { kind: Dialog }) {
       <div className="modal-inner">
         <div className="modal-head">
           <h2>{titles[kind]}</h2>
+          {(kind === 'presets' || kind === 'palette') && (
+            <button
+              className="book-switch"
+              disabled={busy}
+              onClick={() =>
+                studio.ui({ dialog: kind === 'presets' ? 'palette' : 'presets', paletteEntry: undefined })
+              }
+            >
+              {kind === 'presets' ? '角色配色册' : '整车方案库'}
+            </button>
+          )}
           <IconButton disabled={busy} label="关闭对话框" icon={X} onClick={closeDialog} />
         </div>
         <fieldset className="form-stack" disabled={busy}>

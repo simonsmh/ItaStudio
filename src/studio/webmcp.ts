@@ -8,6 +8,7 @@ import { matchMotifs, motifKits } from '../data/motifs'
 import { allScenes, scenes } from '../data/scenes'
 import { drive, angles, daylight } from './drive'
 import { presets, preparePreset } from './presets'
+import { colorways, describeColorway, prepareColorway } from './colorways'
 import {
   viewFace,
   faces,
@@ -173,10 +174,10 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     tool(
       'list_library',
       '查找素材与车型',
-      'Find actual 3D cars by Chinese or English brand, scenes, recommended kits or graphics. Search by name, game, label or ID. Assets are paged, pass nextOffset as offset to continue. No file contents are returned.',
+      'Find 3D cars by Chinese or English brand, scenes, graphics, kits or presets. Use kind=colorways for built-in character palettes, searchable by character, game, English label, ID or theme. Assets and colorways are paged. Pass nextOffset as offset to continue. No file contents are returned.',
       z.strictObject({
         query: z.string().max(80).optional(),
-        kind: z.enum(['cars', 'scenes', 'assets', 'kits', 'presets', 'all']).optional(),
+        kind: z.enum(['cars', 'scenes', 'assets', 'kits', 'presets', 'colorways', 'all']).optional(),
         assetType: z.enum(['hero', 'sticker', 'pattern', 'skin', 'custom']).optional(),
         group: key.optional().describe('Exact work name or sticker category.'),
         offset: z.number().int().min(0).max(100000).optional(),
@@ -186,6 +187,24 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
         const q = query?.trim().toLowerCase() || ''
         const match = (item: object) =>
           Object.values(item).some((v) => typeof v === 'string' && v.toLowerCase().includes(q))
+        if (kind === 'colorways') {
+          const found = heroes.filter((hero) => {
+            const { id, name, game, label } = hero
+            if (group && game !== group) return false
+            if (!q || match({ id, name, game, label })) return true
+            const kit = matchMotifs(hero)
+            return match({ id: kit.id, name: kit.name })
+          })
+          return {
+            colorways: found.slice(offset, offset + limit).map((hero) => {
+              const { id, name, game, label } = hero
+              const { kit, mode, tone, paints } = describeColorway(hero)
+              return { id, name, game, label, kitId: kit.id, kitName: kit.name, mode, tone, paints }
+            }),
+            totalColorways: found.length,
+            nextOffset: found.length > offset + limit ? offset + limit : undefined,
+          }
+        }
         const all = !kind || kind === 'all'
         const found =
           all || kind === 'assets'
@@ -238,15 +257,25 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     tool(
       'apply_preset',
       '套用整车方案',
-      'Apply an editable recipe from list_library (kind=presets). Choose wrap for the current vehicle with its current location, manual and locked layers. Choose design only to replace the entire design, vehicle and location. Both actions keep local imports and may be undone in one step.',
-      z.strictObject({ id: key, target: z.enum(['wrap', 'design']) }),
-      async ({ id, target }, signal) => {
+      'Apply a preset ID from list_library (kind=presets), or pass a colorway and a character ID from kind=colorways. Choose wrap to keep the current vehicle, location, manual and locked layers. Choose design only to replace the entire design, vehicle and location. Both actions keep local imports and may be undone in one step.',
+      z.strictObject({
+        id: key,
+        target: z.enum(['wrap', 'design']),
+        colorway: z
+          .enum(colorways)
+          .optional()
+          .describe('Use id as a built-in character ID and apply this palette.'),
+      }),
+      async ({ id, target, colorway }, signal) => {
         if (store.state.dialog || drive.state.active || store.drafting)
           throw Error('请先结束当前操作，返回设计界面')
         const current = store.project
-        const next = await preparePreset(current, id, target)
+        const next = colorway
+          ? await prepareColorway(current, id, colorway, target, signal)
+          : await preparePreset(current, id, target)
         ensureCurrent(current, signal)
         if (store.state.dialog || drive.state.active) throw Error('请先返回设计界面')
+        if (stage()?.isExporting) throw Error('正在导出照片，请稍后重试')
         if (target === 'design') {
           store.replace(next)
           stage()?.go('free', false)

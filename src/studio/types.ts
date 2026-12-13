@@ -41,6 +41,7 @@ export type Panel =
   'library' | 'layers' | 'text' | 'paint' | 'scene' | 'vehicles' | 'auto' | 'agent' | 'credits' | 'help'
 export type Dialog =
   | 'presets'
+  | 'palette'
   | 'export'
   | 'import'
   | 'new'
@@ -192,6 +193,7 @@ export interface State {
   canRedo: boolean
   panel: Panel | null
   dialog: Dialog | null
+  paletteEntry?: { id: string; variant: 'theme' | Scheme }
   preview: boolean
   save: SaveState
   ready: boolean

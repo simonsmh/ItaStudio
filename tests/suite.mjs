@@ -17,6 +17,7 @@ const suite = webgl
       'parked',
       'catalog',
       'presets',
+      'colorways',
       'examples',
       'zones',
       'proof',

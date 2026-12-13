@@ -1,6 +1,6 @@
 # ItaStudio · 痛车设计工作室
 
-[打开在线工作室](https://itastudio.simonsmh.workers.dev/) · [霓虹雨夜巡航](https://itastudio.simonsmh.workers.dev/?drive=neon&camera=quarter&speed=55&time=night&weather=rain) · [海岸跟车](https://itastudio.simonsmh.workers.dev/?drive=coast&camera=chase&speed=85&time=dawn&weather=sun) · [线上版本](https://itastudio.simonsmh.workers.dev/version.json)
+[打开在线工作室](https://itastudio.simonsmh.workers.dev/) · [莉莉配色册](https://itastudio.simonsmh.workers.dev/?palette=lily&colorway=theme) · [霓虹雨夜巡航](https://itastudio.simonsmh.workers.dev/?drive=neon&camera=quarter&speed=55&time=night&weather=rain) · [海岸跟车](https://itastudio.simonsmh.workers.dev/?drive=coast&camera=chase&speed=85&time=dawn&weather=sun) · [线上版本](https://itastudio.simonsmh.workers.dev/version.json)
 
 一个可静态托管的中文 Three.js 车身设计器。第一次进入会打开「莉莉 · 霓虹夜行」，以第一代 Tesla Model 3、鸣潮莉莉和雨后的三维霓虹街区为起点。再次进入会尝试恢复这个浏览器上次保存的工程。
 
@@ -37,6 +37,16 @@
 **还原工作台**　桌面上拖动浮窗标题可移动，移到左侧时镜头工具会让位，双击标题复位。可点 × 关闭，再点左侧对应工具打开。手机竖屏切换为底部工具条和可上下滑动的面板。若画面移出屏幕，按 0 或点底部重置视角。
 
 **切换车型**　开启自动避让时，切换内置车型会重新适配自动生成的主图与标题。每次从原位计算，切回起始车型时恢复原位。手动移动、调整尺寸或旋转会把当前摆放设为新的参照。手工新增及锁定的图层保持原样，换车后可在分面校对里检查。
+
+### 先比较同一张立绘的三种配色
+
+打开 [莉莉的三种配色](https://itastudio.simonsmh.workers.dev/?palette=lily&colorway=theme)，或从左上角工程名菜单、整车方案库进入「角色配色册」。可以按作品和主题筛选，也可以输入中文名、英文名或装饰贴纸名。1,069 张立绘分别提供主题色、对比色和相近色，共 3,207 种配色组合。
+
+- 三种预览共用一组图层位置。主题色来自 32 套角色主题与个别角色的专属调色。对比色从立绘中选一个有代表性的色相，用相反色相强调辅助图案。相近色采用邻近色相和浅色底漆。文字与描边依据各自的背景重新取样。
+- 选「当前车」可在自己的车型上试排，保留当前取景、手动层、锁定层和漆面材质。选择「新建 Model 3」可对照三维霓虹街区的标准搭配。点色样只切换选择，确认套用或新建才会改变设计。两者都可撤销。
+- 配色册显示的是左侧展开图，含底漆和出血。标题下方的信息对应原始主图像素、投影宽度和估算 PPI。上车后请在「分面校对」检查轮拱及门缝。锁定旧主图时请先确认是否要保留它。
+- 「复制标准方案链接」只分享内置角色 ID 与配色。打开链接显示标准方案，不会替换浏览器中已有的工程。示例包括 [大黑塔 · 对比色](https://itastudio.simonsmh.workers.dev/?palette=hsr-the-herta&colorway=contrast) 和 [维什戴尔 · 相近色](https://itastudio.simonsmh.workers.dev/?palette=ak-1035&colorway=analogous)。
+- 「下载色样工程」导出当前选中的可编辑方案，只保留该设计引用的本地素材。选择「当前车」时文件中可能含你自己的文字、贴纸或车模。需要备份整个本地资料库时请用工程名菜单中的「下载工程」。
 
 ### 选车和搭配
 
@@ -186,7 +196,7 @@ npm run test:webgl
 
 测试默认在本机 3182 端口启动临时静态服务。可设 `CHROME` 指向已安装的 Chromium、`URL` 指向带末尾斜杠的本地站点、`CAPTURES` 指定测试产物目录。Chromium 原生 WebMCP 测试使用实验性平台特性，另有关闭原生功能的兼容路径测试。WebGL 自动测试使用 SwiftShader，耗时可能比真实显卡长得多。`UHD=1 npm run test:webgl -- quality` 额外验证 WebGL 8K。针对单项可执行 `npm run test:browser -- examples proof`。
 
-`npm run test:matrix` 校验每款内置车、每张角色立绘、三种版式和两侧的自动排版。`npm run test:browser -- drive parked roadlink catalog presets` 检查路试、停车、直达链接和素材浏览。
+`npm run test:matrix` 校验每款内置车、每张角色立绘、三种版式和两侧的自动排版。`npm run test:browser -- drive parked roadlink catalog presets colorways` 检查路试、停车、直达链接和素材浏览。
 
 在支持原生 WebMCP 调试域的 Chromium 上，还可运行 `npm run test:browser -- external`。这会启动隔离的客户端，通过浏览器协议在标签页外完成工具发现、执行和结果核对。详见 [WebMCP 实例](./WEBMCP.md)。
 

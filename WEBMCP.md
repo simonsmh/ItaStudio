@@ -18,7 +18,7 @@
 
 1. 在支持这一实验接口的 Chromium 中，客户端建立仅连接测试标签页的会话，用 `WebMCP.enable` 订阅 `WebMCP.toolsAdded`，获得当前框架的工具和参数。
 2. 客户端向 `WebMCP.invokeTool` 提交 `frameId`、`toolName` 和 `input`。根据 `invocationId` 配对 `WebMCP.toolResponded`。既要检查传输状态为 `Completed`，也要检查业务结果 `ok` 为真。工具返回的名字和文字按普通数据处理。
-3. 该示例用 41 次调用覆盖 26 个工具。它先操作默认设计，再切换到 GR Supra 和 Model 3，最终生成海岸、缎面漆和莉莉公开立绘的组合。UV 工具在此脚本中测试移除，挂载贴图请先通过用户界面导入。执行摘要与截图位于 `scratch/browser/external/`。
+3. 该示例用 45 次调用覆盖 26 个工具。它先操作默认设计，再切换到 GR Supra 和 Model 3，最终生成海岸、缎面漆和莉莉公开立绘的组合。UV 工具在此脚本中测试移除，挂载贴图请先通过用户界面导入。执行摘要与截图位于 `scratch/browser/external/`。
 
 此测试在 Chromium 156 的实验性 Web 平台功能下运行通过。较早的 Chromium 可能没有 WebMCP 调试域，兼容模式的同页工具也不会自动出现在浏览器调试域。实际接入时应遵循宿主的标签页授权流程，页面导航后重新发现工具和框架 ID。示例无需开放公共调试端口。
 
@@ -84,6 +84,15 @@ console.log(await call('inspect_view'))
 
 用 `itasha_list_library` 传 `{"kind":"presets","group":"原神"}`，可以按作品找到对应车型、场景、用色和方案 ID。`itasha_apply_preset` 的 `target` 必须明确指定。`{"id":"tide","target":"wrap"}` 会将「潮汐蓝」重新适配当前车型，保留场景、手工图层和锁定图层。`{"id":"tide","target":"design"}` 会改为整套 Taycan 海岸方案，替换当前工程内容。两种操作都保留已导入的本机素材，均可用 `itasha_history` 一次撤销。切换后先用 `itasha_inspect_view` 等待新画面，再读取图层 ID。
 
+## 按角色比较和套用配色
+
+用 `itasha_list_library` 传 `{"kind":"colorways","group":"鸣潮","query":"莉莉","limit":8}`。结果的 `colorways` 数组中，每项有立绘 `id`、主题 `kitName`、版式 `mode`、取色色值 `tone` 以及 `paints` 里的三组颜色。可用 `nextOffset` 继续翻页，`totalColorways` 是符合条件的立绘版本数。`query` 可匹配角色名、英文标签、作品、主题和 ID。
+
+- 预览标准颜色可直接读取 `paints.theme`（主题色）、`paints.contrast`（对比色）和 `paints.analogous`（相近色）。查询不会改动工程。
+- 将 `{"id":"lily","colorway":"contrast","target":"wrap"}` 传给 `itasha_apply_preset`，会把莉莉的对比色应用于当前车，保留手动和锁定的图层。`{"id":"hsr-the-herta","colorway":"theme","target":"design"}` 会改为标准 Model 3 方案。确认用户想要新建设计后再用 `design`。
+- 传入 `colorway` 时 `id` 是内置立绘 ID。省略 `colorway` 时 `id` 是整车方案 ID。开始操作前请先关闭当前对话框、结束拖动或退出路试。两种操作都可用一次 `itasha_history` 的 `{"action":"undo"}` 撤销。
+- 给人预览可发送 [莉莉配色链接](https://itastudio.simonsmh.workers.dev/?palette=lily&colorway=theme)。链接只预选内置方案，不自动写入设计，也不包含本地文件。
+
 ## 在场景中巡航并停车
 
 先通过 `itasha_list_library` 的 `kind: "scenes"` 获取可路试的场景。`drive: true` 表示可以驾驶，`studio: true` 表示静止摄影棚。通过 `itasha_get_design` 的 `drive` 读取状态。第一次加载道路与切换夜景时，请等 `status` 变为 `ready`。
@@ -108,8 +117,8 @@ console.log(await call('inspect_view'))
 | 工具 | 用途 | 关键输入或行为 |
 | --- | --- | --- |
 | `itasha_get_design` | 读取工程 | 车型、画面、当前面、图层 ID、相机及路试遥测 |
-| `itasha_list_library` | 搜索素材、场景、车型 | `kind` 取 `assets / scenes / cars / kits / presets / all`。支持 `query`、`group`、`assetType`，素材分页将 `nextOffset` 传给 `offset`，`limit` 为 1–100 |
-| `itasha_apply_preset` | 应用方案 | 传 `id` 和 `target`，选择 `wrap` 套用涂装或 `design` 打开整车方案 |
+| `itasha_list_library` | 搜索素材、场景、车型 | `kind` 取 `assets / scenes / cars / kits / presets / colorways / all`。支持 `query`、`group`、`assetType`，素材分页将 `nextOffset` 传给 `offset`，`limit` 为 1–100 |
+| `itasha_apply_preset` | 应用方案 | 传 `id` 和 `target`，选择 `wrap` 套用涂装或 `design` 打开整车方案。可传 `colorway` 改用立绘 ID 及对应配色 |
 | `itasha_drive` | 三维路试 | `action` 取 `start / set / status / park / stop`，可选路线、机位、时段、天气、车灯、车流与驾驶输入 |
 | `itasha_get_surface` | 查可贴范围 | 必传 `face`，可给 `x, y, width, ratio`。返回采样区间和建议位置 |
 | `itasha_check_layout` | 校对 | 可指定 `face`，查看覆盖率、估算门缝、毫米和有效 PPI |

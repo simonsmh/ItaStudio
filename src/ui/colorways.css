@@ -1,0 +1,547 @@
+.book-switch {
+  margin-left: auto;
+  margin-right: 0.8rem;
+  padding: 0.47rem 0.82rem;
+  border-radius: 0.65rem;
+  color: #e0c8ff;
+  font-size: 0.9rem;
+  border: 1px solid #aa79ff52;
+  background: #8a51c61c;
+}
+.book-switch:hover {
+  background: #a66aff38;
+  color: white;
+}
+.modal-palette {
+  width: min(96vw, 77rem, calc(118dvh + 12rem));
+  max-height: 95dvh;
+}
+.modal-palette .modal-inner {
+  padding: 1.05rem 1.3rem 1.2rem;
+  gap: 1rem;
+}
+.colorway-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  grid-template-areas: 'preview filters' 'preview list';
+  grid-template-rows: auto minmax(10rem, 1fr);
+  gap: 0.72rem 1.3rem;
+}
+.colorway-filters {
+  grid-area: filters;
+  min-width: 0;
+}
+.colorway-filters .search-row {
+  margin: 0 0 0.6rem;
+  height: 2.6rem;
+}
+.colorway-selects {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+}
+.colorway-selects .select-box select {
+  height: 2.47rem;
+  padding-left: 0.8rem;
+  font-size: 0.92rem;
+}
+.colorway-catalog {
+  grid-area: list;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.46rem;
+}
+@media (min-width: 701px) {
+  .colorway-catalog {
+    contain: size;
+  }
+}
+.colorway-heroes {
+  height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding-right: 0.25rem;
+}
+.colorway-heroes button {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex: none;
+  min-width: 0;
+  border-radius: 0.82rem;
+  background: #ffffff06;
+  border: 1px solid #ffffff14;
+  padding: 0.36rem 0.8rem 0.36rem 0.36rem;
+  text-align: left;
+}
+.colorway-heroes button:hover {
+  background: #ffffff12;
+}
+.colorway-heroes button[aria-pressed='true'] {
+  background: #9958fa2e;
+  border-color: #ae75ff;
+}
+.colorway-heroes img {
+  display: block;
+  width: 3.5rem;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  background: #453550;
+  flex-shrink: 0;
+}
+.colorway-heroes button > span {
+  flex: 1;
+  min-width: 0;
+}
+.colorway-heroes b,
+.colorway-heroes small,
+.colorway-heading h3,
+.colorway-heading small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.colorway-heroes small,
+.colorway-heading small {
+  color: #c1bbcf;
+  font-size: 0.83rem;
+  margin-top: 0.27rem;
+}
+.colorway-heroes button > svg {
+  color: #d8b8ff;
+  flex-shrink: 0;
+}
+.colorway-pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-width: 0;
+  color: #c4bdd1;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+.colorway-pages span:first-child {
+  margin-right: auto;
+}
+.colorway-pages .icon-button {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid #ffffff1c;
+  background-color: #ffffff0b;
+}
+.colorway-pages .icon-button:hover {
+  background-color: #ffffff20;
+}
+.colorway-proof {
+  grid-area: preview;
+  display: flex;
+  flex-direction: column;
+  gap: 0.74rem;
+  min-width: 0;
+}
+.colorway-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-width: 0;
+}
+.colorway-heading > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.colorway-heading h3 {
+  font-size: 1.15rem;
+}
+.colorway-heading .segments {
+  width: auto;
+  flex: none;
+}
+.colorway-heading .segments button {
+  padding: 0 0.77rem;
+  white-space: nowrap;
+  flex: none;
+  font-size: 0.9rem;
+}
+.colorway-samples {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  flex: 1;
+  min-height: 0;
+}
+.colorway-sample {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 0.9rem;
+  border: 1px solid #ffffff2e;
+  color: #ded9ed;
+  background: #151420;
+}
+.colorway-sample > :is(img, .colorway-placeholder) {
+  display: block;
+  min-width: 0;
+  aspect-ratio: 4/1;
+  width: calc(100% - 7.3rem);
+  height: auto;
+  object-fit: contain;
+}
+.colorway-sample > span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.68rem;
+  padding: 0.3rem;
+}
+.colorway-sample b,
+.colorway-dots,
+.colorway-share,
+.colorway-share button {
+  display: flex;
+  gap: 0.32rem;
+  align-items: center;
+}
+.colorway-dots {
+  gap: 0.23rem;
+}
+.colorway-dots i {
+  width: 1.08rem;
+  height: 1.08rem;
+  border-radius: 100%;
+  box-shadow: inset 0 0 0 1px #fff4;
+}
+.colorway-sample[aria-pressed='true'] {
+  border-color: #c193ff;
+  background: linear-gradient(120deg, #482575, #7132bf);
+  box-shadow: 0 0 0 1.5px #ae73ff;
+  color: #fff;
+}
+.colorway-sample:hover {
+  border-color: #cab4ff;
+}
+.colorway-sample:focus-visible,
+.colorway-heroes button:focus-visible {
+  outline: 2px solid #ebd8ff;
+  outline-offset: -3px;
+}
+.colorway-empty {
+  flex: 1;
+  min-height: clamp(16rem, 46dvh, 31rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 1rem;
+  background: #14111c80;
+  border-radius: 1rem;
+  color: #bfb6d5;
+  text-align: center;
+  padding: 1rem;
+}
+.colorway-empty button {
+  padding: 0.55rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.colorway-share {
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  margin-top: 0.45rem;
+  font-size: 0.85rem;
+  color: #b1a9c2;
+}
+.colorway-share button {
+  color: #dfc2ff;
+  white-space: nowrap;
+}
+.colorway-share button:hover {
+  color: #fff;
+}
+.colorway-share input {
+  min-width: 0;
+  width: 12rem;
+  border-radius: 0.32rem;
+  background: #100d18;
+  border: 1px solid #a490b6;
+  color: #fff;
+  padding: 0.25rem;
+}
+.colorway-footer .look-actions button {
+  height: 2.85rem;
+}
+@media (max-width: 1024px) {
+  .colorway-grid {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    column-gap: 1rem;
+  }
+  .colorway-sample > :is(img, .colorway-placeholder) {
+    width: calc(100% - 6rem);
+  }
+  .colorway-dots i {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+  .colorway-sample b {
+    font-size: 0.92rem;
+  }
+  .colorway-heading .segments button {
+    font-size: 0.85rem;
+    padding: 0 0.5rem;
+  }
+}
+@media (max-width: 850px) and (min-width: 701px) {
+  .colorway-grid {
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    column-gap: 0.85rem;
+  }
+  .colorway-heading {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .colorway-heading > div:first-child {
+    flex-basis: 100%;
+  }
+  .colorway-heading .segments {
+    width: 100%;
+  }
+  .colorway-heading .segments button {
+    flex: 1;
+  }
+  .colorway-selects .select-box select {
+    padding-inline: 0.47rem 1.45rem;
+    font-size: 0.85rem;
+  }
+  .colorway-heroes img {
+    width: 2.92rem;
+  }
+}
+@media (max-height: 650px) and (min-width: 701px) {
+  .modal-palette {
+    width: min(96vw, 65rem);
+  }
+  .modal-palette .modal-inner {
+    padding: 0.75rem 1rem;
+    gap: 0.6rem;
+  }
+  .colorway-samples {
+    position: relative;
+    gap: 0.5rem;
+  }
+  .colorway-footer {
+    padding-top: 0.6rem;
+  }
+}
+@media (max-width: 700px) {
+  .modal-palette {
+    width: min(96vw, 33rem);
+  }
+  .modal-palette .modal-inner {
+    padding: 0.88rem 1rem 1rem;
+    gap: 0.75rem;
+  }
+  .modal-palette .form-stack {
+    gap: 0.8rem;
+  }
+  .colorway-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .colorway-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.48rem;
+  }
+  .colorway-filters .search-row {
+    margin: 0;
+    height: 2.46rem;
+  }
+  .colorway-filters .search {
+    padding: 0 0.35rem 0 0.57rem;
+    gap: 0.33rem;
+    font-size: 0.86rem;
+  }
+  .colorway-selects {
+    gap: 0.33rem;
+  }
+  .colorway-selects .select-box select {
+    padding: 0 1rem 0 0.36rem;
+    font-size: 0.82rem;
+  }
+  .colorway-selects .select-box svg {
+    right: 0.23rem;
+    width: 0.86rem;
+  }
+  .colorway-heroes {
+    height: auto;
+    flex-direction: row;
+    flex: initial;
+    min-height: 0;
+    gap: 0.5rem;
+    padding: 0 0 0.26rem;
+    scroll-snap-type: x proximity;
+  }
+  .colorway-heroes button {
+    width: 5rem;
+    flex-direction: column;
+    padding: 0.25rem;
+    gap: 0.25rem;
+    scroll-snap-align: start;
+  }
+  .colorway-heroes button > span {
+    width: 100%;
+    font-size: 0.8rem;
+    text-align: center;
+  }
+  .colorway-heroes button img {
+    width: 100%;
+    aspect-ratio: 1.45;
+    object-position: center 37%;
+  }
+  .colorway-heroes button > svg,
+  .colorway-heroes small {
+    display: none;
+  }
+  .colorway-catalog {
+    gap: 0.12rem;
+  }
+  .colorway-pages .icon-button {
+    height: 1.7rem;
+    width: 2rem;
+  }
+  .colorway-pages .icon-button svg {
+    width: 1.07rem;
+  }
+  .colorway-proof {
+    gap: 0.62rem;
+  }
+  .colorway-heading {
+    gap: 0.5rem;
+  }
+  .colorway-heading h3 {
+    font-size: 1rem;
+  }
+  .colorway-heading small {
+    font-size: 0.76rem;
+  }
+  .colorway-heading .segments button {
+    font-size: 0.77rem;
+    padding: 0 0.41rem;
+    min-height: 2rem;
+  }
+  .colorway-samples {
+    position: relative;
+    gap: 0.52rem;
+  }
+  .colorway-sample > :is(img, .colorway-placeholder) {
+    width: calc(100% - 5.5rem);
+  }
+  .colorway-sample > span {
+    gap: 0.35rem;
+  }
+  .colorway-sample b {
+    font-size: 0.83rem;
+  }
+  .colorway-sample b svg {
+    width: 0.88rem;
+    height: 0.88rem;
+  }
+  .colorway-empty {
+    min-height: 14rem;
+  }
+  .colorway-footer {
+    padding-top: 0.65rem;
+    gap: 0.6rem;
+  }
+  .colorway-footer p {
+    font-size: 0.82rem;
+    line-height: 1.46;
+  }
+  .colorway-share {
+    gap: 0.48rem;
+    margin-top: 0.38rem;
+    font-size: 0.78rem;
+  }
+  .colorway-footer .look-actions button {
+    font-size: 0.92rem;
+  }
+  .book-switch {
+    font-size: 0.82rem;
+    margin-right: 0.35rem;
+    padding: 0.48rem 0.65rem;
+  }
+}
+@media (max-width: 426px) {
+  .colorway-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .colorway-selects .select-box select {
+    padding: 0 1.3rem 0 0.7rem;
+    height: 2.25rem;
+    font-size: 0.89rem;
+  }
+  .colorway-selects .select-box svg {
+    right: 0.45rem;
+    width: 1rem;
+  }
+  .colorway-heading {
+    flex-wrap: wrap;
+  }
+  .colorway-heading h3 {
+    font-size: 0.95rem;
+  }
+  .colorway-heading small {
+    font-size: 0.72rem;
+  }
+  .colorway-heading .segments button {
+    font-size: 0.75rem;
+    padding: 0 0.33rem;
+  }
+}
+@media (max-width: 359px) {
+  .modal-palette .modal-inner {
+    padding-inline: 0.7rem;
+  }
+  .colorway-heading > div:first-child {
+    flex-basis: 100%;
+  }
+  .colorway-heading .segments {
+    width: 100%;
+  }
+  .colorway-heading .segments button {
+    flex: 1;
+  }
+  .colorway-share span {
+    display: none;
+  }
+  .colorway-footer .look-actions button {
+    font-size: 0.82rem;
+    gap: 0.18rem;
+  }
+}
+
+.colorway-placeholder {
+  background: linear-gradient(120deg, #332d43, #272232 55%, #342942);
+}
+.colorway-samples .colorway-empty {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  background: #15111dea;
+}
