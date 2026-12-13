@@ -1,0 +1,89 @@
+# 开发指南
+
+[项目首页](../README.md) · [使用指南](./usage.md) · [部署指南](./deployment.md)
+
+## 运行项目
+
+在仓库根目录使用 Node.js 24 和 npm。`npm ci` 会按锁文件安装依赖。
+
+```sh
+npm ci
+npm run dev
+```
+
+访问 [localhost:3000](http://localhost:3000/)。开发和预览服务默认都使用 3000 端口，端口被占用时会退出。要同时运行两者，可以分别用 `npm run dev -- --port 5173` 和 `npm run preview -- --port 4173`。预览前先运行 `npm run build`。
+
+仓库包含启动编辑器所需的车模、预设、场景和缩略图。[Vite 中间件](../vite.config.ts)会按需读取[素材清单](../cloudflare/media.json)中的缺失文件，核对大小和 SHA-256。要离线开发或运行覆盖全车库的测试，先联网执行 `npm run media:pull`，然后重新构建。普通页面开发无需 R2 写权限。
+
+## 从哪里开始改
+
+| 要改的功能 | 入口 |
+| --- | --- |
+| 浮窗、贴花手柄、导入和导出 | [src/ui](../src/ui/)、[files.ts](../src/studio/files.ts)、[output.ts](../src/studio/output.ts) |
+| 图层、撤销、工程状态与 Agent 操作 | [store.ts](../src/studio/store.ts)、[webmcp.ts](../src/studio/webmcp.ts) |
+| 智能布局、配色和精选涂装 | [layout.ts](../src/studio/layout.ts)、[src/editions](../src/editions/) |
+| 相机、漆面材质和贴图投影 | [stage.ts](../src/engine/stage.ts)、[surfaces.ts](../src/engine/surfaces.ts)、[projection.ts](../src/engine/projection.ts) |
+| 路试、光照、天气和后期 | [src/engine/roads](../src/engine/roads/)、[软件渲染器说明](../src/engine/roads/cpu/README.md) |
+| 车型、立绘、装饰和翻译 | [src/data](../src/data/)、[src/i18n](../src/i18n/) |
+
+界面和 WebMCP 工具共用同一套编辑操作。增加命令时，在编辑器状态层实现修改、校验和撤销，再从两处调用。调整贴图坐标时，同时检查拾取、WebGL 和软件渲染三个路径，尤其是左右侧文字和接缝。
+
+## 测试
+
+```sh
+npm test
+npm run build
+npx playwright install chromium
+npm run test:browser
+npm run test:webgl
+```
+
+浏览器测试读取 `dist/`，默认临时启动本机 3182 端口。可以用 `CHROME` 指定现有 Chromium 的可执行文件，用 `URL` 指定已运行且以斜杠结尾的站点地址，用 `CAPTURES` 指定截图与下载目录。WebGL 测试使用 SwiftShader，运行耗时不能代表独立显卡帧率。
+
+以下命令适合按改动范围选跑。带 `--` 的命令接受多个[测试脚本名](../tests/)，省略 `.mjs` 后缀。
+
+| 验证范围 | 命令 |
+| --- | --- |
+| 所有内置车型、角色、三种版式和左右两侧的组合 | `npm run test:matrix` |
+| 语言、精选方案、图层焦点 | `npm run test:browser -- language editions pivot` |
+| 路试、停靠、场景直达链接、车型搜索 | `npm run test:browser -- drive parked roadlink catalog` |
+| 实际标签页中的 [WebMCP](../WEBMCP.md) 工具发现与执行 | `npm run test:browser -- external examples` |
+| Tesla 车衣分区、PNG 合成、ZIP 和车型校样 | `node tests/tesla-render.mjs` 和 `npm run test:browser -- tesla atlases` |
+| 同机位的远景细节与车门字样 | `npm run test:browser -- lens` 和 `npm run test:webgl -- lens` |
+| 画质、测速、轮毂和雨天 | `npm run test:webgl -- graphics benchmark benchauto rims weather` |
+
+本地排查渲染时，可用 [WebGL 2](http://localhost:3000/?renderer=webgl) 和 [WebAssembly](http://localhost:3000/?renderer=cpu) 两条路径对比同一份工程。高分辨率测试可用 `UHD=1 npm run test:webgl -- quality` 检查 8K 照片，或用 `UHD=1 npm run test:browser -- wide` 检查 32768 × 8192 的透明侧面图。后者建议至少预留 500 MiB 临时空间。
+
+## 更新素材和生成文件
+
+常规开发可以直接使用仓库里的生成文件。更改素材前请核对[来源与许可](../public/credits.md)，在提交中保留署名、原始链接和修改说明。原始车模下载件和调研缓存不属于构建输入。
+
+### 车模
+
+下面以旧款 Model 3 为例。`/path/to/originals` 中需要有文件名以来源 UID 开头、带原始许可信息的 GLB。烘焙依赖 Python、NumPy、SciPy 和 embreex。新车型需要先在[车型转换脚本](../tools/vehicles.mjs)或[车辆清单](../tools/vehicle-roster.mjs)中标定长度、朝向和车漆、玻璃、轮组等材质。
+
+```sh
+node tools/vehicles.mjs /path/to/originals model3
+node tools/vehicle-axles.mjs model3
+npx tsx tools/guides.ts model3
+npx tsx tools/vehicle-check.ts model3
+```
+
+检查六个方向的可贴区域、轮轴和车窗遮挡。模型自带纹理坐标时，也要确认车身覆盖率和 UV 岛是否重叠。`python3 tools/catalog.py` 使用 requests 联网刷新 vPIC 车型索引，索引本身不包含三维几何。
+
+### 车衣、插画和预览
+
+- Tesla 掩模由 `npx tsx tools/teslaMasks.ts /path/to/custom-wraps` 生成，输入版本和校准方法见[模板说明](../public/tesla/NOTICE.md)。构建后可用 `node tools/tesla-samples.mjs` 生成旧款 Model 3 的校样和 USB 包。
+- 插画归档的处理流程见 [ark-assets.mjs](../tools/ark-assets.mjs) 和 [series-assets.mjs](../tools/series-assets.mjs)。新增扩展资源时请同步更新[托管清单](./deployment.md#维护扩展素材)。
+- 构建后运行 `node tools/edition-previews.mjs` 重拍精选方案。`VIEWS=side,night node tools/edition-previews.mjs ed-si` 只拍祀的侧面和雨夜。其他方案和场景分别使用 `node tools/preset-previews.mjs` 与 `node tools/road-previews.mjs`。
+- 更换默认涂装后，构建一次，再运行 `node tools/openings.mjs` 更新启动预览，然后重新构建。`node tools/samples.mjs` 可生成示例工程和照片，设置 `SKIP_SHEETS=1` 可跳过大幅分面导出。
+
+### 渲染器与文档
+
+修改[软件渲染器](../src/engine/roads/cpu/)的 C 代码后，用 Zig 重新生成单线程和多线程模块。`ZIG` 可以指向本机 Zig 可执行文件。
+
+```sh
+ZIG=/path/to/zig bash tools/road-cpu.sh
+```
+
+将 `public/roads/cpu/drive.wasm` 和 `public/roads/cpu/parallel.wasm` 与源文件一并提交。`npm run notices` 根据素材目录和依赖锁文件重新生成来源清单、第三方声明及 WebMCP 参考。`npm run build` 会自动执行这一步。
