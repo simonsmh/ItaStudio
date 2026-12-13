@@ -74,4 +74,6 @@ npm run media:check
 
 推送到生产分支会触发 Workers Builds。构建时会检查类型、更新素材声明、打包，并在[发布检查](../tools/release.mjs)中验证文件和运行单元测试。
 
-发布后将 `/version.json` 中的 `revision` 与 `git rev-parse HEAD` 对照。`sha256` 是入口脚本的内容摘要，可参考[线上版本信息](https://itastudio.simonsmh.workers.dev/version.json)。如果需要回滚，在 Worker「部署」中选回正常版本，再修复对应提交。
+在刚发布的提交上运行 `node tools/verify-release.mjs`，自动核对线上提交、浏览器入口、WebMCP 工具清单和两份 WASM。部署到其他域名时，可在命令末尾传入站点根地址。
+
+也可以手工将 `/version.json` 中的 `revision` 与 `git rev-parse HEAD` 对照。`sha256` 是入口脚本的内容摘要，可参考[线上版本信息](https://itastudio.simonsmh.workers.dev/version.json)。如果需要回滚，在 Worker「部署」中选回正常版本，再修复对应提交。

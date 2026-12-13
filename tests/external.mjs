@@ -31,7 +31,7 @@ try {
   })
   await client.send('WebMCP.enable')
   assert.deepEqual([...tools.keys()].sort(), schema.map((t) => t.name).sort())
-  assert.equal(tools.size, 31)
+  assert.equal(tools.size, 32)
   log('Native discovery', browser.version(), tools.size)
   const call = async (name, input = {}) => {
     const t = tools.get('itasha_' + name)
@@ -60,6 +60,13 @@ try {
     return result.data
   }
   const p = await call('get_design')
+  const photo = await call('export_photo', { action: 'check', longSide: 15360, aspect: '4:5', samples: 8 })
+  assert.partialDeepStrictEqual(photo, {
+    width: 12288,
+    height: 15360,
+    samples: 8,
+    downloadRequested: false,
+  })
   assert.equal((await call('drive', { action: 'status' })).active, false)
   assert.equal(p.mainAsset, 'lily')
   assert.equal(p.carId, 'model3')

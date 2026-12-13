@@ -132,18 +132,20 @@ try {
     eye.updateMatrixWorld()
     const film = new Film(true, false)
     const vehicle = { group: panel, car: { height: 1.4, width: 2, length: 4.7 } }
-    function shoot(blur, visible, cheap = false) {
+    const dragEnv = { route: 'city', quality: 'ultra', time: 'day', paused: true, backgroundBlur: 1 }
+    function shoot(blur, visible, cheap = false, gesture = false) {
       panel.visible = visible
       film.render(
         r,
         scene,
         eye,
-        { route: 'city', quality: 'ultra', time: 'day', paused: true, backgroundBlur: blur },
+        gesture ? dragEnv : { ...dragEnv, backgroundBlur: blur },
         { speed: 0 },
         vehicle,
         weather,
         undefined,
         cheap,
+        gesture,
       )
       if (eye.layers.mask !== 1 || body.layers.mask !== 1 || !scene.background || !r.autoClear)
         throw Error('Lens leaked scene state')
@@ -162,7 +164,25 @@ try {
       open = shoot(1, false),
       blur = shoot(1, true),
       low = shoot(1, true, true)
+    // Only the moving subject should be drawn twice. Rebuilding the scene
+    // when the camera changes and on release is required for correctness.
+    let passes = 0
+    wall.onBeforeRender = () => {
+      passes++
+    }
+    const first = shoot(1, true, true, true)
+    const second = shoot(1, true, true, true)
+    const reuse = passes
+    eye.position.x += 0.2
+    eye.updateMatrixWorld()
+    const moved = shoot(1, true, true, true)
+    const final = shoot(1, true, true)
     const checks = {
+      reuse,
+      passes,
+      first: compare(first, low),
+      second: compare(first, second),
+      moved: compare(moved, final),
       exterior: compare(blur, open, 134, 153),
       body: compare(full, blur, 204, 335),
       distance: [full, blur, low].map((p) => stripes(p, 16, 120)),
@@ -176,6 +196,9 @@ try {
   assert.deepEqual(errors, [])
   assert.deepEqual(shaderErrors, [])
   assert.equal(stats.error, 0)
+  assert.equal(stats.checks.reuse, 1)
+  assert.equal(stats.checks.passes, 3)
+  assert.ok(stats.checks.first < 0.05 && stats.checks.second < 0.05 && stats.checks.moved < 0.05)
   assert.ok(stats.ggx > 0)
   assert.equal(stats.unstable, 0)
   for (const { fixed, chase, time } of stats.skyErrors) {

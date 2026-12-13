@@ -13,6 +13,9 @@ import {
   Plus,
   X,
 } from 'lucide-react'
+import { photoSize } from '../studio/photography'
+import { PhotoQuality } from './PhotoQuality'
+import type { PhotoSamples } from '../engine/photo'
 import { UVPanel } from './UVPanel'
 import { studio } from '../studio/store'
 import {
@@ -306,6 +309,7 @@ const widths = [
   ['2560', '2K · 2560'],
   ['3840', '4K · 3840'],
   ['7680', '8K · 7680'],
+  ['15360', '16K · 15360 (PNG)'],
 ] as const
 const flatWidths = [
   ['2048', '2K · 2048'],
@@ -322,14 +326,13 @@ function ExportDialog({ start, progress, loading, busy }: Props) {
   const [kind, tab] = useState<Kind>(exportTemplate ? 'tesla' : 'photo')
   const [aspect, shape] = useState<string>('16:9')
   const [size, quality] = useState<string>('3840')
+  const [samples, setSamples] = useState<PhotoSamples>(1)
   const [flat, res] = useState<string>('4096')
   const [format, mime] = useState<'png' | 'jpg'>('png')
   const [face, set] = useState<Face | 'all'>(active)
   const [paint, include] = useState(false)
   const [clip, contour] = useState(false)
-  const [w, h] = aspect.split(':').map(Number)
-  const W = Math.round((+size * w) / Math.max(w, h)),
-    H = Math.round((+size * h) / Math.max(w, h))
+  const { width: W, height: H } = photoSize(+size, aspect)
   const width = face === 'all' ? 0 : printWidth(face, +flat)
   const dpi =
     face === 'all' ? 0 : Math.round((width * 0.0254) / (carById(project).length * panelWidth[face]))
@@ -342,28 +345,37 @@ function ExportDialog({ start, progress, loading, busy }: Props) {
       </>
     )
   const run = () =>
-    start(async (signal) => {
-      if (kind === 'photo') {
-        const stage = viewport.stage
-        if (!stage) throw Error('三维视图尚未就绪')
-        progress('正在渲染 ' + W + ' × ' + H + '…')
-        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-        saveBlob(
-          await stage.snapshot(W, H, format === 'png' ? 'image/png' : 'image/jpeg', progress),
-          project.name + '-' + W + 'x' + H + '.' + format,
+    start(
+      async (signal) => {
+        if (kind === 'photo') {
+          const stage = viewport.stage
+          if (!stage) throw Error('三维视图尚未就绪')
+          progress('正在渲染 ' + W + ' × ' + H + '…')
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+          const result = await stage.snapshot(
+            W,
+            H,
+            format === 'png' ? 'image/png' : 'image/jpeg',
+            progress,
+            samples,
+            signal,
+          )
+          signal.throwIfAborted()
+          saveBlob(result, project.name + '-' + W + 'x' + H + '.' + format)
+        } else if (kind === 'flat') {
+          await exportFlat(project, face, +flat, paint, progress, clip, signal)
+        } else saveProject(project)
+        close()
+        studio.notify(
+          kind === 'photo'
+            ? tr('已生成 {0} × {1} 照片', W, H)
+            : kind === 'flat'
+              ? '分面图已生成'
+              : '工程已打包',
         )
-      } else if (kind === 'flat') {
-        await exportFlat(project, face, +flat, paint, progress, clip, signal)
-      } else saveProject(project)
-      close()
-      studio.notify(
-        kind === 'photo'
-          ? tr('已生成 {0} × {1} 照片', W, H)
-          : kind === 'flat'
-            ? '分面图已生成'
-            : '工程已打包',
-      )
-    }, kind === 'flat')
+      },
+      kind === 'flat' || kind === 'photo',
+    )
   return (
     <>
       {tabs}
@@ -375,20 +387,33 @@ function ExportDialog({ start, progress, loading, busy }: Props) {
           </label>
           <label className="labeled">
             {tr('最长边')}
-            <Select label="渲染尺寸" items={widths} value={size} onChange={quality} />
+            <Select
+              label="渲染尺寸"
+              items={widths}
+              value={size}
+              onChange={(value) => {
+                quality(value)
+                if (+value > 8192) mime('png')
+              }}
+            />
           </label>
           <label className="labeled">
             {tr('图片格式')}
             <Segments
               label="图片格式"
-              items={[
-                ['png', 'PNG'],
-                ['jpg', 'JPEG'],
-              ]}
+              items={
+                +size > 8192
+                  ? [['png', 'PNG']]
+                  : [
+                      ['png', 'PNG'],
+                      ['jpg', 'JPEG'],
+                    ]
+              }
               value={format}
               onChange={mime}
             />
           </label>
+          <PhotoQuality samples={samples} change={setSamples} />
           <div className="output-total">
             <Camera size={23} />
             <strong>
@@ -398,7 +423,11 @@ function ExportDialog({ start, progress, loading, busy }: Props) {
           </div>
           <p className="hint">
             {tr('保留当前视角和缩放，自动去除界面并按所选比例重新构图。')}
-            {Number(size) > 3840 ? tr('8K 导出占用较多显存，建议使用桌面显卡。') : ''}
+            {Number(size) > 8192
+              ? tr('16K 按块渲染为 PNG，可能耗时数分钟。请保留足够内存。')
+              : Number(size) > 3840
+                ? tr('8K 导出占用较多显存，建议使用桌面显卡。')
+                : ''}
           </p>
         </>
       ) : kind === 'flat' ? (

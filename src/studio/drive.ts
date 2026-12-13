@@ -1,4 +1,5 @@
 import { graphics, validQuality, type Quality } from './graphics'
+import { resolveStudio, type StudioRig } from '../engine/roads/studioRig'
 import { newScene, scenes } from '../data/scenes'
 import { type Environment, type Project, type Weather, type Finish, clamp, weathers } from './types'
 import { coastKeys, circuit, type DriveMode, type DriveKeys } from '../engine/roads/simulation'
@@ -16,6 +17,7 @@ export const daylight = ['day', 'dawn', 'night'] as const
 export type Time = (typeof daylight)[number]
 export type Angle = (typeof angles)[number]
 export type RoadOptions = {
+  studio?: Partial<StudioRig>
   route: string
   camera: Angle
   mode: DriveMode
@@ -70,6 +72,7 @@ export function parkedOptions(s: Environment): RoadOptions {
   const init = defaults(s.scene)
   return {
     ...init,
+    studio: s.studio,
     paused: true,
     traffic: false,
     time: s.time ?? init.time,
@@ -151,7 +154,7 @@ export class DriveSession {
     const init =
       route === scene.scene ? { ...parkedOptions(scene), paused: false, traffic: true } : defaults(route)
     const next = this.calculate(
-      { ...init, quality: graphics.forRoad(), clarity: graphics.snapshot().clarity },
+      { ...init, studio: scene.studio, quality: graphics.forRoad(), clarity: graphics.snapshot().clarity },
       options,
     )
     this.keys = coastKeys()
@@ -186,6 +189,7 @@ export class DriveSession {
       exposure: p.exposure,
       roadPosition: roadPosition(this.telemetry.position ?? 0),
       roadLane: clamp(this.telemetry.lane, -5.5, 5.5),
+      ...(p.studio && { studio: p.studio }),
       backgroundBlur: p.backgroundBlur,
     }
   }
@@ -195,6 +199,8 @@ export class DriveSession {
     const settings = { ...old, ...(changed ? routeDefaults(route) : {}) }
     if (changed && old.route === 'studio') settings.paused = false
     const next = { ...settings, ...patch }
+    if (patch.studio)
+      next.studio = resolveStudio(patch.studio.preset ? patch.studio : { ...old.studio, ...patch.studio })
     if (patch.weather && patch.wetness === undefined) {
       if (patch.weather === 'rain') next.wetness = Math.max(next.wetness, 0.82)
       else if (patch.weather !== old.weather) next.wetness = patch.weather === 'sun' ? 0.02 : 0.14

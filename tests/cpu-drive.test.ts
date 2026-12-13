@@ -5,6 +5,8 @@ import { MeshoptSimplifier } from 'meshoptimizer/simplifier'
 import * as T from 'three'
 import { Arena, SceneBuffer, type RasterApi } from '../src/engine/roads/cpu/mesh'
 import type { ThreadApi } from '../src/engine/roads/cpu/passes'
+import { frameFloats } from '../src/engine/roads/cpu/quality'
+import { studioFloor } from '../src/engine/roads/studioRig'
 import type { District } from '../src/engine/roads/world'
 import type { Vehicle } from '../src/engine/surfaces'
 
@@ -32,7 +34,7 @@ function fixture(parallel = false) {
     return lane
   }
   const lanes: RasterApi[] = parallel ? [worker(), worker()] : [api]
-  const params = arena.allocate(1038 * 4)
+  const params = arena.allocate(frameFloats * 4)
   const depth = arena.allocate(2 * size * 20)
   const pixels = arena.allocate(size * 4)
   const shadow = arena.allocate(height * height * 4)
@@ -47,7 +49,7 @@ function fixture(parallel = false) {
     group = new T.Group()
   const paint = new T.MeshPhysicalMaterial({ color: 0xe30909 })
   const glass = new T.MeshBasicMaterial({ color: 0x101829, transparent: true, opacity: 0.78 })
-  const f = new Float32Array(1038)
+  const f = new Float32Array(frameFloats)
   f.set([0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, -1, 1, 1, 1])
   f[19] = 1
   f[22] = 1
@@ -55,6 +57,8 @@ function fixture(parallel = false) {
   f.set([0, 1, 0, 1, 1, 1, 1, 1, 1, 0.7, 0.7, 0.7], 33)
   f[62] = f[65] = 0.33
   function prepare(withShadow = false, sharp = true, withMirror = false) {
+    const floor = studioFloor(undefined, !!f[17])
+    f.set([floor.reflect, floor.roughness, ...floor.cove, ...floor.base], 1056)
     root.updateMatrixWorld(true)
     group.updateMatrixWorld(true)
     const vehicle = { group, paint, glass } as unknown as Vehicle

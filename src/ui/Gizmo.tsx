@@ -170,7 +170,7 @@ function GripFrame({ layer, notice }: { layer: Decal; notice?: number }) {
       const rotation = angle(snap ? Math.round(d / 15) * 15 : Math.round(d * 10) / 10)
       tip(rotation.toFixed(1) + '°')
       return pivot ? pivotTransform(pivot, a.layer, { rotation }) : { rotation }
-    })
+    }, e.timeStamp)
   }
   const up = (e: React.PointerEvent) => {
     if (e.pointerId !== action.current?.pointerId) return

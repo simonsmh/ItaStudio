@@ -49,6 +49,9 @@ npm run test:webgl
 | 路试、停靠、场景直达链接、车型搜索 | `npm run test:browser -- drive parked roadlink catalog` |
 | 实际标签页中的 [WebMCP](../WEBMCP.md) 工具发现与执行 | `npm run test:browser -- external examples` |
 | Tesla 车衣分区、PNG 合成、ZIP 和车型校样 | `node tests/tesla-render.mjs` 和 `npm run test:browser -- tesla atlases` |
+| 摄影棚、漆面、摄影导出与取消 | `npm run test:browser -- materials photography` 和 `npm run test:webgl -- materials photography` |
+| 分块摄影长边 15360 像素 | `BIG_STILL=15360 SAMPLES=1 npm run test:browser -- photography` |
+| 拖动预览局部上传和恢复、输入延迟与历史 | `npm run test:webgl -- ink manipulation` |
 | 天空转向、反射着色器、透明玻璃与车身边缘 | `npm run test:webgl -- optics` |
 | 原车 UV 分侧替换、混合模板、强度、重开工程和 Tesla 图片往返 | `npm run test:browser -- bodyuv uvreuse uvbake teslauv` 和 `npm run test:webgl -- bodyuv uvreuse uvbake teslauv` |
 | 同机位的远景细节与车门字样 | `npm run test:browser -- lens` 和 `npm run test:webgl -- lens` |

@@ -6,6 +6,7 @@ export type Pass = {
   temp: number
   rigid?: [number, number]
   capture?: Parameters<RasterApi['capture']>
+  accumulated?: boolean
 }
 export type Batch = {
   settings: Parameters<RasterApi['state']>
@@ -31,7 +32,7 @@ export function execute(api: RasterApi, batch: Batch) {
   api.state(...batch.settings)
   const pending = batch.barrier ? new Int32Array(api.memory.buffer, batch.barrier, 1) : undefined
   let produced = false
-  for (const { camera, pixels, temp, rigid, capture } of batch.passes) {
+  for (const { camera, pixels, temp, rigid, capture, accumulated } of batch.passes) {
     // Publish only the completed indirect targets. The other lanes can
     // already shade while this one is still projecting the main camera.
     if (pixels && pending && produced) {
@@ -53,7 +54,8 @@ export function execute(api: RasterApi, batch: Batch) {
     api.resolve(pixels)
     if (pixels) {
       api.film(pixels, temp)
-      api.antialias(pixels, temp)
+      // Filtering every jittered sub-frame would soften fine print twice.
+      if (!accumulated) api.antialias(pixels, temp)
     } else produced = true
   }
   if (produced && pending && Atomics.sub(pending, 0, 1) === 1) Atomics.notify(pending, 0)

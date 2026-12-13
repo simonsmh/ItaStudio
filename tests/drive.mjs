@@ -24,9 +24,16 @@ const until = async (condition, label, timeout = 185000) => {
 }
 const operating = () => until((s) => s.status === 'ready' && s.frames > 0, 'first frame')
 const photograph = async () => {
+  if (process.env.FINE_DRIVE) {
+    await click('路试设置', panel)
+    await click('FHD', panel)
+    await click('精细 · 4×', panel)
+    await shot('photo-input')
+    await click('路试设置', panel)
+  }
   const path = await download(() => click('拍摄路试照片', panel), 'drive.png')
   const info = await sharp(path).metadata()
-  assert.equal(Math.max(info.width, info.height), 3840)
+  assert.equal(Math.max(info.width, info.height), process.env.FINE_DRIVE ? 1920 : 3840)
   const data = await sharp(path).resize(128).removeAlpha().stats()
   assert.ok(data.channels[0].stdev > 10, 'blank photo')
 }

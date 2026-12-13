@@ -71,6 +71,43 @@ export class BackgroundLens {
   private readonly extract: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>
   private readonly disc: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>
   private readonly saved = new Map<T.Layers, number>()
+  // A gesture changes a projected image, not the lights or the depth of
+  // the street. Keep the existing colour *and* depth occluders, including
+  // the prefiltered background visible through glass. Never read them back.
+  private plate?: T.WebGLRenderTarget
+  private plateKey?: object
+  private plateFrame = new T.Matrix4()
+  private plateView = new T.Matrix4()
+  private restore = new T.Mesh(
+    this.geometry,
+    new T.ShaderMaterial({
+      uniforms: {
+        image: { value: null as T.Texture | null },
+        occlusion: { value: null as T.DepthTexture | null },
+      },
+      vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: `
+      uniform sampler2D image;
+      uniform highp sampler2D occlusion;
+      void main(){
+        ivec2 p=ivec2(gl_FragCoord.xy);
+        gl_FragColor=texelFetch(image,p,0);
+        gl_FragDepth=texelFetch(occlusion,p,0).x;
+      }`,
+      depthFunc: T.AlwaysDepth,
+      depthWrite: true,
+      blending: T.NoBlending,
+    }),
+  )
+  endGesture() {
+    if (!this.plate) return
+    this.plate.dispose()
+    this.plate = this.plateKey = undefined
+    this.extract.material.uniforms.frame.value = this.target.texture
+    this.extract.material.uniforms.visibility.value = this.target.depthTexture
+    this.restore.material.uniforms.image.value = null
+    this.restore.material.uniforms.occlusion.value = null
+  }
 
   constructor(private readonly target: T.WebGLRenderTarget) {
     this.field = new T.WebGLRenderTarget(4, 4, {
@@ -125,10 +162,29 @@ export class BackgroundLens {
     focus: number,
     radius: number,
     economical: boolean,
+    gesture?: object,
   ) {
     const { near, far } = eye
     const { width, height, texture } = this.target
-    this.field.setSize(Math.ceil(width / 2), Math.ceil(height / 2))
+    if (!gesture) this.endGesture()
+    if (gesture && !this.plate) {
+      this.plate = new T.WebGLRenderTarget(width, height, {
+        type: texture.type,
+        minFilter: T.NearestFilter,
+        magFilter: T.NearestFilter,
+        depthTexture: new T.DepthTexture(width, height, T.UnsignedIntType),
+        generateMipmaps: false,
+      })
+    }
+    const backgroundTarget = this.plate ?? this.target
+    const cached =
+      !!gesture &&
+      this.plateKey === gesture &&
+      width === backgroundTarget.width &&
+      height === backgroundTarget.height &&
+      this.plateView.equals(eye.matrixWorldInverse) &&
+      this.plateFrame.equals(eye.projectionMatrix)
+    if (!cached && radius > 0) this.field.setSize(Math.ceil(width / 2), Math.ceil(height / 2))
     this.extract.material.uniforms.coc.value.set(1 - focus / far, focus * (1 / near - 1 / far))
     const u = this.disc.material.uniforms
     u.plane.value = 1 - (2 * near * (far - focus)) / (focus * (far - near))
@@ -145,12 +201,35 @@ export class BackgroundLens {
       if (weather.visible) weather.traverse(this.isolate)
       // Only the finished frame needs a full mip chain for bloom.
       texture.generateMipmaps = false
-      renderer.render(scene, eye)
-      renderer.setRenderTarget(this.field)
-      renderer.render(this.extract, this.camera)
-      renderer.setRenderTarget(this.target)
+      if (!cached) {
+        this.plateKey = undefined
+        if (this.plate) {
+          this.plate.setSize(width, height)
+          renderer.setRenderTarget(this.plate)
+        }
+        renderer.render(scene, eye)
+        if (radius > 0) {
+          this.extract.material.uniforms.frame.value = backgroundTarget.texture
+          this.extract.material.uniforms.visibility.value = backgroundTarget.depthTexture
+          renderer.setRenderTarget(this.field)
+          renderer.render(this.extract, this.camera)
+          renderer.setRenderTarget(backgroundTarget)
+          renderer.autoClear = false
+          renderer.render(this.disc, this.camera)
+        }
+        if (this.plate) {
+          this.plateKey = gesture
+          this.plateFrame.copy(eye.projectionMatrix)
+          this.plateView.copy(eye.matrixWorldInverse)
+        }
+      }
       renderer.autoClear = false
-      renderer.render(this.disc, this.camera)
+      if (this.plate) {
+        renderer.setRenderTarget(this.target)
+        this.restore.material.uniforms.image.value = this.plate.texture
+        this.restore.material.uniforms.occlusion.value = this.plate.depthTexture
+        renderer.render(this.restore, this.camera)
+      }
       scene.background = null
       eye.layers.set(subjectLayer)
       texture.generateMipmaps = mipmaps
@@ -166,11 +245,13 @@ export class BackgroundLens {
   }
 
   releaseTarget() {
+    this.endGesture()
     this.field.dispose()
   }
 
   dispose() {
     this.releaseTarget()
+    this.restore.material.dispose()
     this.extract.material.dispose()
     this.disc.material.dispose()
     this.geometry.dispose()

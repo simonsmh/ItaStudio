@@ -111,8 +111,8 @@ export const filmUniforms = /* glsl */ `
   // slopes in 3D to avoid UV seams at the shoulders and windscreen pillars.
   vec3 waterSlope(vec3 p, vec3 N) {
     float footprint = length(fwidth(p)) * .64;
-    if (footprint > .013 || N.y < -.55) return vec3(0.);
-    float mip = max(.05, log2(max(.0001, footprint) * (1024. / .72)) - .10);
+    if (footprint > .010 || N.y < -.55) return vec3(0.);
+    float mip = max(.05, log2(max(.0001, footprint) * (1024. / .72)) + .09);
     vec3 a = abs(N);
     vec3 weights = a * a;
     weights *= weights;
@@ -157,7 +157,7 @@ export const filmUniforms = /* glsl */ `
     // Remove the normal component of the field on curved panels. The
     // footprint filter also suppresses sparkle on foreshortened surfaces.
     return (slope - N * dot(slope, N)) *
-        ((1. - smoothstep(.003, .013, footprint)) * wet * smoothstep(-.22, .32, N.y + .34));
+        ((1. - smoothstep(.0024, .010, footprint)) * wet * smoothstep(-.22, .32, N.y + .34));
   }
 `
 
@@ -165,6 +165,15 @@ export const filmUniforms = /* glsl */ `
 // reflection at the air/water boundary. Leave artwork UVs completely intact.
 export const filmNormal = /* glsl */ `
   vec3 panelN = normalize(bodyNormal);
+  #ifndef WINDOW_GLASS
+    // The clear layer bends reflected light, never the UV projection below.
+    if (pigment.x == 5.) {
+      panelN = normalize(panelN + microSlope);
+      #if defined(USE_CLEARCOAT) && !defined(LIVE_COAT_PROBE)
+        clearcoatNormal = normalize(clearcoatNormal + mat3(viewMatrix) * microSlope * .18);
+      #endif
+    }
+  #endif
   vec3 filmN = panelN;
   float ripple = 0.;
   if (wet > .001) {
@@ -181,15 +190,18 @@ export const filmNormal = /* glsl */ `
     #endif
     ripple = min(1., length(slope) * 7.);
     filmN = normalize(panelN + slope);
-    vec3 shift = mat3(viewMatrix) * slope;
-    normal = normalize(normal + shift * .19);
-    #ifdef USE_CLEARCOAT
-      clearcoatNormal = normalize(clearcoatNormal + shift * .23);
+    // Steer the finite-width secondary lobe only. Perturbing the narrow
+    // direct GGX lobe with each tiny bead turns point lights into white
+    // pinpricks, especially on dark glass. A probe-less preview gets a
+    // small change in the broader base layer instead.
+    #ifndef LIVE_COAT_PROBE
+      normal = normalize(normal + mat3(viewMatrix) * slope * .035);
     #endif
   }
 `
 
 export const probeUniforms = /* glsl */ `
+  #define LIVE_COAT_PROBE
   uniform samplerCube roadProbe;
   uniform vec4 probeDrift[6];
   uniform float probeMoving;
@@ -235,9 +247,15 @@ export const probeReflection = /* glsl */ `
     // Thin dielectric film retains most of the substrate reflection. The
     // second lobe is steered by the meniscus and spans several light sources.
     vec3 lensRay = reflectedRay + length(reflectedRay) * (reflect(-eye, filmN) - ray);
-    float lensLod = max(1.55, lod + .52) + ripple * 2.19 + probeBias * .18;
+    float lensLod = max(1.85, lod + .63) + ripple * 2.32 + probeBias * .18;
     vec3 lens = textureLod(roadProbe, lensRay, lensLod).rgb;
-    float blend = smoothstep(.0, .44, ripple) * (.39 + .17 * pane);
+    // A drop subtends only part of the footprint. Compress only excess
+    // radiance over the undisturbed surroundings, preserving neon hue.
+    float surroundings = max(reflected.r, max(reflected.g, reflected.b));
+    float peak = max(lens.r, max(lens.g, lens.b));
+    float headroom = .23 + .31 * surroundings;
+    lens *= (headroom + min(surroundings, peak)) / (headroom + peak);
+    float blend = smoothstep(.013, .46, ripple) * (.29 + .10 * pane);
     reflected = mix(reflected, lens, blend);
     // The illuminated edge of each cap shades the print, with a caustic
     // on the opposite side. The scene lighting supplies direction and colour.
@@ -246,8 +264,10 @@ export const probeReflection = /* glsl */ `
     #else
       float bend = filmN.y - panelN.y;
     #endif
-    outgoingLight *= 1. - .16 * ripple - bend * .84;
-    reflected += max(.0, -bend) * (irradiance * .17 + min(lens, vec3(1.8)));
+    outgoingLight *= 1. - .12 * ripple - bend * .51;
+    vec3 glint = irradiance * .073 + lens * .63;
+    glint /= 1. + max(glint.r, max(glint.g, glint.b));
+    reflected += max(.0, -bend) * glint;
   }
   float f0 = mix(.078 + .053 * wet, .19 + .085 * wet, pane);
   float gain = mix(f0, .54, edge) * mix(.11, 1., sheen);

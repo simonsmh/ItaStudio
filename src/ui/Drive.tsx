@@ -37,6 +37,8 @@ import { graphics, qualities, qualityNames } from '../studio/graphics'
 import { drive, angles, angleLabel, type DriveState } from '../studio/drive'
 import { carById } from '../data/library'
 import { sceneInfo } from '../data/scenes'
+import { PhotoQuality } from './PhotoQuality'
+import type { PhotoSamples } from '../engine/photo'
 import { LightControls, sceneChoices } from './Lighting'
 import { saveBlob } from '../studio/files'
 import { clamp, finishes, finishNames } from '../studio/types'
@@ -199,7 +201,19 @@ const qualityText = {
   ultra: '使用最高采样和反射精度，适合高性能独显。大屏下会明显增加显存占用。',
   low: '降低渲染负载，适合移动设备或较长时间的驾驶。',
 }
-function Settings({ p }: { p: DriveState }) {
+function Settings({
+  p,
+  samples,
+  setSamples,
+  longSide,
+  setLongSide,
+}: {
+  p: DriveState
+  samples: PhotoSamples
+  setSamples: (v: PhotoSamples) => void
+  longSide: string
+  setLongSide: (value: string) => void
+}) {
   const { project } = useStudio()
   const finish = p.finish === 'project' ? project.paint.finish : p.finish
   const indoor = p.route === 'studio'
@@ -243,6 +257,18 @@ function Settings({ p }: { p: DriveState }) {
             : tr(qualityText[p.quality])}
         </p>
       </div>
+      <Head>{tr('路试摄影')}</Head>
+      <Segments
+        value={longSide}
+        label="路试照片尺寸"
+        items={[
+          ['1920', 'FHD'],
+          ['3840', '4K'],
+          ['7680', '8K'],
+        ]}
+        onChange={setLongSide}
+      />
+      <PhotoQuality samples={samples} change={setSamples} />
       <Head
         extra={
           <small>
@@ -337,6 +363,10 @@ export default function Drive() {
   const [drawer, open] = useState<Drawer>(null)
   const [clear, hide] = useState(false)
   const [shooting, shoot] = useState(false)
+  const [samples, setSamples] = useState<PhotoSamples>(1)
+  const [longSide, setLongSide] = useState('3840')
+  const shootingHandle = useRef<AbortController | null>(null)
+  const [photoProgress, setPhotoProgress] = useState('')
   const [tip, setTip] = useState('')
   const instance = drive.generation
   const [backend, switchBackend] = useState<RoadRenderer>(roadRenderer)
@@ -357,15 +387,28 @@ export default function Drive() {
     drive.change({ camera: angles[(angles.indexOf(drive.state.camera) + 1) % angles.length] })
   const shot = async () => {
     const engine = render.current
-    if (shooting || !engine || p.status !== 'ready') return
+    if (shootingHandle.current || !engine || p.status !== 'ready') return
+    const ctrl = new AbortController()
+    shootingHandle.current = ctrl
+    setPhotoProgress('')
     shoot(true)
     try {
-      const blob = await engine.photo()
+      const blob = await engine.photo({
+        samples,
+        longSide: Number(longSide),
+        signal: ctrl.signal,
+        progress: (done, total, encoding) => {
+          if (!ctrl.signal.aborted)
+            setPhotoProgress(encoding ? tr('正在编码…') : tr('采样渲染 {0} / {1}', done, total))
+        },
+      })
+      ctrl.signal.throwIfAborted()
       saveBlob(blob, project.name + ' · ' + sceneInfo(p.route).name + '.png')
       setTip('已导出高清路试照片')
     } catch {
-      setTip('导出失败，请检查设备可用内存')
+      setTip(ctrl.signal.aborted ? '已取消导出' : '导出失败，请检查设备可用内存')
     } finally {
+      shootingHandle.current = null
       shoot(false)
     }
   }
@@ -398,6 +441,7 @@ export default function Drive() {
       drive.telemetry.renderer = backend
       render.current = engine
       return () => {
+        shootingHandle.current?.abort()
         render.current = undefined
         pressed.current.clear()
         pointers.current.clear()
@@ -414,6 +458,7 @@ export default function Drive() {
   }, [
     project,
     p.route,
+    p.studio,
     p.time,
     p.weather,
     p.wetness,
@@ -438,6 +483,10 @@ export default function Drive() {
     }
     const key = (e: KeyboardEvent) => {
       if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return
+      if (shootingHandle.current) {
+        if (e.key === 'Escape') shootingHandle.current.abort()
+        return
+      }
       if (e.key === 'Escape') {
         if (drawer) open(null)
         else if (clear) hide(false)
@@ -516,6 +565,7 @@ export default function Drive() {
       <canvas
         key={backend + instance}
         ref={ref}
+        inert={shooting}
         aria-label={tr('三维道路和当前涂装')}
         tabIndex={-1}
         className="rd-view"
@@ -563,7 +613,7 @@ export default function Drive() {
           </div>
         </>
       )}
-      {p.status !== 'failed' && !clear && (
+      {p.status !== 'failed' && !clear && !shooting && (
         <>
           <div className="rd-top">
             <div className="rd-pocket">
@@ -662,7 +712,13 @@ export default function Drive() {
                   ))}
                 </div>
               ) : drawer === 'settings' ? (
-                <Settings p={p} />
+                <Settings
+                  p={p}
+                  samples={samples}
+                  setSamples={setSamples}
+                  longSide={longSide}
+                  setLongSide={setLongSide}
+                />
               ) : (
                 <>
                   <p>
@@ -747,7 +803,7 @@ export default function Drive() {
           )}
         </>
       )}
-      {clear && p.status !== 'failed' && (
+      {clear && !shooting && p.status !== 'failed' && (
         <IconButton className="rd-visible" label="显示路试界面" icon={Eye} onClick={() => hide(false)} />
       )}
       {(tip || shooting) && (
@@ -755,7 +811,8 @@ export default function Drive() {
           {shooting ? (
             <>
               <Spinner />
-              {tr('正在渲染高清照片…')}
+              {photoProgress || tr('正在渲染高清照片…')}
+              <IconButton label="取消导出" icon={X} onClick={() => shootingHandle.current?.abort()} />
             </>
           ) : (
             tr(tip)

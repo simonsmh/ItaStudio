@@ -1,0 +1,40 @@
+.perf-monitor .toggle-row {
+  min-height: 1.65rem;
+  padding: 0;
+}
+.perf-monitor .segments {
+  margin-top: 0.48rem;
+  font-size: 0.85rem;
+}
+.perf-monitor .segments button {
+  min-height: 1.9rem;
+  white-space: normal;
+}
+.perf-monitor .gfx-output {
+  margin-top: 0.62rem;
+  color: #e2c8ff;
+  font-weight: 550;
+}
+.perf-monitor table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.perf-monitor th,
+.perf-monitor td {
+  padding-block: 0.22rem;
+  line-height: 1.3;
+}
+.perf-monitor thead {
+  color: #bcb5cc;
+  border-bottom: 1px solid #ffffff1c;
+}
+.perf-monitor td {
+  padding-left: 0.4rem;
+  color: #f2edff;
+}
+.perf-monitor .perf-tip {
+  color: #ecd8ff;
+}
+.perf-monitor summary {
+  margin-top: 0.45rem;
+}

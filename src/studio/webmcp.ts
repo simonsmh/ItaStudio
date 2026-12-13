@@ -2,6 +2,9 @@ import { assetName, locale, t } from '../i18n'
 import { editionById, editionForHero, readablePatterns } from '../editions'
 import { trimOpenings } from '../engine/openings'
 import { z } from 'zod'
+import { paintEffects } from '../engine/paintEffect'
+import { photoOptions, photoPlan } from './photography'
+import { rigSchema } from './sceneMigration'
 import { inspectArtwork } from './inspection'
 import { protectedAt, zonesOn } from './zones'
 import { assetFile, oneSource, sourceError, sourceFields } from './assetImport'
@@ -43,6 +46,11 @@ import { hitLayers, inspectLettering, loadPrintAssets, loadImage, locateLayer } 
 import type { Stage } from '../engine/stage'
 const key = z.string().min(1).max(100)
 const pct = z.number().min(0).max(1)
+const studioRig = rigSchema
+  .optional()
+  .describe(
+    'Studio lighting. New preset resets all four controls. Otherwise update individual width, fill, floor (0–1) or key azimuth angle in degrees.',
+  )
 const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/)
 const face = z.enum(faces)
 const screenPoint = z.strictObject({ x: pct, y: pct })
@@ -384,6 +392,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
             'Built-in scene ID. From the studio, omit route to drive in neon. Explicit studio is stationary.',
           ),
         camera: z.enum(angles).optional(),
+        studio: studioRig,
         mode: z.enum(['cruise', 'manual']).optional(),
         speed: z.number().int().min(10).max(150).optional().describe('Cruise target in km/h'),
         paused: z.boolean().optional(),
@@ -919,6 +928,10 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
         accent: hexColor.optional(),
         line: hexColor.optional(),
         finish: z.enum(finishes).optional(),
+        paintEffect: z
+          .enum(paintEffects)
+          .optional()
+          .describe('Independent material effect. none keeps the standard paint.'),
         coat: pct.optional(),
         metal: pct.optional(),
       }),
@@ -976,13 +989,20 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
         road: z.enum(['follow', ...qualities]).optional(),
         persist: z.boolean().optional(),
         benchmark: z.enum(['start', 'stop']).optional(),
+        monitor: z
+          .boolean()
+          .optional()
+          .describe(
+            'Opt into local frame and input timing for this session. Read graphics.performance in inspect_view.',
+          ),
       }),
-      async ({ persist, benchmark, ...patch }, signal) => {
+      async ({ persist, benchmark, monitor, ...patch }, signal) => {
         const engine = stage()
         if (engine?.isExporting || store.drafting) throw Error('请等待当前操作完成')
         if (benchmark && (drive.state.active || !engine || engine.software))
           throw Error('请在 WebGL 设计场景中测速')
         if (Object.keys(patch).length) graphics.set(patch, persist === true)
+        if (monitor !== undefined) engine?.perf.setEnabled(monitor)
         if (drive.state.active) {
           const options: Partial<typeof drive.state> = {}
           if (patch.road !== undefined || (patch.quality && graphics.snapshot().road === 'follow'))
@@ -992,6 +1012,41 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
         } else if (engine) await engine.settled(store.project, signal)
         if (benchmark && engine && !engine.runBenchmark(benchmark)) throw Error('请等待当前操作完成')
         return { ...graphics.snapshot(), frame: engine?.graphicsInfo(), drive: drive.summary() }
+      },
+    ),
+    tool(
+      'export_photo',
+      '导出渲染照片',
+      'Render a clean photo of the editor camera. Use check to calculate dimensions without rendering. Download saves the image in the browser, returning only metadata. No files or image data are sent to a server. End the test drive before requesting a download.',
+      photoOptions,
+      async (args, signal) => {
+        const plan = photoPlan(args)
+        if (args.action === 'check') return { ...plan, downloadRequested: false }
+        const engine = stage(),
+          original = store.project
+        if (
+          !engine ||
+          drive.state.active ||
+          store.state.pendingVehicle ||
+          store.drafting ||
+          engine.isExporting
+        )
+          throw Error('请先返回设计界面并等待车辆就绪')
+        await engine.settled(original, signal)
+        ensureCurrent(original, signal)
+        if (drive.state.active) throw Error('请先返回设计界面并等待车辆就绪')
+        const blob = await engine.snapshot(
+          plan.width,
+          plan.height,
+          'image/' + plan.format,
+          undefined,
+          plan.samples,
+          signal,
+        )
+        ensureCurrent(original, signal)
+        if (blob.type !== 'image/' + plan.format) throw Error('当前浏览器不支持该图片格式')
+        saveBlob(blob, plan.filename)
+        return { ...plan, bytes: blob.size, downloadRequested: true }
       },
     ),
     tool(
@@ -1044,6 +1099,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
       z.strictObject({
         scene: key.optional(),
         setting: z.enum(['model']).optional(),
+        studio: studioRig,
         time: z.enum(daylight).optional(),
         roadPosition: z.number().min(0).max(384).optional(),
         roadLane: z.number().min(-5.6).max(5.6).optional(),

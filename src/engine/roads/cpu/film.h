@@ -31,7 +31,7 @@ EXPORT("resolve") void resolve(u32 *pixels){
  vec3 *probe=mode>=2?probes+(mode-2)*probeSize*probeSize:mirror;
  for(int y=firstRow;y<lastRow;y++){
   vec3 start=origin+stepY*(float)y;
-  float sy=(y+.5f)/H;
+  float sy=(y+.5f+filmY)/filmH;
   int collect=printPixels&&y>=recordFirst&&y<recordEnd;
   for(int x=0;x<W;x++){
    int i=(y-firstRow)*W+x;
@@ -53,7 +53,7 @@ EXPORT("resolve") void resolve(u32 *pixels){
     vec3 point=eye+ray*distance;
     if(onRoad(point)){
      iz=plane;pavement=1;
-     lit=mode>=2?ground*.053f:asphalt(point,(x+.5f)/W,sy,view,distance);
+     lit=mode>=2?ground*.053f:asphalt(point,(x+.5f+filmX)/filmW,sy,view,distance);
     }
    }
    if(!pavement){
@@ -72,7 +72,7 @@ EXPORT("resolve") void resolve(u32 *pixels){
    }
    Hit overlay=trans[i];
    float visibility=1.f;
-   float sx=(x+.5f)/W;
+   float sx=(x+.5f+filmX)/filmW;
    float vignette=1.f-.42f*(power2(sx-.5f)+power2(sy-.5f));
    if(overlay.iz>iz){
     float blend=overlay.part->opacity;
@@ -139,7 +139,7 @@ static void halos(u32 *pixels){
     if(depth<.12f||depth>104.f)continue;
     float iz=1.f/depth;
     float xc=dot4(q,xRow)*iz,yc=dot4(q,yRow)*iz;
-    float radius=min(H*.47f,v->level*(H*.5f/tanY)*iz);
+    float radius=min(filmH*.47f,v->level*(H*.5f/tanY)*iz);
     if(radius<1.f||xc+radius<0||xc-radius>=W||yc+radius<firstRow||yc-radius>=lastRow)continue;
     float check=1.f/(depth-.12f);
     vec3 tint=V3(v->r,v->g,v->b)*(.47f*exposure*(1.f-haze(depth)));

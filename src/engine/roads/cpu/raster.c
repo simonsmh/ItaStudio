@@ -16,7 +16,8 @@ typedef float vec4 __attribute__((ext_vector_type(4)));
 
 enum {
  CAR=1, BODY=2, GLASS=4, LAMP=8, UNLIT=16, TRANSLUCENT=32, DOUBLE=64, BACK=128,
- TILE=256, HALO=512, SEA=1024, RIDGE=2048, CUTOUT=4096, ARCH=8192, SKYLINE=16384, WHEEL=32768, RIVER=65536
+ TILE=256, HALO=512, SEA=1024, RIDGE=2048, CUTOUT=4096, ARCH=8192, SKYLINE=16384, WHEEL=32768,
+ RIVER=65536, PROBE_ONLY=131072
 };
 typedef struct {
  float x,y,z,nx,ny,nz,u,v,r,g,b,level;
@@ -41,6 +42,9 @@ typedef struct {float x,y,z,b,c;} Clip;
 _Static_assert(sizeof(Part)==44*4 && sizeof(Vertex)==48 && sizeof(Cluster)==32 && sizeof(Hit)==20,"TS layouts");
 
 static LOCAL int W,H,firstRow,lastRow,mode,high,detail;
+// Film coordinates include the subpixel offset of a high-resolution exposure.
+// Rasters, including the reflected camera, still use local memory strides.
+static LOCAL float filmW,filmH,filmX,filmY;
 static LOCAL Part *parts;
 static LOCAL int partCount;
 static LOCAL Hit *opaque,*trans;
@@ -118,8 +122,15 @@ EXPORT("camera") void camera(int width,int height,int y,int lines,Hit *layers,in
  int n=W*lines*(pass==0?2:1);
  __builtin_memset(layers,0,n*sizeof(Hit));
  if(mode==7){eye=GRAY(0.f);return;}
+ int cropped=!mode&&f[1038]>0.f;
+ filmW=cropped?f[1038]:(float)W;
+ filmH=cropped?f[1039]:(float)H;
+ filmX=cropped?f[1040]:0.f;
+ filmY=cropped?f[1041]:0.f;
+ int fullMirror=mode==1&&f[1038]>0.f;
  if(mode<2){
   eye=xyz(f);right=xyz(f+3);up=xyz(f+6);forward=xyz(f+9);tanX=f[12];tanY=f[13];
+  if(fullMirror){tanX=f[1042];tanY=f[1043];}
   if(mode){eye.y=-eye.y;right.y=-right.y;up.y=-up.y;forward.y=-forward.y;}
  }else{
   eye=V3(0.f,f[28]*.77f,0.f);tanX=tanY=1.f;
@@ -138,8 +149,8 @@ EXPORT("camera") void camera(int width,int height,int y,int lines,Hit *layers,in
  stepX=right*(2.f*tanX/W);stepY=up*(-2.f*tanY/H);
  // Three.PerspectiveCamera's asymmetric frustum (filmOffset or view offset).
  // The virtual eye beneath the road uses the very same off-axis lens.
- centreX=(W-1-(mode<2?f[69]*W:0.f))*.5f;
- centreY=(H-1+(mode<2?f[70]*H:0.f))*.5f;
+ centreX=(W-1-(mode<2?f[fullMirror?1044:69]*W:0.f))*.5f;
+ centreY=(H-1+(mode<2?f[fullMirror?1045:70]*H:0.f))*.5f;
  origin=forward-stepX*centreX-stepY*centreY;
 }
 EXPORT("retain") void retain(Hit *buffer,int reuse){
@@ -300,6 +311,9 @@ static void projectScene(int bodyOnly){
    if(bodyOnly!=fixed)continue;
   }
   if(!p->visible||p->flags&HALO)continue;
+  // Studio softboxes light the body without appearing in the wide lens,
+  // polished floor or shadow pass. Only modes 2 through 6 fill the probe.
+  if((p->flags&PROBE_ONLY)&&(mode<2||mode==7))continue;
   if(mode==7){
    if((p->flags&(CAR|TRANSLUCENT|RIDGE|SKYLINE|SEA|UNLIT))&&!(p->flags&(BODY|GLASS)))continue;
   }else if(mode>=2 && (p->flags&(CAR|TRANSLUCENT)))continue;

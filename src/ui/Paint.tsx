@@ -17,6 +17,8 @@ import {
 import { assetName } from '../i18n'
 import { assetById } from '../data/library'
 import { hex, rgb, recommendations } from '../studio/colors'
+import { paintEffects, type PaintEffect } from '../engine/paintEffect'
+import './materials.css'
 import { initialPaint } from '../studio/layout'
 import {
   clamp,
@@ -262,6 +264,15 @@ export function PaintPanel() {
   )
 }
 
+const materialNames: Record<PaintEffect, string> = {
+  none: '标准漆',
+  metallic: '金属闪粉',
+  pearl: '珠光',
+  chameleon: '变色龙',
+  carbon: '碳纤维',
+  orangePeel: '橘皮',
+}
+
 function BodyPaint() {
   const { project, recent } = useStudio()
   const { paint, skin } = project
@@ -303,6 +314,20 @@ function BodyPaint() {
           items={finishes}
           onChange={(finish) => studio.paint({ finish })}
         />
+        <div className="substance-swatches" role="group" aria-label={tr('底漆材质')}>
+          {paintEffects.map((id) => (
+            <button
+              key={id}
+              aria-pressed={(paint.paintEffect ?? 'none') === id}
+              onClick={() => {
+                if (id !== (paint.paintEffect ?? 'none')) studio.paint({ paintEffect: id })
+              }}
+            >
+              <i aria-hidden="true" className={'paint-chip ' + id} />
+              {tr(materialNames[id])}
+            </button>
+          ))}
+        </div>
         <button className="subtle wide" onClick={() => studio.ui({ dialog: 'compare' })}>
           <Columns2 size={16} />
           {tr('对比漆面')}
@@ -327,7 +352,7 @@ function BodyPaint() {
               label="重置车漆"
               size={16}
               icon={RotateCcw}
-              onClick={() => studio.paint(initialPaint)}
+              onClick={() => studio.paint({ ...initialPaint, paintEffect: 'none' })}
             />
           }
         >

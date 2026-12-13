@@ -71,6 +71,7 @@ export function attachGestures(canvas: HTMLCanvasElement, stage: Stage) {
       const [a, b] = Array.from(pointer.values())
       if (!a || !b) return
       const d = Math.hypot(a.x - b.x, a.y - b.y)
+      stage.perf.input('camera', e.timeStamp)
       stage.setCamera(
         {
           zoom: (g.start.zoom * d) / g.distance!,
@@ -108,9 +109,10 @@ export function attachGestures(canvas: HTMLCanvasElement, stage: Stage) {
         const point = stage.pick(x, y)
         if (!point || point.face !== hit.face) return
         return { x: clamp(layer.x + point.x - hit.x, -1, 2), y: clamp(layer.y + point.y - hit.y, -2, 3) }
-      })
+      }, e.timeStamp)
     } else if (g.mode === 'pan') {
       const insets = g.insets!
+      stage.perf.input('camera', e.timeStamp)
       stage.setCamera(
         {
           panX: g.start.panX + dx / Math.max(w * 0.33, w - insets.left - insets.right),
@@ -120,6 +122,7 @@ export function attachGestures(canvas: HTMLCanvasElement, stage: Stage) {
       )
     } else if (g.mode === 'orbit') {
       const scale = 3.8 / Math.min(w, Math.max(560, h * 1.18))
+      stage.perf.input('camera', e.timeStamp)
       stage.setCamera(
         { angle: g.start.angle + dx * scale, pitch: g.start.pitch + dy * scale * 0.66, view: 'free' },
         true,
@@ -145,6 +148,7 @@ export function attachGestures(canvas: HTMLCanvasElement, stage: Stage) {
   const wheel = (e: WheelEvent) => {
     e.preventDefault()
     const delta = clamp(e.deltaY * (e.deltaMode === 1 ? 15 : 1), -250, 250)
+    stage.perf.input('camera', e.timeStamp)
     stage.zoom(stage.cameraState.zoom * Math.exp(-delta * 0.00134), e.clientX, e.clientY)
   }
   const double = (e: MouseEvent) => {

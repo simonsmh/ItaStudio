@@ -12,6 +12,7 @@ import { batchPixels, driveSide, maxAdaptiveSide, printWidth } from './cpu/quali
 import { Lens } from './lens'
 import { Dynamics } from './simulation'
 import { District } from './world'
+import type { DrivePhotoOptions } from '../photo'
 
 function context(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true })
@@ -195,12 +196,11 @@ export class CpuDrive {
       drive.fail('未能加载三维场景或软件渲染器，请检查网络及可用内存后重试。')
     }
   }
-  private async render(dt: number, ctx: CanvasRenderingContext2D, exporting = false) {
+  private prepareFrame(dt: number, exporting: boolean, aspect: number) {
     const env = this.env!,
       car = this.vehicle!,
       world = this.district!,
       d = this.dynamics
-    const aspect = Math.max(1, this.canvas.clientWidth) / Math.max(1, this.canvas.clientHeight)
     if (!exporting) {
       // Publish the simulation step atomically. A pause received while workers
       // are shading this frame must freeze the already-reported odometer.
@@ -221,6 +221,12 @@ export class CpuDrive {
     world.root.updateMatrixWorld(true)
     car.group.updateMatrixWorld(true)
     this.lens.update(d, env, car.car, dt, aspect)
+    return { world, car, project: this.project!, sky: this.sky, dynamics: d, env }
+  }
+  private async render(dt: number, ctx: CanvasRenderingContext2D, exporting = false) {
+    const aspect = Math.max(1, this.canvas.clientWidth) / Math.max(1, this.canvas.clientHeight)
+    const frame = this.prepareFrame(dt, exporting, aspect)
+    const { env } = frame
     const sharp = exporting || (env.paused && !this.lens.transitioning)
     const size = Math.max(this.canvas.clientWidth, this.canvas.clientHeight)
     const side = exporting
@@ -243,7 +249,7 @@ export class CpuDrive {
     try {
       await this.renderer!.render(
         target,
-        { world, car, project: this.project!, sky: this.sky, dynamics: d, env, camera: this.lens.eye },
+        { ...frame, camera: this.lens.eye },
         this.prints,
         sharp,
         this.refresh,
@@ -340,25 +346,64 @@ export class CpuDrive {
   invalidate() {
     if (!this.stopped && !this.frame) this.frame = requestAnimationFrame(this.tick)
   }
-  photo(): Promise<Blob> {
-    return (this.still ??= this.exportStill().finally(() => {
+  photo(options: DrivePhotoOptions = {}): Promise<Blob> {
+    return (this.still ??= this.exportStill(options).finally(() => {
       this.still = undefined
       this.invalidate()
     }))
   }
-  private async exportStill(): Promise<Blob> {
+  private async exportStill({
+    samples = 1,
+    signal,
+    progress,
+    longSide = 3840,
+  }: DrivePhotoOptions): Promise<Blob> {
+    const revision = this.revision
+    const validate = () => {
+      signal?.throwIfAborted()
+      if (this.stopped || this.loading || revision !== this.revision) throw Error('工程已更改，请重新导出')
+    }
     await this.active
     if (!this.env || !this.project || this.loading || this.stopped) throw Error('正在载入路试')
+    validate()
     const target = document.createElement('canvas')
     try {
       this.prints.update(this.project, false, 4096)
+      if (samples !== 1 || longSide !== 3840) {
+        const { renderPhoto, photoDimensions } = await import('../photo')
+        validate()
+        const { width, height } = photoDimensions(this.canvas, longSide)
+        const frame = this.prepareFrame(0, true, width / height)
+        const env = { ...frame.env, paused: true }
+        const ctx = context(target)
+        let first = true
+        return await renderPhoto({
+          canvas: target,
+          camera: this.lens.eye,
+          width,
+          height,
+          format: 'image/png',
+          samples,
+          signal,
+          progress,
+          validate,
+          draw: async (camera) => {
+            await this.renderer!.render(ctx, { ...frame, env, camera }, this.prints, true, first)
+            first = false
+          },
+        })
+      }
       await this.render(0, context(target), true)
-      return await new Promise<Blob>((resolve, reject) =>
+      progress?.(1, 1, true)
+      validate()
+      const blob = await new Promise<Blob>((resolve, reject) =>
         target.toBlob(
           (blob) => (blob ? resolve(blob) : reject(Error('导出失败，请检查设备内存'))),
           'image/png',
         ),
       )
+      validate()
+      return blob
     } finally {
       target.width = target.height = 1
       if (!this.stopped) this.prints.update(this.project, false, printWidth(this.env.quality))

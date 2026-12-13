@@ -13,9 +13,12 @@ import {
   skinOpacityOn,
 } from '../studio/types'
 import type { WheelRig } from './wheels'
+import type { Quality } from '../studio/graphics'
 import { Prints } from './print'
 import { headlights } from './lights'
 import { WaterSampler, filmNormal, filmUniforms, probeReflection, probeUniforms } from './coat'
+import { setPaintEffect } from './paintEffect'
+import { pigmentFunctions, pigmentLayer } from './paintShader'
 
 export const uvProjection = `
   vec3 q = bodyPos/carLength;
@@ -96,7 +99,7 @@ function installFinish(
 ) {
   const live = !!params.roadProbe
   material.customProgramCacheKey = () =>
-    (body ? 'projected-wrap-v2' : 'reflective-glass-v2') + (live ? '-probe' : '')
+    (body ? 'projected-wrap-v3' : 'reflective-glass-v2') + (live ? '-probe' : '')
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, params)
     if (body) {
@@ -141,8 +144,9 @@ function installFinish(
         : '#define WINDOW_GLASS\nconst float pane = 1.;\n') +
       filmUniforms +
       (live ? probeUniforms : '') +
+      (body ? pigmentFunctions : '') +
       shader.fragmentShader
-        .replace('#include <map_fragment>', body ? uvProjection : '')
+        .replace('#include <map_fragment>', body ? pigmentLayer + uvProjection : '')
         .replace('#include <clearcoat_normal_fragment_maps>', filmNormal)
     if (live) {
       // A PMREM from a previous block would freeze its shop lights onto the
@@ -238,6 +242,7 @@ export class Vehicle {
   })
   readonly tail = new T.MeshStandardMaterial({ color: 0x900919, roughness: 0.28, emissive: 0xe20414 })
   readonly params: Record<string, T.IUniform>
+  readonly pigment = new Float32Array(10)
   private readonly water = new WaterSampler()
   private weatherTime = 0
   private movingFaces = 0
@@ -259,6 +264,7 @@ export class Vehicle {
     normalizeCar(group, car)
     if (car.id === 'model3') group.add(groupedTrim())
     group.updateMatrixWorld(true)
+    this.setPaintQuality('adaptive')
     this.params = {
       carLength: { value: car.length },
       wet: { value: 0 },
@@ -267,6 +273,9 @@ export class Vehicle {
       probeDrift: { value: new Float32Array(6 * 4) },
       probeMoving: { value: 0 },
       probeBias: { value: probeBias(roadProbe) },
+      pigment: { value: this.pigment.subarray(0, 4) },
+      pigmentMid: { value: this.pigment.subarray(4, 7) },
+      pigmentEdge: { value: this.pigment.subarray(7) },
       polish: { value: 1 },
       lightPower: { value: 1 },
       skinStrength: { value: new T.Vector2() },
@@ -378,6 +387,9 @@ export class Vehicle {
   refreshProbeBias() {
     this.params.probeBias.value = probeBias(this.params.roadProbe?.value)
   }
+  setPaintQuality(quality: Quality) {
+    this.pigment[3] = quality === 'low' ? 0 : quality === 'adaptive' ? 1 : 2
+  }
   setRoadProbe(prints: Prints, texture?: T.CubeTexture) {
     if (texture === this.params.roadProbe?.value) return
     this.params.probeBias.value = probeBias(texture)
@@ -466,6 +478,7 @@ export class Vehicle {
     this.params.wet.value = water
     this.params.lightPower.value = scene.intensity
     this.params.polish.value = paint.coat * (matte ? 0.03 : satin ? 0.27 : 1)
+    setPaintEffect(this.pigment, paint.paintEffect, this.paint.color, paint.metal, this.params.polish.value)
     const skin = p.skin?.carId === p.carId ? p.skin : undefined
     this.params.skinSide.value = skinChannel(skin)
     this.params.skinNative.value = nativeUVSide(skin)

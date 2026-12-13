@@ -5,15 +5,25 @@ import axleData from '../../../data/axles.json'
 import type { RoadOptions } from '../../../studio/drive'
 import { faces, type Project } from '../../../studio/types'
 import type { Prints } from '../../print'
+import { isMultiSample, photoSource, writePhotoLens } from '../../photoFrame'
 import type { Vehicle } from '../../surfaces'
 import type { Atmosphere } from '../atmosphere'
 import { aperturePixels, focusDistance } from '../optics'
 import { centre, circuit, naturalRoads, type Dynamics } from '../simulation'
+import { studioFloor, studioKey } from '../studioRig'
 import type { District } from '../world'
 import { type Arena, SceneBuffer } from './mesh'
 import { Device } from './device'
 import { ParkedCache } from './parkedCache'
-import { batchPixels, batchRowsFor, lightingBudget, mapLimit, memoryLimit, MiB } from './quality'
+import {
+  batchPixels,
+  batchRowsFor,
+  frameFloats,
+  lightingBudget,
+  mapLimit,
+  memoryLimit,
+  MiB,
+} from './quality'
 import type { Batch } from './passes'
 
 export type DriveFrame = {
@@ -57,10 +67,11 @@ export class CpuRenderer {
   private lastRoute = ''
   private images = ''
   private frameBase = 0
-  private readonly frameState = new Float32Array(522 + 64 * 8 + 4)
+  private readonly frameState = new Float32Array(frameFloats)
   private readonly retainedView = new Float32Array(14)
   private retainedKey = ''
   private lightingKey = ''
+  private photoLens?: T.PerspectiveCamera
   reflected = false
   probeFaces = 0
 
@@ -125,6 +136,7 @@ export class CpuRenderer {
     }
     this.edge = 0
     this.retainedKey = ''
+    this.photoLens = undefined
     this.lightingKey = ''
   }
   private layers(prints: Prints) {
@@ -247,6 +259,18 @@ export class CpuRenderer {
     f[1035] = skinChannel(skin)
     f[1036] = nativeUVSide(skin)
     f[1037] = skinOpacityOn(skin, 'right')
+    f.set(car.pigment, 1046)
+    f[1049] = quality === 'low' ? 0 : quality === 'adaptive' ? 1 : 2
+    if (studio) {
+      const floor = studioFloor(env.studio, night)
+      f[1056] = floor.reflect
+      f[1057] = floor.roughness
+      f.set(floor.cove, 1058)
+      f.set(floor.base, 1061)
+      sky.rim.position.clone().normalize().toArray(f, 1064)
+      write(1067, sky.rim.color, sky.rim.intensity)
+    }
+    writePhotoLens(f, camera)
     f[521] = env.lights ? Math.min(64, world.lamps.length) : 0
     for (let i = 0; i < f[521]; i++) {
       const lamp = world.lamps[i]
@@ -353,10 +377,17 @@ export class CpuRenderer {
     const updateAll = refresh || edge !== this.edge || sharp
     this.edge = edge
     this.probe = memory.allocate(5 * edge * edge * vec3Bytes)
-    const wet = env.route === 'studio' || env.wetness > 0.115
-    const scale = Math.min(budget.scale, budget.limit / Math.max(w, h))
-    const rw = wet ? Math.max(4, Math.round(w * scale)) : 0,
-      rh = wet ? Math.max(4, Math.round(h * scale)) : 0
+    const wet = env.route === 'studio' ? this.frameState[1056] > 0 : env.wetness > 0.115
+    // A cropped exposure samples the same complete reflection and the same
+    // illumination in every tile, including wet normal displacements at seams.
+    const photo = photoSource(frame.camera)
+    const frameWidth = photo && view ? view.fullWidth : w
+    const frameHeight = photo && view ? view.fullHeight : h
+    const samePhoto = !!photo && photo === this.photoLens && !refresh
+    this.photoLens = undefined
+    const scale = Math.min(budget.scale, budget.limit / Math.max(frameWidth, frameHeight))
+    const rw = wet ? Math.max(4, Math.round(frameWidth * scale)) : 0,
+      rh = wet ? Math.max(4, Math.round(frameHeight * scale)) : 0
     const mirror = memory.allocate(rw * rh * vec3Bytes)
     const sun = env.route !== 'studio' && env.time !== 'night' && env.weather !== 'rain'
     const shadowSize = sun ? budget.shadow : 0
@@ -373,6 +404,7 @@ export class CpuRenderer {
     const lightingKey = this.editing
       ? JSON.stringify([
           env.route,
+          env.route === 'studio' ? studioKey(env.studio) : '',
           this.probe,
           edge,
           shadow,
@@ -383,7 +415,7 @@ export class CpuRenderer {
           ...f.subarray(72, 136),
         ])
       : ''
-    const fixedLighting = this.editing && !refresh && this.lightingKey === lightingKey
+    const fixedLighting = samePhoto || (this.editing && !refresh && this.lightingKey === lightingKey)
     this.lightingKey = ''
     const horizon = f[7] > 0.2 ? (1 + f[70] + (f[10] - Math.abs(f[4] * f[12])) / (f[7] * f[13])) / 2 : 0
     const mirrorStart = sharp
@@ -444,8 +476,8 @@ export class CpuRenderer {
 
     // Render the plane reflection and local radiance probes concurrently. The
     // mirror pass intentionally uses only direct light, not the probe it races.
-    this.reflected = wet
-    if (wet)
+    this.reflected = wet && !samePhoto
+    if (this.reflected)
       batches[mirrorLane].passes.push({
         camera: [rw, rh, mirrorStart, rh - mirrorStart, work[mirrorLane].depth, 1],
         rigid: retain ? [memory.allocate(rw * rh * hitBytes), +reuse] : undefined,
@@ -501,6 +533,7 @@ export class CpuRenderer {
             temp,
             rigid: rigid ? [rigid, +reuse] : undefined,
             capture: parked?.capture(top + start, top + end),
+            accumulated: isMultiSample(frame.camera),
           })
         return {
           offset: w * 4 * start,
@@ -517,6 +550,7 @@ export class CpuRenderer {
       if (!parked) ctx.putImageData(this.output!, 0, top, 0, 0, w, height)
     }
     this.parked = parked
+    this.photoLens = photo
     this.lightingKey = lightingKey
     parked?.show(ctx, frame.dynamics.time)
   }

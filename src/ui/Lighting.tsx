@@ -1,7 +1,18 @@
 import { t as tr } from '../i18n'
 import { useSyncExternalStore } from 'react'
 import { graphics } from '../studio/graphics'
-import { Cloud, CloudRain, Lightbulb, Moon, Sun, Sunset } from 'lucide-react'
+import { resolveStudio, studioStyles, type StudioStyle } from '../engine/roads/studioRig'
+import './materials.css'
+import {
+  ChevronDown,
+  SlidersHorizontal,
+  Cloud,
+  CloudRain,
+  Lightbulb,
+  Moon,
+  Sun,
+  Sunset,
+} from 'lucide-react'
 import { scenes } from '../data/scenes'
 import type { RoadOptions } from '../studio/drive'
 import { Segments, Slider, Toggle } from './Common'
@@ -13,8 +24,46 @@ export const sceneChoices = [
 
 type Lighting = Pick<
   RoadOptions,
-  'time' | 'weather' | 'wetness' | 'exposure' | 'intensity' | 'backgroundBlur' | 'lights'
+  'time' | 'weather' | 'wetness' | 'exposure' | 'intensity' | 'backgroundBlur' | 'lights' | 'studio'
 >
+
+const styles: Record<StudioStyle, string> = { neutral: '柔光', pearl: '高调', noir: '轮廓', split: '双色' }
+function BoxLights({ value, onChange }: { value: Lighting; onChange: (patch: Partial<Lighting>) => void }) {
+  const rig = resolveStudio(value.studio)
+  const change = (next: Lighting['studio']) => onChange({ studio: next })
+  return (
+    <>
+      <div className="studio-swatches" role="group" aria-label={tr('布光方案')}>
+        {studioStyles.map((preset) => (
+          <button key={preset} aria-pressed={rig.preset === preset} onClick={() => change({ preset })}>
+            <i aria-hidden="true" className={'studio-chip ' + preset} />
+            {tr(styles[preset])}
+          </button>
+        ))}
+      </div>
+      <details className="softbox-rig">
+        <summary>
+          <SlidersHorizontal size={15} />
+          {tr('调整灯位与反射')}
+          <ChevronDown size={16} />
+        </summary>
+        <Slider
+          label="主灯角度"
+          min={-180}
+          max={180}
+          step={1}
+          percent={false}
+          unit="°"
+          value={rig.angle}
+          onChange={(angle) => change({ angle })}
+        />
+        <Slider label="柔光宽度" value={rig.width} onChange={(width) => change({ width })} />
+        <Slider label="反光板" value={rig.fill} onChange={(fill) => change({ fill })} />
+        <Slider label="地面倒影" value={rig.floor} onChange={(floor) => change({ floor })} />
+      </details>
+    </>
+  )
+}
 
 const times = () =>
   [
@@ -115,6 +164,7 @@ export function LightControls({
         onChange={(time) => onChange(indoor ? { time, lights: value.lights } : { time })}
         items={indoor ? lighting() : times()}
       />
+      {indoor && <BoxLights value={value} onChange={onChange} />}
       {!indoor && (
         <>
           <Segments

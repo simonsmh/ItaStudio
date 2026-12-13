@@ -100,9 +100,13 @@ static inline Surface surface(Hit hit,vec3 p,vec3 ray,vec3 *color){
  #undef interpolate
  return (Surface){p,n,uv,level};
 }
-static inline vec3 material(Part *m,Surface s,vec3 color){
+#include "pigment.h"
+static inline vec3 material(Part *m,Surface s,vec3 color,vec3 view,vec3 *slope){
  vec3 base=V3(m->r,m->g,m->b);
- if(m->flags&BODY)base=paint(s,base,recording);
+ if(m->flags&BODY){
+  if(f[1046]>.5f)base=finishPigment(base,s.p,s.n,view,slope);
+  base=paint(s,base,recording);
+ }
  if(m->map){
   vec2 uv=s.uv;
   if(m->flags&TILE){uv.x=fract(uv.x);uv.y=fract(uv.y);}
@@ -161,7 +165,7 @@ static inline vec3 street(vec3 point,vec3 normal,vec3 reflect,float rough,int sp
  }
  return direct;
 }
-static inline vec3 shadeVehicle(Part *m,Surface s,vec3 base,vec3 view){
+static inline vec3 shadeVehicle(Part *m,Surface s,vec3 base,vec3 view,vec3 slope){
  int body=m->flags&BODY,glass=m->flags&GLASS;
  vec3 n=s.n;
  // The road mirror and the radiance faces are generated concurrently.
@@ -169,13 +173,15 @@ static inline vec3 shadeVehicle(Part *m,Surface s,vec3 base,vec3 view){
  if(mode==1){
    return base*((hemi(n)+sunColor*sat(dot(n,sun)))*.31831f+.065f)+V3(m->er,m->eg,m->eb);
  }
- float facing=sat(dot(view,n)),edge=power4(1.f-facing),rough=m->rough;
- vec3 refl=n*(2.f*facing)-view;
+ vec3 clearNormal=body&&f[1046]==5.f?norm(n+slope):n;
+ float facing=sat(dot(view,clearNormal)),edge=power4(1.f-facing),rough=m->rough;
+ vec3 refl=clearNormal*(2.f*facing)-view;
  float upness=sat(n.y*.5f+.5f),shine=glass?1.f:m->coat;
  vec3 ambient=hemi(n);
  float light=directSun(s.p);
  vec3 lit=ambient*(.84f+.16f*light)+sunColor*(light*sat(dot(sun,n)));
- lit+=V3(.55f,.61f,.78f)*sat(dot(n,V3(.52f,.49f,-.712f)))*f[31];
+ if(studio)lit+=xyz(f+1067)*sat(dot(n,xyz(f+1064)));
+ else lit+=V3(.55f,.61f,.78f)*sat(dot(n,V3(.52f,.49f,-.712f)))*f[31];
  vec3 tint=mixv(GRAY(.043f),base,m->metal);
  tint=mixv(tint,GRAY(1.f),edge*.84f);
  float ao=sat(.61f+s.p.y*1.13f);
@@ -274,10 +280,11 @@ static inline vec3 shade(Hit hit,vec3 ray,vec3 view){
  vec3 color;
  Surface s=surface(hit,p,ray,&color);
  if(m->flags&RIDGE)return litRidge(s,distance);
- vec3 base=material(m,s,color);
+ vec3 slope=GRAY(0.f);
+ vec3 base=material(m,s,color,view,&slope);
  vec3 lit;
  if(m->flags&UNLIT)lit=base*((m->flags&LAMP)&&f[30]?4.2f:1.f);
- else if(m->flags&CAR)return shadeVehicle(m,s,base,view);
+ else if(m->flags&CAR)return shadeVehicle(m,s,base,view,slope);
  else{
   float keyLight=sat(dot(s.n,sun))*directSun(p);
   vec3 local=GRAY(0.f);
@@ -309,20 +316,21 @@ static inline float contactShadow(vec3 p){
 // neutral-tonemapped values, with footing radiance shared with studio.ts.
 static inline vec3 studioFloor(vec3 p,float sx,float sy,vec3 view){
  float r=length2(p.x,p.z);
- vec3 footing=night?V3(.0480f,.0504f,.0567f):V3(.09286f,.09951f,.10848f);
+ vec3 footing=xyz(f+1058);
  if(r>=11.f)return footing;
- vec3 base=night?V3(.06275f,.06658f,.07659f):V3(.12195f,.12883f,.1434f);
+ vec3 base=xyz(f+1061);
  float pool=1.f-smooth(.65f,5.9f,r);
  vec3 lit=base*(1.f+pool*.118f);
- if(mirrorW>1&&mirrorH>1){
-  float spread=.002f+.009f*smooth(1.2f,5.9f,r);
+ float reflect=f[1056];
+ if(reflect>0.f&&mirrorW>1&&mirrorH>1){
+  float spread=(.002f+.009f*smooth(1.2f,5.9f,r))*f[1057]/.38f;
   vec3 bounce=filtered(mirror,mirrorW,mirrorH,sx,sy)*.42f
       +.19f*(filtered(mirror,mirrorW,mirrorH,sx,sy+spread)
             +filtered(mirror,mirrorW,mirrorH,sx,sy-spread))
       +.10f*(filtered(mirror,mirrorW,mirrorH,sx+spread*.62f,sy)
             +filtered(mirror,mirrorW,mirrorH,sx-spread*.62f,sy));
-  float weight=(.038f+.084f*power4(1.f-sat(view.y)))*(1.f-smooth(3.f,7.8f,r));
-  lit=mixv(lit,bounce/(1.f+1.22f*bounce),weight);
+  float weight=reflect*(.105f+.065f*reflect+(.34f+.18f*reflect)*power4(1.f-sat(view.y)))*(1.f-smooth(3.2f,8.1f,r));
+  lit=mixv(lit,bounce/(1.f+.6f*bounce),weight);
  }
  if(f[30]){
   float d=-p.x-f[26]*.43f;

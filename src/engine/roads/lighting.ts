@@ -9,6 +9,8 @@ import { ProbeCycle } from './budget'
 import { Film } from './film'
 import { Showers } from './showers'
 import { Pavement } from './pavement'
+import { studioFloor, studioKey } from './studioRig'
+import { studioProbeLayer } from './studioPhotometry'
 import type { Dynamics } from './simulation'
 import type { District } from './world'
 
@@ -50,6 +52,7 @@ export class RoadLighting {
   private lastProbeTime = -Infinity
   private lastHeading = 0
   private previous?: RoadOptions
+  private studioLights = ''
   private district?: District
   private car?: Vehicle
   private lastShadow = -Infinity
@@ -73,6 +76,7 @@ export class RoadLighting {
       minFilter: T.LinearMipmapLinearFilter,
     })
     this.camera = new T.CubeCamera(0.18, 856, this.probe)
+    this.camera.layers.enable(studioProbeLayer)
     this.camera.position.y = 1.06
     this.sky = new Atmosphere(this.scene, this.noise, !lowPower && !this.mobile)
     this.pavement = new Pavement(this.noise, renderer.capabilities.getMaxAnisotropy())
@@ -150,6 +154,9 @@ export class RoadLighting {
       this.mirrorValid = false
     }
     const old = this.previous
+    // Floor polish changes only the planar reflection. The paint probe sees
+    // the backing pigment, so avoid a six-face recapture for that slider.
+    const rig = env.route === 'studio' ? studioKey({ ...env.studio, floor: 0 }) : ''
     if (!old || env.quality !== old.quality) this.detail(env.quality)
     v.refreshProbeBias()
     if (
@@ -157,18 +164,14 @@ export class RoadLighting {
       env.route !== old.route ||
       env.time !== old.time ||
       env.weather !== old.weather ||
-      env.intensity !== old.intensity
+      env.intensity !== old.intensity ||
+      rig !== this.studioLights
     ) {
+      this.studioLights = rig
       this.sky.set(env)
-      this.plate.material.color.set(
-        env.route === 'studio'
-          ? env.time === 'night'
-            ? 0x272938
-            : 0x515459
-          : env.time === 'night'
-            ? 0x151327
-            : 0x414448,
-      )
+      if (env.route === 'studio')
+        this.plate.material.color.fromArray(studioFloor(env.studio, env.time === 'night').base)
+      else this.plate.material.color.set(env.time === 'night' ? 0x151327 : 0x414448)
       this.refresh()
     }
     this.pavement.configure(env)
@@ -330,6 +333,7 @@ export class RoadLighting {
     r.toneMappingExposure = Math.pow(2, p.exposure) * a
     try {
       this.pavement.step(d, low)
+      this.car!.setPaintQuality(exporting ? 'ultra' : low ? 'low' : p.quality)
       this.car!.setWeatherFrame(d.time, p.route === 'studio' ? 0 : d.speed)
       this.showers.step(d, p, this.car?.car, low)
       const wetFX = this.showers.root.visible
@@ -359,10 +363,7 @@ export class RoadLighting {
         }
         // Do not update a stationary mirror while only the decal under the
         // pointer changes. The committed release is reflected at full detail.
-        if (
-          (p.route === 'studio' || p.wetness > 0.025) &&
-          (!editingDecal || !this.mirrorValid || exporting)
-        ) {
+        if (this.pavement.reflective && (!editingDecal || !this.mirrorValid || exporting)) {
           this.district?.range(exporting || p.quality === 'ultra' ? Infinity : low ? 54 : 92)
           const desired = tile
             ? 1.25
@@ -402,6 +403,7 @@ export class RoadLighting {
         this.showers.root,
         tile,
         low || !!interactive || scale < 0.91,
+        !!editingDecal && !!interactive && !exporting,
       )
     } finally {
       this.district?.range()

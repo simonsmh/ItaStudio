@@ -18,12 +18,17 @@ function chunk(tag: string, bytes: Uint8Array) {
 }
 
 export type ReadTile = (x: number, y: number, width: number, height: number) => Uint8ClampedArray
+type AsyncTile = (...args: Parameters<ReadTile>) => Promise<Uint8ClampedArray>
+export function maxPngBand(width: number) {
+  return Math.floor((24 * 1024 * 1024) / (width * 4 + 1))
+}
 export async function streamPng(
   width: number,
   height: number,
-  read: ReadTile,
+  read: ReadTile | AsyncTile,
   onProgress: (percent: number) => void,
   signal?: AbortSignal,
+  tile?: { width: number; height: number },
 ) {
   if (
     ![width, height].every((n) => Number.isInteger(n) && n > 0 && n <= 32768) ||
@@ -32,6 +37,14 @@ export async function streamPng(
     throw Error('图像尺寸超出范围')
   if (typeof CompressionStream === 'undefined')
     throw Error('浏览器缺少大幅 PNG 编码能力，请选择 8192 或使用新版浏览器')
+  const bandHeight = tile?.height ?? Math.min(512, maxPngBand(width))
+  const tileWidth = tile?.width ?? 4096
+  if (
+    ![bandHeight, tileWidth].every((n) => Number.isInteger(n) && n > 0) ||
+    bandHeight > maxPngBand(width) ||
+    tileWidth > 4096
+  )
+    throw Error('图像尺寸超出范围')
   signal?.throwIfAborted()
   const hdr = new Uint8Array(13)
   const info = new DataView(hdr.buffer)
@@ -57,16 +70,17 @@ export async function streamPng(
   // Make the reader's cancellation observable even when a later tile throws.
   void pumping.catch(() => {})
   const stride = width * 4 + 1
-  const bandHeight = Math.min(512, Math.floor((24 * 1024 * 1024) / stride))
   let lastYield = performance.now()
   try {
     for (let y = 0; y < height; y += bandHeight) {
       signal?.throwIfAborted()
       const h = Math.min(height - y, bandHeight)
       const rows = new Uint8Array(h * stride)
-      for (let x = 0; x < width; x += 4096) {
-        const w = Math.min(width - x, 4096)
-        const copy = read(x, y, w, h)
+      for (let x = 0; x < width; x += tileWidth) {
+        const w = Math.min(width - x, tileWidth)
+        const result = read(x, y, w, h)
+        const copy = result instanceof Uint8ClampedArray ? result : await result
+        signal?.throwIfAborted()
         if (copy.length !== w * h * 4) throw Error('读取分块失败，请降低导出尺寸')
         for (let j = 0; j < h; j++) {
           const offset = w * j * 4
@@ -81,12 +95,23 @@ export async function streamPng(
       }
       // PNG Sub filter. Apply it across tile boundaries using the actual
       // preceding pixel. Running backwards keeps that pixel unmodified.
-      for (let j = 0; j < h; j++) {
-        const pos = j * stride
-        rows[pos] = 1
-        for (let k = pos + stride - 1; k >= pos + 5; k--) rows[k] -= rows[k - 4]
+      // A photographic band may contain 24 MiB of scanlines. Split the
+      // filter and deflate work so buttons keep responding on slow devices.
+      const step = tile ? Math.max(1, Math.floor((1024 * 1024) / stride)) : h
+      for (let start = 0; start < h; start += step) {
+        const end = Math.min(h, start + step)
+        for (let j = start; j < end; j++) {
+          const pos = j * stride
+          rows[pos] = 1
+          for (let k = pos + stride - 1; k >= pos + 5; k--) rows[k] -= rows[k - 4]
+        }
+        await writer.write(rows.subarray(start * stride, end * stride))
+        if (tile && performance.now() - lastYield > 32) {
+          await new Promise<void>((resolve) => setTimeout(resolve, 0))
+          lastYield = performance.now()
+        }
+        signal?.throwIfAborted()
       }
-      await writer.write(rows)
     }
     await writer.close()
     await pumping

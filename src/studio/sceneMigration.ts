@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { studioStyles } from '../engine/roads/studioRig'
 import { priorPortrait, restorePortraits } from '../data/portraits'
 import { newScene, scenes } from '../data/scenes'
 import { weathers, type CameraState, type Environment, type Project } from './types'
@@ -8,6 +9,13 @@ import { weathers, type CameraState, type Environment, type Project } from './ty
 // any other unknown fields before a design can reach the editor or WebMCP.
 const id = z.string().min(1).max(100)
 const proportion = z.number().min(0).max(1)
+export const rigSchema = z.strictObject({
+  preset: z.enum(studioStyles).optional(),
+  width: proportion.optional(),
+  angle: z.number().min(-180).max(180).optional(),
+  fill: proportion.optional(),
+  floor: proportion.optional(),
+})
 export const savedLocation = z.object({
   scene: z.object({
     scene: id,
@@ -16,6 +24,7 @@ export const savedLocation = z.object({
     roadPosition: z.number().min(0).max(384).optional(),
     roadLane: z.number().min(-5.6).max(5.6).optional(),
     backgroundBlur: proportion.optional(),
+    studio: rigSchema.optional(),
     weather: z.enum(weathers),
     exposure: z.number().min(-2).max(2),
     wetness: proportion,

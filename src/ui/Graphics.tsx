@@ -17,6 +17,7 @@ import { studio } from '../studio/store'
 import { graphics, qualities, qualityNames } from '../studio/graphics'
 import { useOutside, viewport } from './session'
 import { Toggle } from './Common'
+import { PerformancePanel } from './Performance'
 
 const profiles = {
   low: [Zap, '降低分辨率和反射精度，适合低功耗设备'],
@@ -33,13 +34,9 @@ function FrameSize() {
     const update = () => {
       if (!document.hidden) setInfo(sample())
     }
+    // Avoid rebuilding diagnostics and rendering React on every measured frame.
     const timer = window.setInterval(update, 350)
-    const canvas = viewport.stage?.canvas
-    canvas?.addEventListener('framepaint', update)
-    return () => {
-      canvas?.removeEventListener('framepaint', update)
-      window.clearInterval(timer)
-    }
+    return () => window.clearInterval(timer)
   }, [])
   const soft = info?.renderer === 'cpu' || info?.device === 'emulated'
   const Icon = soft ? Cpu : Monitor
@@ -128,6 +125,15 @@ function FrameSize() {
             </details>
           )}
         </div>
+      )}
+      {info && (
+        <PerformancePanel
+          stats={info.performance}
+          onChange={(enabled) => {
+            viewport.stage?.perf.setEnabled(enabled)
+            setInfo(sample())
+          }}
+        />
       )}
     </div>
   )

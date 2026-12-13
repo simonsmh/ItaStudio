@@ -3,6 +3,7 @@ import { detailed } from '../../studio/graphics'
 import { type RoadOptions } from '../../studio/drive'
 import { type Dynamics } from './simulation'
 import type { Tile } from '../tiles'
+import { isMultiSample } from '../photoFrame'
 import type { Vehicle } from '../surfaces'
 import { BackgroundLens } from './bokeh'
 import { aperturePixels, focusDistance } from './optics'
@@ -127,12 +128,15 @@ export class Film {
     weather: T.Object3D,
     tile?: Tile,
     economical = false,
+    editingDecal = false,
   ) {
     const { width, height } = renderer.domElement
+    const accumulated = isMultiSample(camera)
+    const view = accumulated && camera.view ? camera.view : undefined
     if (tile)
       this.u.screen.value.set(
-        tile.x / tile.fullWidth,
-        1 - (tile.y + tile.height) / tile.fullHeight,
+        (view?.offsetX ?? tile.x) / tile.fullWidth,
+        1 - ((view?.offsetY ?? tile.y) + tile.height) / tile.fullHeight,
         tile.width / tile.fullWidth,
         tile.height / tile.fullHeight,
       )
@@ -146,8 +150,15 @@ export class Film {
     this.u.motionPlane.value = (1 - camera.near / motion) / (1 - camera.near / camera.far)
     // Keep multisampled depth out of the split exposure. Some GPUs resolve
     // depth to an arbitrary sample at a silhouette rather than the closest.
+    // Jittered exposures already integrate both geometry and texture edges.
+    // Extra MSAA and post-filtering would blur lettering a second time.
     const count =
-      this.supportsMSAA && !economical && env.quality !== 'low' && width * height <= 3350000 && blur <= 0.1
+      !accumulated &&
+      this.supportsMSAA &&
+      !economical &&
+      env.quality !== 'low' &&
+      width * height <= 3350000 &&
+      blur <= 0.1
         ? 4
         : 0
     if (count !== this.target.samples) {
@@ -155,8 +166,9 @@ export class Film {
       this.target.samples = count
     }
     const material = this.pass.material
-    if (!count !== !!material.defines.FILTER_EDGES) {
-      if (count) delete material.defines.FILTER_EDGES
+    const filter = !accumulated && !count
+    if (filter !== !!material.defines.FILTER_EDGES) {
+      if (!filter) delete material.defines.FILTER_EDGES
       else material.defines.FILTER_EDGES = 1
       material.needsUpdate = true
     }
@@ -169,7 +181,11 @@ export class Film {
     this.focus.set(-180, 1, 0).project(camera)
     this.u.source.value.set(this.focus.x * 0.5 + 0.5, this.focus.y * 0.5 + 0.5)
     renderer.setRenderTarget(this.target)
-    if (blur)
+    // Keep transient storage bounded to 54 MiB (RGBA16F + depth24).
+    // Only a parked, stationary drag may share the background.
+    const cache = editingDecal && env.paused && !tile && !count && width * height <= 4_700_000
+    if (!cache) this.lens.endGesture()
+    if (blur || cache)
       this.lens.render(
         renderer,
         world,
@@ -179,6 +195,7 @@ export class Film {
         focus,
         blur,
         economical || env.quality === 'low',
+        cache ? env : undefined,
       )
     else renderer.render(world, camera)
     renderer.setRenderTarget(null)

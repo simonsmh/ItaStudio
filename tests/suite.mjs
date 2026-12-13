@@ -8,11 +8,14 @@ const webgl = process.argv.includes('--webgl')
 const suite = webgl
   ? [
       'optics',
+      'ink',
       'bodyuv',
       'uvbake',
       'teslauv',
       'lens',
       'graphics',
+      'materials',
+      'photography',
       'benchmark',
       'rims',
       'quality',
@@ -25,6 +28,7 @@ const suite = webgl
     ]
   : [
       'layout',
+      'redeploy',
       'bodyuv',
       'uvreuse',
       'uvbake',
@@ -33,6 +37,8 @@ const suite = webgl
       'lens',
       'language',
       'graphics',
+      'materials',
+      'photography',
       'rims',
       'tesla',
       'browser',

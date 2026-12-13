@@ -8,6 +8,7 @@ import { titleInk } from '../engine/print'
 import { get, set } from 'idb-keyval'
 import { assetById, cars, heroes, gameLabels, carById, supportsSkin } from '../data/library'
 import { newScene } from '../data/scenes'
+import { resolveStudio } from '../engine/roads/studioRig'
 import { projectKey, readAutosave } from './sceneMigration'
 import {
   applyEdition,
@@ -320,6 +321,14 @@ export class Studio {
             : 0.2
         : old.wetness)
     const result = { ...old, ...patch, setting: 'model' as const, wetness }
+    // Remember the setup when going outdoors. Picking a new preset resets
+    // the whole rig, fine tuning a single parameter keeps the other dials.
+    if (patch.studio) {
+      result.studio = resolveStudio(
+        patch.studio.preset ? patch.studio : { ...scene.studio, ...patch.studio },
+      )
+    } else if (!('studio' in patch) && scene.studio) result.studio = scene.studio
+    else if (patch.studio === undefined) delete result.studio
     if (result.scene === 'studio') {
       result.weather = 'cloud'
       result.wetness = 0

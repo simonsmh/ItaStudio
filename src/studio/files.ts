@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { paintEffects } from '../engine/paintEffect'
 import { restorePortraits } from '../data/portraits'
 import { Box3, Mesh, Vector3 } from 'three'
 import { disposeObject, loader, modelKey } from '../engine/surfaces'
@@ -128,6 +129,7 @@ const projectSchema = z.object({
     })
     .optional(),
   paint: z.object({
+    paintEffect: z.enum(paintEffects).optional(),
     base: hex,
     primary: hex,
     accent: hex,

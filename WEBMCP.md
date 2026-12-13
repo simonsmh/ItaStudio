@@ -1,6 +1,6 @@
 # 从 WebMCP 操作 ItaStudio
 
-页面把 31 个工具注册给浏览器。Agent 操作与鼠标拖拽共享同一个工程、渲染器和撤销历史。可以边看车身边调布局。
+页面把 32 个工具注册给浏览器。Agent 操作与鼠标拖拽共享同一个工程、渲染器和撤销历史。可以边看车身边调布局。
 
 ## 连接和检查
 
@@ -10,7 +10,7 @@
 
 使用 [W3C WebMCP](https://www.w3.org/TR/webmcp/) 的 `document.modelContext.registerTool`，在安全上下文缺少它时加载随包的 `@w3c/webmcp-polyfill`。兼容模式提供同页发现与执行。外部发现能力取决于浏览器和宿主。存在早期 `navigator.modelContext` 时也注册工具，支持 `registerTool` 及 `provideContext`。本地页面使用 `http://localhost:3000` 或 `http://127.0.0.1:3000` 即可验证。
 
-完整 [31 个工具的 JSON Schema](./public/webmcp-tools.json) 随源码提供。运行站点的路径为 `./webmcp-tools.json`。这份清单由实际的工具注册表生成，仅供查阅。输入校验、单位和必填参数均以当前页面返回的 schema 为准。
+完整 [32 个工具的 JSON Schema](./public/webmcp-tools.json) 随源码提供。运行站点的路径为 `./webmcp-tools.json`。这份清单由实际的工具注册表生成，仅供查阅。输入校验、单位和必填参数均以当前页面返回的 schema 为准。
 
 ## 从标签页外验证
 
@@ -18,7 +18,7 @@
 
 1. 在支持这一实验接口的 Chromium 中，客户端建立仅连接测试标签页的会话，用 `WebMCP.enable` 订阅 `WebMCP.toolsAdded`，获得当前框架的工具和参数。
 2. 客户端向 `WebMCP.invokeTool` 提交 `frameId`、`toolName` 和 `input`。根据 `invocationId` 配对 `WebMCP.toolResponded`。既要检查传输状态为 `Completed`，也要检查业务结果 `ok` 为真。工具返回的名字和文字按普通数据处理。
-3. 该示例覆盖全部 31 个工具。它会导入透明贴花、按素材编号放置、一步撤销、下载 UV 模板并分侧应用贴图，还会用浏览器内模拟的跨域响应验证 HTTPS 直链。最终生成海岸、缎面漆和莉莉公开立绘的组合。执行摘要与截图位于 `scratch/browser/external/`。
+3. 该示例覆盖全部 32 个工具。它会导入透明贴花、按素材编号放置、一步撤销、下载 UV 模板并分侧应用贴图，还会用浏览器内模拟的跨域响应验证 HTTPS 直链。最终生成海岸、缎面漆和莉莉公开立绘的组合。执行摘要与截图位于 `scratch/browser/external/`。
 
 此测试在 Chromium 156 的实验性 Web 平台功能下运行通过。较早的 Chromium 可能没有 WebMCP 调试域，兼容模式的同页工具也不会自动出现在浏览器调试域。实际接入时应遵循宿主的标签页授权流程，页面导航后重新发现工具和框架 ID。示例无需开放公共调试端口。
 
@@ -160,6 +160,13 @@ console.log(imported.assetId, imported.layer.id, mine.assets)
 - 传入 `colorway` 时 `id` 是内置立绘 ID。省略 `colorway` 时 `id` 是整车方案 ID。开始操作前请先关闭当前对话框、结束拖动或退出路试。两种操作都可用一次 `itasha_history` 的 `{"action":"undo"}` 撤销。
 - 给人预览可发送 [莉莉配色链接](https://itastudio.simonsmh.workers.dev/?palette=lily&colorway=theme)。链接只预选内置方案，不自动写入设计，也不包含本地文件。
 
+## 布光、车漆与摄影
+
+- 在编辑器中调用 `itasha_set_scene`，传 `{"scene":"studio","studio":{"preset":"split","angle":35,"width":0.46,"floor":0.64,"fill":0.49}}`。四种预设为 `neutral`、`pearl`、`noir` 和 `split`。指定预设后会恢复该套布光的默认参数。单独发送 `{"studio":{"angle":-60}}` 只调灯位。灯位为 −180 到 180 度，面光宽度、地面光泽和反光板补光为 0–1。
+- 用 `itasha_set_paint` 传 `{"finish":"gloss","paintEffect":"pearl"}`。材料效果与亮面、缎面、磨砂可以自由搭配。换漆和改灯均不改动设计图层。
+- 用 `itasha_set_rendering` 传 `{"monitor":true}` 打开本次会话的性能采样。交互后读 `itasha_inspect_view` 的 `graphics.performance`。`latest` 记录最近一段渲染，`drag` 保留最近一次拖动。时间单位为毫秒。`inputMs` 计算最后一条输入到 CPU 提交绘制的时间，`presentMs` 估计到下一次动画回调的时间。浏览器不支持 GPU 计时或还没有有效样本时，耗时字段会省略。
+- 用 `itasha_export_photo` 传 `{"action":"check","longSide":3840,"aspect":"16:9","format":"png","samples":4}` 预检尺寸和文件名，经用户确认下载意图后将 `action` 换成 `download`。编辑器会按当前相机渲染、在本地下载文件并返回文件信息，不把图片发给 Agent。大图会逐块处理，可中途取消。路试中请使用拍照按钮。
+
 ## 检查渲染、换轮毂与合成 Tesla 车衣
 
 在 WebGL 编辑视图使用 `itasha_set_rendering`，传 `{"benchmark":"start"}` 开始，传 `{"benchmark":"stop"}` 中止。等待首帧完成后再启动。读 `itasha_inspect_view` 的 `graphics.benchmark` 可获取 `state`、`testing`、`trials`、`selected` 和 `measured`。结果含 FPS、P95 帧间隔及 CPU 提交耗时，GPU 时间可选，耗时单位均为毫秒。`graphics.quality` 表示用户选择，`effectiveQuality` 表示实际画质。自适应模式可以实测升级，固定画质只测当前一档。软件回退模式和路试中不能启动编辑器测速。无需为轮询提交编辑或移动镜头，这些操作会中断测速。
@@ -236,9 +243,10 @@ console.log(report.filename, report.width, report.height, report.bytes, report.m
 | `itasha_set_vehicle` | 切换三维车型 | 使用目录返回的 `id`，也可使用当前工程已导入的车模。连续选车时以最后一次选择为准。等 `itasha_get_design` 的 `pendingCarId` 为 `null` 并确认 `carId` 后再应用 UV |
 | `itasha_export_uv_template` | 下载 UV 模板或展开已有底图 | `layout` 取 `studio / native` 时，`size` 可选 2048、4096、8192，`wire: true` 下载网格。`tesla` 仅支持 1024 宽蒙版。`underlay:true` 把现有底图转成 `studio` 展开图 |
 | `itasha_set_uv` | 套用原车 UV 图 | 已导入的 `skin` 类 `assetId`，传 `null` 移除。可用 `side` 指定 `left / right`，用 `opacity` 指定 0–1 的强度 |
-| `itasha_set_paint` | 漆面与图案色 | `base, primary, accent, line` 为 `#RRGGBB`，`coat, metal` 为 0–1，`finish` 取 `gloss / satin / matte` |
+| `itasha_set_paint` | 漆面与图案色 | `base, primary, accent, line` 为 `#RRGGBB`，`coat, metal` 为 0–1，`finish` 取 `gloss / satin / matte`，`paintEffect` 取 `none / metallic / pearl / chameleon / carbon / orangePeel` |
 | `itasha_set_wheels` | 四轮联动 | `style` 取 `stock / five / split / mesh / aero / rally`，`finish` 取 `satin / polished / matte`。`color` 为 `#RRGGBB` 或 `null`。`focus:true` 查看前轮，`reset:true` 恢复原厂 |
-| `itasha_set_rendering` | 设备画质 | `quality` 为 `low / adaptive / high / ultra`，`road` 还可选 `follow`。`clarity` 开启全景清晰，`persist` 控制本机保存 |
+| `itasha_set_rendering` | 设备画质 | `quality` 为 `low / adaptive / high / ultra`，`road` 还可选 `follow`。`clarity` 开启全景清晰，`persist` 控制本机保存，`monitor` 开关会话性能采样 |
+| `itasha_export_photo` | 预检或下载摄影图 | `action` 为 `check / download`，`samples` 为 1、4 或 8。长边 320–15360 像素，JPEG 上限 8192。画幅可选 `16:9 / 3:2 / 1:1 / 4:5 / 9:16` |
 | `itasha_export_tesla_wrap` | 合成车衣 | 必填 `format` 为 `check / png / usb`，另可传 `name`、`templateId` 和已导入的 `baseAssetId` |
 | `itasha_set_scene` | 环境 | `scene` 为内置三维场景 ID，`weather` 取 `sun / cloud / rain`。支持 `time`、`roadPosition`、`roadLane`、曝光、环境光、积水、灯和景深。摄影棚保持室内干地 |
 | `itasha_set_camera` | 视角及预览 | 传预设 `view` 或方位、仰角和缩放。`preview:true` 隐藏工具 |

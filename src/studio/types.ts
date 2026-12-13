@@ -1,3 +1,6 @@
+import type { PaintEffect } from '../engine/paintEffect'
+import type { StudioRig } from '../engine/roads/studioRig'
+
 export const faces = ['left', 'right', 'hood', 'front', 'rear', 'roof'] as const
 export const faceNames = {
   left: '左侧',
@@ -128,6 +131,7 @@ export interface WheelSpec {
   finish: WheelFinish
 }
 export interface Paint {
+  paintEffect?: PaintEffect
   base: string
   primary: string
   accent: string
@@ -137,6 +141,7 @@ export interface Paint {
   finish: Finish
 }
 export interface Environment {
+  studio?: Partial<StudioRig>
   setting: 'model'
   time?: 'day' | 'night' | 'dawn'
   roadPosition?: number

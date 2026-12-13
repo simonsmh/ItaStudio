@@ -1,5 +1,7 @@
 import type { Quality } from '../../../studio/graphics'
 
+// Shared per-frame float block, documented in README.md.
+export const frameFloats = 1070
 export const maxAdaptiveSide = 1120
 export const batchPixels = 1_152_000
 export const MiB = 1024 * 1024

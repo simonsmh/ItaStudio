@@ -19,7 +19,7 @@ type Model = {
   tile: (index: number) => Tile
   ready?: Promise<void>
   horizon?: T.Group
-  update?: (seconds: number) => void
+  update?: (seconds: number, env: RoadOptions) => void
   setAtmosphere?: (a: Atmosphere) => void
   dispose: () => void
 }
@@ -107,7 +107,7 @@ export class District {
     this.root.rotation.y = -heading
     this.scenery.position.z = studio ? 0 : -d.offset
     if (this.model?.horizon) this.model.horizon.position.x = 10 * Math.sin((d.s / (circuit * 2)) * Math.PI)
-    this.model?.update?.(d.time)
+    this.model?.update?.(d.time, env)
     let l = 0
     for (let i = 0; i < this.tiles.length; i++) {
       const { group, lights } = this.tiles[i]

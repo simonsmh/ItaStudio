@@ -14,6 +14,7 @@ import { Traffic } from './traffic'
 import { detailed, graphics } from '../../studio/graphics'
 import { mobileGraphics, paintResolution, resolution } from '../resolution'
 import { FrameBudget, GpuClock } from './budget'
+import type { DrivePhotoOptions } from '../photo'
 
 export class TestDrive {
   private auto = false
@@ -271,20 +272,23 @@ export class TestDrive {
       height: size.height,
     })
   }
-  private render(dt: number, exporting = false) {
-    if (!this.district || !this.vehicle || !this.env) return
-    const p = this.env,
-      v = this.vehicle,
-      r = this.renderer,
+  private prepareFrame(dt: number, exporting: boolean, aspect: number) {
+    const p = this.env!,
+      v = this.vehicle!,
       d = this.dynamics
     if (!exporting && !p.paused && !drive.state.paused) d.step(dt, drive.keys, p.mode, p.speed)
     this.wheels?.update(d.roll, d.steer)
-    this.district.step(d, p)
+    this.district!.step(d, p)
     v.tail.emissiveIntensity = d.brake ? 5.45 : p.lights ? 1.68 : 0.084
-    this.lens.update(d, p, v.car, dt, r.domElement.width / r.domElement.height)
-    const eye = this.lens.eye
-    this.traffic.step(d, p, eye, p.traffic, exporting)
-    this.lighting.draw(d, p, eye, {
+    this.lens.update(d, p, v.car, dt, aspect)
+    this.traffic.step(d, p, this.lens.eye, p.traffic, exporting)
+  }
+  private render(dt: number, exporting = false) {
+    if (!this.district || !this.vehicle || !this.env) return
+    const p = this.env,
+      d = this.dynamics
+    this.prepareFrame(dt, exporting, this.canvas.width / this.canvas.height)
+    this.lighting.draw(d, p, this.lens.eye, {
       dirty: this.dirty,
       exporting,
       frames: drive.telemetry.frames,
@@ -352,35 +356,98 @@ export class TestDrive {
     this.dirty = true
     if (!this.frame && !this.stopped) this.frame = requestAnimationFrame(this.tick)
   }
-  async photo() {
-    if (!this.env || !this.project || this.loading || this.exporting || this.stopped)
+  async photo(options: DrivePhotoOptions = {}) {
+    if (
+      !this.env ||
+      !this.project ||
+      !this.district ||
+      !this.vehicle ||
+      this.loading ||
+      this.exporting ||
+      this.stopped
+    )
       throw Error('正在载入路试')
-    const ratio = this.canvas.clientWidth / this.canvas.clientHeight
     const gl = this.renderer.getContext()
-    const long = Math.min(
+    const limit = Math.min(
       3840,
       this.renderer.capabilities.maxTextureSize,
       gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),
       ...gl.getParameter(gl.MAX_VIEWPORT_DIMS),
     )
-    const w = Math.round(long * Math.min(ratio, 1)),
-      h = Math.round(long / Math.max(ratio, 1))
+    const { samples = 1, signal, progress, longSide = limit } = options
+    const revision = this.revision
+    const validate = () => {
+      signal?.throwIfAborted()
+      if (this.stopped || revision !== this.revision || this.loading) throw Error('工程已更改，请重新导出')
+      if (this.lost || gl.isContextLost()) throw Error('可用显存不足，请降低分辨率')
+    }
+    validate()
     this.exporting = true
     try {
-      this.setSize(w, h)
+      const { renderPhoto, photoDimensions } = await import('../photo')
+      validate()
+      const { width, height } = photoDimensions(this.canvas, longSide)
+      const detail = longSide > 4096 && !this.mobile && !this.lowPower ? 8192 : 4096
       this.prints.update(
         this.project,
         false,
-        Math.min(Math.max(4096, this.printEdge(this.env)), this.renderer.capabilities.maxTextureSize),
+        Math.min(Math.max(detail, this.printEdge(this.env)), this.renderer.capabilities.maxTextureSize),
       )
+      if (samples !== 1 || longSide > limit) {
+        // Hold the simulation, rain clock, camera transition and traffic fixed
+        // for the whole exposure, including any asynchronous GPU readbacks.
+        this.prepareFrame(0, true, width / height)
+        const env = { ...this.env, paused: true }
+        if (env.traffic) {
+          // A just-enabled fleet can finish loading mid-exposure. Position
+          // every new mesh before the first sample, using the frozen clock.
+          const ready = this.traffic.ready
+          await new Promise<void>((resolve, reject) => {
+            const cancel = () => reject(signal?.reason)
+            signal?.addEventListener('abort', cancel, { once: true })
+            ready.then(resolve, reject).finally(() => signal?.removeEventListener('abort', cancel))
+          })
+          validate()
+          this.traffic.step(this.dynamics, env, this.lens.eye, true, true)
+        }
+        let first = true
+        return await renderPhoto({
+          canvas: this.canvas,
+          renderer: this.renderer,
+          camera: this.lens.eye,
+          width,
+          height,
+          format: 'image/png',
+          samples,
+          signal,
+          progress,
+          validate,
+          draw: (eye, tile, fullCamera) => {
+            this.lighting.draw(this.dynamics, env, eye, {
+              dirty: this.dirty,
+              exporting: true,
+              frames: drive.telemetry.frames,
+              tile,
+              fullCamera,
+              atmosphereOnly: !first,
+            })
+            if (this.programmerError) throw Error(this.programmerError)
+            first = false
+          },
+        })
+      }
+      this.setSize(width, height)
       this.render(0, true)
-      const blob = new Promise<Blob>((resolve, reject) =>
+      progress?.(1, 1, true)
+      validate()
+      const blob = await new Promise<Blob>((resolve, reject) =>
         this.canvas.toBlob(
           (v) => (v ? resolve(v) : reject(Error('导出失败，请检查设备内存'))),
           'image/png',
         ),
       )
-      return await blob
+      validate()
+      return blob
     } finally {
       this.exporting = false
       if (!this.stopped) this.prints.update(this.project, false, this.printEdge(this.env))

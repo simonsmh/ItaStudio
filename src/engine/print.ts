@@ -1,4 +1,4 @@
-import { CanvasTexture, SRGBColorSpace, Texture } from 'three'
+import { Box2, CanvasTexture, SRGBColorSpace, Texture, type WebGLRenderer } from 'three'
 import { maskZones, protectedAt, zonesOn } from '../studio/zones'
 import { assetById, carById } from '../data/library'
 import {
@@ -381,6 +381,7 @@ function makePreview(p: Project, layer: Decal, canvas: HTMLCanvasElement) {
   return {
     project: p,
     id: layer.id,
+    face: layer.face,
     below: below?.canvas,
     above: above?.canvas,
     image,
@@ -429,11 +430,18 @@ export class Prints {
       if (texture.image) texture.needsUpdate = true
     }
   }
-  preview(p: Project, layer: Decal) {
+  private readonly patch = new Texture()
+  private readonly rect = new Box2()
+  preview(p: Project, layer: Decal, renderer?: WebGLRenderer) {
     const face = layer.face
     const texture = this.textures[face]
     const canvas: HTMLCanvasElement = texture.image
-    if (!this.transient || this.transient.id !== layer.id || this.transient.project !== p) {
+    const first =
+      !this.transient ||
+      this.transient.id !== layer.id ||
+      this.transient.project !== p ||
+      this.transient.face !== face
+    if (first) {
       const width = isSide(face) ? 1536 : 1024
       if (canvas.width !== width) {
         texture.dispose()
@@ -443,7 +451,8 @@ export class Prints {
       this.keys.delete(face)
       this.transient = makePreview(p, layer, canvas)
     }
-    const { below, above, image, original, previous } = this.transient
+    const transient = this.transient!
+    const { below, above, image, original, previous } = transient
     // Vector graphics may include glow or glyphs beyond the bounding box.
     // For raster layers only the old and new footprint can change.
     if (layer.kind === 'image') {
@@ -455,16 +464,43 @@ export class Prints {
         Math.max(previous[3], current[3]),
       ]
       this.region = { face, union, original, current }
-      this.transient.previous = current
+      transient.previous = current
     } else this.region = undefined
     const ctx = canvas.getContext('2d')!
+    // The first preview uses a smaller working texture. Subsequent moves
+    // repaint the old/new footprints only, including any protected cutouts.
+    let partial = false
+    if (!first && this.region) {
+      const { width: w, height: h } = canvas
+      const [u, v, r, b] = this.region.union
+      const x = Math.max(0, Math.floor(u * w)),
+        y = Math.max(0, Math.floor(v * h))
+      const right = Math.min(w, Math.ceil(r * w)),
+        bottom = Math.min(h, Math.ceil(b * h))
+      if (right <= x || bottom <= y) return
+      if ((right - x) * (bottom - y) < w * h * 0.68) {
+        partial = true
+        this.rect.min.set(x, y)
+        this.rect.max.set(right, bottom)
+        ctx.save()
+        ctx.beginPath()
+        ctx.rect(x, y, right - x, bottom - y)
+        ctx.clip()
+      }
+    }
     ctx.clearRect(0, 0, canvas.width, canvas.height)
     ctx.imageSmoothingQuality = 'low'
     if (below) ctx.drawImage(below, 0, 0)
     drawLayer(ctx, p, layer, canvas, image)
     if (above) ctx.drawImage(above, 0, 0)
     maskZones(ctx, p, face, canvas)
-    texture.needsUpdate = true
+    if (partial) ctx.restore()
+    if (partial && renderer) {
+      // WebGL 2 takes the clipped original Canvas directly, with no CPU
+      // readback, and regenerates mips for perspective-correct lettering.
+      this.patch.image = canvas
+      renderer.copyTextureToTexture(this.patch, texture, this.rect, this.rect.min)
+    } else texture.needsUpdate = true
   }
   update(p: Project, draft = false, forceWidth?: number) {
     this.transient = undefined
@@ -505,6 +541,7 @@ export class Prints {
   dispose() {
     this.transient = undefined
     this.region = undefined
+    this.patch.image = null
     Object.values(this.textures).forEach((t) => t.dispose())
     this.skin.dispose()
     this.oppositeSkin.dispose()

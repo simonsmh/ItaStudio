@@ -3,20 +3,24 @@ import type { Car } from '../../studio/types'
 import type { RoadOptions } from '../../studio/drive'
 import axles from '../../data/axles.json'
 import { noiseField } from './atmosphere'
-import { circuit, type Dynamics } from './simulation'
+import { contactPoints, waterField } from './roadWater'
+import { circuit, type Dynamics, slope } from './simulation'
 
-// One 37.5 cm patch owns one impact at a time. The pavement samples this
-// same function. The 256-cell texture repeats exactly four times per circuit,
-// so drops, small rebounds and wave fronts keep their positions at the join.
+// Each 37.5 cm cell owns a drop, its rebound and its spreading wave. Offset
+// the four 96 m sectors into different rows of the same noise field. No
+// extra sampler is needed and the pattern closes exactly at the circuit join.
 export const dropSampling = `
   uniform sampler2D field;
   uniform float clock;
   const float cellsPerMetre = 8./3.;
   vec4 impact(vec2 cell,bool airborne){
-    vec4 seed = texelFetch(field,ivec2(cell)&ivec2(255),0);
+    ivec2 index=ivec2(cell)&ivec2(1023);
+    ivec2 block=index>>ivec2(8);
+    index+=block.x*ivec2(37,103)+block.y*ivec2(83,47);
+    vec4 seed=texelFetch(field,index&ivec2(255),0);
     float age = clock*(1.15+.54*seed.w)+seed.z;
     float cycle=floor(age)+(airborne && fract(age)>=.103?1.:0.);
-    vec2 target = .26+.48*fract(seed.xy+cycle*vec2(.618034,.414214));
+    vec2 target=.17+.66*fract(seed.xy+cycle*vec2(.618034,.414214));
     return vec4(target,fract(age),seed.w);
   }
 `
@@ -45,10 +49,9 @@ const atmosphere =
     vec3 lit = ambientRain;
     #if NUM_POINT_LIGHTS > 0
     for(int k=0; k<NUM_POINT_LIGHTS; k++) {
-      if(k>=4)break;
       vec3 fromLamp=pointLights[k].position-mv;
       float d=dot(fromLamp,fromLamp);
-      lit+=pointLights[k].color*max(0.,1./(d+3.)-.013)*.53;
+      lit+=pointLights[k].color*max(0.,1./(d+3.)-.013)*.47;
     }
     #endif
     vec2 offset=vec2(abs(p.z)-bodySize.z*.35,p.y-bodySize.y*.415);
@@ -59,14 +62,21 @@ const atmosphere =
     lit+=vec3(.96,1.21,1.52)*head*max(0.,1.-dot(offset,offset)/(beam*beam));
     float rear=p.x-bodySize.x*.477;
     lit+=vec3(.71,.024,.012)*tail/(1.+rear*rear*1.66+dot(offset,offset)*5.);
-    return min(lit,vec3(2.7));
+    // Compress the highlight as a whole. Channel clipping turns coloured
+    // neon into isolated white pixels as a droplet passes close to a lamp.
+    float peak=max(lit.x,max(lit.y,lit.z));
+    return lit/(1.+.57*max(0.,peak-.74));
   }
 
   // A thin ribbon aligned with the projected velocity. Expansion in view
   // space keeps the width stable for portrait, large and tiled photographs.
-  vec4 ribbon(vec3 viewPos,vec3 velocity,float halfWidth){
+  vec4 ribbon(vec3 viewPos,vec3 velocity,float halfWidth,inout float opacity){
     vec2 tangent=velocity.xy+viewPos.xy*velocity.z/max(.5,-viewPos.z);
-    vec2 across=normalize(vec2(tangent.y,-tangent.x)+vec2(.00001,.0));
+    float span=length(tangent);
+    // When looking straight along a streak it should vanish, not become
+    // a bright disc. This ratio is unchanged by off-axis export tiles.
+    opacity*=smoothstep(1.35*halfWidth,4.8*halfWidth,span);
+    vec2 across=vec2(tangent.y,-tangent.x)/max(.00001,span);
     vec3 q=viewPos+velocity*position.y;
     q.xy+=across*halfWidth*position.x;
     return projectionMatrix*vec4(q,1.);
@@ -93,18 +103,25 @@ const rainfall =
     vec2 ground=(cell+drop.xy)/cellsPerMetre-centre;
     float terminal=6.55*(1.15+.54*drop.w);
     float above=6.55*(1.-drop.z);
-    vec2 drift=-above*wind/terminal;
+    vec2 gust=wind+(drop.xy-.5)*vec2(1.04,.81);
+    vec2 drift=-above*gust/terminal;
     float density=1.;
     // A short splash replaces the drop on contact. Once it settles, the
     // next drop starts above the camera at a new position inside this patch.
     bool splash=drop.z<.103;
     if(splash){
       float age=drop.z*9.70874;
-      vec2 scatter=(drop.xy-.5)*.45;
+      vec2 scatter=(drop.xy-.5)*.24;
       drift=age*scatter;
-      above=(.014+.051*drop.w)*4.*age*(1.-age);
-      density=1.-age*age;
-      terminal=(age-.5)*2.2;
+      float height=.012+.032*drop.w;
+      above=height*4.*age*(1.-age);
+      float rate=terminal/(6.55*.103);
+      density=(1.-age)*.58;
+      terminal=height*8.*(age-.5)*rate;
+      gust=scatter*rate;
+    }else{
+      // Hide the transfer from last impact to the next falling drop.
+      density=smoothstep(.103,.165,drop.z);
     }
     vec2 plane=yaw*(ground+drift);
     vec3 p=vec3(plane.x,above,plane.y);
@@ -124,18 +141,28 @@ const rainfall =
     float radiusM=(.5*grid.x-1.)/cellsPerMetre;
     float edge=1.-smoothstep(radiusM-2.5,radiusM,distance);
     float fade=smoothstep(.54,2.1,depth)*(1.-smoothstep(8.,22.,depth))*edge;
-    float alpha=(.25+.30*drop.w)*fade*density*intensity;
-    float radius=(.0016+.00084*depth)*(.73+.45*drop.w);
-    vec2 air=yaw*wind;
-    float shutter=.0082/(1.+abs(speed)*.029);
+    // Feather rain in front of the body without putting a screen-space
+    // cutout around the car. The depth buffer handles particles behind it.
+    vec3 silhouette=bodySize*vec3(.57,.68,.62);
+    vec3 ray=(p-cameraPosition)/silhouette;
+    vec3 rel=(p-vec3(0.,.45*bodySize.y,0.))/silhouette;
+    vec3 closest=rel-ray*min(0.,dot(ray,rel)/max(.001,dot(ray,ray)));
+    fade*=.29+.71*smoothstep(.68,1.45,dot(closest,closest));
+    float alpha=(.145+.216*drop.w)*fade*density*intensity;
+    float radius=(.0012+.00084*depth)*(.74+.43*drop.w);
+    vec2 air=yaw*gust;
+    float shutter=(.0068+.005*drop.x)/(1.+abs(speed)*.031);
     if(splash){
-      shutter=.004;
-      radius*=1.42;
-      alpha*=1.31;
+      shutter=.006;
+      radius*=.92;
+    }else{
+      // A broad, moving curtain modulates density slowly across the street.
+      vec2 sheet=(cell*.25-clock*vec2(.26,-.097))/256.;
+      alpha*=.67+.66*textureLod(field,sheet,0.).y;
     }
     vec3 trail=vec3(air.x+speed,-terminal,air.y)*shutter;
     vec3 velocity=mat3(modelViewMatrix)*trail;
-    gl_Position=ribbon(mv,velocity,radius*(1.13-.13*quality));
+    gl_Position=ribbon(mv,velocity,radius*(1.13-.13*quality),alpha);
     tint=vec4(scattering(p,mv),alpha*(1.06-.06*quality));
   }
 `
@@ -151,8 +178,11 @@ const streak = `
 
 const tyreSpray =
   atmosphere +
+  waterField +
   `
   uniform vec4 frontTyre,rearTyre;
+  uniform vec4 frontTrack,rearTrack;
+  uniform vec2 roadFlow;
   uniform float steer, lateral;
   uniform float film;
   varying vec4 mist;
@@ -170,7 +200,6 @@ const tyreSpray =
     float lifetime=(.172+.224*seed.z)*(trailing?1.12:.7);
     float t=fract(clock/lifetime+seed.x);
     float radius=wheel.w;
-    float plume=(.095+.73*power)*(.31+seed.w);
     if(aerosol){
       // Stagger the plumes on each wheel. Even a small draw range has
       // particles at the contact point and throughout the wake.
@@ -178,21 +207,30 @@ const tyreSpray =
       float birth=float(i>>4)*.618034+float(i&3)*.253+.033*seed.x;
       t=fract(clock/lifetime+birth);
     }
-    float drift=aerosol?.56+.132*seed.y:.31+.54*seed.y;
+    // Sample the place where each parcel actually left the tyre. Entering a
+    // pool gives a short burst whose tail stays visible over drier asphalt.
+    vec4 axle=front?frontTrack:rearTrack;
+    vec2 origin=(side>0.?axle.xy:axle.zw)+roadFlow*(speed*lifetime*t);
+    vec3 bed,basins;
+    float rut;
+    float pool=pooling(origin,bed,basins,rut);
+    float plume=(.095+.73*power)*(.32+seed.w)*(.72+.50*pool);
+    float drift=aerosol?.54+.19*seed.y:.31+.54*seed.y;
     float run=t*abs(speed)*lifetime*drift;
-    float spread=(.108+.87*t*seed.z)*side+.141*(seed.y-.5);
+    float spread=(.091+.87*t*seed.z)*side+.112*(seed.y-.5);
     float z=side*wheel.z+spread*plume+side*.083;
-    z+=run*(front?-.66*steer:-.079*lateral);
-    float lift=.016+.023*seed.z+.43*t*(2.-t)*plume;
-    float height=aerosol?lift:lift*1.55*(1.-t);
+    z+=run*(front?-.66*steer:-.079*lateral)+t*t*(bed.y-.5)*.47;
+    float lift=.012+.023*seed.z+.37*t*(2.-t)*plume;
+    float height=aerosol?lift:.014+t*(1.-t)*(.17+.87*plume);
     vec3 p=vec3(wheel.x+fling*(radius*.66+run),height,z);
     vec3 mv=(modelViewMatrix*vec4(p,1.)).xyz;
-    float alpha=film*(trailing?1.:.64)*(1.-t)*(1.-t);
+    float alpha=film*(trailing?1.:.58)*(1.-t)*(1.-t)*(.56+.87*pool);
+    alpha*=smoothstep(.0,.074,t);
     alpha*=smoothstep(.5,1.5,-mv.z)*smoothstep(1.,10.,abs(speed));
     vec3 lit=scattering(p,mv);
     float coverage=1.68-.68*quality;
     if(aerosol){
-      float size=(.042+.45*t)*(.75+.75*seed.y)*(.51+power*.82)*(1.19-.19*quality);
+      float size=(.038+.48*t)*(.72+.78*seed.y)*(.51+power*.82)*(1.19-.19*quality);
       size=min(size,.136*max(.01,-mv.z));
       vec2 axis=modelViewMatrix[0].xy;
       vec2 offset=(corner*vec2(1.16,.88)+axis*dot(axis,corner)*.72)*size;
@@ -201,14 +239,14 @@ const tyreSpray =
       height+=dot(viewMatrix[1].xy,offset);
       mv.xy+=offset;
       gl_Position=projectionMatrix*vec4(mv,1.);
-      tint=vec4(lit,alpha*.102*coverage);
+      tint=vec4(lit,alpha*.11*coverage);
     }else{
-      vec3 streak=vec3(fling*.031*power,.014*(.37-t),side*.005*seed.z);
+      vec3 streak=vec3(fling*(.006+.029*power),.024*(.5-t),side*.009*seed.z);
       float w=.0011+.00044*max(0.,-mv.z);
-      gl_Position=ribbon(mv,mat3(modelViewMatrix)*streak,w*(.7+seed.w));
-      tint=vec4(lit*1.28,alpha*.37*coverage);
+      gl_Position=ribbon(mv,mat3(modelViewMatrix)*streak,w*(.7+seed.w),alpha);
+      tint=vec4(lit,alpha*.31*coverage);
     }
-    mist=vec4(seed.xy,aerosol?1.:0.,height);
+    mist=vec4(seed.xy+vec2(.018*fling,-.032)*t,aerosol?1.:0.,height);
   }
 `
 
@@ -220,8 +258,8 @@ const spray = `
   void main(){
     float weight=max(0.,1.-dot(corner,corner));
     if(mist.z>.5){
-      float noise=textureLod(field,mist.xy+corner*.034,0.).x;
-      weight*=weight*(.25+noise*1.4)*smoothstep(.0,.048,mist.w);
+      vec2 vapour=texture2D(field,mist.xy+corner*vec2(.021,.029)).rg;
+      weight*=weight*(.31+vapour.x+.38*vapour.y)*smoothstep(.0,.053,mist.w);
     }
     gl_FragColor=vec4(tint.rgb,tint.a*weight);
   }
@@ -295,11 +333,15 @@ export class Showers {
     bodySize: { value: new T.Vector3(4.69, 1.46, 1.92) },
     frontTyre: { value: new T.Vector4(-1.56, 0.333, 0.78, 0.333) },
     rearTyre: { value: new T.Vector4(1.305, 0.333, 0.807, 0.333) },
+    frontTrack: { value: new T.Vector4() },
+    rearTrack: { value: new T.Vector4() },
+    roadFlow: { value: new T.Vector2() },
     speed: { value: 0 },
     steer: { value: 0 },
     lateral: { value: 0 },
     intensity: { value: 0 },
     film: { value: 0 },
+    water: { value: 0 },
   }
   private streaks = particles(rainfall, streak, this.u, 6, rainColumns * rainColumns)
   private spray = particles(tyreSpray, spray, this.u, 5, tyreDrops)
@@ -318,10 +360,10 @@ export class Showers {
 
   step(d: Dynamics, p: RoadOptions, car?: Car, low = p.quality === 'low') {
     const wet = p.wetness
-    const rain = p.weather === 'rain'
-    this.spray.visible = wet > 0.18 && Math.abs(d.speed) > 1
-    this.streaks.visible = rain
-    this.root.visible = p.route !== 'studio' && (rain || this.spray.visible)
+    const outside = p.route !== 'studio'
+    this.spray.visible = outside && wet > 0.18 && Math.abs(d.speed) > 1
+    this.streaks.visible = outside && p.weather === 'rain'
+    this.root.visible = this.streaks.visible || this.spray.visible
     if (!this.root.visible) return
     const u = this.u
     if (car && car !== this.car) {
@@ -340,10 +382,18 @@ export class Showers {
     u.steer.value = d.steer
     u.lateral.value = d.lateralG
     u.centre.value.set(-(d.s % circuit), d.offset)
-    u.rotation.value.set(Math.cos(d.heading), Math.sin(d.heading))
+    const heading = d.heading
+    u.rotation.value.set(Math.cos(heading), Math.sin(heading))
     u.wind.value.set(0.65 + 0.34 * Math.sin(0.55 * d.time), -0.29 + 0.24 * Math.cos(0.77 * d.time))
     u.intensity.value = 0.46 + 0.54 * wet
     u.film.value = T.MathUtils.smoothstep(wet, 0.16, 0.9)
+    u.water.value = wet
+    if (this.spray.visible) {
+      const rotation = u.rotation.value
+      contactPoints(d, u.frontTyre.value, rotation, u.frontTrack.value)
+      contactPoints(d, u.rearTyre.value, rotation, u.rearTrack.value)
+      u.roadFlow.value.set(rotation.x, slope(d.route, d.s) * rotation.x - rotation.y)
+    }
     u.lamp.value.set(+p.lights, d.brake ? 2 : +p.lights)
     const night = p.time === 'night'
     u.ambientRain.value.set(night ? 0x889fcd : p.time === 'dawn' ? 0xe6c7ae : 0xd3dee8)

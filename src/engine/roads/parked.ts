@@ -25,6 +25,7 @@ export class Parked {
   private car?: Vehicle
   private dirty = true
   private frames = 0
+  private lastExposure?: T.PerspectiveCamera
   private disposed = false
   readonly ready: Promise<void>
   constructor(
@@ -168,10 +169,14 @@ export class Parked {
         dirty: this.dirty,
         interactive: draft,
         editingDecal,
+        // Every exposure gets one immutable full-camera object. Subpixel
+        // jitter and adjacent tiles need the exact same mirror and probe.
+        atmosphereOnly: !!fullCamera && fullCamera === this.lastExposure,
         frames: this.frames++,
         tile,
         fullCamera,
       })
+      this.lastExposure = fullCamera
     } else if (this.cpu) {
       const ctx = this.canvas.getContext('2d', { alpha: false, willReadFrequently: true })!
       const frame = { world: this.world, car: this.car, project, sky: this.sky, dynamics: d, env, camera }

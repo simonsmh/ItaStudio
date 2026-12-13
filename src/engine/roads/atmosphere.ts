@@ -2,6 +2,7 @@ import * as T from 'three'
 import { type RoadOptions } from '../../studio/drive'
 import { naturalRoads } from './simulation'
 import { subjectLayer } from './optics'
+import { studioPhotometry } from './studioPhotometry'
 
 // A small, repeatable, spatial noise field drives clouds, puddles and rain.
 // Sampling a filtered mip chain also avoids shimmering at the horizon.
@@ -163,36 +164,36 @@ export class Atmosphere {
             : [-4.8, 7, 3.6]) as [number, number, number]),
       )
       .normalize()
-    this.fill.color.set(studio ? 0xffffff : night ? 0xc2d1ff : dusk ? 0xffe5de : 0xddeeff)
+    this.fill.color.set(night ? 0xc2d1ff : dusk ? 0xffe5de : 0xddeeff)
     this.fill.groundColor.set(night ? 0x665181 : dusk ? 0x97718c : 0xaa9988)
-    this.fill.intensity = (studio ? 1.9 : night ? 1.12 : dusk ? 1.19 : 1.4) * p.intensity
+    this.fill.intensity = (night ? 1.12 : dusk ? 1.19 : 1.4) * p.intensity
     this.sun.color.set(night ? 0xb2caff : dusk ? 0xffbb74 : 0xffefc9)
-    this.sun.intensity =
-      (studio ? 1.54 : night ? 0.83 : (dusk ? 2.18 : 2.55) * (1 - cover * 0.75)) * p.intensity
+    this.sun.intensity = (night ? 0.83 : (dusk ? 2.18 : 2.55) * (1 - cover * 0.75)) * p.intensity
     this.baseRim.set(1.4, 1.8, night ? 4.2 : -4)
     this.rim.color.set(night ? 0xffd8fc : 0xcee4ff)
     this.rim.intensity = (night ? 0.79 : 0.32) * p.intensity
     this.scene.environmentIntensity = (night ? 0.16 : 0.32) * p.intensity
-    if (studio) {
-      // Broad, neutral overhead light leaves the artwork readable without
-      // baking coloured street highlights into the design reference.
-      this.baseSun.set(dusk ? -3.4 : -2.35, 8.4, night ? -1.8 : 1.45).normalize()
-      this.fill.color.set(night ? 0xd5e1ff : dusk ? 0xffebd1 : 0xffffff)
-      this.fill.groundColor.set(night ? 0x60657a : dusk ? 0xc9ae91 : 0xb2b4b9)
-      this.fill.intensity = (night ? 1.09 : 2.07) * p.intensity
-      this.sun.intensity = (night ? 0.6 : 1.17) * p.intensity
-      this.sun.color.set(night ? 0xbfceff : dusk ? 0xffcea3 : 0xffffff)
-      this.rim.color.set(night ? 0x98adff : dusk ? 0xffecd5 : 0xe9edff)
-      this.baseRim.set(1.3, 3.1, -3.5)
-      this.rim.intensity = (night ? 0.77 : 0.39) * p.intensity
-      this.scene.environmentIntensity = (night ? 0.28 : 0.41) * p.intensity
+    const rig = studio ? studioPhotometry(p) : undefined
+    if (rig) {
+      // Aim the two distant sources through the centres of the physical
+      // key and strip at the vehicle's belt line, one metre above the floor.
+      this.baseSun.set(rig.key.x, rig.key.y - 1, rig.key.z).normalize()
+      this.baseRim.set(rig.rim.x, rig.rim.y - 1, rig.rim.z).normalize()
+      this.fill.color.setHex(rig.fillColor)
+      this.fill.groundColor.setHex(rig.groundColor)
+      this.fill.intensity = rig.hemisphere * p.intensity
+      this.sun.color.setHex(rig.key.color)
+      this.sun.intensity = rig.sunlight * p.intensity
+      this.rim.color.setHex(rig.rim.color)
+      this.rim.intensity = rig.rimLight * p.intensity
+      this.scene.environmentIntensity = rig.environment * p.intensity
     }
     const span = studio ? 4.75 : 17
     const shadow = this.sun.shadow
     Object.assign(shadow.camera, { left: -span, right: span, top: span, bottom: -span })
     shadow.camera.updateProjectionMatrix()
     shadow.normalBias = studio ? 0.006 : 0.018
-    shadow.radius = studio ? 3.4 : 1.55
+    shadow.radius = rig?.shadowRadius ?? 1.55
     this.turn(0, 0)
   }
   turn(heading: number, t: number) {

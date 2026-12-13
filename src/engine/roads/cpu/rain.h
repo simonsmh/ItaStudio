@@ -24,17 +24,19 @@ static void showers(u32 *pixels){
  float velocity=f[21];
  float drift=right.x*velocity*.5f+right.z*1.65f;
  float wind=drift*.091f;
- float scale=max(1.f,H*(1.f/670.f));
- int count=(int)(W*H/(492.f*scale));
+ float scale=max(1.f,filmH*(1.f/670.f));
+ int count=(int)(filmW*filmH/(492.f*scale));
  vec3 tint=night?V3(.43f,.57f,.76f):V3(.62f,.72f,.78f);
  for(int i=0;i<count;i++){
   float near=hash(i,23),speed=.64f+near*near*1.42f;
   float fall=clockTime*speed*.79f;
-  float y=fract(hash(i,22)+fall)*H;
-  float x=fract(hash(i,51)-fall*wind*H/W)*W;
+  float y=fract(hash(i,22)+fall)*filmH-filmY;
+  float x=fract(hash(i,51)-fall*wind*filmH/filmW)*filmW;
   float depth=.036f+near*near*near*.48f;
-  float slope=-wind+forward.x*velocity*.022f*(x/W-.5f);
-  float length=max(5.5f,H*(.008f+.013f*speed));
+  float slope=-wind+forward.x*velocity*.022f*(x/filmW-.5f);
+  x-=filmX;
+  float length=max(5.5f,filmH*(.008f+.013f*speed));
+  if(x+max(0.f,length*slope)<-1.f||x+min(0.f,length*slope)>=W+1.f)continue;
   int y0=max(firstRow,(int)y),end=min(lastRow,(int)(y+length)+1);
   if(y0>=end)continue;
   float strength=(.068f+.078f*near)*(.72f+.33f*hash(i,6));
@@ -56,7 +58,7 @@ static inline void crest(u32 *pixels,int x,int row,float rayX,float rayY,float w
  u32 *dst=pixels+(row-firstRow)*W+x;
  vec3 c=rgb(*dst);
  vec3 reflected=filtered(mirror,mirrorW,mirrorH,
-    (x+.5f)/W+rayX*.0036f,(row+.5f)/H+rayY*.012f);
+    (x+.5f+filmX)/filmW+rayX*.0036f,(row+.5f+filmY)/filmH+rayY*.012f);
  reflected=convert(reflected/(1.f+reflected));
  vec3 tint=night?V3(.026f,.041f,.085f):V3(.061f,.073f,.081f);
  *dst=encode(mixv(c,reflected*.71f+c*.25f+tint,weight));

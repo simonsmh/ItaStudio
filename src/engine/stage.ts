@@ -1,4 +1,7 @@
 import { graphics, detailed, type Quality } from '../studio/graphics'
+import { EditorPerformance } from './performance'
+import type { PhotoSamples } from './photo'
+import { t } from '../i18n'
 import { SceneBenchmark, sceneKey } from './benchmark'
 import { mobileGraphics, paintResolution, resolution } from './resolution'
 import { cropCamera, tilesFor } from './tiles'
@@ -57,6 +60,7 @@ export function captureBlob(canvas: HTMLCanvasElement, format = 'image/png'): Pr
   )
 }
 export class Stage {
+  readonly perf = new EditorPerformance()
   readonly renderer?: T.WebGLRenderer
   readonly camera = new T.PerspectiveCamera(29, 1, 0.05, 126)
   readonly target = new T.Vector3()
@@ -157,6 +161,7 @@ export class Stage {
         : 'webgl'
     this.renderer.autoClear = false
     this.rainGpu = new GpuClock(this.renderer.getContext() as WebGL2RenderingContext)
+    this.perf.attach(gl as WebGL2RenderingContext, this.device === 'emulated')
     this.benchmark = new SceneBenchmark(gl as WebGL2RenderingContext, this.device !== 'emulated', {
       ready: () =>
         !this.disposed &&
@@ -231,6 +236,7 @@ export class Stage {
       (this.requested.quality === before.quality && this.requested.clarity === before.clarity)
     )
       return
+    this.perf.reset()
     this.benchmark?.interrupt()
     this.matchScene()
     if (this.capturing || this.hold.has('context') || this.suspended) return
@@ -248,6 +254,7 @@ export class Stage {
     return {
       quality,
       effectiveQuality: this.preferences.quality,
+      performance: this.perf.snapshot(),
       benchmark: this.benchmark?.status ?? { state: 'unavailable' as const },
       clarity,
       road,
@@ -280,7 +287,11 @@ export class Stage {
   }
   private restored = () => {
     this.holdMotion('context', false)
-    if (this.renderer) this.rainGpu = new GpuClock(this.renderer.getContext() as WebGL2RenderingContext)
+    if (this.renderer) {
+      const gl = this.renderer.getContext() as WebGL2RenderingContext
+      this.rainGpu = new GpuClock(gl)
+      this.perf.attach(gl, this.device === 'emulated')
+    }
     this.refreshGraphics()
     this.parked?.refresh()
     this.hooks.status('loading')
@@ -346,6 +357,7 @@ export class Stage {
     const nextRoad = this.road(key, p)
     const loading = this.car?.car !== car || this.car.studioUV !== studioUV || key !== this.parkedKey
     if (loading) {
+      this.perf.reset()
       this.pending = true
       this.hooks.status('loading')
     }
@@ -612,6 +624,7 @@ export class Stage {
       this.rainTime = nextDeadline(this.rainTime, now)
       this.previousRain = now
       try {
+        this.perf.begin('rain')
         if (this.renderer && this.rainGpu && this.rainWidth && this.rainHeight) {
           // Keep the full static mirror. Reduce only the live pass if the
           // current GPU cannot sustain this view's inspection resolution.
@@ -621,13 +634,15 @@ export class Stage {
           if (this.canvas.width !== w || this.canvas.height !== h) this.renderer.setSize(w, h, false)
           const gpu = this.rainGpu.begin(this.rainFrames++)
           try {
-            this.parked!.animate(this.camera, dt, scale)
+            const painted = this.parked!.animate(this.camera, dt, scale)
+            this.perf.end(!!painted, gpu)
           } finally {
             this.rainGpu.end()
           }
           this.rainBudget.record(now, this.requested.quality, false, false, gpu)
-        } else this.parked!.animate(this.camera, dt)
+        } else this.perf.end(!!this.parked!.animate(this.camera, dt))
       } catch (error) {
+        this.perf.cancel()
         console.warn('雨景动画已暂停', error)
         this.hold.add('rain-error')
         return
@@ -636,6 +651,7 @@ export class Stage {
     this.animation = requestAnimationFrame(this.weatherTick)
   }
   private syncWeather = () => {
+    if (document.hidden) this.perf.reset()
     if (document.hidden && this.benchmark?.running) {
       this.benchmark.interrupt()
       this.invalidate()
@@ -649,6 +665,7 @@ export class Stage {
   holdMotion(reason: string, hold: boolean) {
     if (hold === this.hold.has(reason)) return
     if (hold) {
+      if (reason === 'context' || reason === 'road') this.perf.reset()
       const running = this.benchmark?.running
       this.benchmark?.interrupt()
       if (running && reason !== 'context') this.invalidate()
@@ -697,8 +714,14 @@ export class Stage {
     this.benchmark?.interrupt()
     this.previewLayer = layer
     this.rendered = undefined
-    this.prints.preview(project, layer)
-    this.render(true)
+    this.perf.begin('layer')
+    try {
+      this.prints.preview(project, layer, this.renderer)
+      this.render(true)
+      this.perf.end()
+    } finally {
+      this.perf.cancel()
+    }
     this.canvas.dispatchEvent(new Event('framepaint'))
   }
   clearPreview() {
@@ -721,7 +744,13 @@ export class Stage {
             if (elapsed > 55 && elapsed < 350) this.draftScale = Math.max(0.64, this.draftScale - 0.12)
           } else if (!this.dragging) this.draftScale = 1
           this.draftStart = this.dragging ? now : 0
-          this.render(this.dragging)
+          this.perf.begin(this.dragging ? 'camera' : 'edit')
+          try {
+            this.render(this.dragging)
+            this.perf.end()
+          } finally {
+            this.perf.cancel()
+          }
           this.rendered = this.dragging ? undefined : this.proj
           this.canvas.dispatchEvent(new Event('framepaint'))
           // Start the refinement clock *after* a draft. A slow frame must never queue
@@ -1026,6 +1055,7 @@ export class Stage {
     maxSize: number,
     format: string,
     progress?: (msg: string) => void,
+    signal?: AbortSignal,
   ) {
     const renderer = this.renderer!
     const context = renderer.getContext()
@@ -1054,6 +1084,7 @@ export class Stage {
       for (const [i, tile] of tiles.entries()) {
         progress?.('分块渲染 ' + (i + 1) + ' / ' + tiles.length)
         await new Promise<void>((resolve) => window.setTimeout(resolve, 18))
+        signal?.throwIfAborted()
         if (this.disposed || token !== this.revision) throw Error('工程已更改，请重新导出')
         renderer.clear()
         // Reuse the complete camera's probe, mirror and weather across tiles.
@@ -1081,7 +1112,15 @@ export class Stage {
       freeze.width = freeze.height = photo.width = photo.height = 1
     }
   }
-  async snapshot(width: number, height: number, format = 'image/png', progress?: (msg: string) => void) {
+  async snapshot(
+    width: number,
+    height: number,
+    format = 'image/png',
+    progress?: (msg: string) => void,
+    samples: PhotoSamples = 1,
+    signal?: AbortSignal,
+  ) {
+    signal?.throwIfAborted()
     let assets
     do {
       assets = this.assets
@@ -1106,8 +1145,48 @@ export class Stage {
         : this.maxPrint
     try {
       this.prints.update(this.proj, false, printSize)
+      signal?.throwIfAborted()
+      if (samples > 1 || Math.max(width, height) > 8192) {
+        const token = this.revision
+        const { renderPhoto } = await import('./photo')
+        const validate = () => {
+          signal?.throwIfAborted()
+          if (this.disposed || token !== this.revision || this.suspended || !this.parked)
+            throw Error('工程已更改，请重新导出')
+          if (gl?.isContextLost()) throw Error('可用显存不足，请降低分辨率')
+        }
+        validate()
+        this.position(width, height, true)
+        return await renderPhoto({
+          canvas: this.canvas,
+          renderer: this.renderer,
+          camera: this.camera.clone(),
+          width,
+          height,
+          format,
+          samples,
+          signal,
+          validate,
+          progress: (done, total, encoding) =>
+            progress?.(
+              encoding ? t('正在编码 {0} × {1}…', width, height) : t('采样渲染 {0} / {1}', done, total),
+            ),
+          draw: (camera, tile, fullCamera) =>
+            this.parked!.draw(
+              this.proj!,
+              this.prints,
+              camera,
+              tile.width,
+              tile.height,
+              false,
+              true,
+              tile,
+              fullCamera,
+            ),
+        })
+      }
       if (gl && (width * height > 8800000 || Math.max(width, height) > maxBuffer))
-        return await this.tiledSnapshot(width, height, maxBuffer, format, progress)
+        return await this.tiledSnapshot(width, height, maxBuffer, format, progress, signal)
       this.render(false, width, height)
       if (gl && (gl.drawingBufferWidth !== width || gl.drawingBufferHeight !== height))
         throw Error('显存不足，请降低输出尺寸')
@@ -1147,6 +1226,7 @@ export class Stage {
     cancelAnimationFrame(this.animation)
     document.removeEventListener('visibilitychange', this.syncWeather)
     this.reduceMotion.removeEventListener('change', this.syncWeather)
+    this.perf.dispose()
     this.rainGpu?.dispose()
     this.renderer?.dispose()
   }

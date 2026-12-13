@@ -49,6 +49,32 @@ export default defineConfig({
   optimizeDeps: { include: ['three', 'three-mesh-bvh'] },
   plugins: [
     react(),
+    {
+      name: 'studio-open-session',
+      apply: 'build',
+      transformIndexHtml: {
+        order: 'post',
+        handler(html, ctx) {
+          // A session can outlive multiple deployments. Keep the versioned
+          // feature modules in this document's module map even if the user
+          // first opens the wheel picker or the export dialog after a deploy.
+          // Preloading never executes a module; language packs stay on demand.
+          const modules = Object.values(ctx.bundle ?? {}).filter(
+            (file) =>
+              file.type === 'chunk' &&
+              !file.isEntry &&
+              file.fileName.endsWith('.js') &&
+              !html.includes('/' + file.fileName + '"') &&
+              !/\/(?:en|ko|ja|zh-Hant)-/.test(file.fileName),
+          )
+          return modules.map(({ fileName }) => ({
+            tag: 'link',
+            injectTo: 'body' as const,
+            attrs: { rel: 'modulepreload', href: './' + fileName, fetchpriority: 'low', crossorigin: true },
+          }))
+        },
+      },
+    },
     { name: 'studio-media', configureServer: mountAssets, configurePreviewServer: mountAssets },
   ],
   base: './',
@@ -62,6 +88,9 @@ export default defineConfig({
         manualChunks(id) {
           if (/src\/data\/(ark-|series-|legacy-motifs|motifs\/tones).*\.json$/.test(id)) return 'catalog'
           if (id.includes('node_modules/three/')) return 'three'
+          // Keep validation and the icon set cacheable as the studio evolves.
+          if (id.includes('node_modules/zod/')) return 'validation'
+          if (id.includes('node_modules/lucide-react/')) return 'icons'
           if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react'
         },
       },

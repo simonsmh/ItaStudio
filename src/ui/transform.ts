@@ -10,6 +10,7 @@ export class LayerTransform {
   private readonly project = studio.project
   private frame = 0
   private sample?: () => Patch | undefined
+  private timestamp?: number
   private patch?: Patch
   private ended = false
   constructor(
@@ -24,16 +25,20 @@ export class LayerTransform {
   private current() {
     return studio.drafting && this.project === studio.project && this.layer.id === studio.state.selection
   }
-  move(sample: () => Patch | undefined) {
+  move(sample: () => Patch | undefined, timestamp?: number) {
     if (this.ended) return
     this.sample = sample
+    this.timestamp = timestamp
     if (!this.frame)
       this.frame = requestAnimationFrame(() => {
         this.frame = 0
         if (!this.current() || this.ended) return
         try {
           const next = this.flush()
-          if (next) this.stage.preview(this.project, { ...this.layer, ...next })
+          if (next) {
+            if (this.timestamp !== undefined) this.stage.perf.input('layer', this.timestamp)
+            this.stage.preview(this.project, { ...this.layer, ...next })
+          }
         } catch (error) {
           this.finish(true)
           studio.warn(error)

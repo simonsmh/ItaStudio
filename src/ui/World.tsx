@@ -71,7 +71,9 @@ export function ScenePanel() {
             icon={RotateCcw}
             size={17}
             label="重置当前场景参数"
-            onClick={() => studio.environment(newScene(s.scene))}
+            onClick={() =>
+              studio.environment({ ...newScene(s.scene), ...(indoor ? { studio: undefined } : {}) })
+            }
           />
         </div>
         <LightControls

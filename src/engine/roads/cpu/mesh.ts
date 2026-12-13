@@ -127,7 +127,8 @@ const CAR = 1,
   ARCH = 8192,
   SKYLINE = 16384,
   WHEEL = 32768,
-  RIVER = 65536
+  RIVER = 65536,
+  PROBE_ONLY = 131072
 
 type Part = {
   mesh: T.Mesh
@@ -289,6 +290,7 @@ export class SceneBuffer {
         if (material.side === T.BackSide) flags |= BACK
         if (material.transparent && material.opacity < 0.999) flags |= TRANSLUCENT
         if (material.name === 'wind-sea' || o.name === 'wind-sea') flags |= SEA
+        if (o.userData.studioLamp === true) flags |= PROBE_ONLY
         if (o.name === 'Light falloff') flags |= HALO
         if (o.name === 'Architecture' || o.name === 'Display windows') flags |= ARCH
         if (
