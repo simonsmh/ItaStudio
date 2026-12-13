@@ -24,6 +24,10 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory dist
 
 将 `dist/` 的内容完整发布到静态主机。`.assetsignore` 专供 Wrangler 排除已由 R2 托管的文件，独立部署时请忽略这份规则。普通构建在干净仓库中只包含基础素材。开发和预览服务提供的按需下载功能不会随静态文件发布。
 
+### 只读分享和精选展
+
+`#gallery`、`#showcase=…` 和 `#ita=1.…` 都是同一入口页面的 URL 片段。无需新增分享 API、数据库或公开写入的存储桶。反向代理和跳转页应保留片段，前端日志和统计代码应忽略片段中的设计内容。分享页仍按正常路径加载内置车模与素材，受静态资源、Worker 和 R2 的缓存及用量规则约束。
+
 ### HTTP 配置
 
 - 生产环境使用 HTTPS。原生 WebMCP 需要浏览器支持和安全上下文，开发时可使用 localhost。
@@ -74,6 +78,6 @@ npm run media:check
 
 推送到生产分支会触发 Workers Builds。构建时会检查类型、更新素材声明、打包，并在[发布检查](../tools/release.mjs)中验证文件和运行单元测试。
 
-在刚发布的提交上运行 `node tools/verify-release.mjs`，自动核对线上提交、浏览器入口、WebMCP 工具清单和两份 WASM。部署到其他域名时，可在命令末尾传入站点根地址。
+在刚发布的提交上运行 `node tools/verify-release.mjs`，自动核对线上提交、浏览器入口、WebMCP 工具清单、精选展封面、场景预览和两份 WASM。部署到其他域名时，可在命令末尾传入站点根地址。
 
 也可以手工将 `/version.json` 中的 `revision` 与 `git rev-parse HEAD` 对照。`sha256` 是入口脚本的内容摘要，可参考[线上版本信息](https://itastudio.simonsmh.workers.dev/version.json)。如果需要回滚，在 Worker「部署」中选回正常版本，再修复对应提交。

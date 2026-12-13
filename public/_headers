@@ -24,6 +24,8 @@
   Cache-Control: no-cache
 /stickers/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/showcase/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /ui/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /version.json

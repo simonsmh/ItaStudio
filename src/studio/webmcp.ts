@@ -301,18 +301,31 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     tool(
       'get_design',
       '读取设计',
-      'Inspect the current vehicle, visible camera, paint, weather and all layer IDs. Use before editing. When pendingCarId is set, wait for the switch and read again before applying a UV. Returns object metadata without user file contents.',
-      z.strictObject({}),
-      inspect,
+      'Inspect the current vehicle, visible camera, paint, weather and all layer IDs. Use before editing. When pendingCarId is set, wait for the switch and read again before applying a UV. Returns object metadata without user file contents. Set checkShare to inspect link eligibility at the current camera with no title or credits. Never creates a public post or returns a share link.',
+      z.strictObject({ checkShare: z.boolean().optional() }),
+      async ({ checkShare }, signal) => {
+        if (!checkShare) return inspect()
+        const original = store.project
+        const { createShareLink } = await import('./shareLink')
+        ensureCurrent(original, signal)
+        const report = createShareLink(original, { camera: stage()?.cameraState })
+        const { layers, hidden, cars, fonts, uploads, reason, chars } = report
+        return {
+          ...inspect(),
+          sharing: { linkEligible: !!report.url, layers, hidden, cars, fonts, uploads, reason, chars },
+        }
+      },
       true,
     ),
     tool(
       'list_library',
       '查找素材与车型',
-      '查找已有素材，新图用 itasha_import_asset 导入。Find 3D cars by brand, scenes, graphics, kits or presets. The first six hero assets have a curated car presetId. Use itasha_apply_preset to apply the character, matching panels, paint and wheels. Drag a single asset with itasha_place_asset. For imports use kind=assets and assetType=custom, then pass an ID to itasha_place_asset. Use kind=colorways for character palettes by name, game, English label, ID or theme. Pass nextOffset as offset to continue. No file contents are returned.',
+      '查找已有素材，新图用 itasha_import_asset 导入。Find 3D cars by brand, scenes, graphics, kits or presets. The first six hero assets have a curated car presetId. Use itasha_apply_preset to apply the character, matching panels, paint and wheels. Drag a single asset with itasha_place_asset. For imports use kind=assets and assetType=custom, then pass an ID to itasha_place_asset. Use kind=showcases to search public examples and find tutorial tips, fragment links and their editable layer IDs. Use kind=colorways for character palettes by name, game, English label, ID or theme. Pass nextOffset as offset to continue. No file contents are returned.',
       z.strictObject({
         query: z.string().max(80).optional(),
-        kind: z.enum(['cars', 'scenes', 'assets', 'kits', 'presets', 'colorways', 'all']).optional(),
+        kind: z
+          .enum(['cars', 'scenes', 'assets', 'kits', 'presets', 'colorways', 'showcases', 'all'])
+          .optional(),
         grade: z
           .enum(modelGrades)
           .optional()
@@ -329,6 +342,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
         const q = query?.trim().toLowerCase() || ''
         const match = (item: object) =>
           Object.values(item).some((v) => typeof v === 'string' && v.toLowerCase().includes(q))
+        if (kind === 'showcases') return import('./galleryIndex').then((m) => m.findWorks(q, offset, limit))
         if (kind === 'colorways') {
           const found = heroes.filter((hero) => {
             const { id, name, game, label } = hero
@@ -424,22 +438,39 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     tool(
       'apply_preset',
       '套用整车方案',
-      'Apply a preset ID from list_library (kind=presets), or pass a colorway and a character ID from kind=colorways. Choose wrap to keep the current vehicle, location, manual and locked layers. Choose design only to replace the entire design, vehicle and location. Both actions keep local imports and may be undone in one step.',
+      'Apply a preset ID from list_library (kind=presets), or pass a colorway and a character ID from kind=colorways. Choose wrap to keep the current vehicle, location, manual and locked layers. Choose design only to replace the entire design, vehicle and location. To open a curated example from kind=showcases, pass source=showcase, target=design and its id. Then focus_layer on a tip layerId. These actions keep local imports and may be undone in one step.',
       z.strictObject({
         id: key,
         target: z.enum(['wrap', 'design']),
+        source: z
+          .enum(['preset', 'showcase'])
+          .optional()
+          .describe('A showcase requires target=design and cannot be used with colorway.'),
         colorway: z
           .enum(colorways)
           .optional()
           .describe('Use id as a built-in character ID and apply this palette.'),
       }),
-      async ({ id, target, colorway }, signal) => {
+      async ({ id, target, colorway, source }, signal) => {
         if (store.state.dialog || drive.state.active || store.drafting)
           throw Error('请先结束当前操作，返回设计界面')
         const current = store.project
-        const next = colorway
-          ? await prepareColorway(current, id, colorway, target, signal)
-          : await preparePreset(current, id, target)
+        let next: typeof current
+        if (source === 'showcase') {
+          if (target !== 'design' || colorway) throw Error('精选作品只支持整车套用，不能同时更换色板')
+          const { localWork } = await import('./galleryIndex')
+          const work = await localWork(id)
+          ensureCurrent(current, signal)
+          if (typeof document !== 'undefined') {
+            const guide = await loadGuide(carById(work))
+            if (!guide) throw Error('无法读取车身分区，请重试')
+            await loadPrintAssets(work)
+          }
+          next = { ...work, uploads: current.uploads, cars: current.cars, fonts: current.fonts }
+        } else
+          next = colorway
+            ? await prepareColorway(current, id, colorway, target, signal)
+            : await preparePreset(current, id, target)
         ensureCurrent(current, signal)
         if (store.state.dialog || drive.state.active) throw Error('请先返回设计界面')
         if (stage()?.isExporting) throw Error('正在导出照片，请稍后重试')
@@ -1432,7 +1463,11 @@ type Context = {
   unregisterTool?: (name: string) => void
   provideContext?: (input: { tools: ToolDefinition[] }) => void
 }
-export async function connectMCP(store: Studio, stage: () => Stage | undefined) {
+export async function connectMCP(
+  store: Studio,
+  stage: () => Stage | undefined,
+  active: () => boolean = () => true,
+) {
   const tools = toolsFor(store, stage)
   const registration = new AbortController()
   const signal = registration.signal
@@ -1446,12 +1481,20 @@ export async function connectMCP(store: Studio, stage: () => Stage | undefined) 
     const defs = tools.map((tool) => ({
       ...tool,
       execute: async (args: unknown, opts?: { signal?: AbortSignal }) => {
+        if (signal.aborted || !active()) {
+          const error = JSON.stringify({ ok: false, error: '当前为只读预览' })
+          return compat ? { content: [{ type: 'text', text: error }], isError: true } : JSON.parse(error)
+        }
         const result =
           stage()?.isExporting && !tool.annotations.readOnlyHint
             ? { ok: false, error: '正在导出照片，请稍后重试' }
             : store.drafting && !tool.annotations.readOnlyHint
               ? { ok: false, error: '用户正在拖动，请稍后重试' }
-              : ((await tool.execute(args, opts)) as { ok: boolean })
+              : ((await tool.execute(args, {
+                  signal: opts?.signal ? AbortSignal.any([signal, opts.signal]) : signal,
+                })) as { ok: boolean })
+        signal.throwIfAborted()
+        if (!active()) throw new DOMException('Read-only view', 'AbortError')
         if (result.ok && !tool.annotations.readOnlyHint) store.notify('Agent · ' + tool.title)
         if (compat)
           return { content: [{ type: 'text', text: JSON.stringify(result) }], isError: !result.ok }
@@ -1469,8 +1512,10 @@ export async function connectMCP(store: Studio, stage: () => Stage | undefined) 
               /* already removed */
             }
         })
-    } else if (ctx.provideContext) ctx.provideContext({ tools: defs })
-    else throw Error('missing WebMCP context')
+    } else if (ctx.provideContext) {
+      ctx.provideContext({ tools: defs })
+      cleanup.push(() => ctx.provideContext?.({ tools: [] }))
+    } else throw Error('missing WebMCP context')
   }
   if (current) {
     try {

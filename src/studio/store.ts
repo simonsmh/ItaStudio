@@ -10,13 +10,12 @@ import { loadGuide, planningGuide } from '../engine/guides'
 import { continueAcross } from './continuation'
 import { waitForShared } from './waitForShared'
 import { titleInk } from '../engine/print'
-import { get, set } from 'idb-keyval'
+import { readDraft, writeDraft, type DraftSession } from './draftStorage'
 import { assetById, cars, heroes, gameLabels, carById, supportsSkin } from '../data/library'
 import { checkSourceUV } from './uvTools'
 import { dryVenue, newScene } from '../data/scenes'
 import { updatePhotography } from '../engine/roads/exposure'
 import { resolveStudio } from '../engine/roads/studioRig'
-import { projectKey, readAutosave } from './sceneMigration'
 import {
   applyEdition,
   applyLayout,
@@ -102,7 +101,7 @@ export class Studio {
   private saveTimer?: ReturnType<typeof setTimeout>
   private toastTimer?: ReturnType<typeof setTimeout>
   private serial = 0
-  private storageKey: string | undefined = projectKey
+  private storage?: DraftSession
   private saveChain = Promise.resolve()
   private session = Symbol()
   private editCount = 0
@@ -185,8 +184,8 @@ export class Studio {
   }
   async start() {
     try {
-      const { key, design } = await readAutosave(get)
-      this.storageKey = key
+      const { session, design } = await readDraft()
+      this.storage = session
       if (design) {
         const { project, favorites, recent, poster, camera, archived } = design
         await loadProjectFonts(project, true)
@@ -203,7 +202,7 @@ export class Studio {
       }
     } catch {
       // Never overwrite a potentially recoverable save after a failed read.
-      this.storageKey = undefined
+      this.storage = undefined
       this.ui({ save: 'unsaved' })
     }
     this.ui({ ready: true })
@@ -226,28 +225,46 @@ export class Studio {
   }
   private schedule() {
     clearTimeout(this.saveTimer)
+    if (this.data.saveConflict) return
     this.saveTimer = setTimeout(() => void this.persist(), 470)
   }
-  async persist() {
+  rememberFrame() {
+    // A document can be mounted again after leaving a read-only viewer.
+    // The old startup thumbnail may no longer match the last edit.
+    this.resumed = true
+    try {
+      this.firstFrame = this.previewProvider?.(this.project)
+    } catch {
+      this.firstFrame = undefined
+    }
+  }
+  async persist(frozen?: Poster) {
     clearTimeout(this.saveTimer)
+    if (this.data.saveConflict) return
     const { project, favorites, recent } = this.data
-    const camera = this.cameraProvider?.()
+    const camera = this.cameraProvider?.() ?? this.restoreView
     this.saveChain = this.saveChain.then(async () => {
       try {
         let poster: Poster | undefined
         try {
-          poster = this.previewProvider?.(project)
+          poster = frozen ?? this.previewProvider?.(project)
         } catch {
           /* Preview failures must not block saving the project. */
         }
-        if (!this.storageKey) throw Error('无法读取原有自动保存，请下载工程文件')
-        await set(this.storageKey, {
+        if (!this.storage) throw Error('无法读取原有自动保存，请下载工程文件')
+        const ok = await writeDraft(this.storage, {
           project,
           favorites,
           recent,
           poster,
           camera,
         })
+        if (!ok) {
+          if (!this.data.saveConflict)
+            this.notify('另一标签页已保存新草稿。本页自动保存已暂停，请另存版本', true)
+          this.ui({ save: 'unsaved', saveConflict: true })
+          return
+        }
         if (this.project === project) this.ui({ save: 'saved' })
       } catch {
         this.ui({ save: 'unsaved' })
@@ -290,7 +307,7 @@ export class Studio {
       selection: layer?.id ?? null,
       multi: retained,
       face: layer?.face ?? face,
-      save: 'saving',
+      save: this.data.saveConflict ? 'unsaved' : 'saving',
     })
     if (!this.draft) this.schedule()
   }

@@ -160,6 +160,17 @@ console.log(imported.assetId, imported.layer.id, mine.assets)
 4. 用 `itasha_inspect_view` 传 `{"points":[{"x":0.4,"y":0.5},{"x":0.6,"y":0.5}],"includeLayers":true}`。最多同时查 48 个画布归一化坐标。`samples` 与输入同序，`layerIds` 从上到下包含锁定层，`layerId` 是最上方可编辑的命中层。窗户和背景可能没有任何命中。
 5. 用 `itasha_check_layout` 传 `{"checkText":true,"minimumPpi":60}`，检查 `textSamples` 的取样对比度和 `coveredFraction`。`needReview` 统计几何风险，另看 `lowContrast`、`obscuredText` 和 `lowResolution`。图片的 `ppiExact` 用于阈值比较，估算值不能替代印前校样。测量完成后仍应转到侧视、俯视和前后视角目检。
 
+## 浏览精选作品与检查分享条件
+
+只读分享页和精选展的独立网址不注册编辑工具。从编辑器的 WebMCP 可以查内置作品，无需读取个人版本库。
+
+1. 调用 `itasha_list_library`，传入 `{"kind":"showcases","query":"GT3 车门号码"}`。返回 `showcases` 列表和 `totalShowcases`。作品和每条 `tips` 都有一个 `fragment`，可以拼接到工作室根地址。匹配具体技法的条目标有 `matched`。
+2. 需要修改时，调用 `itasha_apply_preset` 并传 `{"source":"showcase","target":"design","id":"apex72"}`。这会切换整车、场景、图层和配色，保留本地导入库。调用一次 `itasha_history` 并传 `{"action":"undo"}` 可撤销。精选展和普通预设的 ID 可能相同，请传入正确的 `source`。
+3. 加载完成后，把对应的 `tips[].layerId` 传给 `itasha_focus_layer`，例如 `{"id":"show-apex72-left-number","subject":false}`。可继续使用 `itasha_edit_layer` 修改车门数字。
+4. 调用 `itasha_get_design` 并传 `{"checkShare":true}`，从 `sharing` 查看在默认公开标题、当前取景下能否生成链接、字符数、可见和隐藏图层数、图片、字体、车型数量及受限原因。填写标题或说明后应重新检查长度。
+
+工具不会返回编码后的分享链接、原始文件或本机版本列表。复制、下载精简工程和打开本机历史由用户在界面中操作。
+
 ## 套用可编辑的整车方案
 
 用 `itasha_list_library` 传 `{"kind":"presets","group":"原神"}`，可以按作品找到对应车型、场景、用色和方案 ID。`itasha_apply_preset` 的 `target` 必须明确指定。`{"id":"tide","target":"wrap"}` 会将「潮汐蓝」重新适配当前车型，保留场景、手工图层和锁定图层。`{"id":"tide","target":"design"}` 会改为整套 Taycan 海岸方案，替换当前工程内容。两种操作都保留已导入的本机素材，均可用 `itasha_history` 一次撤销。切换后先用 `itasha_inspect_view` 等待新画面，再读取图层 ID。
@@ -262,9 +273,9 @@ console.log(report.filename, report.width, report.height, report.bytes, report.m
 | `itasha_improve_composition` | 微调自动层 | `apply` 默认关闭 |
 | `itasha_suggest_focus` | 查询人物焦点建议 | `assetId` |
 | `itasha_render_preview` | 获取授权的预览小图 | `size` 为 480 或 960，可传 `face`、`proposalId` |
-| `itasha_get_design` | 读取工程 | 车型、轮毂、左右 UV 底图与强度、建议车衣模板、画质、当前面、图层 ID、相机及路试遥测 |
-| `itasha_list_library` | 搜索素材、场景、车型 | `kind` 取 `assets / scenes / cars / kits / presets / colorways / all`。支持 `query`、`group`、`assetType`，素材分页将 `nextOffset` 传给 `offset`，`limit` 为 1–100 |
-| `itasha_apply_preset` | 应用方案 | 传 `id` 和 `target`，选择 `wrap` 套用涂装或 `design` 打开整车方案。可传 `colorway` 改用立绘 ID 及对应配色 |
+| `itasha_get_design` | 读取工程 | 车型、轮毂、左右 UV 底图与强度、建议车衣模板、画质、当前面、图层 ID、相机及路试遥测。`checkShare` 可检查分享条件 |
+| `itasha_list_library` | 搜索素材、场景、车型 | `kind` 取 `assets / scenes / cars / kits / presets / colorways / showcases / all`。支持 `query`、`group`、`assetType`，素材分页将 `nextOffset` 传给 `offset`，`limit` 为 1–100 |
+| `itasha_apply_preset` | 应用方案 | 传 `id` 和 `target`，选择 `wrap` 套用涂装或 `design` 打开整车方案。可传 `colorway` 改用立绘 ID 及对应配色。精选展用 `source=showcase, target=design` |
 | `itasha_drive` | 三维路试 | `action` 取 `start / set / status / park / stop`，可选路线、机位、时段、天气、车灯、车流、巡航车道、镜头、调色与驾驶输入 |
 | `itasha_get_surface` | 查可贴范围 | 必传 `face`，可给 `x, y, width, ratio`。提供人物 `assetId` 可取得建议贴图参数和眼部焦点 |
 | `itasha_check_layout` | 校对 | 可指定 `face`、`checkText` 与 `minimumPpi`，查看覆盖率、门缝、文字遮挡和有效 PPI |

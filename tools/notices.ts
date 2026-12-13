@@ -2,6 +2,7 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { cars, heroes, patterns, stickers, layoutsFor } from '../src/data/library'
 import { scenes } from '../src/data/scenes'
+import { showcases } from '../src/studio/showcase'
 import { toolsFor } from '../src/studio/webmcp'
 import { Studio } from '../src/studio/store'
 import catalog from '../public/vehicles/catalog.json'
@@ -69,6 +70,24 @@ const copyright = [
   '- 路面使用 [Clean Asphalt](https://polyhaven.com/a/clean_asphalt)，Dimitrios Savva 制作，Poly Haven CC0 许可，2K 漫反射、法线和粗糙度贴图。',
   '',
   '摄影棚、街景、山路和海岸由三维网格构成。场景选择和冷启动时的预览图来自工作室自身的三维渲染。',
+  '',
+  '## 精选展',
+  '',
+  '封面由 ItaStudio 在三维摄影棚以可编辑图层渲染。下列车辆及角色的出处与许可分别见车模和插画条目。公开链接和本地复制功能不改变原始素材的授权范围。',
+  '',
+  ...showcases.map(({ cover, name, carId, hero }) => {
+    const car = cars.find((c) => c.id === carId)
+    const art = heroes.find((h) => h.id === hero)
+    return (
+      '- [' +
+      name +
+      '](' +
+      cover +
+      ') · ' +
+      [car?.make, car?.model].join(' ') +
+      (art ? ' · ' + art.game + ' / ' + art.name + ' (' + art.id + ')' : ' · 矢量与文字')
+    )
+  }),
   '',
   '## 角色及装饰',
   '',

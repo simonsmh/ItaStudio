@@ -27,6 +27,9 @@ npm run dev
 | 智能布局、配色和精选涂装 | [layout.ts](../src/studio/layout.ts)、[src/editions](../src/editions/) |
 | 相机、漆面材质和贴图投影 | [stage.ts](../src/engine/stage.ts)、[surfaces.ts](../src/engine/surfaces.ts)、[projection.ts](../src/engine/projection.ts) |
 | 路试、光照、天气和后期 | [src/engine/roads](../src/engine/roads/)、[软件渲染器说明](../src/engine/roads/cpu/README.md) |
+| 分享入口、公共预览与链接格式 | [main.tsx](../src/main.tsx)、[PublicView.tsx](../src/ui/PublicView.tsx)、[shareLink.ts](../src/studio/shareLink.ts)、[sharePacket.ts](../src/studio/sharePacket.ts) |
+| 精选展与教程 | [showcase.ts](../src/studio/showcase.ts)、[作品贡献指南](./contributing-designs.md) |
+| 自动保存及本机版本 | [draftStorage.ts](../src/studio/draftStorage.ts)、[versions.ts](../src/studio/versions.ts)、[versionVault.ts](../src/studio/versionVault.ts) |
 | 车型、立绘、装饰和翻译 | [src/data](../src/data/)、[src/i18n](../src/i18n/) |
 
 界面和 WebMCP 工具共用同一套编辑操作。增加命令时，在编辑器状态层实现修改、校验和撤销，再从两处调用。调整贴图坐标时，同时检查拾取、WebGL 和软件渲染三个路径，尤其是左右侧文字和接缝。
@@ -62,6 +65,7 @@ npm run test:webgl
 
 | 验证范围 | 命令 |
 | --- | --- |
+| 精选展、链接隐私、语言、版本和多标签页 | `npm run test:browser -- gallery sharing publicviews publicworks versions drafttabs` 和 `npm run test:webgl -- sharing` |
 | 所有内置车型、角色、三种版式和左右两侧的组合 | `npm run test:matrix` |
 | 画板、批量变换、矢量节点、工程字体与跨面续贴 | `npm run test:browser -- flatdesk multilayer vector lettering continuation` 和 `npm run test:webgl -- flatdesk` |
 | 蒙版、透明像素、混合与 16K 分块描边 | `UHD=1 npm run test:browser -- layereffects` |
@@ -81,6 +85,13 @@ npm run test:webgl
 | 画质、测速、轮毂和雨天 | `npm run test:webgl -- graphics benchmark benchauto rims weather` |
 
 本地排查渲染时，可用 [WebGL 2](http://localhost:3000/?renderer=webgl) 和 [WebAssembly](http://localhost:3000/?renderer=cpu) 两条路径对比同一份工程。高分辨率测试可用 `UHD=1 npm run test:webgl -- quality` 检查 8K 照片，或用 `UHD=1 npm run test:browser -- wide` 检查 32768 × 8192 的透明侧面图。后者建议至少预留 500 MiB 临时空间。
+
+### 分享链接与本机版本的兼容性
+
+- 首先解析 URL 片段。`#gallery`、`#showcase=`、`#ita=` 在启动个人工作室前分流。损坏的片段也应停留在只读页，不能处理路试等附加参数。打开分享时不要启动当前工程的 IndexedDB 连接或注册编辑工具。
+- `#ita=1.` 使用固定字典和固定字段顺序。修改压缩库、字典、内置 ID 或投影规则时，应保留解码已有链接的能力。需要不兼容的压缩变更时使用新前缀，并保留旧解码器和固定样例。不要在日志或遥测里收集片段。
+- 自动保存使用原有 `keyval-store`。写入时在一个事务内比较更新标记，过时的标签页只能另存到版本库。`itastudio:versions:v1` 单独存储版本、预览与按内容去重的素材。恢复或创建分享副本时，原稿备份与新分支一起提交，确认成功后才替换编辑器内的工程。
+- 在本机开启开发服务器后可用 `URL=http://127.0.0.1:5173/ node tests/versionsStorage.mjs` 验证配额不足回滚、删除与分支引用、打包和恢复。把端口换成本机实际端口。这个测试在独立浏览器中直接导入源码模块。
 
 ## 更新素材和生成文件
 

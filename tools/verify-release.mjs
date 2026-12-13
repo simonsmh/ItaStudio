@@ -1,7 +1,7 @@
 // Verify the independent, publicly delivered build including the actual bytes
 // loaded by the browser. Does not use a Cloudflare token or upload any data.
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 
@@ -30,10 +30,15 @@ assert.equal(version.version, manifest.version)
 const html = (await read('./')).toString()
 const entry = html.match(/<script[^>]+src="\.?\/(assets\/[^"]+\.js)"/)?.[1]
 assert.ok(entry, 'No production module in index.html')
+const covers = readdirSync('public/showcase')
+  .filter((file) => file.endsWith('.webp'))
+  .sort()
+assert.ok(covers.length > 0, 'Missing showcase covers')
 const stored = [
   'webmcp-tools.json',
   'roads/cpu/v2/drive.wasm',
   'roads/cpu/v2/parallel.wasm',
+  ...covers.map((file) => 'showcase/' + file),
   ...['pass', 'garage', 'showroom', 'pits', 'coast', 'neon', 'city'].map(
     (scene) => 'roads/previews/' + scene + '.webp',
   ),

@@ -1,6 +1,9 @@
 import { t as tr, display } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import {
+  BookOpen,
+  History,
+  Share2,
   Bot,
   Box,
   Camera,
@@ -148,7 +151,7 @@ export function Rail() {
   )
 }
 export function Header() {
-  const { project, save, canUndo, canRedo } = useStudio()
+  const { project, save, saveConflict, canUndo, canRedo } = useStudio()
   const [open, toggle] = useState(false)
   const el = useOutside<HTMLDivElement>(open, () => toggle(false))
   const file = useRef<HTMLInputElement>(null)
@@ -157,6 +160,9 @@ export function Header() {
     [FilePlus, '新建设计', () => studio.ui({ dialog: 'new' })],
     [GalleryHorizontalEnd, '整车方案库', () => studio.ui({ dialog: 'presets' })],
     [SwatchBook, '角色配色册', () => studio.ui({ dialog: 'palette', paletteEntry: undefined })],
+    [BookOpen, '精选展', () => studio.ui({ dialog: 'gallery', galleryEntry: undefined })],
+    [History, '工程版本库', () => studio.ui({ dialog: 'versions' })],
+    [Share2, '分享三维设计', () => studio.ui({ dialog: 'share' })],
     [FolderOpen, '打开工程', () => file.current?.click()],
     [FileDown, '下载工程', () => saveProject(project)],
     [Bot, 'WebMCP · Agent 控制', () => openPanel('agent')],
@@ -181,11 +187,11 @@ export function Header() {
         {open && (
           <div className="menu glass file-menu" role="menu">
             <div className="menu-mobile-title">{projectTitle(project.name)}</div>
-            {menu.map(([Icon, name, fn], i) => (
+            {menu.map(([Icon, name, fn]) => (
               <button
                 role="menuitem"
                 key={name}
-                className={i === 5 ? 'group-start' : ''}
+                className={Icon === FolderOpen || Icon === History ? 'group-start' : ''}
                 onClick={() => {
                   toggle(false)
                   safe(fn)
@@ -193,18 +199,20 @@ export function Header() {
               >
                 <Icon />
                 {display(name)}
-                {i === 6 && (
+                {Icon === Bot && (
                   <i className={'live-dot' + (studio.state.mcp.includes('不可用') ? ' offline' : '')} />
                 )}
               </button>
             ))}
             <div className="local-status">
               <CloudCheck size={15} />
-              {save === 'saved'
-                ? tr('工程自动保存在本机')
-                : save === 'unsaved'
-                  ? tr('请手动下载工程')
-                  : tr('正在保存到本机')}
+              {saveConflict
+                ? tr('另一标签页已更新，请另存版本')
+                : save === 'saved'
+                  ? tr('工程自动保存在本机')
+                  : save === 'unsaved'
+                    ? tr('请手动下载工程')
+                    : tr('正在保存到本机')}
             </div>
           </div>
         )}
@@ -225,11 +233,13 @@ export function Header() {
         size={26}
         className={'saved ' + save}
         label={
-          save === 'saved'
-            ? '已自动保存到本机，点击立即保存'
-            : save === 'saving'
-              ? '正在保存'
-              : '保存失败，点击重试'
+          saveConflict
+            ? '自动保存已暂停，打开工程版本库'
+            : save === 'saved'
+              ? '已自动保存到本机，点击立即保存'
+              : save === 'saving'
+                ? '正在保存'
+                : '保存失败，点击重试'
         }
         onClick={() => void saveLocal()}
       />

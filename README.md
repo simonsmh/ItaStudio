@@ -2,7 +2,7 @@
 
 ItaStudio 是一款在浏览器中运行的 3D 痛车涂装编辑器。把插画拖到车身上，调整图层和配色，再把车开到街上，观察涂装在不同光线下的效果。
 
-[在线使用](https://itastudio.simonsmh.workers.dev/) · [使用指南](./docs/usage.md) · [涂装示例](./DESIGN.md) · [WebMCP](./WEBMCP.md)
+[在线使用](https://itastudio.simonsmh.workers.dev/) · [精选展](https://itastudio.simonsmh.workers.dev/#gallery) · [使用指南](./docs/usage.md) · [涂装示例](./DESIGN.md) · [WebMCP](./WEBMCP.md)
 
 [![ItaStudio 编辑器，在摄影棚中为 Tesla Model 3 设计涂装](./docs/images/editor.png)](https://itastudio.simonsmh.workers.dev/)
 
@@ -18,6 +18,7 @@ ItaStudio 是一款在浏览器中运行的 3D 痛车涂装编辑器。把插画
 - **灯光与材质**　从四种棚拍布光开始，调整灯位、光源宽度、补光和地面光泽。将金属颗粒、珠光、变色龙、碳纤维或橘皮质感与不同光泽的清漆组合。
 - **摄影**　切换轮侧跟拍、路边定点等八个机位，调整焦距、光圈、快门和六种胶片风格。摄影调色仅用于预览和照片，贴图和车衣保持原色。
 - **导出**　保存可编辑的 `.ita` 工程、长边最高 15360 像素的 PNG 照片（可选 4×、8× 采样）、六面贴图或匹配 [12 套 Tesla 车衣模板](./public/tesla/NOTICE.md)的 PNG。
+- **作品与版本**　在[精选展](https://itastudio.simonsmh.workers.dev/#gallery)中拆解 10 套涂装的 30 个设计细节。生成三维只读链接，在本机保存、比较版本，或从任意版本继续设计。
 - **WebMCP**　授权后，Agent 可以在当前标签页导入素材、编辑图层、检查布局和导出设计。读取车身预览图需要另行开启限时授权。
 
 界面默认跟随浏览器语言，可手动切换简体中文、繁体中文、英语、日语和韩语。工程默认保存在当前浏览器的 IndexedDB 中。更换设备或清除站点数据前，请下载 `.ita` 备份。
@@ -46,6 +47,8 @@ npm run dev
 独立部署时，使用 `build:standalone` 生成的 `dist/`，通过 HTTP 或 HTTPS 提供访问。首次构建会额外下载约 837 MiB 素材。线上站点使用 Cloudflare Workers 静态资源和 R2，详见[部署指南](./docs/deployment.md)。
 
 ## 参与贡献
+
+想把自己的涂装收录进精选展，可以按[作品贡献指南](./docs/contributing-designs.md)准备六面布局、三条图层讲解和预览图。
 
 欢迎在 [Issues](https://github.com/simonsmh/ItaStudio/issues) 报告问题或提出建议。渲染问题请附上浏览器版本、显卡、画质设置和复现步骤。
 

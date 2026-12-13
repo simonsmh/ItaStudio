@@ -48,6 +48,9 @@ export type Layout = (typeof layouts)[number]
 export type Panel =
   'library' | 'layers' | 'text' | 'paint' | 'scene' | 'vehicles' | 'auto' | 'agent' | 'credits' | 'help'
 export type Dialog =
+  | 'gallery'
+  | 'versions'
+  | 'share'
   | 'concepts'
   | 'presets'
   | 'palette'
@@ -279,11 +282,13 @@ export interface State {
   uvExisting?: string
   uvBake?: boolean
   exportTemplate?: string
+  galleryEntry?: string
   presetEntry?: string
   focusPivot?: { id: string; enabled: boolean }
   paletteEntry?: { id: string; variant: 'theme' | Scheme }
   preview: boolean
   save: SaveState
+  saveConflict?: boolean
   ready: boolean
   tab: 'characters' | 'stickers' | 'uploads'
   mcp: string

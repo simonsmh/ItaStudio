@@ -3,10 +3,14 @@
     {
       "name": "itasha_get_design",
       "title": "读取设计",
-      "description": "Inspect the current vehicle, visible camera, paint, weather and all layer IDs. Use before editing. When pendingCarId is set, wait for the switch and read again before applying a UV. Returns object metadata without user file contents.",
+      "description": "Inspect the current vehicle, visible camera, paint, weather and all layer IDs. Use before editing. When pendingCarId is set, wait for the switch and read again before applying a UV. Returns object metadata without user file contents. Set checkShare to inspect link eligibility at the current camera with no title or credits. Never creates a public post or returns a share link.",
       "inputSchema": {
         "type": "object",
-        "properties": {},
+        "properties": {
+          "checkShare": {
+            "type": "boolean"
+          }
+        },
         "additionalProperties": false
       },
       "annotations": {
@@ -17,7 +21,7 @@
     {
       "name": "itasha_list_library",
       "title": "查找素材与车型",
-      "description": "查找已有素材，新图用 itasha_import_asset 导入。Find 3D cars by brand, scenes, graphics, kits or presets. The first six hero assets have a curated car presetId. Use itasha_apply_preset to apply the character, matching panels, paint and wheels. Drag a single asset with itasha_place_asset. For imports use kind=assets and assetType=custom, then pass an ID to itasha_place_asset. Use kind=colorways for character palettes by name, game, English label, ID or theme. Pass nextOffset as offset to continue. No file contents are returned.",
+      "description": "查找已有素材，新图用 itasha_import_asset 导入。Find 3D cars by brand, scenes, graphics, kits or presets. The first six hero assets have a curated car presetId. Use itasha_apply_preset to apply the character, matching panels, paint and wheels. Drag a single asset with itasha_place_asset. For imports use kind=assets and assetType=custom, then pass an ID to itasha_place_asset. Use kind=showcases to search public examples and find tutorial tips, fragment links and their editable layer IDs. Use kind=colorways for character palettes by name, game, English label, ID or theme. Pass nextOffset as offset to continue. No file contents are returned.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -34,6 +38,7 @@
               "kits",
               "presets",
               "colorways",
+              "showcases",
               "all"
             ]
           },
@@ -94,7 +99,7 @@
     {
       "name": "itasha_apply_preset",
       "title": "套用整车方案",
-      "description": "Apply a preset ID from list_library (kind=presets), or pass a colorway and a character ID from kind=colorways. Choose wrap to keep the current vehicle, location, manual and locked layers. Choose design only to replace the entire design, vehicle and location. Both actions keep local imports and may be undone in one step.",
+      "description": "Apply a preset ID from list_library (kind=presets), or pass a colorway and a character ID from kind=colorways. Choose wrap to keep the current vehicle, location, manual and locked layers. Choose design only to replace the entire design, vehicle and location. To open a curated example from kind=showcases, pass source=showcase, target=design and its id. Then focus_layer on a tip layerId. These actions keep local imports and may be undone in one step.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -108,6 +113,14 @@
             "enum": [
               "wrap",
               "design"
+            ]
+          },
+          "source": {
+            "description": "A showcase requires target=design and cannot be used with colorway.",
+            "type": "string",
+            "enum": [
+              "preset",
+              "showcase"
             ]
           },
           "colorway": {

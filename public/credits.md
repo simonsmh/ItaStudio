@@ -154,6 +154,21 @@ Model 3 Highland 与 Model S Plaid 为独立作品。Highland 采用 tonielpro52
 
 摄影棚、街景、山路和海岸由三维网格构成。场景选择和冷启动时的预览图来自工作室自身的三维渲染。
 
+## 精选展
+
+封面由 ItaStudio 在三维摄影棚以可编辑图层渲染。下列车辆及角色的出处与许可分别见车模和插画条目。公开链接和本地复制功能不改变原始素材的授权范围。
+
+- [弯心 72](./showcase/apex72.webp) · Porsche 911 GT3 · 矢量与文字
+- [莉莉 · 晨露](./showcase/dew.webp) · Tesla Model 3 · 鸣潮 / 莉莉 (lily)
+- [纸鹤](./showcase/crane.webp) · Nissan Fairlady Z · 矢量与文字
+- [缄默德克萨斯 · 狼迹](./showcase/wolf.webp) · Subaru Impreza WRX STI · 明日方舟 / 缄默德克萨斯 (ak-1028)
+- [日落电台](./showcase/fm86.webp) · Toyota Sprinter Trueno · 矢量与文字
+- [流萤 · 星航](./showcase/orbit.webp) · Aston Martin DB11 · 崩坏：星穹铁道 / 流萤 (firefly)
+- [等高线](./showcase/ridge.webp) · Land Rover Defender 110 · 矢量与文字
+- [艾莲 · 鲨鱼汽水](./showcase/soda.webp) · MINI Mini Cooper · 绝区零 / 艾莲 (ellen)
+- [潮汐](./showcase/tide.webp) · Xiaomi SU7 · 矢量与文字
+- [八重神子 · 朱扇](./showcase/fan.webp) · Mazda RX-7 · 原神 / 八重神子 (yae)
+
 ## 角色及装饰
 
 以下角色、名称、商标、立绘及相关形象的权利由其原权利人保留。涉及《鸣潮》（库洛游戏）、《原神》《崩坏：星穹铁道》《崩坏3》《绝区零》（米哈游及相关权利人）、《明日方舟》《明日方舟：终末地》（鹰角网络及相关权利人）。此版本用于个人设计试排和功能测试。链接用于出处标识或形象参考，公开可访问不等于获得复制、散发、印刷或商用许可。公开部署和生产使用前，请核实授权或替换为拥有相应权利的图片、衍生预览和示例。

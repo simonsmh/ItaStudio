@@ -150,6 +150,9 @@ export async function copyText(value: string) {
 }
 export const saveLocal = async () => {
   await studio.persist()
-  if (studio.state.save === 'saved') studio.notify('已保存到此浏览器')
+  if (studio.state.saveConflict) {
+    if (!studio.state.dialog) studio.ui({ dialog: 'versions' })
+    studio.notify('另一标签页已保存新草稿。本页自动保存已暂停，请另存版本', true)
+  } else if (studio.state.save === 'saved') studio.notify('已保存到此浏览器')
   else studio.notify('浏览器存储不可用，请下载工程文件', true)
 }

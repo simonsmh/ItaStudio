@@ -1,0 +1,236 @@
+.modal-share {
+  width: min(49rem, calc(100vw - 24px));
+  max-width: 100%;
+}
+.modal-share fieldset {
+  min-inline-size: 0;
+}
+.share-form,
+.share-setup,
+.share-metadata,
+.share-metadata label {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.share-form {
+  gap: 0.85rem;
+}
+.share-setup {
+  grid-template-columns: 1.08fr 1fr;
+  gap: 1.35rem;
+}
+.share-setup section {
+  min-width: 0;
+}
+.share-postcard {
+  position: relative;
+  aspect-ratio: 1.68;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 0.9rem;
+  border: 1px solid #ffffff18;
+  isolation: isolate;
+}
+.share-postcard img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  position: absolute;
+  inset: 0;
+  background: #211f28;
+  z-index: -1;
+}
+.share-postcard > div {
+  position: absolute;
+  left: 0.55rem;
+  top: 0.55rem;
+  border-radius: 1rem;
+  background: #14111bd9;
+  border: 1px solid #ffffff30;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.62rem;
+  font-size: 0.8rem;
+}
+.share-caption {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  justify-content: space-between;
+  margin: 0.95rem 0 0.15rem;
+}
+.share-caption strong {
+  overflow-wrap: anywhere;
+}
+.share-caption div {
+  flex: none;
+  display: flex;
+  gap: 0.22rem;
+}
+.share-caption i {
+  width: 1.14rem;
+  height: 1.14rem;
+  display: block;
+  border-radius: 0.34rem;
+  border: 1px solid #ffffff44;
+}
+.share-form p {
+  color: #c7c1d2;
+  line-height: 1.55;
+  font-size: 0.9rem;
+  margin: 0.24rem 0 0.4rem;
+}
+.share-metadata {
+  align-content: start;
+  gap: 0.72rem;
+}
+.share-metadata label {
+  font-weight: 580;
+  gap: 0.36rem;
+  font-size: 0.94rem;
+}
+.share-form .share-metadata :is(input, textarea) {
+  background: #ffffff09;
+  border: 1px solid #ffffff21;
+  font-size: 1rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 0.67rem;
+  outline: none;
+  color: inherit;
+  font-family: inherit;
+  resize: vertical;
+  min-width: 0;
+  width: 100%;
+  font-weight: 450;
+  line-height: 1.46;
+}
+.share-form .share-metadata :is(input, textarea):focus {
+  border-color: var(--purple, #b681f8);
+}
+.share-form .share-metadata textarea {
+  min-height: 4.3rem;
+}
+.share-audit,
+.share-link {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.74rem;
+  border: 1px solid #ffffff1a;
+  background: #ffffff06;
+  padding: 0.88rem 0.94rem;
+  border-radius: 0.8rem;
+}
+.share-audit svg,
+.share-link svg {
+  color: #c793ff;
+  flex: none;
+}
+.share-audit strong {
+  font-size: 0.92rem;
+}
+.share-audit p:last-child {
+  margin-bottom: 0;
+}
+.share-audit .share-reason {
+  color: #f0d4aa;
+}
+.share-link {
+  align-items: center;
+  padding: 0.48rem 0.8rem;
+  min-width: 0;
+}
+.share-link input {
+  min-width: 0;
+  flex: auto;
+  font-family: ui-monospace, monospace;
+  color: #d5bdff;
+  font-size: 0.86rem;
+  padding: 0.34rem 0.12rem;
+  background: transparent;
+  border: none;
+}
+.share-link input:focus-visible {
+  outline: 1px solid var(--purple, #bc79ff);
+}
+.share-link small {
+  font-size: 0.76rem;
+  color: #c6bdcf;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.share-buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.62rem;
+  flex-wrap: wrap;
+}
+.share-buttons > div {
+  flex: auto;
+}
+.share-buttons :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.52rem;
+  text-decoration: none;
+  min-height: 2.9rem;
+  font-size: 0.96rem;
+  line-height: 1.25;
+}
+.share-buttons a {
+  color: #fff;
+  padding: 0.45rem 1rem;
+  border-radius: 0.7rem;
+}
+.share-buttons svg {
+  width: 1.14rem;
+  height: 1.14rem;
+  flex: none;
+}
+.share-feedback {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: #bcb2c9;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.share-feedback[data-error='true'] {
+  color: #ffa3bd;
+}
+@media (max-width: 680px) {
+  .modal-share {
+    width: calc(100vw - 14px);
+  }
+  .share-setup {
+    grid-template-columns: 1fr;
+    gap: 0.54rem;
+  }
+  .share-postcard {
+    aspect-ratio: auto;
+    height: min(19dvh, 10rem);
+  }
+  .share-buttons > div {
+    display: none;
+  }
+  .share-buttons :is(a, button) {
+    flex: auto;
+    padding: 0.54rem 0.68rem;
+    white-space: normal;
+  }
+  .share-buttons button:first-child:not(:last-child) {
+    order: 2;
+    width: 100%;
+  }
+  .share-feedback {
+    text-align: left;
+  }
+  .share-link {
+    gap: 0.4rem;
+  }
+  .share-link small {
+    font-size: 0.72rem;
+  }
+}

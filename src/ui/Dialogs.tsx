@@ -75,8 +75,17 @@ const ColorwayDialog = lazy(() =>
   import('./Colorways').then((m) => ({ default: m.ColorwayDialog })).catch(unavailable),
 )
 
-type Dialog = Exclude<EditorDialog, 'concepts'>
+const VersionsDialog = lazy(() =>
+  import('./Versions').then((m) => ({ default: m.Versions })).catch(unavailable),
+)
+const ShareDialog = lazy(() =>
+  import('./ShareDialog').then((m) => ({ default: m.ShareDialog })).catch(unavailable),
+)
+
+type Dialog = Exclude<EditorDialog, 'concepts' | 'gallery'>
 const titles: Record<Dialog, string> = {
+  versions: '工程版本库',
+  share: '分享三维设计',
   presets: '整车方案库',
   palette: '角色配色册',
   export: '导出设计',
@@ -829,6 +838,8 @@ function NewDialog() {
   )
 }
 const components: Partial<Record<Dialog, React.ComponentType<Props>>> = {
+  share: ShareDialog,
+  versions: VersionsDialog,
   presets: PresetsDialog,
   palette: ColorwayDialog,
   proof: ProofDialog,
@@ -895,6 +906,16 @@ function Surface({ kind }: { kind: Dialog }) {
       <div className="modal-inner">
         <div className="modal-head">
           <h2>{tr(titles[kind])}</h2>
+          {kind === 'export' && (
+            <button
+              type="button"
+              className="book-switch"
+              disabled={busy}
+              onClick={() => studio.ui({ dialog: 'share' })}
+            >
+              {tr('分享三维设计')}
+            </button>
+          )}
           {(kind === 'presets' || kind === 'palette') && (
             <button
               className="book-switch"
@@ -946,5 +967,7 @@ function Surface({ kind }: { kind: Dialog }) {
 }
 export function Dialogs() {
   const { dialog } = useStudio()
-  return dialog && dialog !== 'concepts' ? <Surface key={dialog} kind={dialog} /> : null
+  return dialog && dialog !== 'concepts' && dialog !== 'gallery' ? (
+    <Surface key={dialog} kind={dialog} />
+  ) : null
 }
