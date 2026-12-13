@@ -1,3 +1,4 @@
+import { graphics, validQuality, type Quality } from './graphics'
 import { newScene, scenes } from '../data/scenes'
 import { type Environment, type Project, type Weather, type Finish, clamp, weathers } from './types'
 import { coastKeys, circuit, type DriveMode, type DriveKeys } from '../engine/roads/simulation'
@@ -26,7 +27,8 @@ export type RoadOptions = {
   exposure: number
   lights: boolean
   intensity: number
-  quality: 'adaptive' | 'high' | 'low'
+  quality: Quality
+  clarity?: boolean
   traffic: boolean
   backgroundBlur: number
   finish: Finish | 'project'
@@ -89,6 +91,10 @@ export function roadFromURL(search: string): Partial<RoadOptions> | undefined {
   const route = scenes.find((s) => s.id === params.get('drive'))?.id
   if (!route) return
   const options: Partial<RoadOptions> = { route }
+  const quality = params.get('quality')
+  if (validQuality(quality)) options.quality = quality
+  if (params.get('clarity') === '1' || params.get('clarity') === '0')
+    options.clarity = params.get('clarity') === '1'
   const camera = angles.find((id) => id === params.get('camera'))
   const time = daylight.find((id) => id === params.get('time'))
   const weather = weathers.find((id) => id === params.get('weather'))
@@ -144,7 +150,10 @@ export class DriveSession {
     const route = options.route ?? (scene.scene === 'studio' ? 'neon' : scene.scene)
     const init =
       route === scene.scene ? { ...parkedOptions(scene), paused: false, traffic: true } : defaults(route)
-    const next = this.calculate(init, options)
+    const next = this.calculate(
+      { ...init, quality: graphics.forRoad(), clarity: graphics.snapshot().clarity },
+      options,
+    )
     this.keys = coastKeys()
     this.telemetry = initialTelemetry()
     this.generation++

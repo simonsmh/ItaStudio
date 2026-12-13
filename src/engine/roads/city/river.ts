@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { Block, type P } from './geometry'
 import { type DistrictStyle } from './style'
-import { litWall, wall, limestone, oak, trim, type UV } from './atlas'
+import { limestone, oak, officeGlass, trim, type UV } from './atlas'
 import { curtainWall } from './facades'
 
 const ivory = 0xd2ccb9,
@@ -119,19 +119,16 @@ function twistingTower(b: Block, x: number) {
     const radius = (4.28 - y * 0.076) * (1 + 0.169 * Math.sin(a * 3 - y * 0.183))
     return [radius * Math.cos(a), y, -radius * Math.sin(a)]
   }
+  const [u, v, right, top] = officeGlass(54, 60, 22081)
+  const du = (right - u) / 18,
+    dv = (top - v) / 12
   for (let floor = 0; floor < 12; floor++) {
     const y = floor * 2.55,
       h = y + 2.55
     for (let j = 0; j < 18; j++) {
       const a = section(y, j),
         d = section(h, j)
-      const offset = (j % 4) * (litWall[2] - litWall[0]) * 0.25
-      const uv: UV = [
-        litWall[0] + offset,
-        litWall[1],
-        litWall[0] + offset + (litWall[2] - litWall[0]) * 0.21,
-        litWall[1] + (litWall[3] - litWall[1]) * 0.22,
-      ]
+      const uv: UV = [u + j * du, v + floor * dv, u + (j + 1) * du, v + (floor + 1) * dv]
       m.quad(a, section(y, j + 1), section(h, j + 1), d, 0xc6e1ff, night ? 0.94 : 0.14, uv)
       if (j % 3 === 0) m.rod(a, d, 0.057, 0.058, blue, night ? 0.69 : 0.06, 4)
       if (floor === 11 || floor % 2 === 1)
@@ -157,51 +154,110 @@ function financeTower(b: Block, x: number) {
   m.front(0, 22.24, 1.669, 4.95, 0.11, blue, led)
 }
 
+// Commercial towers on three staggered riverfronts. Keep the street-side
+// model scale with the existing Shanghai landmarks, including the mirror.
 function skyline(b: Block) {
   const {
     masonry: m,
     r,
     style: { night },
   } = b
+  const tones = [0xb6dbff, 0xffd7a4, 0x91bafa, 0xb9c8f8, 0xf7c3a0, 0xa6d9ed]
+  const led = night ? 0.9 : 0.08
+  const beacon = night ? 1.7 : 0.1
+  let lastSpire = -Infinity
   for (let i = -23; i <= 23; i++) {
-    const x = i * 7.4 + r() * 1.91
-    b.at(x, -1, 76 + r() * 8)
-    const w = 4 + r() * 4,
-      h = (0.47 + r()) * (Math.abs(x) < 70 ? 13 : 9)
-    const tint = i % 3 === 0 ? 0xffcf9c : 0xa3caff
-    curtainWall(b, w, 0, h, 0, 5 + r() * 4, i % 4 !== 1, tint, 0.173)
-    if (i % 3 === 0) {
-      for (let j = 0; j < 4; j++) {
-        const right = w * 0.49
-        const y = j * h * 0.25,
-          t = y + h * 0.25
-        m.rod([-right, y, 0.099], [right, t, 0.099], 0.036, 0.036, tint, night ? 0.78 : 0.093, 3)
-        m.rod([right, y, 0.099], [-right, t, 0.099], 0.036, 0.036, tint, night ? 0.78 : 0.093, 3)
+    const x = i * 7.4 + 0.8 + (r() - 0.5) * 1.07
+    b.at(x, -1, 75.8 + r() * 8.5)
+    const w = 4.18 + r() * 2.05,
+      h = (0.45 + r() * 1.04) * (Math.abs(x) < 70 ? 13 : 9)
+    const d = 4.2 + r() * 3.3
+    const kind = Math.floor(r() * 8)
+    const tint = tones[Math.floor(r() * tones.length)]
+    const scale = 0.136 + 0.036 * r()
+    const inset = kind === 1 ? 0.69 : kind === 4 ? 0.42 : 0
+    const eave = inset ? h * 0.79 : h
+    const glass = kind === 0 || kind === 4 ? 0xcce8ff : kind === 6 ? 0xa4c1ed : tint
+    curtainWall(b, w, 0, eave, 0, d, kind !== 3, glass, scale)
+    if (kind === 0) {
+      // Structural diagrid on a few of the taller facades.
+      const tiers = Math.ceil(eave / (w * 0.91))
+      for (let j = 0; j < tiers; j++) {
+        const right = w * 0.493
+        const y = (j * eave) / tiers,
+          t = y + eave / tiers
+        for (const s of [-1, 1])
+          m.rod([right * s, y, 0.12], [-right * s, t, 0.12], 0.025, 0.025, tint, led * 0.71, 3)
       }
-    } else if (i % 4 === 1) {
-      for (let j = 0; j < 6; j++)
-        m.front((j * 0.184 - 0.46) * w, h * 0.5, 0.083, 0.071, h - 0.3, tint, night ? 0.526 : 0.131)
+    } else if (kind === 2 || kind === 6) {
+      const n = kind === 2 ? 5 : 2
+      for (let j = 0; j < n; j++) {
+        const dx = w * 0.955 * (j / (n - 1) - 0.5)
+        m.box(dx, eave * 0.5, 0.045, 0.078, eave, 0.125, metal, 0, false)
+        m.front(dx, eave * 0.5, 0.118, 0.041, eave - 0.17, tint, led * (kind === 2 ? 0.45 : 0.76))
+      }
+    } else if (kind === 7) {
+      for (let j = 1; j < 4; j++) m.front(0, (j * eave) / 4, 0.09, w, 0.071, tint, led * 0.61)
     }
-    if (i % 5 === 0) {
-      m.rod([0, h, -2], [0, h + 3.88, -2], w * 0.426, 0.208, 0x97a3bf, 0.371, 6)
-      m.rod([0, h + 3, -2], [0, h + 5.22, -2], 0.056, 0.035, warm, night ? 1.74 : 0.091, 4)
+    if (inset) {
+      m.box(0, eave, -d * 0.5, w + 0.083, 0.173, d + 0.16, metal, 0.11)
+      m.front(0, eave + 0.061, 0.093, w, 0.08, tint, led * 0.68)
+      curtainWall(b, w - 2 * inset, eave, h - eave, -inset, d - 2 * inset, true, glass, scale)
     }
-    m.box(0, h, -2.61, w + 0.03, 0.19, 5.44, tint, night ? 0.87 : 0.082)
-    if (i % 2 === 0) {
-      m.box(0, h + 0.42, -2.61, w * 0.71, 0.85, 4.29, metal)
-      m.front(0, h + 0.89, -0.431, w * 0.7, 0.14, tint, night ? 0.97 : 0.089)
+    const width = w - 2 * inset
+    m.box(0, h, -d * 0.5, width + 0.03, 0.111, d - 2 * inset + 0.1, metal, 0.11)
+    m.front(0, h, -inset + 0.06, width, 0.072, tint, led)
+    const crown = 0.27 + r() * 0.83
+    const topWidth = width * (0.47 + r() * 0.28)
+    m.box(0, h + crown * 0.5, -d * 0.5, topWidth, crown, (d - 2 * inset) * 0.71, 0x364357, 0.11)
+    const spire = kind === 3 && i - lastSpire > 4
+    if (spire) {
+      lastSpire = i
+      m.rod(
+        [0, h + crown, -d * 0.5],
+        [0, h + crown + 2, -d * 0.5],
+        topWidth * 0.47,
+        0.19,
+        0x7184ab,
+        0.26,
+        8,
+      )
+    } else if (kind !== 1) {
+      const y = h + crown - 0.065,
+        z = -d * 0.5 + (d - 2 * inset) * 0.355 + 0.012
+      m.front(0, y, z, topWidth, 0.066, tint, led * 0.75)
+      if (kind === 5 || kind === 4)
+        m.front(0, h + crown * 0.45, z, topWidth, crown * 0.66, tint, led * 0.63, trim)
     }
-    const rear = 8 + r() * 11
-    b.at(x + 3.4, -1, 91 + r() * 4)
-    curtainWall(b, 6.8, 0, rear, 0, 6, false, 0xa1b3c7, 0.182)
-    b.at(x, -1, 51 + r() * 2)
-    const podium = 1 + r() * 1.61
-    m.box(0, podium * 0.5, -2.23, w, podium, 4.4, 0x595160, 0.16)
-    m.front(0, podium * 0.5, 0, w, podium, i % 3 === 0 ? 0xafd1e4 : 0xffd58c, night ? 0.94 : 0.116, wall)
-    m.front(0, podium, 0, w, 0.082, warm, night ? 1.27 : 0.23)
-    m.front(0, -0.2, 0.4, 11, 0.494, metal)
-    m.front(0, 0.07, 0.414, 11, 0.081, warm, night ? 1.93 : 0.022)
-    for (let l = -3; l <= 3; l++) m.front(l, 0.21, 0.447, 0.079, 0.24, warm, night ? 1.84 : 0.18)
+    if (kind === 3 || kind === 6 || kind === 1) {
+      const tip = h + crown + (spire ? 3.13 : 1.46)
+      m.rod([0, h + crown, -d * 0.5], [0, tip, -d * 0.5], 0.055, 0.021, metal, 0.12, 4)
+      m.box(0, tip, -d * 0.5, 0.085, 0.1, 0.085, 0xff3930, beacon)
+    }
+    b.at(x + 3.4, -1, 93 + r() * 9)
+    const rear = 6.6 + r() * 14.81
+    curtainWall(b, 5.34 + r() * 0.933, 0, rear, 0, 5.47, false, 0x9ebce5, 0.17)
+    // Low galleries and riverside terraces. Wall lights turn the corners
+    // of these buildings, leaving pools of darkness between them.
+    b.at(x, -1, 51 + r() * 2.71)
+    const podium = 1 + r() * 2.25
+    curtainWall(b, w, 0, podium, 0, 4.4, true, kind % 3 === 0 ? 0xafd1e4 : 0xffdbab, 0.136)
+    m.box(0, podium, -2.2, w + 0.09, 0.064, 4.52, warm, led * 0.81)
+    if (kind === 1 || kind === 4 || kind === 7) {
+      const roof = 0.39 + r() * 0.32
+      m.box(0, podium + roof * 0.5, -2.4, w * 0.72, roof, 3.15, metal)
+      m.front(0, podium + roof, -0.801, w * 0.72, 0.065, warm, led)
+    } else if (kind === 5 || kind === 0) {
+      for (let j = -2; j <= 2; j++)
+        m.front(w * j * 0.21, podium * 0.5, 0.068, 0.06, podium, ivory, led * 0.63)
+    }
+    // Use one straight quay instead of intersecting strips at unrelated
+    // depths. Cap the top so a high-angle camera cannot see through land.
+    b.at(7.4 * i + 0.8, -1, 50.2)
+    m.front(0, -0.27, 0, 7.4, 0.616, metal)
+    m.horizontal(0, 0.038, -29, 7.4, 58, metal)
+    m.front(0, 0.07, 0.019, 7.4, 0.081, warm, night ? 1.48 : 0.022)
+    for (let l = -3; l <= 3; l++) m.front(l, 0.21, 0.047, 0.06, 0.21, warm, night ? 1.37 : 0.18)
   }
   pearl(b, 32.7)
   steppedTower(b, 49.5)
@@ -220,6 +276,10 @@ export function promenade(b: Block) {
     const x = -22 + i * 4
     m.box(x - 1.786, 0.69, 0, 0.319, 1.106, 0.313, ivory, 0.182)
     m.box(x - 1.786, 1.24, 0, 0.409, 0.099, 0.397, ivory, 0.11)
+    m.front(x - 1.786, 0.658, 0.161, 0.256, 0.984, 0x9f9586, 0.05, limestone)
+    m.front(x - 1.786, 0.731, 0.168, 0.178, 0.714, 0x635e5b, 0.058)
+    m.front(x - 1.786, 0.731, 0.171, 0.137, 0.674, 0xb9b3a4, 0.09, limestone)
+    m.front(x - 1.786, 1.112, 0.165, 0.258, 0.024, warm, b.style.night ? 0.77 : 0.064)
     for (let j = 0; j < 13; j++)
       m.front(x - 1.53 + j * 0.283, 0.7, 0.032, daytimeWalk ? 0.051 : 0.034, 0.69, rail, 0.155)
     for (const y of [0.336, 1.074]) m.box(x + 0.201, y, 0, 4, 0.063, 0.102, rail, 0.147)

@@ -11,6 +11,8 @@ import { Lens } from './lens'
 import { Dynamics } from './simulation'
 import { District } from './world'
 import { Traffic } from './traffic'
+import { detailed } from '../../studio/graphics'
+import { mobileGraphics, paintResolution, resolution } from '../resolution'
 import { FrameBudget, GpuClock } from './budget'
 
 export class TestDrive {
@@ -38,7 +40,8 @@ export class TestDrive {
   private timer: GpuClock
   private last = 0
   private resizeObserver: ResizeObserver
-  private corners = new T.Vector2()
+  private maxSide: number
+  private mobile: boolean
   private programmerError?: string
   constructor(
     readonly canvas: HTMLCanvasElement,
@@ -56,7 +59,12 @@ export class TestDrive {
       )
     this.timer = new GpuClock(gl)
     this.lowPower = !fullPipeline && isSlowGPU(gl)
-    const mobile = matchMedia('(max-width: 760px)').matches
+    this.maxSide = Math.min(
+      gl.getParameter(gl.MAX_TEXTURE_SIZE),
+      gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),
+      ...gl.getParameter(gl.MAX_VIEWPORT_DIMS),
+    )
+    const mobile = (this.mobile = mobileGraphics())
     const r = (this.renderer = new T.WebGLRenderer({ canvas, context: gl, alpha: false, antialias: false }))
     r.toneMapping = T.NeutralToneMapping
     r.outputColorSpace = T.SRGBColorSpace
@@ -180,7 +188,10 @@ export class TestDrive {
         })
       }
       this.dynamics.lateral = clamp(this.dynamics.lateral, -this.dynamics.limit, this.dynamics.limit)
-      if (this.project !== p) this.prints.update(p)
+      if (this.project !== p || old?.quality !== env.quality) {
+        this.prints.detail(detailed(env.quality))
+        this.prints.update(p, false, this.printEdge(env))
+      }
       if (this.vehicle) this.lighting.configure(this.vehicle, env)
       this.env = env
       this.project = p
@@ -223,36 +234,34 @@ export class TestDrive {
     const r = this.renderer
     if (width !== r.domElement.width || height !== r.domElement.height) r.setSize(width, height, false)
   }
+  private printEdge(env: RoadOptions) {
+    const limited = this.lowPower || this.mobile
+    const max = limited ? (detailed(env.quality) ? 4096 : 2048) : 8192
+    return paintResolution(env.quality, 0, Math.min(max, this.renderer.capabilities.maxTextureSize), true)
+  }
   private viewport() {
     const width = Math.max(this.canvas.clientWidth, 2),
       height = Math.max(this.canvas.clientHeight, 2)
     const settings = this.env!
-    const high = settings.quality === 'high'
-    const reduced = settings.quality === 'low'
-    const sharp = high || settings.paused
-    const device = Math.min(Math.max(window.devicePixelRatio, sharp ? 1.5 : 1), sharp ? 2.5 : 1.7)
-    const budget = this.lowPower
-      ? sharp
-        ? 1840000
-        : reduced
-          ? 600000
-          : 920000
-      : high
-        ? 8294400
-        : settings.paused
-          ? 5400000
-          : reduced
-            ? 1036800
-            : 2880000
     const factor = settings.quality === 'adaptive' && !settings.paused ? this.budget.scale : 1
-    const px = Math.min(device, Math.sqrt(budget / (width * height))) * factor
-    this.corners.set(Math.ceil(width * px), Math.ceil(height * px))
-    this.setSize(this.corners.x, this.corners.y)
+    const size = resolution(
+      {
+        width,
+        height,
+        quality: settings.quality,
+        device: this.lowPower ? 'emulated' : this.mobile ? 'mobile' : 'webgl',
+        dpr: window.devicePixelRatio,
+        maxSide: this.maxSide,
+      },
+      settings.paused ? 'paused' : 'drive',
+      factor,
+    )
+    this.setSize(size.width, size.height)
     Object.assign(drive.telemetry, {
-      quality: px,
+      quality: size.ratio,
       frameScale: factor,
-      width: this.corners.x,
-      height: this.corners.y,
+      width: size.width,
+      height: size.height,
     })
   }
   private render(dt: number, exporting = false) {
@@ -352,7 +361,11 @@ export class TestDrive {
     this.exporting = true
     try {
       this.setSize(w, h)
-      this.prints.update(this.project, false, Math.min(4096, this.renderer.capabilities.maxTextureSize))
+      this.prints.update(
+        this.project,
+        false,
+        Math.min(Math.max(4096, this.printEdge(this.env)), this.renderer.capabilities.maxTextureSize),
+      )
       this.render(0, true)
       const blob = new Promise<Blob>((resolve, reject) =>
         this.canvas.toBlob(
@@ -363,7 +376,7 @@ export class TestDrive {
       return await blob
     } finally {
       this.exporting = false
-      if (!this.stopped) this.prints.update(this.project)
+      if (!this.stopped) this.prints.update(this.project, false, this.printEdge(this.env))
       this.last = 0
       this.budget.reset()
       this.invalidate()

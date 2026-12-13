@@ -3,7 +3,8 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { MeshoptDecoder } from 'meshoptimizer/decoder'
-import { type Project, type Car, clamp } from '../studio/types'
+import { type Project, type Car, type WheelSpec, clamp } from '../studio/types'
+import type { WheelRig } from './wheels'
 import { Prints } from './print'
 import { headlights } from './lights'
 import { WaterSampler, filmNormal, filmUniforms, probeReflection, probeUniforms } from './coat'
@@ -187,7 +188,13 @@ export function normalizeCar(o: T.Group, car: Car) {
 }
 export class Vehicle {
   readonly group: T.Group
+  wheelRig?: WheelRig
+  wheelRevision = 0
+  wheelFinishRevision = 0
+  private wheelPreparation?: Promise<void>
+  private disposed = false
   readonly meshes: T.Mesh[] = []
+  readonly materialSlots = new WeakMap<T.Mesh, number>()
   readonly nodes: T.Mesh[] = []
   readonly paint = new T.MeshPhysicalMaterial({ clearcoat: 1, metalness: 0.12, roughness: 0.28, ior: 1.48 })
   readonly glass = new T.MeshPhysicalMaterial({
@@ -301,6 +308,10 @@ export class Vehicle {
     group.traverse((o) => {
       if (o instanceof T.Light || o instanceof T.Camera) o.visible = false
       if (!(o instanceof T.Mesh)) return
+      if (!car.source && !Array.isArray(o.material)) {
+        const slot = Number(o.material.name.split('__')[1])
+        if (Number.isInteger(slot)) this.materialSlots.set(o, slot)
+      }
       o.material = Array.isArray(o.material) ? o.material.map(replace) : replace(o.material)
       // Transparent lenses must not become opaque occluders in the depth pass.
       o.castShadow = o.material !== common.lens && o.material !== common.red
@@ -322,6 +333,9 @@ export class Vehicle {
     })
     if (car.id === 'model3') this.beams = headlights(group)
     if (!this.nodes.length) throw Error('该模型找不到可绘制的车身材质')
+  }
+  refreshProbeBias() {
+    this.params.probeBias.value = probeBias(this.params.roadProbe?.value)
   }
   setRoadProbe(prints: Prints, texture?: T.CubeTexture) {
     if (texture === this.params.roadProbe?.value) return
@@ -376,7 +390,25 @@ export class Vehicle {
     this.params.probeMoving.value = this.movingFaces
   }
 
+  // Untouched parked cars use the original merged GLB without downloading
+  // axle metadata. A single pending preparation serves rapid paint previews.
+  async prepareWheels(spec?: WheelSpec) {
+    if (this.disposed || this.car.source || this.wheelRig || !spec) return
+    if (spec.style === 'stock' && !spec.color && spec.finish === 'satin') return
+    this.wheelPreparation ??= import('./wheels')
+      .then(async ({ rigWheels }) => {
+        if (this.disposed) return
+        const rig = await rigWheels(this, true)
+        if (this.disposed) rig.dispose()
+      })
+      .finally(() => {
+        this.wheelPreparation = undefined
+      })
+    await this.wheelPreparation
+  }
+
   update(p: Project, _unused?: null) {
+    this.wheelRig?.apply(p.wheels)
     const paint = p.paint,
       scene = p.scene
     const matte = paint.finish === 'matte',
@@ -408,6 +440,9 @@ export class Vehicle {
     this.tail.emissiveIntensity = scene.lights ? 1.7 : 0.08
   }
   dispose() {
+    if (this.disposed) return
+    this.disposed = true
+    this.wheelRig?.dispose()
     this.water.dispose()
     disposeObject(this.group)
   }

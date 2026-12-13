@@ -28,6 +28,7 @@ const sizes = [
 const copy = [
   'ItaStudio',
   '莉莉 · 白夜花信',
+  '画质',
   '预览',
   '导出',
   'Tesla Model 3',
@@ -119,6 +120,8 @@ try {
       const bounds = {}
       for (const q of [
         '.topbar',
+        '.gfx-trigger',
+        '.topbar .export-button',
         '.rail',
         '.scene-selectors',
         '.view-tools',

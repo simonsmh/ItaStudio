@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react'
+import { graphics } from '../studio/graphics'
 import { Cloud, CloudRain, Lightbulb, Moon, Sun, Sunset } from 'lucide-react'
 import { scenes } from '../data/scenes'
 import type { RoadOptions } from '../studio/drive'
@@ -89,13 +91,17 @@ export function LightControls({
   value,
   indoor,
   live = false,
+  clear,
   onChange,
 }: {
   value: Lighting
   indoor: boolean
   live?: boolean
+  clear?: boolean
   onChange: (patch: Partial<Lighting>) => void
 }) {
+  const prefs = useSyncExternalStore(graphics.subscribe, graphics.snapshot)
+  const clarity = live ? clear : prefs.clarity
   return (
     <div className="lighting-block">
       <Segments
@@ -134,11 +140,15 @@ export function LightControls({
         value={value.intensity}
         onChange={(intensity) => onChange({ intensity })}
       />
-      <Slider
-        label="景深虚化"
-        value={value.backgroundBlur}
-        onChange={(backgroundBlur) => onChange({ backgroundBlur })}
-      />
+      {clarity ? (
+        <p className="light-clarity">全景清晰已开启，景深虚化暂停。</p>
+      ) : (
+        <Slider
+          label="景深虚化"
+          value={value.backgroundBlur}
+          onChange={(backgroundBlur) => onChange({ backgroundBlur })}
+        />
+      )}
       <Toggle
         label={live ? '车辆灯光' : '开启车灯'}
         icon={Lightbulb}

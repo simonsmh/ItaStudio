@@ -1,3 +1,5 @@
+import { graphics, detailed } from '../studio/graphics'
+import { mobileGraphics, paintResolution, resolution } from './resolution'
 import { cropCamera, tilesFor } from './tiles'
 import { protectedAt } from '../studio/zones'
 import { onBody, layerPoint, prepareGuide, loadGuide } from './guides'
@@ -20,6 +22,7 @@ import { assetById, carById } from '../data/library'
 import type { Parked } from './roads/parked'
 import { FrameBudget, GpuClock, nextDeadline } from './roads/budget'
 import { sceneInfo } from '../data/scenes'
+import axleData from '../data/axles.json'
 export const shots: Record<View, [number, number, number]> = {
   free: [0.674, 0.084, 1],
   left: [0, 0.03, 1],
@@ -83,6 +86,12 @@ export class Stage {
   private dragging = false
   private tween = 0
   private maxPrint: number
+  private maxBuffer = 8192
+  private preferences = graphics.snapshot()
+  private device: 'cpu' | 'emulated' | 'webgl' | 'mobile' = 'cpu'
+  private capped = false
+  private suspended = false
+  private readonly unsubscribe: () => void
   private readonly pointer = new T.Vector2()
   private readonly intersections: T.Intersection[] = []
   private readonly reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -116,6 +125,7 @@ export class Stage {
       !probe ||
       (mode !== 'webgl' && /SwiftShader|llvmpipe|software|Microsoft Basic/i.test(device))
     probe?.getExtension('WEBGL_lose_context')?.loseContext()
+    this.unsubscribe = graphics.subscribe(this.onGraphics)
     if (this.software) {
       this.maxPrint = 4096
       this.prints = new Prints(this.maxPrint, 8, true)
@@ -130,6 +140,17 @@ export class Stage {
       preserveDrawingBuffer: true,
       powerPreference: 'high-performance',
     })
+    const gl = this.renderer.getContext()
+    this.maxBuffer = Math.min(
+      this.renderer.capabilities.maxTextureSize,
+      gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),
+      ...gl.getParameter(gl.MAX_VIEWPORT_DIMS),
+    )
+    this.device = /SwiftShader|llvmpipe|software|Microsoft Basic/i.test(device)
+      ? 'emulated'
+      : mobileGraphics()
+        ? 'mobile'
+        : 'webgl'
     this.renderer.autoClear = false
     this.rainGpu = new GpuClock(this.renderer.getContext() as WebGL2RenderingContext)
     this.renderer.toneMapping = T.NeutralToneMapping
@@ -139,14 +160,61 @@ export class Stage {
     this.canvas.addEventListener('webglcontextlost', this.contextLost)
     this.canvas.addEventListener('webglcontextrestored', this.restored)
   }
+  private onGraphics = () => {
+    const before = this.preferences
+    this.preferences = graphics.snapshot()
+    if (
+      this.disposed ||
+      (this.preferences.quality === before.quality && this.preferences.clarity === before.clarity)
+    )
+      return
+    // A capture owns its resolution until restoreFrame. A change should not
+    // modify the exported view half way through a sequence of tiles.
+    if (this.capturing || this.hold.has('context') || this.suspended) return
+    this.refreshGraphics()
+    this.invalidate()
+  }
+  private refreshGraphics() {
+    this.rainBudget.reset(true)
+    this.parked?.setGraphics(this.preferences)
+    this.prints.detail(detailed(this.preferences.quality))
+  }
+  graphicsInfo() {
+    const width = this.canvas.width,
+      height = this.canvas.height
+    const { quality, clarity, road } = this.preferences
+    return {
+      quality,
+      clarity,
+      road,
+      renderer: this.software ? ('cpu' as const) : ('webgl' as const),
+      device: this.device,
+      width,
+      height,
+      displayWidth: this.width,
+      displayHeight: this.height,
+      pixelRatio: +(width / this.width).toFixed(2),
+      screenRatio: window.devicePixelRatio,
+      capped: this.capped,
+      draft: this.interactive,
+      printWidth: Math.max(...Object.values(this.prints.textures).map((texture) => texture.image.width)),
+      backgroundBlur: clarity ? 0 : this.proj?.scene.backgroundBlur,
+    }
+  }
   private contextLost = (e: Event) => {
     e.preventDefault()
     this.holdMotion('context', true)
-    this.hooks.status('failed', '显存暂时不足，等待恢复')
+    const reduce = detailed(this.preferences.quality)
+    if (reduce) graphics.set({ quality: 'adaptive' }, false)
+    this.hooks.status(
+      'failed',
+      reduce ? '显存暂时不足，恢复后本次会话将切回自适应画质' : '显存暂时不足，等待恢复',
+    )
   }
   private restored = () => {
     this.holdMotion('context', false)
     if (this.renderer) this.rainGpu = new GpuClock(this.renderer.getContext() as WebGL2RenderingContext)
+    this.refreshGraphics()
     this.parked?.refresh()
     this.hooks.status('loading')
     this.invalidate()
@@ -208,6 +276,7 @@ export class Stage {
       loadPrintAssets(p),
       document.fonts.ready,
       car.source ? nextCar.then(prepareGuide) : loadGuide(car),
+      nextCar.then((vehicle) => vehicle.prepareWheels(p.wheels)),
     ])
       .then(([vehicle, parked]) => {
         if (this.disposed || token !== this.revision) {
@@ -243,6 +312,7 @@ export class Stage {
         this.proj = p
         this.previewLayer = undefined
         parked.attach(vehicle, this.prints, p.scene)
+        this.prints.detail(detailed(this.preferences.quality))
         this.prints.update(p, draft, this.textureBudget())
         vehicle.update(p)
         if (this.renderer) this.renderer.toneMappingExposure = Math.pow(2, p.scene.exposure)
@@ -359,33 +429,39 @@ export class Stage {
     cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()
   }
   private textureBudget() {
-    const limit = Math.min(8192, this.renderer?.capabilities.maxTextureSize ?? 8192)
+    const limit =
+      this.device === 'webgl' || this.software
+        ? Math.min(8192, this.renderer?.capabilities.maxTextureSize ?? 8192)
+        : this.maxPrint
     // At inspection distances an unscaled print would smear a 4K source across
     // a magnified door. Spend the larger texture budget on idle frames only.
     const pixels =
       Math.max(1, this.width - this.left - this.right) *
       this.cameraState.zoom *
       Math.min(2, Math.max(1.45, window.devicePixelRatio))
-    return pixels > this.maxPrint * 0.93 ? limit : this.maxPrint
+    return paintResolution(this.preferences.quality, pixels, limit)
   }
   private render(draft = false, exportWidth?: number, exportHeight?: number, variant?: Project) {
     if (!this.car || !this.proj || this.disposed) return
     const width = exportWidth || this.width,
       height = exportHeight || this.height
     const exporting = !!exportWidth
-    const pixels = width * height
-    const dpr = exporting
-      ? 1
-      : this.software
-        ? Math.min(
-            Math.sqrt((draft ? 292000 : 2990000) / pixels),
-            draft ? 1 : Math.max(1.65, Math.min(2.5, window.devicePixelRatio)),
-          )
-        : draft
-          ? Math.min(1.15, Math.sqrt(2450000 / pixels)) * this.draftScale
-          : Math.min(2.25, Math.max(1.55, window.devicePixelRatio), Math.sqrt(6450000 / pixels))
-    const rw = Math.max(1, Math.round(width * dpr)),
-      rh = Math.max(1, Math.round(height * dpr))
+    const output = exporting
+      ? { width, height, capped: false }
+      : resolution(
+          {
+            width,
+            height,
+            quality: this.preferences.quality,
+            device: this.device,
+            dpr: window.devicePixelRatio,
+            maxSide: this.maxBuffer,
+          },
+          draft ? 'draft' : 'edit',
+          this.draftScale,
+        )
+    const { width: rw, height: rh } = output
+    if (!exporting) this.capped = output.capped
     this.position(width, height, exporting)
     if (!draft && !exporting) this.prints.update(this.proj, false, this.textureBudget())
     const { renderer, camera, parked } = this
@@ -454,7 +530,7 @@ export class Stage {
         if (this.renderer && this.rainGpu && this.rainWidth && this.rainHeight) {
           // Keep the full static mirror. Reduce only the live pass if the
           // current GPU cannot sustain this view's inspection resolution.
-          const scale = this.rainBudget.scale
+          const scale = this.preferences.quality === 'adaptive' ? this.rainBudget.scale : 1
           const w = Math.max(1, Math.round(this.rainWidth * scale))
           const h = Math.max(1, Math.round(this.rainHeight * scale))
           if (this.canvas.width !== w || this.canvas.height !== h) this.renderer.setSize(w, h, false)
@@ -464,7 +540,7 @@ export class Stage {
           } finally {
             this.rainGpu.end()
           }
-          this.rainBudget.record(now, 'adaptive', false, false, gpu)
+          this.rainBudget.record(now, this.preferences.quality, false, false, gpu)
         } else this.parked!.animate(this.camera, dt)
       } catch (error) {
         console.warn('雨景动画已暂停', error)
@@ -484,6 +560,30 @@ export class Stage {
     if (hold === this.hold.has(reason)) return
     if (hold) this.hold.add(reason)
     else this.hold.delete(reason)
+    if (reason === 'road') {
+      if (
+        hold &&
+        !this.capturing &&
+        !this.previewLayer &&
+        this.renderer &&
+        (detailed(this.preferences.quality) ||
+          this.canvas.width * this.canvas.height > 4000000 ||
+          this.textureBudget() > 4096)
+      ) {
+        this.suspended = true
+        cancelAnimationFrame(this.frame)
+        this.frame = 0
+        clearTimeout(this.finishTimer)
+        this.stop()
+        this.parked?.releaseTargets()
+        // CanvasTexture.dispose releases GL storage, not the source canvas.
+        this.prints.dispose()
+      } else if (!hold && this.suspended) {
+        this.suspended = false
+        this.refreshGraphics()
+        this.invalidate()
+      }
+    }
     this.syncWeather()
   }
   // A transform gesture produces a transient render only. The store and its
@@ -512,7 +612,7 @@ export class Stage {
     this.invalidate()
   }
   invalidate(draft = false) {
-    if (this.disposed) return
+    if (this.disposed || this.suspended) return
     this.dragging = draft
     clearTimeout(this.finishTimer)
     if (!this.frame && !this.capturing)
@@ -609,6 +709,21 @@ export class Stage {
     }
     this.setCamera(offset, true)
   }
+  focusWheel() {
+    const axle =
+      this.car &&
+      !this.car.car.source &&
+      (axleData as Record<string, { front: number[] }>)[this.car.car.id]?.front
+    if (!axle || this.pending || this.capturing) throw Error('请等待内置车型加载完成')
+    const [x, y, z, radius] = axle
+    this.go('left', false)
+    this.setCamera({ panX: 0, panY: 0, zoom: 1, angle: 0.17, pitch: 0.046 })
+    this.position(this.width, this.height)
+    const center = new T.Vector3(x, y, z).project(this.camera)
+    const top = new T.Vector3(x, y + radius, z).project(this.camera)
+    const right = new T.Vector3(x + radius, y, z).project(this.camera)
+    return this.frameDetail(center, 2 * Math.abs(right.x - center.x), 2 * Math.abs(top.y - center.y))
+  }
   focusLayer(layer: Decal, subject = true) {
     if (!this.car || this.pending || this.capturing || !this.proj)
       throw Error('请等当前车型载入后再查看图层')
@@ -617,8 +732,6 @@ export class Stage {
     const region = subject && a && (a.type === 'hero' || a.focus) ? focusBox(a, layer) : layer
     const W = this.width,
       H = this.height
-    const w = Math.max(W * 0.38, W - this.left - this.right),
-      h = Math.max(H * 0.26, H - this.top - this.bottom)
     this.go(layer.face, false)
     this.setCamera({ panX: 0, panY: 0, zoom: 1 })
     this.position(W, H)
@@ -626,7 +739,14 @@ export class Stage {
     const bounds = new T.Box3().setFromPoints([at(0, 0), at(0, 1), at(1, 0), at(1, 1)])
     const size = bounds.getSize(new T.Vector3())
     const center = at(0.5, 0.5)
-    const zoom = clamp(Math.min((1.47 * w) / (size.x * W), (1.41 * h) / (size.y * H)), 1, 5)
+    return this.frameDetail(center, size.x, size.y)
+  }
+  private frameDetail(center: T.Vector3, width: number, height: number) {
+    const W = this.width,
+      H = this.height
+    const w = Math.max(W * 0.38, W - this.left - this.right),
+      h = Math.max(H * 0.26, H - this.top - this.bottom)
+    const zoom = clamp(Math.min((1.47 * w) / (width * W), (1.41 * h) / (height * H)), 1, 5)
     const panX = (zoom * (this.left - this.right - center.x * W) * 0.5) / w
     const panY = (zoom * (this.top - this.bottom + center.y * H) * 0.5) / h + (zoom - 1) * 0.018
     this.setCamera({ panX, panY, zoom })
@@ -864,7 +984,7 @@ export class Stage {
     this.capturing = true
     const factor = Math.max(width, height) * this.cameraState.zoom
     const printSize =
-      factor > this.maxPrint
+      factor > this.maxPrint || this.textureBudget() > this.maxPrint
         ? Math.min(8192, this.renderer?.capabilities.maxTextureSize ?? 8192)
         : this.maxPrint
     try {
@@ -886,6 +1006,7 @@ export class Stage {
     // Export cancels draft refinement. The restored editor frame is the
     // authoritative frame for hit tests, autosave and stationary weather.
     this.dragging = false
+    this.refreshGraphics()
     this.render()
     this.rendered = this.proj
     this.canvas.dispatchEvent(new Event('framepaint'))
@@ -893,6 +1014,7 @@ export class Stage {
   }
   dispose() {
     this.disposed = true
+    this.unsubscribe()
     this.revision++
     clearTimeout(this.finishTimer)
     cancelAnimationFrame(this.frame)

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { MeshoptSimplifier } from 'meshoptimizer/simplifier'
 import * as T from 'three'
 import { Arena, SceneBuffer, type RasterApi } from '../src/engine/roads/cpu/mesh'
 import type { ThreadApi } from '../src/engine/roads/cpu/passes'
@@ -45,6 +46,7 @@ function fixture(parallel = false) {
   const root = new T.Group(),
     group = new T.Group()
   const paint = new T.MeshPhysicalMaterial({ color: 0xe30909 })
+  const glass = new T.MeshBasicMaterial({ color: 0x101829, transparent: true, opacity: 0.78 })
   const f = new Float32Array(1034)
   f.set([0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, -1, 1, 1, 1])
   f[19] = 1
@@ -55,7 +57,8 @@ function fixture(parallel = false) {
   function prepare(withShadow = false, sharp = true, withMirror = false) {
     root.updateMatrixWorld(true)
     group.updateMatrixWorld(true)
-    const scene = new SceneBuffer(arena, { root } as District, { group, paint } as Vehicle, lanes.length)
+    const vehicle = { group, paint, glass } as unknown as Vehicle
+    const scene = new SceneBuffer(arena, { root } as District, vehicle, lanes.length)
     scene.sync()
     const samples = arena.allocate(56 * size)
     const mask = arena.allocate(2 * size)
@@ -134,7 +137,7 @@ function fixture(parallel = false) {
       animated,
     }
   }
-  return { api, root, group, paint, f, prepare, texture, arena }
+  return { api, root, group, paint, glass, f, prepare, texture, arena }
 }
 
 function panel(color: number, z: number) {
@@ -295,6 +298,32 @@ test('Rigid car visibility can be reused while lights, world and weather remain 
   assert.ok(next.tris > 0 && next.tris < first.tris)
 })
 
+test('Moving high and ultra views restore original rim and body indices independently', async () => {
+  await MeshoptSimplifier.ready
+  const alloy = new T.TorusGeometry(0.18, 0.04, 18, 48)
+  const body = new T.SphereGeometry(0.25, 48, 28)
+  function count(flags: number, sharp = false) {
+    const scene = fixture()
+    const pivot = new T.Group()
+    pivot.name = 'wheel-0'
+    pivot.add(new T.Mesh(alloy, new T.MeshStandardMaterial()))
+    pivot.position.set(-0.29, 1, -1)
+    const panel = new T.Mesh(body, scene.paint)
+    panel.position.set(0.29, 1, -1)
+    scene.group.add(pivot, panel)
+    scene.f[67] = flags
+    const { draw } = scene.prepare(false, sharp)
+    draw(scene.api, 0, height)
+    return scene.api.triangles()
+  }
+  const adaptive = count(0),
+    high = count(1),
+    ultra = count(2)
+  assert.ok(adaptive < high && high < ultra)
+  assert.equal(ultra, count(0, true))
+  assert.equal(adaptive, count(4), 'clarity changes sampling without changing mesh detail')
+})
+
 test('Rain layers remain deterministic, depth-tested and free of isolated white sparks', () => {
   const make = (rain: boolean, studio: boolean, occluded: boolean) => {
     const scene = fixture()
@@ -447,6 +476,42 @@ test('Depth of field softens only distant storefronts and does not introduce hor
   for (let i = 0; i < size; i++)
     error = Math.max(error, Math.abs((softened[i] & 255) - (combined[i] & 255)))
   assert.ok(error <= 1, 'Tiled depth of field should match the full frame')
+})
+
+test('Distant lights retain continuous focus behind thin panes and through vehicle windows', () => {
+  const sample = (aperture: number, kind: 'street' | 'car' | 'clear') => {
+    const scene = fixture()
+    scene.f[71] = aperture
+    const back = panel(0xffffff, -16)
+    back.scale.set(58, 50, 1)
+    const dark = panel(0x000000, -15)
+    dark.position.x = 4
+    dark.position.y = 2.5
+    dark.scale.set(15, 6, 1)
+    scene.root.add(back, dark)
+    const pane = panel(0x17172a, -1)
+    if (kind === 'car') {
+      pane.material = scene.glass
+      scene.group.add(pane)
+    } else if (kind === 'street') {
+      pane.material.transparent = true
+      pane.material.opacity = 0.08
+      scene.root.add(pane)
+    }
+    const { image, draw, film } = scene.prepare()
+    draw(scene.api, 0, height)
+    film(scene.api, 0)
+    const p = 29 * width + 48
+    return Math.abs((image[p - 1] & 255) - (image[p + 1] & 255))
+  }
+  const unobstructed = sample(4.5, 'clear')
+  for (const kind of ['street', 'car'] as const) {
+    const focused = sample(0, kind)
+    const softened = sample(4.5, kind)
+    assert.ok(focused > 65)
+    assert.ok(softened < 0.55 * focused, 'a nearby transparent surface should not sharpen the skyline')
+    assert.ok(softened <= unobstructed + 2)
+  }
 })
 
 test('Headlight sprites brighten a visible bezel and remain hidden behind opaque geometry', () => {

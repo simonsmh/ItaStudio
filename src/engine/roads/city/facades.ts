@@ -1,4 +1,15 @@
-import { brick, concrete, grille, litWall, room, limestone, trim, wall, type UV } from './atlas'
+import {
+  brick,
+  concrete,
+  grille,
+  litWall,
+  officeGlass,
+  room,
+  limestone,
+  trim,
+  wall,
+  type UV,
+} from './atlas'
 import { type Block } from './geometry'
 
 const metal = 0x313842,
@@ -26,10 +37,31 @@ export function curtainWall(
     style: { night },
   } = b
   const height = Math.max(1, Math.round(h / (3.17 * scale)))
-  const bands = Math.ceil(height / 14)
   const front = Math.max(3, Math.round(w / (1.81 * scale)))
   const end = Math.max(3, Math.round(d / (1.87 * scale)))
   const level = night ? (light ? 0.87 : 0.48) : 0.04
+  if (b.style.water && scale < 1) {
+    // The opposite bank uses a larger glass sheet. A single elevation
+    // includes every floor without repeating a band or masking the join.
+    const seed = Math.round(m.x * 1031 + base * 31 + m.depth * 297)
+    const y = base + h * 0.5
+    m.horizontal(0, base + h, z - d * 0.5, w, d, metal)
+    m.front(0, y, z - d, -w, h, metal)
+    m.front(0, y, z, w, h, tone, level, officeGlass(front, height, seed))
+    for (const side of [-1, 1])
+      m.end(
+        side * w * 0.5,
+        y,
+        z - d * 0.5,
+        d * side,
+        h,
+        tone,
+        level * 0.47,
+        officeGlass(end, height, seed + side),
+      )
+    return
+  }
+  const bands = Math.ceil(height / 14)
   m.box(0, base + h * 0.5, z - d / 2 - 0.042, w - 0.033, h, d, metal)
   for (let i = 0; i < bands; i++) {
     const yp = base + (h * (i + 0.5)) / bands

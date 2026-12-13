@@ -40,7 +40,7 @@ typedef struct {float x,y,iz; u32 id;} Projected;
 typedef struct {float x,y,z,b,c;} Clip;
 _Static_assert(sizeof(Part)==44*4 && sizeof(Vertex)==48 && sizeof(Cluster)==32 && sizeof(Hit)==20,"TS layouts");
 
-static LOCAL int W,H,firstRow,lastRow,mode,high;
+static LOCAL int W,H,firstRow,lastRow,mode,high,detail;
 static LOCAL Part *parts;
 static LOCAL int partCount;
 static LOCAL Hit *opaque,*trans;
@@ -95,6 +95,7 @@ EXPORT("mesh") void mesh(Part *p,Vertex *v,Triangle *t,int n,Triangle *lod,int m
 }
 EXPORT("state") void state(float *params,Part *meshes,int count,Projected *tmp,vec3 *cube,int side,vec3 *road,int rw,int rh,int sharp,float *shadows,int size){
  f=params;parts=meshes;partCount=count;scratch=tmp;
+ detail=(int)f[67]&3;
  probes=cube;probeSize=side;mirror=road;mirrorW=rw;mirrorH=rh;high=sharp;
  invLength=1.f/f[26];
  wet=f[15];exposure=f[14];rain=f[16];night=f[17];nature=f[18];studio=f[19];clockTime=f[20];
@@ -308,7 +309,10 @@ static void projectScene(int bodyOnly){
   if(mode==1 && (p->flags&TRANSLUCENT) && !(p->flags&GLASS))continue;
   Hit *dst=(p->flags&TRANSLUCENT)&&mode==0?trans:opaque;
   setup(p);
-  int exact=high && mode<2;
+  // At explicit high quality resolve real spoke geometry. Ultra also
+  // restores the exterior surface and glazing indices during motion.
+  int exact=(high&&mode<2)||(!mode&&detail&&
+    ((p->flags&WHEEL)||(detail>1&&(p->flags&(BODY|GLASS)))));
   Cluster *clusters=exact?p->full:p->preview;
   int n=exact?p->fullCount:p->previewCount;
   Vertex *vertices=p->vertices;

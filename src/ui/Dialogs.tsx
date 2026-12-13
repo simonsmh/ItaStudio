@@ -12,6 +12,7 @@ import {
   Plus,
   X,
 } from 'lucide-react'
+import { TeslaExport } from './TeslaExport'
 import { ProofDialog } from './Proof'
 import { CompareDialog } from './Compare'
 import { studio } from '../studio/store'
@@ -61,7 +62,7 @@ type Props = {
   loading: string
 }
 function close() {
-  studio.ui({ dialog: null, paletteEntry: undefined })
+  studio.ui({ dialog: null, paletteEntry: undefined, exportTemplate: undefined })
 }
 function FileArea({
   label,
@@ -198,10 +199,11 @@ function ImportDialog({ start, busy, progress }: Props) {
     </>
   )
 }
-type Kind = 'photo' | 'flat' | 'project'
+type Kind = 'photo' | 'flat' | 'tesla' | 'project'
 const outputs: [Kind, string][] = [
   ['photo', '渲染照片'],
   ['flat', '分面图'],
+  ['tesla', 'Tesla 车衣'],
   ['project', '工程文件'],
 ]
 const aspectOptions = [
@@ -228,8 +230,8 @@ function maxFlat(face: Face | 'all') {
   return face === 'all' ? 8192 : face === 'left' || face === 'right' ? 32768 : 16384
 }
 function ExportDialog({ start, progress, loading, busy }: Props) {
-  const { project, face: active } = useStudio()
-  const [kind, tab] = useState<Kind>('photo')
+  const { project, face: active, exportTemplate } = useStudio()
+  const [kind, tab] = useState<Kind>(exportTemplate ? 'tesla' : 'photo')
   const [aspect, shape] = useState<string>('16:9')
   const [size, quality] = useState<string>('3840')
   const [flat, res] = useState<string>('4096')
@@ -243,6 +245,14 @@ function ExportDialog({ start, progress, loading, busy }: Props) {
   const width = face === 'all' ? 0 : printWidth(face, +flat)
   const dpi =
     face === 'all' ? 0 : Math.round((width * 0.0254) / (carById(project).length * panelWidth[face]))
+  const tabs = <Segments value={kind} items={outputs} onChange={tab} label="导出类型" />
+  if (kind === 'tesla')
+    return (
+      <>
+        {tabs}
+        <TeslaExport />
+      </>
+    )
   const run = () =>
     start(async (signal) => {
       if (kind === 'photo') {
@@ -268,7 +278,7 @@ function ExportDialog({ start, progress, loading, busy }: Props) {
     }, kind === 'flat')
   return (
     <>
-      <Segments value={kind} items={outputs} onChange={tab} label="导出类型" />
+      {tabs}
       {kind === 'photo' ? (
         <>
           <label className="labeled">
@@ -366,7 +376,7 @@ function ExportDialog({ start, progress, loading, busy }: Props) {
           </div>
           <p className="hint">
             工程文件包含 {project.layers.length} 个图层、{project.uploads.length} 张导入图片、
-            {project.cars.length} 个本地模型、当前视角，以及车漆和环境设置。内置资源按编号引用。
+            {project.cars.length} 个本地模型、当前视角，以及车漆、轮毂和环境设置。内置资源按编号引用。
           </p>
           <p className="hint">点击顶部工程名，选择「打开工程」可继续编辑。</p>
         </>

@@ -1,3 +1,6 @@
+import type { Quality } from '../../studio/graphics'
+export type { Quality } from '../../studio/graphics'
+
 // Frame times are measured from delivered frames, including the intervals
 // between them. Neither RAF callbacks nor offscreen passes count as frames.
 export const frameTarget = 1000 / 60
@@ -7,7 +10,6 @@ export function nextDeadline(deadline: number, now: number) {
   if (!deadline || now - deadline >= frameTarget) return now + frameTarget
   return deadline + frameTarget
 }
-export type Quality = 'adaptive' | 'low' | 'high'
 export class FrameBudget {
   scale = 1
   private last?: number

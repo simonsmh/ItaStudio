@@ -67,6 +67,15 @@ export interface Asset {
   variant?: string
   motif?: string
 }
+export const wheelStyles = ['stock', 'five', 'split', 'mesh', 'aero', 'rally'] as const
+export const wheelFinishes = ['satin', 'polished', 'matte'] as const
+export type WheelStyle = (typeof wheelStyles)[number]
+export type WheelFinish = (typeof wheelFinishes)[number]
+export interface WheelSpec {
+  style: WheelStyle
+  color?: string
+  finish: WheelFinish
+}
 export interface Paint {
   base: string
   primary: string
@@ -159,6 +168,7 @@ export interface Project {
   carId: string
   hero: string
   paint: Paint
+  wheels?: WheelSpec
   scene: Environment
   zones?: Zone[]
   focuses?: Focus[]
@@ -179,6 +189,7 @@ export interface State {
   canRedo: boolean
   panel: Panel | null
   dialog: Dialog | null
+  exportTemplate?: string
   paletteEntry?: { id: string; variant: 'theme' | Scheme }
   preview: boolean
   save: SaveState

@@ -35,6 +35,7 @@ import {
   type SurfacePoint,
   type Settings,
   type Paint,
+  type WheelSpec,
   type Environment,
   type Car,
 } from './types'
@@ -249,6 +250,18 @@ export class Studio {
   }
   paint(patch: Partial<Paint>) {
     this.change({ paint: { ...this.project.paint, ...patch } })
+  }
+  setWheels(spec?: WheelSpec) {
+    if (spec && carById(this.project).source) throw Error('导入车型缺少轮轴定位数据，请选择内置车型')
+    const wheels = spec?.style === 'stock' && !spec.color && spec.finish === 'satin' ? undefined : spec
+    const before = this.project.wheels
+    if (
+      before?.style === wheels?.style &&
+      before?.color === wheels?.color &&
+      before?.finish === wheels?.finish
+    )
+      return
+    this.change({ wheels })
   }
   environment(patch: Partial<Environment>, finish: Paint['finish'] | 'project' = 'project') {
     const scene = this.project.scene

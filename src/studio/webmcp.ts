@@ -2,7 +2,9 @@ import { z } from 'zod'
 import { inspectArtwork } from './inspection'
 import { protectedAt, zonesOn } from './zones'
 import { assetFile, oneSource, sourceError, sourceFields } from './assetImport'
-import { fromFile } from './files'
+import { fromFile, saveBlob } from './files'
+import { graphics, qualities } from './graphics'
+import { defaultTeslaTemplate, teslaTemplates } from '../engine/tesla'
 import { loadGuide, planningGuide, seams, guideDepth } from '../engine/guides'
 import { carById, cars, heroes, patterns, stickers, supportsSkin } from '../data/library'
 import { brandName, matchVehicle } from '../data/brands'
@@ -12,6 +14,8 @@ import { drive, angles, daylight } from './drive'
 import { presets, preparePreset } from './presets'
 import { colorways, describeColorway, prepareColorway } from './colorways'
 import {
+  wheelStyles,
+  wheelFinishes,
   viewFace,
   faces,
   finishes,
@@ -156,6 +160,10 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
       carId: p.carId,
       mainAsset: store.mainImage()?.assetId || p.hero,
       paint: p.paint,
+      wheels: p.wheels ?? { style: 'stock', finish: 'satin' },
+      canCustomizeWheels: !carById(p).source,
+      rendering: graphics.snapshot(),
+      teslaTemplate: defaultTeslaTemplate(p.carId),
       scene: p.scene,
       activeFace: store.state.face,
       selected: store.state.selection,
@@ -319,7 +327,11 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
         wetness: pct.optional(),
         exposure: z.number().min(-2).max(2).optional(),
         intensity: z.number().min(0.1).max(2).optional(),
-        quality: z.enum(['adaptive', 'high', 'low']).optional(),
+        quality: z.enum(qualities).optional(),
+        clarity: z
+          .boolean()
+          .optional()
+          .describe('Disable background defocus and speed blur without changing the project.'),
         finish: z
           .enum(['project', ...finishes])
           .optional()
@@ -701,6 +713,112 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
       },
     ),
     tool(
+      'set_wheels',
+      '设置轮毂',
+      'Change the rims on the four wheels of a built-in vehicle. Supply any subset of style, color and finish. Omitted values are preserved. A null color restores the material color. Use reset by itself for the stock wheels. Set focus to inspect the front wheel. One undo step.',
+      z.strictObject({
+        style: z.enum(wheelStyles).optional(),
+        finish: z.enum(wheelFinishes).optional(),
+        color: hexColor.nullable().optional(),
+        reset: z.boolean().optional(),
+        focus: z.boolean().optional(),
+      }),
+      async ({ style, finish, color, reset, focus }, signal) => {
+        const engine = stage()
+        if (reset && (style || finish || color !== undefined)) throw Error('恢复原厂时请勿同时设置轮毂参数')
+        if (store.drafting || engine?.isExporting) throw Error('请等待当前操作完成')
+        if (focus && (!engine || drive.state.active || carById(store.project).source))
+          throw Error('请在设计界面使用内置车型查看前轮')
+        const before = store.project.wheels
+        if (reset) store.setWheels()
+        else if (style || finish || color !== undefined)
+          store.setWheels({
+            style: style ?? before?.style ?? 'stock',
+            finish: finish ?? before?.finish ?? 'satin',
+            color: color === undefined ? before?.color : color?.toLowerCase(),
+          })
+        const current = store.project
+        if (focus && engine) {
+          await engine.settled(current, signal)
+          ensureCurrent(current, signal)
+          engine.focusWheel()
+          await engine.settled(current, signal)
+          ensureCurrent(current, signal)
+        }
+        return {
+          wheels: current.wheels ?? { style: 'stock', finish: 'satin' },
+          camera: engine?.cameraState,
+        }
+      },
+    ),
+    tool(
+      'set_rendering',
+      '画质与性能',
+      'Adjust local rendering quality. Presets low, adaptive, high and ultra. Clarity disables depth of field and motion blur. Road can follow the editor or use a separate tier. No project change. Settings last for this tab, unless persist is explicitly true. Returns actual buffer sizes when an editor frame is available.',
+      z.strictObject({
+        quality: z.enum(qualities).optional(),
+        clarity: z.boolean().optional(),
+        road: z.enum(['follow', ...qualities]).optional(),
+        persist: z.boolean().optional(),
+      }),
+      async ({ persist, ...patch }, signal) => {
+        const engine = stage()
+        if (engine?.isExporting || store.drafting) throw Error('请等待当前操作完成')
+        graphics.set(patch, persist === true)
+        if (drive.state.active) {
+          const options: Partial<typeof drive.state> = {}
+          if (patch.road !== undefined || (patch.quality && graphics.snapshot().road === 'follow'))
+            options.quality = graphics.forRoad()
+          if (patch.clarity !== undefined) options.clarity = patch.clarity
+          if (Object.keys(options).length) drive.change(options)
+        } else if (engine) await engine.settled(store.project, signal)
+        return { ...graphics.snapshot(), frame: engine?.graphicsInfo(), drive: drive.summary() }
+      },
+    ),
+    tool(
+      'export_tesla_wrap',
+      '合成 Tesla 车衣',
+      'Compose visible body layers and paint into one Tesla Paint Shop PNG. Use check to validate the export without a download. png and usb request a local browser download (ZIP contains Wraps/). Optionally use a matching previously imported PNG as a Tesla template underlay. Template alignment is approximate. Original GLB UV skins, wheels and lighting are excluded. Returns metadata only.',
+      z.strictObject({
+        templateId: z
+          .enum(teslaTemplates.map((t) => t.id))
+          .optional()
+          .describe(
+            'Defaults to the matching template, or model3 for unsupported vehicle IDs. Confirm the year and trim.',
+          ),
+        name: z.string().trim().min(1).max(100).optional(),
+        format: z.enum(['check', 'png', 'usb']),
+        baseAssetId: key
+          .optional()
+          .describe('PNG in the current uploads library with a matching Tesla UV layout.'),
+      }),
+      async ({ templateId, name, format, baseAssetId }, signal) => {
+        const current = store.project
+        ensureCurrent(current, signal)
+        const template = templateId ?? defaultTeslaTemplate(current.carId)
+        const base = baseAssetId ? current.uploads.find((a) => a.id === baseAssetId) : undefined
+        if (baseAssetId && !base?.image.startsWith('data:image/png;base64,'))
+          throw Error('请选择已导入的 PNG 车衣底图')
+        const underlay = base ? await assetFile({ dataUrl: base.image }, signal) : undefined
+        const { composeTeslaFile, describeTeslaFile, teslaDownload, defaultWrapName } =
+          await import('./teslaExport')
+        const file = await composeTeslaFile(current, template, signal, underlay)
+        ensureCurrent(current, signal)
+        const info = describeTeslaFile(file, name ?? defaultWrapName(current, template))
+        if (format === 'check') return { ...info, format, downloadRequested: false }
+        const output = await teslaDownload(file, info.filename, format)
+        ensureCurrent(current, signal)
+        saveBlob(output.blob, output.filename)
+        return {
+          ...info,
+          format,
+          downloadRequested: true,
+          downloadName: output.filename,
+          downloadBytes: output.blob.size,
+        }
+      },
+    ),
+    tool(
       'set_scene',
       '设置环境',
       'Choose a built-in 3D environment, time and lighting. Use studio for dry indoor lighting. On roads set roadPosition (metres along the loop) and roadLane (lateral metres). Switching scenes applies their defaults before explicit overrides.',
@@ -740,6 +858,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
           carId: project.carId,
           canvas: { left, top, width, height },
           renderer: engine.software ? 'wasm' : 'webgl2',
+          graphics: engine.graphicsInfo(),
           camera: engine.cameraState,
           hit,
           layerId: layer?.id ?? null,

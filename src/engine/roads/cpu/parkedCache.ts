@@ -2,6 +2,7 @@ import { faces } from '../../../studio/types'
 import type { InkRegion, Prints } from '../../print'
 import type { Arena, RasterApi } from './mesh'
 import type { DriveFrame } from './renderer'
+import { memoryLimit, MiB } from './quality'
 
 // Keep print and weather editing off the geometry path. A full redraw remains
 // authoritative for a changed lens, lighting, paint, skin or vehicle and at
@@ -18,13 +19,15 @@ function fingerprint(frame: DriveFrame, prints: Prints) {
     project.carId,
     project.paint,
     project.skin,
+    project.wheels,
+    frame.car.wheelRevision,
+    frame.car.wheelFinishRevision,
     prints.skin.version,
   ])
 }
 
 const printBytes = 56 // PrintPixel in retouch.h
-const maxSamples = 900_000
-const maxPixels = 4_194_304
+const maxPixels = 8_500_000 // 3840x2160 plus fractional DPR rounding
 
 export class ParkedCache {
   readonly pixels: number
@@ -37,16 +40,22 @@ export class ParkedCache {
   private readonly versions: number[]
   private readonly width: number
   private readonly height: number
+  private readonly car: DriveFrame['car']
+  private readonly geometryRevision: number
+  private readonly finishRevision: number
   private lastTime = Number.NaN
 
   static create(memory: Arena, canvas: HTMLCanvasElement, frame: DriveFrame, prints: Prints) {
     const count = canvas.width * canvas.height
     if (!count || count > maxPixels || frame.camera.view?.enabled) return
+    const rain = frame.env.weather === 'rain' && frame.env.route !== 'studio'
+    const remaining = memoryLimit() - memory.next - count * (rain ? 10 : 4) - 16 * MiB
+    if (remaining <= 0) return
     // Keep a bounded cache. Do not jeopardize the full still on a device
     // near its wasm32 linear memory limit.
     const before = memory.next
     try {
-      return new ParkedCache(memory, canvas, frame, prints)
+      return new ParkedCache(memory, canvas, frame, prints, rain, remaining)
     } catch (error) {
       memory.next = before
       if (!(error instanceof RangeError)) throw error
@@ -57,16 +66,23 @@ export class ParkedCache {
     private readonly canvas: HTMLCanvasElement,
     frame: DriveFrame,
     prints: Prints,
+    rain: boolean,
+    remaining: number,
   ) {
+    this.car = frame.car
+    this.geometryRevision = frame.car.wheelRevision
+    this.finishRevision = frame.car.wheelFinishRevision
     this.width = canvas.width
     this.height = canvas.height
     const count = this.width * this.height
-    const rain = frame.env.weather === 'rain' && frame.env.route !== 'studio'
     this.pixels = memory.allocate(count * 4)
     this.motion = rain ? memory.allocate(count * 4) : 0
     this.mask = rain ? memory.allocate(count * 2) : 0
     this.dirty = memory.allocate(4 * Int32Array.BYTES_PER_ELEMENT)
-    this.capacity = Math.min(count, maxSamples)
+    // Keep the weather plate viable even if a magnified panel would exceed
+    // the available UV cache. Overflow only disables the fast decal path.
+    const samples = count > 4_194_304 ? 1_800_000 : 900_000
+    this.capacity = Math.min(count, samples, Math.floor(remaining / printBytes))
     this.samples = memory.allocate(this.capacity * printBytes)
     this.key = fingerprint(frame, prints)
     this.versions = faces.map((face) => prints.textures[face].version)
@@ -80,7 +96,11 @@ export class ParkedCache {
   }
   private matches(ctx: CanvasRenderingContext2D) {
     return (
-      this.canvas === ctx.canvas && this.width === this.canvas.width && this.height === this.canvas.height
+      this.canvas === ctx.canvas &&
+      this.width === this.canvas.width &&
+      this.height === this.canvas.height &&
+      this.car.wheelRevision === this.geometryRevision &&
+      this.car.wheelFinishRevision === this.finishRevision
     )
   }
   private display(ctx: CanvasRenderingContext2D, address: number, bounds?: Int32Array) {

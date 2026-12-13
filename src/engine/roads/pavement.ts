@@ -395,6 +395,9 @@ export class Pavement {
       this.visible = visible
     }
   }
+  releaseTarget() {
+    this.mirror.dispose()
+  }
   dispose() {
     this.alive = false
     this.ground.dispose()

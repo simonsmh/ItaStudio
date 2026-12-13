@@ -1,5 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
-import { Check, Copy, Pipette, RotateCcw, Sparkles, Trash2, Upload, Columns2 } from 'lucide-react'
+import { Activity, useEffect, useRef, useState } from 'react'
+import {
+  Check,
+  Copy,
+  Disc3,
+  Paintbrush,
+  Pipette,
+  RotateCcw,
+  Sparkles,
+  Trash2,
+  Upload,
+  Columns2,
+} from 'lucide-react'
 import { assetById } from '../data/library'
 import { hex, rgb, recommendations } from '../studio/colors'
 import { initialPaint } from '../studio/layout'
@@ -8,6 +19,7 @@ import { studio } from '../studio/store'
 import { Head, IconButton, Segments, Slider } from './Common'
 import { activeHero, colorsFor, copyText, useStudio } from './session'
 import { schemesText } from './Library'
+import { Rims } from './Rims'
 
 type Slot = 'base' | 'primary' | 'accent' | 'line'
 const slots: [Slot, string][] = [
@@ -39,10 +51,14 @@ function ColorPicker({
   value,
   label,
   change,
+  original = false,
+  hexFirst = false,
 }: {
   value: string
   label: string
   change: (c: string) => void
+  original?: boolean
+  hexFirst?: boolean
 }) {
   const [[h, s, v], set] = useState(() => toHsv(value))
   const [code, input] = useState<string | null>(null)
@@ -58,7 +74,7 @@ function ColorPicker({
     const c = fromHsv(h, s, v)
     set([h, s, v])
     latest.current = c
-    if (c !== value) change(c)
+    if (original || c !== value) change(c)
   }
   const move = (e: React.PointerEvent) => {
     const el = e.currentTarget,
@@ -77,7 +93,7 @@ function ColorPicker({
       return
     }
     const c = '#' + text.toLowerCase()
-    if (c !== value) {
+    if (original || c !== value) {
       change(c)
       studio.rememberColor(c)
     }
@@ -96,8 +112,57 @@ function ColorPicker({
       /* picker cancelled */
     }
   }
+  const field = (
+    <div className="hex-row">
+      <label className="field">
+        <span>#</span>
+        <input
+          value={code ?? (original ? '' : value.slice(1).toUpperCase())}
+          placeholder={original ? '自定义色值' : undefined}
+          spellCheck={false}
+          maxLength={7}
+          aria-label={label + '色值'}
+          onFocus={(e) => e.target.select()}
+          onChange={(e) => input(e.target.value)}
+          onBlur={(e) => {
+            if (code !== null) submit(e.target.value)
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.currentTarget.blur()
+            if (e.key === 'Escape') {
+              e.preventDefault()
+              input(null)
+            }
+          }}
+        />
+        <IconButton
+          icon={Copy}
+          label="复制色值"
+          disabled={original}
+          size={16}
+          onClick={() => void copyText(value.toUpperCase())}
+        />
+      </label>
+      <input
+        type="color"
+        ref={picker}
+        className="native-color"
+        hidden
+        value={value}
+        onChange={(e) => submit(e.target.value)}
+      />
+      <IconButton
+        className="subtle"
+        icon={Pipette}
+        label="从屏幕取色或打开系统选色器"
+        size={17}
+        onClick={() => void eyedrop()}
+      />
+    </div>
+  )
   return (
     <>
+      {hexFirst && field}
       <div
         className="color-square"
         role="application"
@@ -132,54 +197,58 @@ function ColorPicker({
         }}
         onLostPointerCapture={finish}
       />
-      <div className="hex-row">
-        <label className="field">
-          <span>#</span>
-          <input
-            value={code ?? value.slice(1).toUpperCase()}
-            spellCheck={false}
-            maxLength={7}
-            aria-label={label + '色值'}
-            onFocus={(e) => e.target.select()}
-            onChange={(e) => input(e.target.value)}
-            onBlur={(e) => {
-              if (code !== null) submit(e.target.value)
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') e.currentTarget.blur()
-              if (e.key === 'Escape') {
-                e.preventDefault()
-                input(null)
-              }
-            }}
-          />
-          <IconButton
-            icon={Copy}
-            label="复制色值"
-            size={16}
-            onClick={() => void copyText(value.toUpperCase())}
-          />
-        </label>
-        <input
-          type="color"
-          ref={picker}
-          className="native-color"
-          hidden
-          value={value}
-          onChange={(e) => submit(e.target.value)}
-        />
-        <IconButton
-          className="subtle"
-          icon={Pipette}
-          label="从屏幕取色或打开系统选色器"
-          size={17}
-          onClick={() => void eyedrop()}
-        />
-      </div>
+      {!hexFirst && field}
     </>
   )
 }
+const parts = [
+  ['paint', '车漆', Paintbrush],
+  ['rims', '轮毂', Disc3],
+] as const
+
 export function PaintPanel() {
+  const [part, setPart] = useState<'paint' | 'rims'>('paint')
+  return (
+    <>
+      <div role="tablist" className="library-tabs paint-tabs" aria-label="外观部件">
+        {parts.map(([id, label, Icon]) => (
+          <button
+            key={id}
+            role="tab"
+            id={'appearance-' + id}
+            tabIndex={part === id ? 0 : -1}
+            aria-selected={part === id}
+            aria-controls={'panel-' + id}
+            onClick={() => setPart(id)}
+            onKeyDown={(e) => {
+              if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return
+              e.preventDefault()
+              const target =
+                e.key === 'Home' ? 'paint' : e.key === 'End' ? 'rims' : id === 'paint' ? 'rims' : 'paint'
+              setPart(target)
+              document.getElementById('appearance-' + target)?.focus()
+            }}
+          >
+            <Icon />
+            {label}
+          </button>
+        ))}
+      </div>
+      <Activity mode={part === 'paint' ? 'visible' : 'hidden'}>
+        <BodyPaint />
+      </Activity>
+      <Activity mode={part === 'rims' ? 'visible' : 'hidden'}>
+        <Rims
+          picker={(value, change, original) => (
+            <ColorPicker label="轮毂" value={value} change={change} original={original} hexFirst />
+          )}
+        />
+      </Activity>
+    </>
+  )
+}
+
+function BodyPaint() {
   const { project, recent } = useStudio()
   const { paint, skin } = project
   const [slot, choose] = useState<Slot>('base')
@@ -207,7 +276,12 @@ export function PaintPanel() {
   const choices = recommendations(swatch || colors[0] || paint.primary, scheme)
   const current = skin && skin.carId === project.carId ? assetById(skin.assetId, project) : null
   return (
-    <div className="sections paint-panel">
+    <div
+      className="sections paint-panel"
+      role="tabpanel"
+      id="panel-paint"
+      aria-labelledby="appearance-paint"
+    >
       <section>
         <Segments
           value={paint.finish}

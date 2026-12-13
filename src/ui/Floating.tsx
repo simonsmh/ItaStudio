@@ -61,7 +61,9 @@ export function Floating() {
   const { panel } = useStudio()
   const compact = useMedia(compactQuery)
   if (!panel) return null
-  return <Window key={panel + (compact ? '-mobile' : '')} panel={panel} compact={compact} />
+  // Keep the active wheel controls and inspection camera when a phone rotates.
+  const key = compact && panel !== 'paint' ? panel + '-mobile' : panel
+  return <Window key={key} panel={panel} compact={compact} />
 }
 function Window({ panel, compact }: { panel: Panel; compact: boolean }) {
   const el = useRef<HTMLElement>(null)
@@ -84,7 +86,11 @@ function Window({ panel, compact }: { panel: Panel; compact: boolean }) {
     fit()
   }
   useLayoutEffect(() => {
-    if (compact || !el.current) return
+    if (!el.current) return
+    if (compact) {
+      if (panel === 'paint') settleWindow(el.current)
+      return
+    }
     const node = el.current
     const area = node.parentElement
     settleWindow(node, positions.get(panel))

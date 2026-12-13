@@ -100,7 +100,7 @@ static inline vec3 material(Part *m,Surface s,vec3 color){
  if(m->map){
   vec2 uv=s.uv;
   if(m->flags&TILE){uv.x=fract(uv.x);uv.y=fract(uv.y);}
-  color*=linear(high&&mode==0?tex2(maps[m->map],uv):nearest(maps[m->map],uv));
+  color*=linear((high||detail)&&mode==0?tex2(maps[m->map],uv):nearest(maps[m->map],uv));
  }
  if(recording&&(m->flags&BODY))materialGain=color;
  return base*color;
@@ -254,7 +254,7 @@ static inline vec3 architectural(Hit hit,vec3 ray,vec3 view,float distance){
  vec3 lit=span->base;
  if(m->map){
   vec2 uv=span->uv+(span->du*hit.wb+span->dv*hit.wc)*distance;
-  lit*=linear(nearest(maps[m->map],uv));
+  lit*=linear(detail&&mode==0?tex2(maps[m->map],uv):nearest(maps[m->map],uv));
  }
  if(glass)lit+=sky(span->n*(2.f*dot(view,span->n))-view,0)*.29f;
  return mixv(lit,fog,haze(distance));
@@ -338,10 +338,10 @@ static inline vec3 asphalt(vec3 p,float sx,float sy,vec3 view,float distance){
  // Ground sample in lane space, with the identical periodic markings and
  // curved centreline as the GPU pavement.
  float u=fract(laneX*.5f),v=fract(laneZ*.5f);
- float grain=high?texel(maps[7],u,v,0).x:nearest(maps[9].data?maps[9]:maps[7],V2(u,v)).x;
+ float grain=(high||detail)?texel(maps[7],u,v,0).x:nearest(maps[9].data?maps[9]:maps[7],V2(u,v)).x;
  float normalX=grain-.31f,normalY=normalX;
  if(maps[8].data){
-  vec3 perturbed=high?texel(maps[8],u,v,0):nearest(maps[10].data?maps[10]:maps[8],V2(u,v));
+  vec3 perturbed=(high||detail)?texel(maps[8],u,v,0):nearest(maps[10].data?maps[10]:maps[8],V2(u,v));
   normalX=perturbed.x-.50f;normalY=perturbed.y-.50f;
  }
  vec3 base;

@@ -6,9 +6,11 @@ import './ui/base.css'
 import './ui/panels.css'
 import './ui/responsive.css'
 import './ui/road-controls.css'
+import './ui/graphics.css'
 import { createRoot } from 'react-dom/client'
 import { useCallback, useState, useSyncExternalStore, useEffect, lazy, Suspense } from 'react'
 import { drive, roadFromURL } from './studio/drive'
+import { teslaTemplates } from './engine/tesla'
 import { paletteFromURL } from './studio/paletteLink'
 import { Header, Selectors, Rail, ViewTools, PreviewExit, useShortcuts } from './ui/Chrome'
 import { Notice, SelectionTools, Viewport } from './ui/Viewport'
@@ -84,7 +86,10 @@ async function start() {
   if (road) drive.start(studio.project, road)
   else {
     const paletteEntry = paletteFromURL(location.search)
+    const wrap = new URLSearchParams(location.search).get('wrap')
     if (paletteEntry) studio.ui({ dialog: 'palette', paletteEntry })
+    else if (wrap && teslaTemplates.some((t) => t.id === wrap))
+      studio.ui({ dialog: 'export', exportTemplate: wrap })
   }
   const root = createRoot(document.querySelector('#root')!)
   root.render(<App />)

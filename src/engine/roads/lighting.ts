@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { mobileGraphics } from '../resolution'
+import { detailed, type Quality } from '../../studio/graphics'
 import type { RoadOptions } from '../../studio/drive'
 import type { Vehicle } from '../surfaces'
 import type { Tile } from '../tiles'
@@ -50,15 +52,16 @@ export class RoadLighting {
   private district?: District
   private car?: Vehicle
   private lastShadow = -Infinity
+  private lastWheelRevision = -1
   private lastShadeTime = -Infinity
   private previousHeading = 0
   private mirrorValid = false
   private readonly plate = new T.Mesh(new T.PlaneGeometry(128, 128), new T.MeshBasicMaterial())
-  private readonly mobile = matchMedia('(max-width: 760px)').matches
+  private readonly mobile = mobileGraphics()
   constructor(
     private renderer: T.WebGLRenderer,
     readonly lowPower: boolean,
-    editing = false,
+    private editing = false,
   ) {
     const gl = renderer.getContext() as WebGL2RenderingContext
     const float = !!gl.getExtension('EXT_color_buffer_float')
@@ -95,6 +98,47 @@ export class RoadLighting {
     this.previous = undefined
     this.refresh()
   }
+  private detail(quality: Quality) {
+    const small = this.lowPower || this.mobile
+    const ultra = quality === 'ultra',
+      high = detailed(quality),
+      low = quality === 'low'
+    const base = this.lowPower ? 128 : this.mobile ? (this.editing ? 256 : 128) : this.editing ? 512 : 256
+    const size = low
+      ? Math.min(base, 256)
+      : high
+        ? small
+          ? ultra
+            ? 512
+            : 256
+          : this.editing
+            ? ultra
+              ? 1024
+              : 768
+            : ultra
+              ? 512
+              : 384
+        : base
+    const edge = Math.min(size, this.renderer.capabilities.maxCubemapSize)
+    if (this.probe.width !== edge) {
+      this.probe.setSize(edge, edge)
+      // WebGLCubeRenderTarget stores the face dimensions separately from
+      // RenderTarget.width. PMREM reads them from the first image.
+      for (const face of this.probe.texture.image as { width: number; height: number }[])
+        face.width = face.height = edge
+    }
+    const shadow = this.sky.sun.shadow
+    const target = Math.min(
+      this.renderer.capabilities.maxTextureSize,
+      low ? 1024 : small ? (high ? 2048 : 1024) : ultra ? 4096 : high ? 3072 : 2048,
+    )
+    if (shadow.mapSize.x !== target) {
+      shadow.map?.dispose()
+      shadow.map = null
+      shadow.mapSize.setScalar(target)
+    }
+    this.refresh()
+  }
   configure(v: Vehicle, env: RoadOptions) {
     if (this.car !== v) {
       this.car?.group.removeFromParent()
@@ -105,6 +149,8 @@ export class RoadLighting {
       this.mirrorValid = false
     }
     const old = this.previous
+    if (!old || env.quality !== old.quality) this.detail(env.quality)
+    v.refreshProbeBias()
     if (
       !old ||
       env.route !== old.route ||
@@ -133,6 +179,16 @@ export class RoadLighting {
     this.lightMap = undefined
     this.lastProbe = this.lastShadow = -Infinity
     this.mirrorValid = false
+  }
+  // The road test has a different context. Reclaim the hidden editor's
+  // large targets while retaining the visible frame and all scene geometry.
+  releaseTargets() {
+    this.refresh()
+    this.film.releaseTarget()
+    this.pavement.releaseTarget()
+    this.probe.dispose()
+    this.sky.sun.shadow.map?.dispose()
+    this.sky.sun.shadow.map = null
   }
   private captureEnvironment(
     d: Dynamics,
@@ -166,7 +222,7 @@ export class RoadLighting {
           : pos.x >= 0
             ? 0
             : 1
-    const count = low ? 1 : p.quality === 'high' ? 3 : 2
+    const count = low ? 1 : p.quality === 'ultra' ? 5 : p.quality === 'high' ? 3 : 2
     const faces = this.cycle.next(fresh, count, dominant)
     this.measured.probe = true
     this.measured.faces = faces.length
@@ -177,7 +233,17 @@ export class RoadLighting {
     v.group.visible = false
     this.pavement.visible = false
     this.plate.visible = true
-    this.district?.range(exporting ? Infinity : low ? 40 : 65)
+    this.district?.range(
+      exporting || (p.paused && detailed(p.quality))
+        ? Infinity
+        : low
+          ? 40
+          : p.quality === 'ultra'
+            ? 112
+            : p.quality === 'high'
+              ? 84
+              : 65,
+    )
     const xr = r.xr.enabled
     r.xr.enabled = false
     try {
@@ -239,7 +305,7 @@ export class RoadLighting {
       editingDecal,
     } = options
     const r = this.renderer
-    const low = !exporting && p.quality !== 'high' && (this.lowPower || p.quality === 'low' || scale < 0.78)
+    const low = !exporting && !detailed(p.quality) && (this.lowPower || p.quality === 'low' || scale < 0.78)
     const first = !tile || (tile.x <= 0 && tile.y <= 0)
     const clear = r.autoClear,
       shadow = r.shadowMap.enabled,
@@ -269,15 +335,18 @@ export class RoadLighting {
         const shadowMove = Math.abs(d.roll - this.lastShadow)
         const updateShadow =
           !Number.isFinite(this.lastShadow) ||
+          this.lastWheelRevision !== this.car!.wheelRevision ||
           dirty ||
           exporting ||
           (!p.paused &&
-            (shadowMove > (low ? 0.89 : 0.19) ||
+            (detailed(p.quality) ||
+              shadowMove > (low ? 0.89 : 0.19) ||
               Math.abs(d.heading - this.previousHeading) > 0.009 ||
               d.time - this.lastShadeTime > 0.16))
         if (updateShadow) {
           r.shadowMap.needsUpdate = true
           this.measured.shadow = true
+          this.lastWheelRevision = this.car!.wheelRevision
           this.lastShadow = d.roll
           this.lastShadeTime = d.time
           this.previousHeading = d.heading
@@ -288,18 +357,28 @@ export class RoadLighting {
           (p.route === 'studio' || p.wetness > 0.025) &&
           (!editingDecal || !this.mirrorValid || exporting)
         ) {
-          this.district?.range(exporting ? Infinity : low ? 54 : 92)
-          const ratio = tile
+          this.district?.range(exporting || p.quality === 'ultra' ? Infinity : low ? 54 : 92)
+          const desired = tile
             ? 1.25
             : exporting
-              ? 0.91
+              ? 0.96
               : interactive
-                ? 0.43
+                ? detailed(p.quality)
+                  ? 0.64
+                  : 0.43
                 : low
                   ? 0.385
-                  : p.quality === 'high' || p.paused
-                    ? 0.82
-                    : 0.62
+                  : p.quality === 'ultra'
+                    ? 1
+                    : p.quality === 'high'
+                      ? 0.9
+                      : p.paused
+                        ? 0.82
+                        : 0.62
+          const { width, height } = r.domElement
+          // A mirror needs its own HDR mip chain and depth buffer. On very
+          // large displays, keep enough memory for the primary film pass.
+          const ratio = Math.min(desired, Math.sqrt(9437184 / (width * height)))
           this.pavement.reflect(r, this.scene, fullCamera ?? eye, ratio)
           this.mirrorValid = true
           this.measured.mirror = true

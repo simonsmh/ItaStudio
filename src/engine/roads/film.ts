@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { detailed } from '../../studio/graphics'
 import { type RoadOptions } from '../../studio/drive'
 import { type Dynamics } from './simulation'
 import type { Tile } from '../tiles'
@@ -22,6 +23,7 @@ export class Film {
     night: { value: 0 },
     bloom: { value: 0 },
     high: { value: 1 },
+    edgeMix: { value: 0.84 },
   }
   constructor(float: boolean, multisample: boolean) {
     this.supportsMSAA = multisample
@@ -48,7 +50,7 @@ export class Film {
         uniform vec4 lensData;
         uniform vec2 source;
         uniform vec4 screen;
-        uniform float night, speed, bloom, high;
+        uniform float night, speed, bloom, high, edgeMix;
         varying vec2 coord;
         vec3 glow(float radius){
           vec3 c=textureLod(frame,coord,radius).rgb;
@@ -77,25 +79,40 @@ export class Film {
           vec3 a=.5*(textureLod(frame,coord-span/6.,0.).rgb+textureLod(frame,coord+span/6.,0.).rgb);
           vec3 b=a*.5+.25*(textureLod(frame,coord-span/2.,0.).rgb+textureLod(frame,coord+span/2.,0.).rgb);
           float y=roadLuma(b);
-          return mix(center,y<lo||y>hi?a:b,.84);
+          return mix(center,y<lo||y>hi?a:b,edgeMix);
         }
         // Keep the entire body and close ground plane sharp. Depth is from the
         // actual visibility pass, including trees, lamps and moving traffic.
-        float defocus(){
-          float z=textureLod(depthImage,coord,0.).r;
-          float nf=lensData.x*lensData.y;
-          float metres=nf/(lensData.y-z*(lensData.y-lensData.x));
-          return lensData.w*smoothstep(lensData.z,lensData.z+6.,metres);
+        // Use the visibility depth at the centre of a real framebuffer
+        // pixel. Linear depth filtering can put an imaginary surface a few
+        // metres behind an otherwise sharp windscreen.
+        float metresAt(vec2 uv){
+          ivec2 dims=textureSize(depthImage,0);
+          float z=texelFetch(depthImage,clamp(ivec2(uv*vec2(dims)),ivec2(0),dims-1),0).r;
+          return (lensData.x*lensData.y)/(lensData.y-z*(lensData.y-lensData.x));
         }
-        vec3 aperture(float size){
-          float level=max(.0,log2(max(1.,size))-.55);
-          vec3 b=textureLod(frame,coord,level).rgb*2.;
-          for(int j=0;j<6;j++){
-            float a=float(j)*1.04719755+.31;
-            vec2 apertureUV=coord+vec2(cos(a),sin(a))*size*.53/vec2(textureSize(frame,0));
-            b+=textureLod(frame,apertureUV,level).rgb;
+        float defocus(vec2 uv){
+          // Circle of confusion is linear in reciprocal depth. Ease the
+          // in-focus region and reach a stable radius for the skyline.
+          float coc=1.-lensData.z/max(.01,metresAt(uv));
+          return lensData.w*smoothstep(.0,.78,coc);
+        }
+        vec3 aperture(float size, vec3 center){
+          float level=max(.0,log2(max(1.,size))-.65);
+          vec2 r=size*.57/vec2(textureSize(frame,0));
+          vec3 b=vec3(0.);
+          float total=0.;
+          for(int j=0;j<8;j++){
+            float a=float(j)*.78539816+.31;
+            vec2 dir=vec2(cos(a),sin(a))*r;
+            // Reject samples on the in-focus car, including a margin for
+            // the mip footprint. Only gather light on the background side.
+            float w=smoothstep(.05,.69,defocus(coord+dir*1.45)/size);
+            b+=w*textureLod(frame,coord+dir,level).rgb;
+            total+=w;
           }
-          return b*.125;
+          float level0=level*smoothstep(5.,8.,total);
+          return (b+2.*(level0>.0?textureLod(frame,coord,level0).rgb:center))/(total+2.);
         }
         void main(){
           vec2 rel=screen.xy+coord*screen.zw-.5;
@@ -105,8 +122,8 @@ export class Film {
             col=smoothEdge(col);
           #endif
           if(lensData.w>.1){
-            float blur=defocus();
-            if(blur>.35)col=mix(col,aperture(blur),smoothstep(.35,1.4,blur));
+            float blur=defocus(coord);
+            if(blur>.35)col=mix(col,aperture(blur,col),smoothstep(.35,1.4,blur));
           }
           if(speed>0.){
             float edge=smoothstep(.071,.32,radial);
@@ -153,11 +170,15 @@ export class Film {
     else this.u.screen.value.set(0, 0, 1, 1)
     const eye = camera.position
     const focus = Math.hypot(eye.x, eye.y - 0.72, eye.z) + carLength * 0.56
-    const blur = Math.min(34, (tile?.fullHeight ?? height) * 0.014 * env.backgroundBlur)
+    const blur = env.clarity ? 0 : Math.min(34, (tile?.fullHeight ?? height) * 0.011 * env.backgroundBlur)
     this.u.lensData.value.set(camera.near, camera.far, focus, blur)
-    // 4× RGBA16F + depth can exceed the entire memory budget on a 4K capture.
+    // A resolved multisample depth attachment represents an implementation-
+    // selected sample. Use per-pixel depth and directional AA for the lens
+    // pass. Also avoid the 4x HDR allocation on large capture buffers.
     const count =
-      this.supportsMSAA && !economical && env.quality !== 'low' && width * height <= 3350000 ? 4 : 0
+      this.supportsMSAA && !economical && env.quality !== 'low' && width * height <= 3350000 && blur <= 0.1
+        ? 4
+        : 0
     if (count !== this.target.samples) {
       this.target.dispose()
       this.target.samples = count
@@ -172,7 +193,8 @@ export class Film {
     this.u.night.value = +(env.time === 'night')
     this.u.bloom.value = env.route === 'studio' ? 0.022 : env.time === 'night' ? 0.136 : 0.044
     this.u.high.value = +(!economical && env.quality !== 'low')
-    this.u.speed.value = env.paused ? 0 : Math.min(Math.abs(d.speed) / 30, 1.2)
+    this.u.edgeMix.value = detailed(env.quality) && !economical ? 0.52 : 0.84
+    this.u.speed.value = env.paused || env.clarity ? 0 : Math.min(Math.abs(d.speed) / 30, 1.2)
     this.focus.set(-180, 1, 0).project(camera)
     this.u.source.value.set(this.focus.x * 0.5 + 0.5, this.focus.y * 0.5 + 0.5)
     renderer.setRenderTarget(this.target)
@@ -180,8 +202,11 @@ export class Film {
     renderer.setRenderTarget(null)
     renderer.render(this.scene, this.eye)
   }
-  dispose() {
+  releaseTarget() {
     this.target.dispose()
+  }
+  dispose() {
+    this.releaseTarget()
     this.pass.material.dispose()
     this.pass.geometry.dispose()
   }

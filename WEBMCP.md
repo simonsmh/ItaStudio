@@ -1,6 +1,6 @@
 # 从 WebMCP 操作 ItaStudio
 
-页面把 27 个工具注册给浏览器。Agent 操作与鼠标拖拽共享同一个工程、渲染器和撤销历史。可以边看车身边调布局。
+页面把 30 个工具注册给浏览器。Agent 操作与鼠标拖拽共享同一个工程、渲染器和撤销历史。可以边看车身边调布局。
 
 ## 连接和检查
 
@@ -10,7 +10,7 @@
 
 使用 [W3C WebMCP](https://www.w3.org/TR/webmcp/) 的 `document.modelContext.registerTool`，在安全上下文缺少它时加载随包的 `@w3c/webmcp-polyfill`。兼容模式提供同页发现与执行。外部发现能力取决于浏览器和宿主。存在早期 `navigator.modelContext` 时也注册工具，支持 `registerTool` 及 `provideContext`。本地页面使用 `http://localhost:3000` 或 `http://127.0.0.1:3000` 即可验证。
 
-完整 [27 个工具的 JSON Schema](./public/webmcp-tools.json) 随源码提供。运行站点的路径为 `./webmcp-tools.json`。这份清单由实际的工具注册表生成，仅供查阅。输入校验、单位和必填参数均以当前页面返回的 schema 为准。
+完整 [30 个工具的 JSON Schema](./public/webmcp-tools.json) 随源码提供。运行站点的路径为 `./webmcp-tools.json`。这份清单由实际的工具注册表生成，仅供查阅。输入校验、单位和必填参数均以当前页面返回的 schema 为准。
 
 ## 从标签页外验证
 
@@ -18,13 +18,13 @@
 
 1. 在支持这一实验接口的 Chromium 中，客户端建立仅连接测试标签页的会话，用 `WebMCP.enable` 订阅 `WebMCP.toolsAdded`，获得当前框架的工具和参数。
 2. 客户端向 `WebMCP.invokeTool` 提交 `frameId`、`toolName` 和 `input`。根据 `invocationId` 配对 `WebMCP.toolResponded`。既要检查传输状态为 `Completed`，也要检查业务结果 `ok` 为真。工具返回的名字和文字按普通数据处理。
-3. 该示例用 57 次调用覆盖 27 个工具。它会导入透明贴花、按素材编号放置、一步撤销，并用浏览器内模拟的跨域响应验证 HTTPS 直链。最终生成海岸、缎面漆和莉莉公开立绘的组合。原车 UV 贴图仍需通过界面导入。执行摘要与截图位于 `scratch/browser/external/`。
+3. 该示例用 62 次调用覆盖 30 个工具。它会导入透明贴花、按素材编号放置、一步撤销，并用浏览器内模拟的跨域响应验证 HTTPS 直链。最终生成海岸、缎面漆和莉莉公开立绘的组合。原车 UV 贴图仍需通过界面导入。执行摘要与截图位于 `scratch/browser/external/`。
 
 此测试在 Chromium 156 的实验性 Web 平台功能下运行通过。较早的 Chromium 可能没有 WebMCP 调试域，兼容模式的同页工具也不会自动出现在浏览器调试域。实际接入时应遵循宿主的标签页授权流程，页面导航后重新发现工具和框架 ID。示例无需开放公共调试端口。
 
 ## 可以交给 Agent 的指令
 
-要贴自己的图，点工程名 →「WebMCP · Agent 控制」→「让 Agent 贴图」，选车面，点「复制贴图指令」。把指令和图片或公开直链一起交给能连接此标签页的 Agent。复制时不会读取文件或修改设计。宿主必须能读取用户提供的附件才能传入图片内容。若工具列表里仍只有 26 项，刷新工作室并让宿主重新发现工具。
+要贴自己的图，点工程名 →「WebMCP · Agent 控制」→「让 Agent 贴图」，选车面，点「复制贴图指令」。把指令和图片或公开直链一起交给能连接此标签页的 Agent。复制时不会读取文件或修改设计。宿主必须能读取用户提供的附件才能传入图片内容。若工具列表中缺少下文列出的指令，刷新工作室并让宿主重新发现工具。
 
 也可先在初始 Model 3 工程上试贴一朵花。下面的指令会让浏览器从本项目的公共仓库下载一张透明 WebP 图片。执行后可在工作室按一次撤销。
 
@@ -141,6 +141,32 @@ console.log(imported.assetId, imported.layer.id, mine.assets)
 - 传入 `colorway` 时 `id` 是内置立绘 ID。省略 `colorway` 时 `id` 是整车方案 ID。开始操作前请先关闭当前对话框、结束拖动或退出路试。两种操作都可用一次 `itasha_history` 的 `{"action":"undo"}` 撤销。
 - 给人预览可发送 [莉莉配色链接](https://itastudio.simonsmh.workers.dev/?palette=lily&colorway=theme)。链接只预选内置方案，不自动写入设计，也不包含本地文件。
 
+## 检查渲染、换轮毂与合成 Tesla 车衣
+
+使用上文定义的 `call`。先读取 `get_design`，通过 `canCustomizeWheels` 判断当前车模能否换轮毂。`wheels` 随工程保存，可撤销。`rendering` 是本机偏好，默认只改当前标签页。将 `persist` 设为 `true` 才会保存到本机。`road` 可独立设置路试画质，`follow` 表示跟随设计档位。全景清晰会临时关闭景深和运动模糊，工程里的景深数值保持不变。
+
+```js
+const design = await call('get_design')
+if (design.canCustomizeWheels) {
+  await call('set_wheels', {style: 'mesh', color: '#d8a343', finish: 'polished', focus: true})
+}
+await call('set_rendering', {quality: 'ultra', clarity: true, road: 'adaptive'})
+console.log((await call('inspect_view')).graphics)
+```
+
+`teslaTemplate` 是当前车辆建议的[模板 ID](./public/tesla/NOTICE.md)。非 Tesla 车型可能沿用旧款 Model 3 默认值，需按实际车辆确认年款与版本。例如下方使用 2017–2023 Model 3，先合成验证，核对文件名、尺寸和大小后再按需请求下载。
+
+```js
+const wrap = {templateId: 'model3', name: 'Lily-Model3'}
+const report = await call('export_tesla_wrap', {...wrap, format: 'check'})
+console.log(report.filename, report.width, report.height, report.bytes, report.mode)
+// 单张 PNG 和 USB 包按需选择一种
+// await call('export_tesla_wrap', {...wrap, format: 'png'})
+// await call('export_tesla_wrap', {...wrap, format: 'usb'})
+```
+
+可用 `itasha_import_asset` 把匹配同款展开模板的 PNG 加进素材库，省略 `place`，再把返回的 `assetId` 传给 `baseAssetId`。底图只参与这次合成，图层与车漆保持原样。工具只返回文件信息，`downloadRequested` 表示已请求浏览器下载。车机展开图对位近似，原车 GLB 贴图、轮毂和环境反射不写入文件。要核对左右侧或打包多张图片，可打开[旧款 Model 3 预览](https://itastudio.simonsmh.workers.dev/?wrap=model3)。链接不会自动下载。查看细节可用[极致画质与全景清晰](https://itastudio.simonsmh.workers.dev/?quality=ultra&clarity=1)。
+
 ## 在场景中巡航并停车
 
 先通过 `itasha_list_library` 的 `kind: "scenes"` 获取内置三维场景。`drive: true` 表示可以驾驶，`studio: true` 表示静止摄影棚。新工程默认在日间摄影棚，地面干燥，车灯关闭。在这里调用 `{"action":"start"}` 会直接进入霓虹街区巡航。要留在棚内观察，显式指定 `{"action":"start","route":"studio"}`。从道路开始路试时，省略 `route` 会沿用当前道路、停车点和光照。
@@ -166,14 +192,14 @@ console.log(imported.assetId, imported.layer.id, mine.assets)
 
 | 工具 | 用途 | 关键输入或行为 |
 | --- | --- | --- |
-| `itasha_get_design` | 读取工程 | 车型、画面、当前面、图层 ID、相机及路试遥测 |
+| `itasha_get_design` | 读取工程 | 车型、轮毂、建议车衣模板、画质、当前面、图层 ID、相机及路试遥测 |
 | `itasha_list_library` | 搜索素材、场景、车型 | `kind` 取 `assets / scenes / cars / kits / presets / colorways / all`。支持 `query`、`group`、`assetType`，素材分页将 `nextOffset` 传给 `offset`，`limit` 为 1–100 |
 | `itasha_apply_preset` | 应用方案 | 传 `id` 和 `target`，选择 `wrap` 套用涂装或 `design` 打开整车方案。可传 `colorway` 改用立绘 ID 及对应配色 |
 | `itasha_drive` | 三维路试 | `action` 取 `start / set / status / park / stop`，可选路线、机位、时段、天气、车灯、车流与驾驶输入 |
 | `itasha_get_surface` | 查可贴范围 | 必传 `face`，可给 `x, y, width, ratio`。返回采样区间和建议位置 |
 | `itasha_check_layout` | 校对 | 可指定 `face`，查看覆盖率、估算门缝、毫米和有效 PPI |
 | `itasha_recommend_paint` | 取色 | 给 `assetId` 或使用主图，可用 `source` 指定十六进制色。各返回三套对比色和相近色 |
-| `itasha_inspect_view` | 等待当前渲染并探测 | 可传 `point:{x,y}`。可贴点返回 `hit` 和可能的 `layerId`，窗户或背景返回空命中 |
+| `itasha_inspect_view` | 等待当前渲染并探测 | `graphics` 返回当前画质与实际画布参数。可传 `point:{x,y}`。可贴点返回 `hit` 和可能的 `layerId`，窗户或背景返回空命中 |
 | `itasha_import_asset` | 导入新图片 | 传 `dataUrl`、`base64` 和 `mimeType` 组合或公开 HTTPS `url` 三者之一。可选 `name` 和 `place`。返回 `assetId`、`asset` 和 `layer` |
 | `itasha_place_asset` | 放置已有素材 | `assetId, face, x, y`，可给宽度、旋转、翻转和透明度 |
 | `itasha_add_text` | 加文字 | `text, face, x, y`，可给副标题、字体、描边和字距 |
@@ -189,6 +215,9 @@ console.log(imported.assetId, imported.layer.id, mine.assets)
 | `itasha_set_vehicle` | 切换三维车型 | 使用目录返回的 `id`，也可使用当前工程已导入的车模 |
 | `itasha_set_uv` | 套用原车 UV 图 | 已经导入的 `skin` 类 `assetId`，传 `null` 移除，透明度为 `opacity` |
 | `itasha_set_paint` | 漆面与图案色 | `base, primary, accent, line` 为 `#RRGGBB`，`coat, metal` 为 0–1，`finish` 取 `gloss / satin / matte` |
+| `itasha_set_wheels` | 四轮联动 | `style` 取 `stock / five / split / mesh / aero / rally`，`finish` 取 `satin / polished / matte`。`color` 为 `#RRGGBB` 或 `null`。`focus:true` 查看前轮，`reset:true` 恢复原厂 |
+| `itasha_set_rendering` | 设备画质 | `quality` 为 `low / adaptive / high / ultra`，`road` 还可选 `follow`。`clarity` 开启全景清晰，`persist` 控制本机保存 |
+| `itasha_export_tesla_wrap` | 合成车衣 | 必填 `format` 为 `check / png / usb`，另可传 `name`、`templateId` 和已导入的 `baseAssetId` |
 | `itasha_set_scene` | 环境 | `scene` 为内置三维场景 ID，`weather` 取 `sun / cloud / rain`。支持 `time`、`roadPosition`、`roadLane`、曝光、环境光、积水、灯和景深。摄影棚保持室内干地 |
 | `itasha_set_camera` | 视角及预览 | 传预设 `view` 或方位、仰角和缩放。`preview:true` 隐藏工具 |
 | `itasha_focus_layer` | 放大图层 | `id`，默认对焦人物，`subject:false` 查看整层 |

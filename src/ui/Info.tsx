@@ -90,6 +90,13 @@ export function AgentPanel() {
           <p>已有素材用 itasha_list_library 查找 ID，再用 itasha_place_asset 指定车面和位置。</p>
         </details>
         <details>
+          <summary>轮毂、画质与 Tesla 车衣</summary>
+          <p>
+            调用 itasha_set_wheels 选择样式与颜色，itasha_set_rendering 调整画质。导出前可用
+            itasha_export_tesla_wrap 的 check 模式校验尺寸、文件名和体积。png 和 usb 模式会在本机请求下载。
+          </p>
+        </details>
+        <details>
           <summary>路试与取景</summary>
           <p>
             itasha_drive 可切换镜头和控制巡航。用 itasha_get_design 读取状态，用 park 保存取景或 stop
@@ -206,6 +213,27 @@ export function HelpPanel() {
         </p>
         <p>
           切换车型后请复查门缝、油箱盖、轮拱等细节。导出的分面图用于平面设计交流，实车施工前需根据实际钣金尺寸校对。
+        </p>
+      </section>
+      <section>
+        <Head>轮毂与画质</Head>
+        <p>
+          去「车漆 →
+          轮毂」选择样式、颜色和表面质感。用前轮特写看轮辐，点「恢复原厂」可还原车模自带轮组。导入车模缺少轮轴和部件分区，仅保留原车轮组。
+        </p>
+        <p>
+          点右上角的画质按钮查看当前渲染尺寸。检查文字和接缝时，可选「极致」并打开「全景清晰」。路试设置可单独选档。高分辨率和高采样率会增加显存占用。
+        </p>
+      </section>
+      <section>
+        <Head>导出 Tesla 车衣</Head>
+        <p>
+          点「导出 → Tesla 车衣」选择车型年款。可选同款车衣 PNG
+          做底图，叠加当前可见图层。切到「左右侧」检查文字方向和门缝，点击大图查看原始像素。
+        </p>
+        <p>
+          将单张 PNG 上传到 Tesla App，或把 USB 包解压到 U
+          盘根目录。车衣只用于车机预览，保留工程文件可随时修改。
         </p>
       </section>
       <section>

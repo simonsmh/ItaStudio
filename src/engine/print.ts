@@ -281,8 +281,11 @@ export class Prints {
   private uploads?: Project['uploads']
   private skinURL = ''
   private max: number
+  private maxAniso: number
+  private sharp = false
   constructor(quality: number, aniso: number, readPixels = false) {
     this.max = quality
+    this.maxAniso = aniso
     for (const face of faces) {
       const canvas = document.createElement('canvas')
       canvas.width = canvas.height = 2
@@ -296,6 +299,16 @@ export class Prints {
     this.skin.flipY = false
     this.skin.colorSpace = SRGBColorSpace
     this.skin.anisotropy = Math.min(8, aniso)
+  }
+  detail(sharp: boolean) {
+    if (this.sharp === sharp) return
+    this.sharp = sharp
+    for (const texture of [...Object.values(this.textures), this.skin]) {
+      const value = Math.min(this.maxAniso, sharp ? 16 : 8)
+      if (value === texture.anisotropy) continue
+      texture.anisotropy = value
+      if (texture.image) texture.needsUpdate = true
+    }
   }
   preview(p: Project, layer: Decal) {
     const face = layer.face

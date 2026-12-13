@@ -14,6 +14,8 @@ import {
   layouts,
   schemes,
   finishes,
+  wheelFinishes,
+  wheelStyles,
   checkMediaSize,
   maxFileBytes,
   type Asset,
@@ -112,6 +114,13 @@ const projectSchema = z.object({
   name: z.string().min(1).max(70),
   carId: id,
   hero: z.string().max(100),
+  wheels: z
+    .object({
+      style: z.enum(wheelStyles),
+      color: hex.optional(),
+      finish: z.enum(wheelFinishes),
+    })
+    .optional(),
   paint: z.object({
     base: hex,
     primary: hex,

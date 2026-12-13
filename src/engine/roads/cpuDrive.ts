@@ -8,11 +8,10 @@ import { loader, Vehicle, disposeObject } from '../surfaces'
 import { rigWheels, type WheelRig } from '../wheels'
 import { Atmosphere, noiseField } from './atmosphere'
 import { CpuRenderer } from './cpu/renderer'
+import { batchPixels, driveSide, maxAdaptiveSide, printWidth } from './cpu/quality'
 import { Lens } from './lens'
 import { Dynamics } from './simulation'
 import { District } from './world'
-
-const maxAdaptiveSide = 1120
 
 function context(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true })
@@ -26,6 +25,7 @@ function context(canvas: HTMLCanvasElement) {
 export class CpuDrive {
   readonly lens = new Lens()
   private readonly ctx: CanvasRenderingContext2D
+  private staging?: CanvasRenderingContext2D
   private readonly noise = noiseField()
   private readonly sky = new Atmosphere(new T.Scene(), this.noise, false)
   private readonly prints = new Prints(2048, 1, true)
@@ -137,7 +137,8 @@ export class CpuDrive {
       }
       if (env.mode === 'cruise' && old?.mode !== env.mode) this.dynamics.targetLane = this.dynamics.lateral
       this.dynamics.lateral = clamp(this.dynamics.lateral, -this.dynamics.limit, this.dynamics.limit)
-      if (this.project !== p) this.prints.update(p)
+      if (this.project !== p || old?.quality !== env.quality)
+        this.prints.update(p, false, printWidth(env.quality))
       this.sky.set(env)
       this.vehicle!.update(
         {
@@ -159,7 +160,13 @@ export class CpuDrive {
       this.project = p
       this.loading = false
       this.refresh = true
-      if (next || result || old?.paused !== env.paused) {
+      if (
+        next ||
+        result ||
+        old?.paused !== env.paused ||
+        old?.quality !== env.quality ||
+        old?.clarity !== env.clarity
+      ) {
         this.last = this.samples = this.sampleTime = 0
         Object.assign(drive.telemetry, { fps: 0, frameMs: 0, reflectionFps: 0, probeFps: 0 })
       }
@@ -214,16 +221,21 @@ export class CpuDrive {
     car.group.updateMatrixWorld(true)
     this.lens.update(d, env, car.car, dt, aspect)
     const sharp = exporting || (env.paused && !this.lens.transitioning)
-    const limit = sharp ? 1680 : env.quality === 'high' ? 1008 : env.quality === 'low' ? 544 : this.longSide
     const size = Math.max(this.canvas.clientWidth, this.canvas.clientHeight)
-    const side = exporting ? 3840 : Math.min(limit, Math.max(320, size * window.devicePixelRatio))
+    const side = exporting
+      ? 3840
+      : driveSide(env.quality, sharp, size, window.devicePixelRatio, this.longSide)
     const w = Math.max(1, Math.round(side * Math.min(1, aspect))),
       h = Math.max(1, Math.round(side / Math.max(1, aspect)))
     // Resizing the live canvas clears its backing store. Keep the previous
     // complete frame visible until *all* worker strips at the new size land.
     const resize = ctx.canvas.width !== w || ctx.canvas.height !== h
-    const target = resize && !exporting ? context(document.createElement('canvas')) : ctx
-    if (resize) {
+    const multiple = w * h > batchPixels
+    const target =
+      !exporting && (resize || multiple)
+        ? (this.staging ??= context(document.createElement('canvas')))
+        : ctx
+    if (target.canvas.width !== w || target.canvas.height !== h) {
       target.canvas.width = w
       target.canvas.height = h
     }
@@ -236,12 +248,14 @@ export class CpuDrive {
         this.refresh,
       )
       if (target !== ctx && !this.stopped) {
-        ctx.canvas.width = w
-        ctx.canvas.height = h
+        if (resize) {
+          ctx.canvas.width = w
+          ctx.canvas.height = h
+        }
         ctx.drawImage(target.canvas, 0, 0)
       }
     } finally {
-      if (target !== ctx) target.canvas.width = target.canvas.height = 1
+      if (target !== ctx && !multiple) target.canvas.width = target.canvas.height = 1
     }
     if (this.stopped) return
     this.refresh = false
@@ -346,7 +360,7 @@ export class CpuDrive {
       )
     } finally {
       target.width = target.height = 1
-      if (!this.stopped) this.prints.update(this.project)
+      if (!this.stopped) this.prints.update(this.project, false, printWidth(this.env.quality))
       this.last = this.sampleTime = 0
       this.invalidate()
     }
@@ -364,6 +378,8 @@ export class CpuDrive {
     this.prints.dispose()
     this.sky.dispose()
     this.noise.dispose()
+    if (this.staging) this.staging.canvas.width = this.staging.canvas.height = 1
+    this.staging = undefined
     if (this.renderer) this.renderer.dispose()
     else
       this.preparing?.then(

@@ -11,6 +11,7 @@ import type { District } from '../world'
 import { type Arena, SceneBuffer } from './mesh'
 import { Device } from './device'
 import { ParkedCache } from './parkedCache'
+import { batchPixels, batchRowsFor, lightingBudget, mapLimit, memoryLimit, MiB } from './quality'
 import type { Batch } from './passes'
 
 export type DriveFrame = {
@@ -26,7 +27,6 @@ export type DriveFrame = {
 const axles = axleData as Record<string, { front: number[]; rear: number[] }>
 const vec3Bytes = 16 // clang's ext_vector_type(3) aligns like a float4
 const hitBytes = 20
-const maxPixels = 1_152_000
 // Bound lens drift at the actual car, including the compensation from the
 // tracking eye aiming at the same point as its suspension moves vertically.
 function projected(f: Float32Array, x: number, y: number, z: number) {
@@ -112,8 +112,15 @@ export class CpuRenderer {
     this.parked = undefined
     memory.next = this.fixedEnd
     this.world = new SceneBuffer(memory, world, car, this.device.count)
-    this.staticEnd = memory.next
-    this.images = ''
+    this.resetGeometry()
+  }
+  private resetGeometry(wheelsOnly = false) {
+    // Preserve the existing panel textures whenever the replacement wheels
+    // fit before them. In particular, recolouring a rim never reads a canvas.
+    if (!wheelsOnly || this.memory.next > this.staticEnd) {
+      this.staticEnd = Math.ceil(this.memory.next / MiB) * MiB
+      this.images = ''
+    }
     this.edge = 0
     this.retainedKey = ''
     this.lightingKey = ''
@@ -123,7 +130,12 @@ export class CpuRenderer {
     const signature = textures.map((t) => t.version).join(',') + (prints.skin.image ? '+' : '-')
     if (signature === this.images) return
     this.memory.next = this.staticEnd
-    textures.forEach((texture, id) => this.memory.upload(id, texture, 4096))
+    const limit = mapLimit(
+      textures.map((texture) => texture.image as HTMLCanvasElement | HTMLImageElement | null),
+      this.staticEnd,
+      this.editing ? 8192 : 4096,
+    )
+    textures.forEach((texture, id) => this.memory.upload(id, texture, limit))
     this.images = signature
     this.frameBase = this.memory.next
     this.edge = 0
@@ -207,6 +219,11 @@ export class CpuRenderer {
       )
     }
     f[66] = +(env.route === 'alps')
+    const quality = env.quality
+    // The low two bits control mesh and material detail. A separate clarity
+    // bit bypasses midpoint reconstruction without changing the selected LOD.
+    const detail = this.editing ? 0 : quality === 'ultra' ? 2 : quality === 'high' ? 1 : 0
+    f[67] = detail | (env.clarity ? 4 : 0)
     let n = 0
     for (const light of world.lights) {
       if (light.intensity <= 0 || light.distance <= 0 || n >= 8) continue
@@ -295,6 +312,9 @@ export class CpuRenderer {
     sharp: boolean,
     refresh: boolean,
   ) {
+    // Lazy first-time wheel binding splits faces out of the original GLB.
+    // Later style changes leave the static geometry and all atlas data alone.
+    if (this.world && !this.world.matches(frame.car)) this.load(frame.world, frame.car)
     const world = this.world
     if (!world) return
     const { width: w, height: h } = ctx.canvas
@@ -302,29 +322,31 @@ export class CpuRenderer {
     const memory = this.memory,
       env = frame.env
     this.parked = undefined
+    if (world.syncWheels()) this.resetGeometry(true)
     this.layers(prints)
     world.sync()
-    const blur = env.backgroundBlur ?? 0.32
+    const blur = env.clarity ? 0 : (env.backgroundBlur ?? 0.32)
     const aperture = sharp ? Math.min(14, Math.max(w, h) * 0.0048 * Math.max(0, Math.min(blur, 1))) : 0
     const pad = 1 + Math.ceil(aperture)
     this.parameters(frame, world, aperture)
     memory.next = this.frameBase
-    const detail = env.quality === 'high'
-    const edge = sharp ? 240 : detail ? 128 : 76
+    const budget = lightingBudget(env.quality, sharp, memoryLimit() - this.frameBase)
+    const detail = (this.frameState[67] & 3) > 0
+    const edge = budget.edge
     const updateAll = refresh || edge !== this.edge || sharp
     this.edge = edge
     this.probe = memory.allocate(5 * edge * edge * vec3Bytes)
     const wet = env.route === 'studio' || env.wetness > 0.115
-    const scale = Math.min(sharp ? 0.56 : detail ? 0.45 : 0.345, (sharp ? 1536 : 512) / Math.max(w, h))
+    const scale = Math.min(budget.scale, budget.limit / Math.max(w, h))
     const rw = wet ? Math.max(4, Math.round(w * scale)) : 0,
       rh = wet ? Math.max(4, Math.round(h * scale)) : 0
     const mirror = memory.allocate(rw * rh * vec3Bytes)
     const sun = env.route !== 'studio' && env.time !== 'night' && env.weather !== 'rain'
-    const shadowSize = sun ? (sharp ? 512 : detail ? 256 : 176) : 0
+    const shadowSize = sun ? budget.shadow : 0
     const shadow = memory.allocate(shadowSize * shadowSize * 4)
     const count = this.device.count
-    const batchRows = Math.min(h, Math.floor(maxPixels / w))
-    const retain = !sharp && h <= batchRows && !frame.camera.view?.enabled
+    const batchRows = batchRowsFor(w, h, detail && !sharp, memoryLimit() - memory.next)
+    const retain = !sharp && w * h <= batchPixels && !frame.camera.view?.enabled
     // Only the part below the main camera horizon can be sampled by y=0.
     // Allow headroom for the wet normal displacement, filtering and roll.
     const f = this.frameState

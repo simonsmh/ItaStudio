@@ -1,0 +1,404 @@
+.modal-export:has(.tw-export) {
+  width: min(51.5rem, 94%);
+}
+.modal-export .segments[aria-label='导出类型'] button:nth-child(3) {
+  flex: 1.25;
+}
+.tw-export {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: start;
+  gap: 1rem 1.65rem;
+  font-size: 0.96rem;
+}
+.tw-left,
+.tw-controls {
+  display: grid;
+  gap: 0.87rem;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.tw-checker,
+.tw-large {
+  background: #111018 repeating-conic-gradient(#1b1922 0 25%, #14121a 0 50%) 50%/21px 21px;
+  border: 1px solid var(--edge);
+  border-radius: 0.88rem;
+}
+.tw-checker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  aspect-ratio: 1;
+}
+.tw-picture {
+  position: absolute;
+  inset: 0;
+  cursor: zoom-in;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  padding: 4%;
+}
+.tw-picture:hover {
+  background: #b99afe08;
+}
+.tw-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.tw-picture span {
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  padding: 0.49rem;
+  color: #efe3ff;
+  background: #15111edc;
+  border: 1px solid var(--edge);
+}
+.tw-progress {
+  flex-direction: column;
+  gap: 0.95rem;
+  text-align: center;
+  padding: 12%;
+  color: var(--muted);
+}
+.tw-progress button {
+  color: var(--accent);
+  padding: 0.43rem 0.72rem;
+  background: #b28aff12;
+}
+.tw-stat,
+.tw-stat span,
+.tw-actions,
+.tw-attach,
+.tw-extra {
+  display: flex;
+  align-items: center;
+  gap: 0.46rem;
+}
+.tw-stat {
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: #dfd8ef;
+}
+.tw-stat svg {
+  color: #87e6b3;
+}
+.tw-attach {
+  min-width: 0;
+}
+.tw-attach button,
+.tw-usb,
+.tw-add {
+  background: #ffffff08;
+  border: 1px solid var(--edge);
+  height: 2.57rem;
+  padding: 0 0.8rem;
+  font-size: 0.91rem;
+}
+.tw-attach button:first-of-type {
+  flex: 1;
+  justify-content: flex-start;
+  min-width: 0;
+}
+.tw-attach small {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--faint);
+}
+.tw-attach svg,
+.tw-usb svg,
+.tw-add svg {
+  color: #d3b7ff;
+  flex: none;
+}
+.tw-attach span,
+.tw-extra span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tw-input {
+  display: grid;
+  gap: 0.42rem;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  font-weight: 540;
+}
+.tw-input select,
+.tw-name input {
+  font-size: 0.95rem;
+  font-weight: 430;
+}
+.tw-input select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.tw-name {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  padding: 0 0.75rem;
+  background: #09071066;
+  border: 1px solid var(--edge);
+  border-radius: 0.62rem;
+  height: 2.57rem;
+}
+.tw-name input {
+  background: none;
+  color: white;
+  border: 0;
+  flex: 1;
+  min-width: 0;
+  outline: 0;
+}
+.tw-name:focus-within {
+  border-color: var(--accent);
+}
+.tw-note,
+.tw-foot,
+.tw-help p {
+  font-size: 0.86rem;
+  line-height: 1.67;
+  margin: 0;
+  color: var(--muted);
+}
+.tw-controls .tw-note {
+  margin-top: -0.31rem;
+}
+.tw-controls .tw-alert {
+  color: #ffcd9b;
+  overflow-wrap: anywhere;
+}
+.tw-actions {
+  gap: 0.62rem;
+  margin-top: 0.2rem;
+}
+.tw-actions button {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 0.99rem;
+  padding: 0;
+  height: 2.97rem;
+}
+.tw-actions .primary {
+  flex: 1.27;
+}
+.tw-help {
+  font-size: 0.88rem;
+}
+.tw-help summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.26rem;
+  cursor: pointer;
+  color: #d7bcff;
+}
+.tw-help summary::-webkit-details-marker {
+  display: none;
+}
+.tw-help[open] summary svg {
+  transform: rotate(90deg);
+}
+.tw-help p,
+.tw-add {
+  margin-top: 0.6rem;
+}
+.tw-help a {
+  color: var(--accent);
+}
+.tw-extra {
+  justify-content: space-between;
+  padding: 0.38rem 0.28rem;
+  border-bottom: 1px solid var(--edge);
+}
+.tw-extra button {
+  padding: 0.32rem;
+}
+.tw-foot {
+  grid-column: 1/-1;
+  border-top: 1px solid var(--edge);
+  padding-top: 0.8rem;
+}
+.tw-side-key {
+  position: absolute;
+  top: 0.67rem;
+  left: 0.77rem;
+  font-size: 0.81rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+.tw-inspect {
+  border: 1px solid #ffffff38;
+  border-radius: 1rem;
+  width: min(1100px, 96vw);
+  height: min(1100px, 94dvh);
+  background: #191622;
+  color: #fff;
+  padding: 0;
+  overflow: hidden;
+}
+.tw-inspect::backdrop {
+  background: #06040ac9;
+}
+.tw-inspect[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.tw-inspect header {
+  display: flex;
+  align-items: center;
+  padding: 0.56rem 1rem;
+  gap: 0.84rem;
+}
+.tw-inspect header strong {
+  margin-right: auto;
+}
+.tw-inspect header button {
+  background: #ffffff0d;
+  padding: 0.5rem 0.77rem;
+}
+.tw-large {
+  display: grid;
+  overflow: auto;
+  border-radius: 0;
+  min-height: 0;
+}
+.tw-large img {
+  cursor: zoom-in;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+  align-self: center;
+  justify-self: center;
+}
+.tw-large[data-full='true'] img {
+  width: auto;
+  height: auto;
+  cursor: zoom-out;
+}
+@media (max-width: 670px) {
+  .modal-export:has(.tw-export) {
+    width: min(29rem, 94%);
+  }
+  .modal-export .modal-inner {
+    padding: 1.08rem;
+    gap: 0.77rem;
+  }
+  .modal-export .segments[aria-label='导出类型'] button {
+    font-size: clamp(11px, 3vw, 0.93rem);
+  }
+  .tw-export {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+  .tw-left,
+  .tw-controls {
+    gap: 0.7rem;
+  }
+  .tw-left {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .tw-progress {
+    grid-row: 1/-1;
+  }
+  .tw-picture {
+    padding: 1.3%;
+  }
+  .tw-checker {
+    aspect-ratio: auto;
+    height: clamp(155px, 28dvh, 265px);
+  }
+  .tw-foot {
+    font-size: 0.83rem;
+  }
+}
+@media (max-width: 670px) and (max-height: 749px) {
+  .tw-input {
+    grid-template-columns: 4.1rem 1fr;
+    gap: 0.3rem;
+    align-items: center;
+    font-size: 0.9rem;
+  }
+  .tw-input select {
+    padding-left: 0.48rem;
+    font-size: 0.88rem;
+  }
+  .tw-name {
+    padding-inline: 0.58rem;
+  }
+  .tw-name input {
+    font-size: 0.9rem;
+  }
+  .tw-controls .tw-note {
+    font-size: 0.81rem;
+  }
+  .tw-left,
+  .tw-controls,
+  .tw-export,
+  .modal-export .form-stack {
+    gap: 0.57rem;
+  }
+  .tw-controls .tw-alert {
+    margin-top: 0;
+  }
+  .tw-checker {
+    height: clamp(120px, 24dvh, 167px);
+  }
+  .tw-actions {
+    margin-top: 0;
+  }
+  .tw-side-key {
+    display: none;
+  }
+}
+@media (min-width: 671px) and (max-height: 570px) {
+  .modal-export:has(.tw-export) {
+    width: min(56rem, 96%);
+    max-height: 96dvh;
+  }
+  .modal-export:has(.tw-export) .modal-inner {
+    padding: 0.75rem 1rem;
+    gap: 0.45rem;
+  }
+  .tw-checker {
+    aspect-ratio: auto;
+    height: max(9.5rem, calc(94dvh - 14.8rem));
+  }
+  .tw-picture {
+    padding: 1.5%;
+  }
+  .tw-input {
+    grid-template-columns: 4.6rem minmax(0, 1fr);
+    align-items: center;
+  }
+  .tw-left,
+  .tw-controls,
+  .modal-export .form-stack {
+    gap: 0.55rem;
+  }
+  .tw-side-key {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .modal-export .segments[aria-label='导出类型'] button {
+    font-size: 11px;
+  }
+  .modal-export .modal-inner {
+    padding: 0.8rem;
+  }
+}

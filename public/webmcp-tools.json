@@ -198,10 +198,15 @@
           "quality": {
             "type": "string",
             "enum": [
+              "low",
               "adaptive",
               "high",
-              "low"
+              "ultra"
             ]
+          },
+          "clarity": {
+            "description": "Disable background defocus and speed blur without changing the project.",
+            "type": "boolean"
           },
           "finish": {
             "description": "Test a paint finish while driving. Set project to restore the design finish, or park to apply the preview.",
@@ -1327,6 +1332,152 @@
             "maximum": 1
           }
         },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_set_wheels",
+      "title": "设置轮毂",
+      "description": "Change the rims on the four wheels of a built-in vehicle. Supply any subset of style, color and finish. Omitted values are preserved. A null color restores the material color. Use reset by itself for the stock wheels. Set focus to inspect the front wheel. One undo step.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "style": {
+            "type": "string",
+            "enum": [
+              "stock",
+              "five",
+              "split",
+              "mesh",
+              "aero",
+              "rally"
+            ]
+          },
+          "finish": {
+            "type": "string",
+            "enum": [
+              "satin",
+              "polished",
+              "matte"
+            ]
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reset": {
+            "type": "boolean"
+          },
+          "focus": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_set_rendering",
+      "title": "画质与性能",
+      "description": "Adjust local rendering quality. Presets low, adaptive, high and ultra. Clarity disables depth of field and motion blur. Road can follow the editor or use a separate tier. No project change. Settings last for this tab, unless persist is explicitly true. Returns actual buffer sizes when an editor frame is available.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "quality": {
+            "type": "string",
+            "enum": [
+              "low",
+              "adaptive",
+              "high",
+              "ultra"
+            ]
+          },
+          "clarity": {
+            "type": "boolean"
+          },
+          "road": {
+            "type": "string",
+            "enum": [
+              "follow",
+              "low",
+              "adaptive",
+              "high",
+              "ultra"
+            ]
+          },
+          "persist": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_export_tesla_wrap",
+      "title": "合成 Tesla 车衣",
+      "description": "Compose visible body layers and paint into one Tesla Paint Shop PNG. Use check to validate the export without a download. png and usb request a local browser download (ZIP contains Wraps/). Optionally use a matching previously imported PNG as a Tesla template underlay. Template alignment is approximate. Original GLB UV skins, wheels and lighting are excluded. Returns metadata only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "description": "Defaults to the matching template, or model3 for unsupported vehicle IDs. Confirm the year and trim.",
+            "type": "string",
+            "enum": [
+              "model3",
+              "model3-2024-base",
+              "model3-2024-performance",
+              "modely",
+              "modely-2025-base",
+              "modely-2025-premium",
+              "modely-2025-performance",
+              "modely-l",
+              "models-2021",
+              "models-2025-plaid",
+              "modelx-2021",
+              "cybertruck"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "check",
+              "png",
+              "usb"
+            ]
+          },
+          "baseAssetId": {
+            "description": "PNG in the current uploads library with a matching Tesla UV layout.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "format"
+        ],
         "additionalProperties": false
       },
       "annotations": {

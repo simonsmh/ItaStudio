@@ -93,9 +93,13 @@ export class Arena {
       const ctx = source.getContext('2d', { willReadFrequently: true })!
       ctx.drawImage(image, 0, 0, width, height)
     }
-    const data = source.getContext('2d')!.getImageData(0, 0, width, height).data
-    const address = this.allocate(data.byteLength)
-    new Uint8Array(this.buffer, address, data.byteLength).set(data)
+    const ctx = source.getContext('2d')!
+    const address = this.allocate(width * height * 4)
+    const target = new Uint8Array(this.buffer, address, width * height * 4)
+    // Bound the transient canvas readback for 8K vinyl and skin imports.
+    const rows = Math.max(1, Math.floor(2_097_152 / width))
+    for (let y = 0; y < height; y += rows)
+      target.set(ctx.getImageData(0, y, width, Math.min(rows, height - y)).data, y * width * 4)
     this.api.texture(slot, address, width, height)
     if (source !== image) source.width = source.height = 1
     return true
@@ -201,7 +205,7 @@ function uploadMesh(mem: Arena, partAddress: number, part: Part) {
     vertices[k + 5] = a.normal?.getZ(j) ?? 0
     vertices[k + 6] = a.uv?.getX(j) ?? 0
     vertices[k + 7] = flipY ? 1 - (a.uv?.getY(j) ?? 0) : (a.uv?.getY(j) ?? 0)
-    if (part.flags & CAR) {
+    if (part.flags & CAR && !(part.flags & WHEEL && part.material.vertexColors)) {
       const shadow = 0.4 + 0.6 * (color?.getX(j) ?? 1)
       vertices[k + 8] = vertices[k + 9] = vertices[k + 10] = shadow
     } else {
@@ -229,17 +233,27 @@ export class SceneBuffer {
   private readonly parts: Part[] = []
   readonly lights: T.PointLight[] = []
   readonly lamps: T.Sprite[] = []
-  readonly address: number
-  readonly scratch: number[]
+  address = 0
+  scratch: number[] = []
+  private wheelRevision = -1
+  private readonly mountedRig?: T.Object3D
+  private readonly rebuildWheels: () => void
   private readonly normal = new T.Matrix3()
   constructor(
     private mem: Arena,
     world: District,
-    vehicle: Vehicle,
+    readonly vehicle: Vehicle,
     lanes: number,
   ) {
-    const maps = new Map<T.Texture, number>()
-    const include = (o: T.Object3D, isCar: boolean) => {
+    this.mountedRig = vehicle.group.children.find((child) => child.name === 'wheel-rig')
+    let maps = new Map<T.Texture, number>()
+    const wheel = (o: T.Mesh) => {
+      // Accessory meshes can be nested below the actual rotating pivot.
+      for (let node = o.parent; node && node !== vehicle.group; node = node.parent)
+        if (/^(wheel|caliper)-/.test(node.name)) return true
+      return false
+    }
+    const include = (o: T.Object3D, isCar: boolean, rotating = false) => {
       if (isCar && o instanceof T.Sprite) this.lamps.push(o)
       if (o instanceof T.PointLight) this.lights.push(o)
       if (!(o instanceof T.Mesh) || !o.visible) return
@@ -257,7 +271,7 @@ export class SceneBuffer {
         const count = 3 * Math.floor((end - start) / 3)
         if (!material || count < 3) continue
         let flags = isCar ? CAR : 0
-        if (isCar && o.parent && /^(wheel|caliper)-/.test(o.parent.name)) flags |= WHEEL
+        if (rotating) flags |= WHEEL
         if (material === vehicle.paint) flags |= BODY
         if (material === vehicle.glass) flags |= GLASS
         if (
@@ -298,18 +312,59 @@ export class SceneBuffer {
       }
     }
     // The nearest opaque bodywork can reject covered foliage alpha tests.
-    vehicle.group.traverse((o) => include(o, true))
+    vehicle.group.traverse((o) => {
+      if (!(o instanceof T.Mesh) || !wheel(o)) include(o, true)
+    })
     world.root.traverse((o) => include(o, false))
-    this.address = mem.allocate(this.parts.length * partWords * 4)
+    const fixedCount = this.parts.length
+    const fixedWords = fixedCount * partWords
+    const fixedAddress = mem.allocate(fixedWords * 4)
     let max = 0
     this.parts.forEach((part, i) => {
-      max = Math.max(max, uploadMesh(mem, this.address + i * partWords * 4, part))
+      max = Math.max(max, uploadMesh(mem, fixedAddress + i * partWords * 4, part))
     })
-    this.scratch = Array.from({ length: lanes }, () => {
-      const ptr = mem.allocate(max * 16)
-      new Uint32Array(mem.buffer, ptr, max * 4).fill(0)
-      return ptr
-    })
+    const scratchFor = (n: number) =>
+      Array.from({ length: lanes }, () => {
+        const ptr = mem.allocate(n * 16)
+        new Uint32Array(mem.buffer, ptr, n * 4).fill(0)
+        return ptr
+      })
+    const fixedScratch = scratchFor(max)
+    const fixedMaps = maps
+    const wheelBase = mem.next
+    // The district, rigid car, atlas and projection buffers stay resident.
+    // An actual topology change replaces only the wheel tail and copies the
+    // small table of stable mesh descriptors to form a contiguous draw list.
+    this.rebuildWheels = () => {
+      mem.next = wheelBase
+      this.parts.length = fixedCount
+      maps = new Map(fixedMaps)
+      vehicle.group.traverse((o) => {
+        if (o instanceof T.Mesh && wheel(o)) include(o, true, true)
+      })
+      this.address = mem.allocate(this.parts.length * partWords * 4)
+      new Uint32Array(mem.buffer, this.address, fixedWords).set(
+        new Uint32Array(mem.buffer, fixedAddress, fixedWords),
+      )
+      let largest = 0
+      for (let i = fixedCount; i < this.parts.length; i++)
+        largest = Math.max(largest, uploadMesh(mem, this.address + i * partWords * 4, this.parts[i]))
+      this.scratch = largest > max ? scratchFor(largest) : fixedScratch
+      this.wheelRevision = vehicle.wheelRevision ?? 0
+    }
+    this.rebuildWheels()
+  }
+  matches(vehicle: Vehicle) {
+    if (vehicle !== this.vehicle) return false
+    if (this.wheelRevision === (vehicle.wheelRevision ?? 0)) return true
+    // The parked rig splits geometry originally shared between the body and
+    // wheels. Mounting OR removing the entire rig changes the fixed meshes.
+    return this.mountedRig === vehicle.group.children.find((child) => child.name === 'wheel-rig')
+  }
+  syncWheels() {
+    if (this.wheelRevision === (this.vehicle.wheelRevision ?? 0)) return false
+    this.rebuildWheels()
+    return true
   }
   get count() {
     return this.parts.length

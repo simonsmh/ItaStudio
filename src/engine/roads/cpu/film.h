@@ -26,7 +26,7 @@ EXPORT("resolve") void resolve(u32 *pixels){
  // While moving, reconstruct a horizontal midpoint only when both
  // neighbours belong to the very same triangle. This reduces road and sky
  // shading cost without discarding silhouettes, glass, rims or printed ink.
- int adaptive=!mode&&!high;
+ int adaptive=!mode&&!high&&!f[67]; // bit 2 requests unfiltered full-rate shading
  facade[0].tri=facade[1].tri=0;
  vec3 *probe=mode>=2?probes+(mode-2)*probeSize*probeSize:mirror;
  for(int y=firstRow;y<lastRow;y++){
@@ -72,21 +72,30 @@ EXPORT("resolve") void resolve(u32 *pixels){
    }
    Hit overlay=trans[i];
    float visibility=1.f;
+   float sx=(x+.5f)/W;
+   float vignette=1.f-.42f*(power2(sx-.5f)+power2(sy-.5f));
    if(overlay.iz>iz){
     float blend=overlay.part->opacity;
     vec3 tinted=(overlay.part->flags&RIVER)?river(eye+ray*(1.f/overlay.iz),&blend):shade(overlay,ray,view);
     if(overlay.part->flags&GLASS)blend=max(.77f,blend);
     if(f[30]&&nearest.part&&(nearest.part->flags&LAMP))blend*=.22f;
-    lit=mixv(lit,tinted,blend);
     visibility=1.f-blend;
-    if(high)opaque[i]=overlay;
+    int window=high&&f[71]>.01f&&(overlay.part->flags&GLASS)&&blend<.995f&&
+               !(opaque[i].part&&(opaque[i].part->flags&CAR));
+    // Keep the view through the car window separate from its sharply focused
+    // reflection. A resolved barycentric coordinate can hold a 24-bit RGB
+    // value exactly, so this costs no extra image-sized allocation.
+    if(window)trans[i].wb=(float)(encode(tonemap(lit*(visibility*vignette*exposure)))&0xffffffu);
+    lit=mixv(lit,tinted,blend);
+    // An almost transparent billboard or sheet of storefront glass does
+    // not change the focus distance of the skyline seen through it.
+    if(high&&!window&&((overlay.part->flags&(GLASS|RIVER))||blend>=.995f||
+       ((overlay.part->flags&CAR)&&blend>=.45f)))opaque[i]=overlay;
    }
    if(rainMask){
     int groundVisible=pavement&&overlay.iz<=iz;
     rainMask[y*W+x]=(RainMask)min(32767.f,max(overlay.iz,iz)*16384.f)|(groundVisible?GROUND:0);
    }
-   float sx=(x+.5f)/W;
-   float vignette=1.f-.42f*(power2(sx-.5f)+power2(sy-.5f));
    vec3 radiance=lit*(vignette*exposure);
    pixels[i]=encode(tonemap(radiance));
    if(recording){
@@ -161,14 +170,24 @@ static void defocus(u32 *pixels,u32 *tmp){
  for(int i=0;i<W*rows;i++){
   Hit *h=opaque+i;
   if(h->iz>=cutoff||(h->part&&(h->part->flags&CAR)))h->wb=0.f;
-  else h->wb=aperture*smooth(focus+1.6f,focus+5.3f,1.f/max(h->iz,.0001f));
+  else {
+   h->wb=aperture*smooth(focus+1.6f,focus+5.3f,1.f/max(h->iz,.0001f));
+   Hit *pane=trans+i;
+   if(pane->iz>h->iz&&(pane->part->flags&GLASS))h->wb=-h->wb;
+   else if(pane->iz>h->iz){
+    float coverage=smooth(.20f,.99f,pane->part->opacity);
+    float foreground=aperture*smooth(focus+1.6f,focus+5.3f,1.f/pane->iz);
+    h->wb+=(foreground-h->wb)*coverage;
+   }
+  }
  }
  for(int pass=0;pass<2;pass++){
   u32 *src=pass?tmp:pixels,*dst=pass?pixels:tmp;
   const int stride=pass?W:1;
   for(int y=0;y<rows;y++)for(int x=0;x<W;x++){
    int i=y*W+x;
-   float radius=opaque[i].wb;
+   float radius=absf(opaque[i].wb);
+   int window=opaque[i].wb<0.f;
    if(radius<.055f){dst[i]=src[i];continue;}
    int reach=(int)__builtin_ceilf(radius);
    int start=pass?max(-reach,-y):max(-reach,-x);
@@ -177,12 +196,17 @@ static void defocus(u32 *pixels,u32 *tmp){
    float total=0.f,falloff=.68f/power2(radius+.85f);
    for(int k=start;k<=end;k++){
     const int j=i+k*stride;
-    if(opaque[j].wb==0.f)continue;
+    if(opaque[j].wb==0.f||(opaque[j].wb<0.f)!=window)continue;
     float weight=(1.f-k*k*falloff)*sat(radius+1.f-absf((float)k));
-    vec3 color=rgb(src[j]);
+    vec3 color=rgb(window&&!pass?(u32)trans[j].wb:src[j]);
     sum+=color*color*weight;total+=weight;
    }
-   dst[i]=encode(convert(sum*(1.f/total)));
+   vec3 color=sum*(1.f/total);
+   if(window&&pass){
+    vec3 sharp=rgb(dst[i]),through=rgb((u32)trans[i].wb);
+    color+=sharp*sharp-through*through;
+   }
+   dst[i]=encode(convert(color));
   }
  }
 }

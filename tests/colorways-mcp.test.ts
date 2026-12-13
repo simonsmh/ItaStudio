@@ -20,7 +20,7 @@ function localGuides(t: TestContext) {
 test('WebMCP only lists character palettes on request and searches names, English labels, IDs and themes', async () => {
   const { studio, tools, list } = session()
   const before = studio.project
-  assert.equal(tools.length, 27)
+  assert.equal(tools.length, 30)
   assert.equal(list.annotations.readOnlyHint, true)
   const search = async (args: object) => {
     const result = (await list.execute({ kind: 'colorways', ...args })) as {

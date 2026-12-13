@@ -1,8 +1,11 @@
 import * as T from 'three'
 import { inflateSync } from 'fflate'
 import type { Vehicle } from './surfaces'
+import type { WheelSpec } from '../studio/types'
+import { Rims, type WheelPart } from './rims'
 
 export type WheelRig = {
+  apply(spec?: WheelSpec): void
   update(distance: number, steer: number): void
   dispose(): void
 }
@@ -11,7 +14,7 @@ export type WheelRig = {
 // Front +Z, front -Z, rear +Z, rear -Z. Each tyre has its own rest pose.
 type Hub = [x: number, y: number, z: number, radius: number, yaw: number, camber: number, width: number]
 type Header = [Hub[], [key: string, triangles: number, anchor?: [number, number, number]][]]
-const stationary: WheelRig = { update() {}, dispose() {} }
+const stationary: WheelRig = { update() {}, apply() {}, dispose() {} }
 
 function bindings(car: Vehicle, data: Uint8Array, local: T.Matrix4) {
   const end = data.indexOf(10)
@@ -49,6 +52,30 @@ function bindings(car: Vehicle, data: Uint8Array, local: T.Matrix4) {
     return { mesh, mask }
   })
   if (offset !== data.length) throw Error('wheel indices')
+  // EK9 has white spokes welded into the same primitive as the body.
+  // They are missing from the tyre sidecar (which skips paint by design).
+  // Only triangles entirely inside a wheel cylinder belong to its spokes.
+  if (car.car.id === 'civic-ek9') {
+    const v = new T.Vector3()
+    for (const mesh of car.nodes) {
+      const { index, attributes } = mesh.geometry
+      if (!index || car.materialSlots.get(mesh) !== 1) continue
+      const model = new T.Matrix4().multiplyMatrices(local, mesh.matrixWorld)
+      const bins = new Uint8Array(attributes.position.count)
+      for (let i = 0; i < bins.length; i++) {
+        v.fromBufferAttribute(attributes.position, i).applyMatrix4(model)
+        const n = (v.x < 0 ? 0 : 2) + (v.z < 0 ? 1 : 0)
+        const [x, y, z] = hubs[n]
+        if ((v.x - x) ** 2 + (v.y - y) ** 2 < 0.218 ** 2 && Math.abs(v.z - z) < 0.13) bins[i] = n + 1
+      }
+      const mask = new Uint8Array(index.count / 3)
+      for (let i = 0; i < mask.length; i++) {
+        const b = bins[index.array[i * 3]]
+        if (b && bins[index.array[i * 3 + 1]] === b && bins[index.array[i * 3 + 2]] === b) mask[i] = b
+      }
+      if (mask.some(Boolean)) matches.push({ mesh, mask })
+    }
+  }
   return { hubs, matches }
 }
 
@@ -83,17 +110,33 @@ function split(source: T.BufferGeometry, mask: Uint8Array) {
   })
 }
 
-export async function rigWheels(car: Vehicle): Promise<WheelRig> {
+export async function rigWheels(car: Vehicle, parked = false): Promise<WheelRig> {
   if (car.car.source) return stationary
+  if (car.wheelRig) return car.wheelRig
   const root = new T.Group()
   root.name = 'wheel-rig'
-  const restore: (() => void)[] = []
+  const mount: ((active: boolean) => void)[] = []
+  const parts: WheelPart[] = []
   const generated: T.BufferGeometry[] = []
+  const pickCount = car.meshes.length
+  let rims: Rims | undefined
+  let style: WheelSpec['style'] | undefined
+  let disposed = false
+  function setActive(on: boolean) {
+    if (on === !!root.parent) return
+    if (on) car.group.add(root)
+    else root.removeFromParent()
+    for (const toggle of mount) toggle(on)
+  }
   function dispose() {
-    root.removeFromParent()
-    for (const undo of restore) undo()
+    if (disposed) return
+    disposed = true
+    car.wheelRig = undefined
+    setActive(false)
+    if (parked) car.meshes.length = pickCount
+    rims?.dispose()
     for (const geometry of generated) geometry.dispose()
-    restore.length = generated.length = 0
+    mount.length = generated.length = 0
   }
   try {
     const url = './vehicles/axles/' + car.car.id + '.deflate'
@@ -115,13 +158,19 @@ export async function rigWheels(car: Vehicle): Promise<WheelRig> {
         .multiply(local)
       return { pivot, bind }
     })
-    function attach(mesh: T.Mesh, geometry: T.BufferGeometry, i: number) {
+    function attach(
+      mesh: T.Mesh,
+      geometry: T.BufferGeometry,
+      i: number,
+      slot = car.materialSlots?.get(mesh) ?? -1,
+    ) {
       const { pivot, bind } = pivots[i]
       const child = mesh.clone(false)
       child.geometry = geometry
       child.matrixAutoUpdate = false
       child.matrix.multiplyMatrices(bind, mesh.matrixWorld)
       pivot.add(child)
+      parts.push({ mesh: child, slot, wheel: i })
     }
     for (const { mesh, mask } of matches) {
       const geometry = mesh.geometry,
@@ -132,11 +181,9 @@ export async function rigWheels(car: Vehicle): Promise<WheelRig> {
         generated.push(g)
         if (i) attach(mesh, g, i - 1)
       })
-      if (subsets[0]) mesh.geometry = subsets[0]
-      else mesh.visible = false
-      restore.push(() => {
-        mesh.geometry = geometry
-        mesh.visible = visible
+      mount.push((active) => {
+        mesh.geometry = active && subsets[0] ? subsets[0] : geometry
+        mesh.visible = visible && (!active || !!subsets[0])
       })
     }
     // The Model 3's synthetic sidewalls, centre caps, studs and brake
@@ -146,29 +193,67 @@ export async function rigWheels(car: Vehicle): Promise<WheelRig> {
         const parent = mesh.parent
         if (!parent || parent.position.y !== 0.333 || Math.abs(parent.position.x) < 1) continue
         const i = (parent.position.x < 0 ? 0 : 2) + (parent.rotation.y === 0 ? 0 : 1)
-        attach(mesh, mesh.geometry, i)
+        const sidewall =
+          mesh.geometry instanceof T.RingGeometry && mesh.geometry.parameters.innerRadius > 0.23
+        attach(mesh, mesh.geometry, i, sidewall ? -2 : -1)
         const visible = mesh.visible
-        mesh.visible = false
-        restore.push(() => {
-          mesh.visible = visible
+        mount.push((active) => {
+          mesh.visible = visible && !active
         })
       }
     }
-    car.group.add(root)
+    function apply(spec?: WheelSpec) {
+      if (disposed) return
+      const next =
+        spec && (spec.style !== 'stock' || spec.color || spec.finish !== 'satin') ? spec.style : undefined
+      if (next !== style) {
+        if (next)
+          rims ??= new Rims(
+            car,
+            pivots.map(({ pivot }) => pivot),
+            hubs.map((h) => h[6]),
+            parts,
+          )
+        rims?.select(next)
+        setActive(!parked || !!next)
+        // Keep the indexed factory occluders, adding the selectable area of
+        // the new wheel where an original spoke left an opening. A ray must
+        // never paint the door on the opposite side through the new metal.
+        if (parked) {
+          car.meshes.length = pickCount
+          if (next)
+            root.traverseVisible((o) => {
+              if (
+                o instanceof T.Mesh &&
+                (o.geometry.name.startsWith('rim-') ||
+                  (car.car.id === 'civic-ek9' && o.material.name === 'rim-alloy'))
+              )
+                car.meshes.push(o)
+            })
+        }
+        style = next
+        car.wheelRevision++
+        car.group.updateMatrixWorld(true)
+      }
+      if (style && spec) rims!.paint(spec)
+    }
     function update(distance: number, steer: number) {
       for (let i = 0; i < pivots.length; i++) {
         const k = i % 4,
           h = hubs[k]
         // With the nose along -X, a positive spin about +Z sends the
         // contact patch toward +X, cancelling forward road motion.
-        pivots[i].pivot.rotation.set(h[5], k < 2 ? steer : 0, i < 4 ? distance / h[3] : 0, 'YXZ')
+        const yaw = parked ? h[4] : k < 2 ? steer : 0
+        pivots[i].pivot.rotation.set(h[5], yaw, i < 4 ? distance / h[3] : 0, 'YXZ')
       }
     }
     update(0, 0)
-    return { update, dispose }
+    setActive(!parked)
+    return (car.wheelRig = { update, apply, dispose })
   } catch (error) {
     dispose()
     console.warn('Wheel rig unavailable', car.car.id, error)
+    if (parked) throw new Error('轮毂数据加载失败，请检查网络后重试')
     return stationary
   }
 }

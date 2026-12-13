@@ -13,6 +13,8 @@ const copyright = [
   '',
   '## 车型',
   '',
+  'Tesla 车机导出采用 12 套官方模板识别的车身区域。详见[模板出处与投影校准](./tesla/NOTICE.md)。五款可更换轮毂由工作室在运行时生成，原厂轮组随各车型提供。',
+  '',
   '车模原作见下表，包含通过 [Objaverse 1.0](https://objaverse.allenai.org/objaverse-1.0) 获取的 Sketchfab 网格。各项按来源文件标注采用 [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) 授权。品牌、车标及外观相关权利归各自权利人，列出名称不表示获得品牌背书。',
   '',
   '本项目对模型进行了朝向与比例校正、按材质分区、物理材质调整、环境遮蔽烘焙、Meshopt 压缩，并从网格计算缩略图、深度投影和保护轮廓。部分车型还做了独立修整，包括 Model 3 灯组与饰件细节、Taycan 玻璃分离与 R8 法线修正。车型年份为选型参考，模型未经过厂商工程认证。',

@@ -119,7 +119,7 @@ export function ScenePanel() {
               aria-pressed={s.scene === l.id}
               onClick={() => choose(l.id)}
             >
-              <img src={'./roads/previews/' + l.id + '.webp?v=120'} alt="" decoding="async" />
+              <img src={'./roads/previews/' + l.id + '.webp?v=130'} alt="" decoding="async" />
               <span className="tile-name">
                 <strong>{l.name}</strong>
               </span>

@@ -38,6 +38,57 @@ function fill(c: Canvas, color: string | CanvasGradient, x: number, y: number, w
   c.fillStyle = color
   c.fillRect(x, y, w, h)
 }
+
+// Waterfront districts use the space otherwise occupied by blade signs.
+// One continuous crop per elevation, aligned to full bays. The extra row and
+// column on every side keep the mip chain away from neighbouring materials.
+export function officeGlass(cols: number, rows: number, seed: number): UV {
+  const random = randomSource(Math.imul(seed, 0x434991f5))
+  const width = Math.min(94, cols)
+  const height = Math.min(62, rows)
+  const u = 1 + Math.floor(random() * (95 - width))
+  const v = 1 + Math.floor(random() * (63 - height))
+  return region(1536 + u * 16, v * 16, width * 16, height * 16, 0)
+}
+
+function officeLights(c: Canvas, night: boolean) {
+  const r = randomSource(9157)
+  const cool = ['#627fc4', '#8aabd9', '#bcd6f9', '#88a3c6', '#649bd6']
+  const warm = ['#ffc071', '#e4a682', '#ffce89', '#ee9367', '#ffc8a1']
+  const unlit = night
+    ? ['#152546', '#182344', '#0f1628', '#141e34', '#25365a']
+    : ['#384c61', '#53657d', '#475b74', '#576d89', '#71849c']
+  const daylight = ['#728eaf', '#9eafbd', '#8f9ab2', '#869bb3', '#9caab8']
+  fill(c, night ? '#0b1225' : '#384252', 1536, 0, 1536, 1024)
+  for (let row = 0; row < 64; row++) {
+    const y = row * 16
+    const occupancy = 0.08 + 0.49 * r()
+    fill(c, night ? '#1c2a45' : '#808b99', 1536, y + 14, 1536, 1)
+    // Adjacent rooms often share the same lighting circuit. A few drawn
+    // shades, desk silhouettes and ceiling strips break up the repetition.
+    for (let col = 0; col < 96;) {
+      const count = Math.min(96 - col, 1 + Math.floor(r() * 5))
+      const on = r() < occupancy,
+        gold = r() < 0.36
+      const palette = night ? (gold ? warm : cool) : daylight
+      const tint = palette[Math.floor(r() * palette.length)]
+      for (let j = 0; j < count; j++) {
+        const x = 1536 + col++ * 16
+        const lit = on ? r() > 0.12 : r() < 0.055
+        fill(c, lit ? tint : unlit[Math.floor(r() * unlit.length)], x + 1, y + 1, 15, 12)
+        if (lit) {
+          fill(c, gold ? '#ffefcd' : '#d5efff', x + 2, y + 1, 13, 2)
+          if (r() < 0.38) fill(c, '#1018327a', x + 1, y + 1, 15, 3 + Math.floor(r() * 5))
+          const seat = 2 + Math.floor(r() * 5)
+          fill(c, '#0b152697', x + seat, y + 6 + (seat % 4), 3 + seat, 4)
+        }
+        fill(c, '#0e1c325c', x + 8, y + 1, 1, 12)
+        fill(c, '#09132582', x + 1, y + 11, 15, 2)
+      }
+    }
+  }
+}
+
 function font(
   c: Canvas,
   text: string,
@@ -358,6 +409,7 @@ export function createAtlas(style: DistrictStyle) {
     for (let j = 0; j < fallback.length; j++)
       if (i === fallback[j]) c.drawImage(cell, j * 512, 2304, 512, 512)
   }
+  if (style.water) officeLights(c, style.night)
   const texture = new T.CanvasTexture(canvas)
   texture.name = 'District · architecture and lightboxes'
   texture.colorSpace = T.SRGBColorSpace

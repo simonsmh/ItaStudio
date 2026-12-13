@@ -43,6 +43,7 @@ import { viewNames, views, type CameraState, type View } from '../studio/types'
 import { studio } from '../studio/store'
 import { drive } from '../studio/drive'
 import { saveProject, saveBlob, importImages } from '../studio/files'
+import { GraphicsButton } from './Graphics'
 import { IconButton } from './Common'
 import {
   go,
@@ -114,6 +115,7 @@ export function Rail() {
             className={on ? 'active' : ''}
             aria-pressed={on}
             aria-label={title}
+            title={key === 'paint' ? '车漆与轮毂' : undefined}
           >
             {key === 'library' ? <LibraryIcon /> : key === 'scene' ? <LandscapeIcon /> : <Icon />}
             <span>{title}</span>
@@ -231,6 +233,7 @@ export function Header() {
         }}
       />
       <i className="sep end" />
+      <GraphicsButton />
       <button
         className="preview-button"
         aria-label="预览"

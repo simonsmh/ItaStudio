@@ -8,6 +8,8 @@ import {
   type PointerEvent,
 } from 'react'
 import {
+  Aperture,
+  Layers,
   ArrowLeft,
   ArrowDown,
   ArrowUp,
@@ -30,6 +32,7 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react'
+import { graphics, qualities, qualityNames } from '../studio/graphics'
 import { drive, angles, angleLabel, type DriveState } from '../studio/drive'
 import { carById } from '../data/library'
 import { sceneInfo } from '../data/scenes'
@@ -143,7 +146,7 @@ function sampleFrame() {
 
 // Telemetry updates on every rendered frame. Poll only while this drawer is
 // open and isolate updates here, so the rest of the car controls stay still.
-function FrameReadout() {
+function FrameReadout({ paused }: { paused: boolean }) {
   const [sample, setSample] = useState(sampleFrame)
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -160,6 +163,8 @@ function FrameReadout() {
           <>
             <strong>{Math.round(fps)}</strong> FPS
           </>
+        ) : paused ? (
+          '已暂停'
         ) : (
           '采样中'
         )}
@@ -170,7 +175,7 @@ function FrameReadout() {
         </span>
       ) : null}
       {frameScale && frameScale <= 1 ? (
-        <span title="当前渲染比例">{Math.round(frameScale * 100)}%</span>
+        <span title="相对于该档位上限的当前动态比例">{Math.round(frameScale * 100)}%</span>
       ) : null}
       {frameMs ? <span title="平均帧间隔">{frameMs.toFixed(1)} ms</span> : null}
       {fps && reflectionFps != null && probeFps != null ? (
@@ -186,6 +191,7 @@ function FrameReadout() {
 const qualityText = {
   adaptive: '根据实时负载调整渲染分辨率，优先保持巡航流畅。',
   high: '优先呈现车身反光和远景细节，帧率受设备性能影响。',
+  ultra: '使用最高采样和反射精度，适合高性能独显。大屏下会明显增加显存占用。',
   low: '降低渲染负载，适合移动设备或较长时间的驾驶。',
 }
 function Settings({ p }: { p: DriveState }) {
@@ -193,6 +199,7 @@ function Settings({ p }: { p: DriveState }) {
   const finish = p.finish === 'project' ? project.paint.finish : p.finish
   const indoor = p.route === 'studio'
   const software = drive.telemetry.renderer === 'cpu'
+  const pref = useSyncExternalStore(graphics.subscribe, graphics.snapshot)
   return (
     <>
       <div className="rd-quality">
@@ -200,14 +207,31 @@ function Settings({ p }: { p: DriveState }) {
         <Segments
           label="路试画质"
           value={p.quality}
-          onChange={(quality) => drive.change({ quality })}
-          items={[
-            ['adaptive', '自适应'],
-            ['high', '高质量'],
-            ['low', '流畅'],
-          ]}
+          onChange={(quality) => {
+            graphics.set({ road: quality })
+            drive.change({ quality })
+          }}
+          items={qualities.map((q) => [q, qualityNames[q]])}
         />
-        {!p.paused && p.status === 'ready' && <FrameReadout key={p.route} />}
+        {p.status === 'ready' && <FrameReadout paused={p.paused} key={p.route + String(p.paused)} />}
+        <Toggle
+          label="跟随设计画质"
+          icon={Layers}
+          checked={pref.road === 'follow' && p.quality === pref.quality}
+          onChange={(follow) => {
+            graphics.set({ road: follow ? 'follow' : p.quality })
+            if (follow) drive.change({ quality: pref.quality })
+          }}
+        />
+        <Toggle
+          label="全景清晰"
+          icon={Aperture}
+          checked={!!p.clarity}
+          onChange={(clarity) => {
+            graphics.set({ clarity })
+            drive.change({ clarity })
+          }}
+        />
         <p>
           {software
             ? '当前使用软件渲染，部分光效已简化。开启浏览器硬件加速可改善流畅度。'
@@ -225,7 +249,13 @@ function Settings({ p }: { p: DriveState }) {
         <p>当前试用{finishNames[finish]}。选「在此处设计」会保留试漆，直接返回则沿用原稿。</p>
       )}
       <Head>{indoor ? '摄影棚灯光' : '光线与天气'}</Head>
-      <LightControls value={p} indoor={indoor} live onChange={(patch) => drive.change(patch)} />
+      <LightControls
+        value={p}
+        indoor={indoor}
+        live
+        clear={p.clarity}
+        onChange={(patch) => drive.change(patch)}
+      />
       {supportsTraffic(p.route) && drive.telemetry.renderer === 'webgl' && (
         <Toggle
           label="对向车流"
@@ -362,7 +392,8 @@ export default function Drive() {
     }
   }, [instance, backend])
   useEffect(() => {
-    if (render.current && p.status !== 'failed') void render.current.update(project, p)
+    if (render.current && p.status !== 'failed')
+      void render.current.update(project, p.clarity ? { ...p, backgroundBlur: 0 } : p)
   }, [
     project,
     p.route,
@@ -377,6 +408,7 @@ export default function Drive() {
     p.speed,
     p.paused,
     p.quality,
+    p.clarity,
     p.traffic,
     p.backgroundBlur,
     instance,
@@ -505,7 +537,7 @@ export default function Drive() {
         <>
           <div
             className="rd-splash"
-            style={{ backgroundImage: 'url(./roads/previews/' + p.route + '.webp?v=120)' }}
+            style={{ backgroundImage: 'url(./roads/previews/' + p.route + '.webp?v=130)' }}
           />
           <div className="rd-busy" role="status">
             <Spinner />
@@ -596,7 +628,7 @@ export default function Drive() {
                         open(null)
                       }}
                     >
-                      <img src={'./roads/previews/' + s.id + '.webp?v=120'} alt="" />
+                      <img src={'./roads/previews/' + s.id + '.webp?v=130'} alt="" />
                       <span>{s.name}</span>
                       {s.id === p.route && <Mark />}
                     </button>
