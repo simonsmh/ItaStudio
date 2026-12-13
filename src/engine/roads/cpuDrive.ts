@@ -12,6 +12,8 @@ import { Lens } from './lens'
 import { Dynamics } from './simulation'
 import { District } from './world'
 
+const maxAdaptiveSide = 1120
+
 function context(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true })
   if (!ctx) throw Error('无法在此画布上启用软件渲染')
@@ -44,7 +46,10 @@ export class CpuDrive {
   private last = 0
   private sampleTime = 0
   private samples = 0
-  private longSide = globalThis.crossOriginIsolated && navigator.hardwareConcurrency >= 4 ? 672 : 544
+  private mirrors = 0
+  private probes = 0
+  private workMs = 0
+  private longSide = globalThis.crossOriginIsolated && navigator.hardwareConcurrency >= 4 ? 512 : 448
   private active?: Promise<void>
   private still?: Promise<Blob>
   private repeat = false
@@ -56,7 +61,7 @@ export class CpuDrive {
     document.addEventListener('visibilitychange', this.visibility)
   }
   private visibility = () => {
-    this.last = 0
+    this.last = this.sampleTime = 0
     drive.clear()
     if (!document.hidden) this.invalidate()
   }
@@ -156,6 +161,7 @@ export class CpuDrive {
       this.refresh = true
       if (next || result || old?.paused !== env.paused) {
         this.last = this.samples = this.sampleTime = 0
+        Object.assign(drive.telemetry, { fps: 0, frameMs: 0, reflectionFps: 0, probeFps: 0 })
       }
       this.invalidate()
     } catch (err) {
@@ -213,26 +219,78 @@ export class CpuDrive {
     const side = exporting ? 3840 : Math.min(limit, Math.max(320, size * window.devicePixelRatio))
     const w = Math.max(1, Math.round(side * Math.min(1, aspect))),
       h = Math.max(1, Math.round(side / Math.max(1, aspect)))
-    if (ctx.canvas.width !== w || ctx.canvas.height !== h) {
-      ctx.canvas.width = w
-      ctx.canvas.height = h
+    // Resizing the live canvas clears its backing store. Keep the previous
+    // complete frame visible until *all* worker strips at the new size land.
+    const resize = ctx.canvas.width !== w || ctx.canvas.height !== h
+    const target = resize && !exporting ? context(document.createElement('canvas')) : ctx
+    if (resize) {
+      target.canvas.width = w
+      target.canvas.height = h
     }
-    await this.renderer!.render(
-      ctx,
-      { world, car, project: this.project!, sky: this.sky, dynamics: d, env, camera: this.lens.eye },
-      this.prints,
-      sharp,
-      this.refresh,
-    )
+    try {
+      await this.renderer!.render(
+        target,
+        { world, car, project: this.project!, sky: this.sky, dynamics: d, env, camera: this.lens.eye },
+        this.prints,
+        sharp,
+        this.refresh,
+      )
+      if (target !== ctx && !this.stopped) {
+        ctx.canvas.width = w
+        ctx.canvas.height = h
+        ctx.drawImage(target.canvas, 0, 0)
+      }
+    } finally {
+      if (target !== ctx) target.canvas.width = target.canvas.height = 1
+    }
     if (this.stopped) return
     this.refresh = false
     if (!exporting)
       Object.assign(drive.telemetry, {
         frames: drive.telemetry.frames + 1,
         quality: side / Math.max(1, size),
+        width: w,
+        height: h,
+        frameScale:
+          !sharp && env.quality === 'adaptive'
+            ? +(side / Math.min(maxAdaptiveSide, Math.max(320, size * window.devicePixelRatio))).toFixed(3)
+            : 1,
       })
   }
-  private tick = async (now: number) => {
+  private recordFrame(start: number, env: RoadOptions) {
+    // Count frames only once their completed pixels have reached the canvas.
+    const now = performance.now()
+    if (!this.sampleTime) {
+      this.sampleTime = now
+      this.samples = this.probes = this.mirrors = this.workMs = 0
+      return
+    }
+    this.samples++
+    this.workMs += now - start
+    if (this.renderer?.reflected) this.mirrors++
+    if (this.renderer?.probeFaces) this.probes++
+    const elapsed = now - this.sampleTime
+    if (elapsed < 1000) return
+    const rate = (this.samples * 1000) / elapsed
+    Object.assign(drive.telemetry, {
+      fps: Math.round(rate),
+      frameMs: +(elapsed / this.samples).toFixed(2),
+      reflectionFps: Math.round((this.mirrors * 1000) / elapsed),
+      probeFps: Math.round((this.probes * 1000) / elapsed),
+    })
+    if (env.quality === 'adaptive') {
+      // Reserve time for compositing, avoid resolution oscillation on a
+      // 60 Hz display, and preserve a minimum legible livery at low rates.
+      const busy = this.workMs / this.samples
+      if (rate < 56 && busy > 14)
+        this.longSide = Math.max(448, Math.round(this.longSide * Math.min(0.93, Math.sqrt(14 / busy))))
+      else if (rate >= 57 && busy < 11)
+        this.longSide = Math.min(maxAdaptiveSide, Math.round(this.longSide * 1.08))
+    }
+    this.sampleTime = now
+    this.samples = this.probes = this.mirrors = this.workMs = 0
+  }
+  private tick = async () => {
     this.frame = 0
     const env = this.env
     if (this.stopped || this.loading || !env || document.hidden || drive.state.status === 'failed') return
@@ -241,32 +299,20 @@ export class CpuDrive {
       return
     }
     this.repeat = false
+    const now = performance.now()
     const dt = this.last ? Math.min((now - this.last) / 1000, 0.22) : 0
     this.last = now
+    // Request the next display opportunity before asynchronous workers begin.
+    // A missed vsync queues one render, never another in-flight simulation.
+    if (!env.paused) this.invalidate()
     try {
       this.active = this.render(dt, this.ctx)
       await this.active
       if (this.stopped || this.loading) return
       if (drive.state.status === 'loading') drive.ready()
-      if (!env.paused) {
-        if (!this.sampleTime) this.sampleTime = now
-        else this.samples++
-        const elapsed = now - this.sampleTime
-        if (elapsed >= 1000) {
-          const rate = (this.samples * 1000) / elapsed
-          drive.telemetry.fps = Math.round(rate)
-          if (env.quality === 'adaptive') {
-            if (rate < 21)
-              this.longSide = Math.max(
-                rate < 12 ? 448 : Math.min(512, this.longSide),
-                Math.round(this.longSide * 0.85),
-              )
-            if (rate > 33) this.longSide = Math.min(960, Math.round(this.longSide * 1.08))
-          }
-          this.samples = this.sampleTime = 0
-        }
-      }
-      if (!env.paused || this.lens.transitioning || this.repeat) this.invalidate()
+      if (!env.paused) this.recordFrame(now, env)
+      if (!env.paused && this.repeat && !this.frame) queueMicrotask(this.tick)
+      else if (!env.paused || this.lens.transitioning || this.repeat) this.invalidate()
       else this.last = 0
     } catch (err) {
       if (this.stopped) return
@@ -301,7 +347,7 @@ export class CpuDrive {
     } finally {
       target.width = target.height = 1
       if (!this.stopped) this.prints.update(this.project)
-      this.last = 0
+      this.last = this.sampleTime = 0
       this.invalidate()
     }
   }

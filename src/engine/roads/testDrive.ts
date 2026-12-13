@@ -11,6 +11,7 @@ import { Lens } from './lens'
 import { Dynamics } from './simulation'
 import { District } from './world'
 import { Traffic } from './traffic'
+import { FrameBudget, GpuClock } from './budget'
 
 export class TestDrive {
   private renderer: T.WebGLRenderer
@@ -33,10 +34,9 @@ export class TestDrive {
   private dynamics = new Dynamics('neon')
   readonly lens = new Lens()
   private lowPower = false
-  private scale = 1
+  private budget = new FrameBudget()
+  private timer: GpuClock
   private last = 0
-  private samples = 0
-  private sampleTime = 0
   private resizeObserver: ResizeObserver
   private corners = new T.Vector2()
   private programmerError?: string
@@ -54,6 +54,7 @@ export class TestDrive {
       throw Error(
         '三维路试需要 WebGL 2。请开启浏览器的图形加速，或更换支持 WebGL 2 的设备。设计已保存在本机。',
       )
+    this.timer = new GpuClock(gl)
     this.lowPower = !fullPipeline && isSlowGPU(gl)
     const mobile = matchMedia('(max-width: 760px)').matches
     const r = (this.renderer = new T.WebGLRenderer({ canvas, context: gl, alpha: false, antialias: false }))
@@ -81,6 +82,7 @@ export class TestDrive {
   }
   private visibility = () => {
     this.last = 0
+    this.budget.reset()
     drive.clear()
     if (!document.hidden) this.invalidate()
   }
@@ -167,9 +169,15 @@ export class TestDrive {
         this.last = 0
       }
       if (env.mode === 'cruise' && old?.mode !== env.mode) this.dynamics.targetLane = this.dynamics.lateral
-      if (old?.paused !== env.paused || rebuild) {
-        this.last = this.sampleTime = this.samples = 0
-        drive.telemetry.fps = 0
+      if (old?.paused !== env.paused || old?.quality !== env.quality || rebuild) {
+        this.last = 0
+        this.budget.reset(rebuild || old?.quality !== env.quality)
+        Object.assign(drive.telemetry, {
+          fps: 0,
+          frameMs: undefined,
+          reflectionFps: undefined,
+          probeFps: undefined,
+        })
       }
       this.dynamics.lateral = clamp(this.dynamics.lateral, -this.dynamics.limit, this.dynamics.limit)
       if (this.project !== p) this.prints.update(p)
@@ -182,6 +190,7 @@ export class TestDrive {
           scene: {
             ...p.scene,
             scene: env.route,
+            time: env.time,
             weather: env.weather,
             lights: env.lights,
             wetness: env.wetness,
@@ -220,13 +229,31 @@ export class TestDrive {
     const settings = this.env!
     const high = settings.quality === 'high'
     const reduced = settings.quality === 'low'
-    const device = Math.min(devicePixelRatio, high ? 2.5 : 1.65)
-    const budget = high ? 8294400 : reduced ? 650000 : this.lowPower ? 920000 : 2800000
-    const factor = settings.quality === 'adaptive' && !settings.paused ? this.scale : 1
+    const sharp = high || settings.paused
+    const device = Math.min(Math.max(window.devicePixelRatio, sharp ? 1.5 : 1), sharp ? 2.5 : 1.7)
+    const budget = this.lowPower
+      ? sharp
+        ? 1840000
+        : reduced
+          ? 600000
+          : 920000
+      : high
+        ? 8294400
+        : settings.paused
+          ? 5400000
+          : reduced
+            ? 1036800
+            : 2880000
+    const factor = settings.quality === 'adaptive' && !settings.paused ? this.budget.scale : 1
     const px = Math.min(device, Math.sqrt(budget / (width * height))) * factor
     this.corners.set(Math.ceil(width * px), Math.ceil(height * px))
     this.setSize(this.corners.x, this.corners.y)
-    drive.telemetry.quality = px
+    Object.assign(drive.telemetry, {
+      quality: px,
+      frameScale: factor,
+      width: this.corners.x,
+      height: this.corners.y,
+    })
   }
   private render(dt: number, exporting = false) {
     if (!this.district || !this.vehicle || !this.env) return
@@ -241,18 +268,24 @@ export class TestDrive {
     this.lens.update(d, p, v.car, dt, r.domElement.width / r.domElement.height)
     const eye = this.lens.eye
     this.traffic.step(d, p, eye, p.traffic, exporting)
-    this.lighting.draw(d, p, eye, { dirty: this.dirty, exporting, frames: drive.telemetry.frames })
-    if (this.programmerError) throw new Error(this.programmerError)
-    Object.assign(drive.telemetry, {
-      speed: p.route === 'studio' ? 0 : d.speed,
-      travelled: d.travelled,
-      lane: d.lateral,
-      position: d.s,
-      steering: d.steer,
-      braking: d.brake,
-      edge: d.edge,
-      frames: drive.telemetry.frames + 1,
+    this.lighting.draw(d, p, eye, {
+      dirty: this.dirty,
+      exporting,
+      frames: drive.telemetry.frames,
+      scale: p.paused ? 1 : this.budget.scale,
     })
+    if (this.programmerError) throw new Error(this.programmerError)
+    if (!exporting)
+      Object.assign(drive.telemetry, {
+        speed: p.route === 'studio' ? 0 : d.speed,
+        travelled: d.travelled,
+        lane: d.lateral,
+        position: d.s,
+        steering: d.steer,
+        braking: d.brake,
+        edge: d.edge,
+        frames: drive.telemetry.frames + 1,
+      })
     this.dirty = false
   }
   private tick = (now: number) => {
@@ -267,29 +300,28 @@ export class TestDrive {
       drive.state.status === 'failed'
     )
       return
-    const dt = this.last ? Math.min((now - this.last) / 1000, 0.22) : 0
+    if (!this.dirty && !this.env.paused && !this.budget.due(now)) {
+      this.frame = requestAnimationFrame(this.tick)
+      return
+    }
+    const dt = this.last ? clamp((now - this.last) / 1000, 0, 0.22) : 0
     this.last = now
     const p = this.env
     if (this.rendering) return
     this.rendering = true
     try {
       this.viewport()
-      this.render(dt)
+      const gpu = p.paused ? undefined : this.timer.begin(drive.telemetry.frames)
+      try {
+        this.render(dt)
+      } finally {
+        this.timer.end()
+      }
       if (drive.state.status === 'loading') drive.ready()
       if (!p.paused) {
-        this.samples++
-        if (!this.sampleTime) this.sampleTime = now
-        const elapsed = now - this.sampleTime
-        if (elapsed > 1400) {
-          const rate = (this.samples * 1000) / elapsed
-          drive.telemetry.fps = Math.round(rate)
-          if (p.quality === 'adaptive') {
-            if (rate < 25) this.scale = Math.max(0.62, this.scale * 0.88)
-            if (rate > 47) this.scale = Math.min(1, this.scale * 1.08)
-          }
-          this.samples = 0
-          this.sampleTime = now
-        }
+        const { mirror, probe } = this.lighting.measured
+        const result = this.budget.record(now, p.quality, mirror, probe, gpu)
+        if (result) Object.assign(drive.telemetry, result)
       }
       if (!p.paused || this.lens.transitioning) this.frame = requestAnimationFrame(this.tick)
       else this.last = 0
@@ -333,6 +365,7 @@ export class TestDrive {
       this.exporting = false
       if (!this.stopped) this.prints.update(this.project)
       this.last = 0
+      this.budget.reset()
       this.invalidate()
     }
   }
@@ -349,6 +382,7 @@ export class TestDrive {
     this.vehicle?.dispose()
     this.prints.dispose()
     this.lighting.dispose()
+    this.timer.dispose()
     this.renderer.dispose()
     this.renderer.forceContextLoss()
   }

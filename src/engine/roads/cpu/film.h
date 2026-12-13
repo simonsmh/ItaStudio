@@ -1,5 +1,5 @@
 static inline int onRoad(vec3 point){
- if(studio)return 1;
+ if(studio)return absf(point.x)<=21.f&&absf(point.z)<=21.f;
  float x=point.x*f[22]+point.z*f[23]-f[25];
  float z=point.z*f[22]-point.x*f[23]+f[24];
  if(nature){
@@ -8,6 +8,12 @@ static inline int onRoad(vec3 point){
   z-=f[136+i]+(f[137+i]-f[136+i])*(t-i);
  }
  return absf(z)<(nature?6.67f:6.79f);
+}
+// Capture only the centre of each export strip, excluding overlapping rows.
+EXPORT("capture") void capture(PrintPixel *samples,int capacity,RainMask *mask,int y,int end){
+ printPixels=samples;printCapacity=capacity;rainMask=mask;
+ recordFirst=y;recordEnd=end;
+ if(y==0)printCount=0;
 }
 // Render the view, or linear radiance targets reused by the view. A y=0
 // intersection is exact for this flat, horizontally curving road; the coast,
@@ -21,17 +27,20 @@ EXPORT("resolve") void resolve(u32 *pixels){
  // neighbours belong to the very same triangle. This reduces road and sky
  // shading cost without discarding silhouettes, glass, rims or printed ink.
  int adaptive=!mode&&!high;
+ facade[0].tri=facade[1].tri=0;
  vec3 *probe=mode>=2?probes+(mode-2)*probeSize*probeSize:mirror;
  for(int y=firstRow;y<lastRow;y++){
   vec3 start=origin+stepY*(float)y;
   float sy=(y+.5f)/H;
+  int collect=printPixels&&y>=recordFirst&&y<recordEnd;
   for(int x=0;x<W;x++){
    int i=(y-firstRow)*W+x;
    Hit nearest=opaque[i];
    if(adaptive&&(x&1)&&x+1<W&&
       (!nearest.part||!(nearest.part->flags&CAR))&&
       nearest.tri==opaque[i-1].tri&&nearest.tri==opaque[i+1].tri&&
-      !trans[i-1].tri&&!trans[i].tri&&!trans[i+1].tri){
+      (!trans[i].part||(trans[i].part->flags&ARCH))&&
+      trans[i].tri==trans[i-1].tri&&trans[i].tri==trans[i+1].tri){
     pixels[i]=0;continue;
    }
    vec3 ray=start+stepX*(float)x,view=-norm(ray);
@@ -48,6 +57,9 @@ EXPORT("resolve") void resolve(u32 *pixels){
     }
    }
    if(!pavement){
+    if(collect&&nearest.part&&(nearest.part->flags&BODY)){
+     recording=1;projectedInk.valid=0;
+    }
     if(iz>0.f)lit=shade(nearest,ray,view);
     else lit=sky(-view,mode==0);
    }
@@ -59,23 +71,40 @@ EXPORT("resolve") void resolve(u32 *pixels){
     opaque[i].iz=iz;opaque[i].part=0;
    }
    Hit overlay=trans[i];
+   float visibility=1.f;
    if(overlay.iz>iz){
     float blend=overlay.part->opacity;
     vec3 tinted=(overlay.part->flags&RIVER)?river(eye+ray*(1.f/overlay.iz),&blend):shade(overlay,ray,view);
     if(overlay.part->flags&GLASS)blend=max(.77f,blend);
     if(f[30]&&nearest.part&&(nearest.part->flags&LAMP))blend*=.22f;
     lit=mixv(lit,tinted,blend);
+    visibility=1.f-blend;
     if(high)opaque[i]=overlay;
+   }
+   if(rainMask){
+    int groundVisible=pavement&&overlay.iz<=iz;
+    rainMask[y*W+x]=(RainMask)min(32767.f,max(overlay.iz,iz)*16384.f)|(groundVisible?GROUND:0);
    }
    float sx=(x+.5f)/W;
    float vignette=1.f-.42f*(power2(sx-.5f)+power2(sy-.5f));
-   pixels[i]=encode(tonemap(lit*(vignette*exposure)));
+   vec3 radiance=lit*(vignette*exposure);
+   pixels[i]=encode(tonemap(radiance));
+   if(recording){
+    cacheInk(y*W+x,radiance,visibility*vignette*exposure,pixels[i]);
+    recording=0;
+   }
   }
   if(adaptive){
    u32 *row=pixels+(y-firstRow)*W;
    for(int x=1;x<W-1;x+=2)if(!row[x]){
     u32 a=row[x-1],b=row[x+1];
     row[x]=(a&b)+(((a^b)&0xfefefefeu)>>1);
+    if(rain&&!studio){
+     int i=(y-firstRow)*W+x;
+     opaque[i].part=opaque[i-1].part;
+     opaque[i].iz=(opaque[i-1].iz+opaque[i+1].iz)*.5f;
+     if(rainMask)rainMask[y*W+x]=rainMask[y*W+x-1];
+    }
    }
   }
  }
@@ -116,28 +145,6 @@ static void halos(u32 *pixels){
      pixels[idx]=addRGB(pixels[idx],tint*(power2(1.f-d)/(1.f+25.f*d)));
     }
    }
-  }
- }
-}
-static void showers(u32 *pixels){
- // World speed and camera orientation bias the movement of fine rain.
- float velocity=f[21];
- float drift=right.x*velocity*.37f+right.z*1.7f;
- int n=(int)(W*H*(1.f/670.f));
- float scale=H*(1.f/600.f);
- for(int i=0;i<n;i++){
-  float speed=.72f+hash(i,23)*1.51f;
-  float x=fract(hash(i,51)-clockTime*(drift*.063f*speed))*W;
-  float y=fract(hash(i,22)+clockTime*(.67f*speed))*H;
-  int length=(int)((2.f+5.8f*speed)*scale);
-  float dx=-drift*.142f;
-  if(y+length<firstRow||y>=lastRow)continue;
-  for(int j=0;j<length;j++){
-   int u=(int)(x+j*dx),v=(int)y+j;
-   if(u<0||u>=W||v<firstRow||v>=lastRow)continue;
-   int idx=(v-firstRow)*W+u;
-   float intensity=(.015f+.033f*speed)*(1.f-(float)j/length);
-   pixels[idx]=addRGB(pixels[idx],V3(.77f,.85f,.97f)*intensity);
   }
  }
 }
@@ -212,7 +219,7 @@ EXPORT("film") void film(u32 *pixels,u32 *tmp){
  if(night)halos(pixels);
  if(high&&f[71]>.01f)defocus(pixels,tmp);
  if(f[30])headlamps(pixels);
- if(rain)showers(pixels);
+ if(rain&&!studio&&!rainMask)weather(pixels);
 }
 static inline int luma8(u32 c){
  return ((int)(c&255)*3+(int)((c>>8)&255)*6+(int)((c>>16)&255))/10;

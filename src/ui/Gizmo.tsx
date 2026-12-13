@@ -1,14 +1,15 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { RotateCw, Maximize2 } from 'lucide-react'
+import { Copy, RotateCw, Maximize2, Trash2 } from 'lucide-react'
 import { Vector3 } from 'three'
 import { carById } from '../data/library'
 import { layerPoint, onBody } from '../engine/guides'
 import { studio } from '../studio/store'
 import { clamp, type Decal } from '../studio/types'
-import { useStudio, viewport } from './session'
+import { safe, useStudio, viewport } from './session'
+import { arrangeHandles, screenOrder, type Point as Pt } from './handles'
+import { LayerTransform } from './transform'
 
-type Pt = { x: number; y: number }
-type Quad = { corners: Pt[]; center: Pt; rotate: Pt; scale: Pt }
+type Quad = { corners: Pt[]; center: Pt; handles: Pt[]; order: number[] }
 const normals = {
   left: [0, 0, 1],
   right: [0, 0, -1],
@@ -17,7 +18,7 @@ const normals = {
   front: [-1, 0, 0],
   rear: [1, 0, 0],
 }
-function bounds(layer: Decal): Quad | null {
+function bounds(layer: Decal, fixedOrder?: number[]): Quad | null {
   const stage = viewport.stage
   if (!stage) return null
   const { camera, canvas } = stage
@@ -32,22 +33,11 @@ function bounds(layer: Decal): Quad | null {
     return { x: width * (0.5 + 0.5 * p.x), y: height * (0.5 - 0.5 * p.y) }
   }
   const center = screen(0.5, 0.5)
-  if (center.x < 0 || center.y < 0 || center.x > width || center.y > height) return null
-  const corners = [screen(0, 0), screen(1, 0), screen(1, 1), screen(0, 1)]
-  const handle = (i: number) => {
-    const q = corners[i],
-      dx = q.x - center.x,
-      dy = q.y - center.y
-    const s = Math.max(1, 32 / Math.max(1, Math.hypot(dx, dy)))
-    return { x: clamp(center.x + dx * s, 16, width - 16), y: clamp(center.y + dy * s, 16, height - 16) }
-  }
-  const scale = handle(2),
-    rotate = handle(1)
-  if (Math.hypot(rotate.x - scale.x, rotate.y - scale.y) < 34) {
-    rotate.y -= 19
-    scale.y += 19
-  }
-  return { corners, center, rotate, scale }
+  const raw = [screen(0, 0), screen(1, 0), screen(1, 1), screen(0, 1)]
+  const order = fixedOrder ?? screenOrder(raw)
+  const corners = order.map((index) => raw[index])
+  const handles = arrangeHandles(corners, center, stage.editBounds)
+  return handles ? { corners, center, handles, order } : null
 }
 function angle(x: number) {
   return ((((x + 540) % 360) + 360) % 360) - 180
@@ -62,23 +52,51 @@ function GripFrame({ layer }: { layer: Decal }) {
     theta: number
     radius: number
     layer: Decal
+    pointerId: number
+    order: number[]
+    transform: LayerTransform
+    x: number
+    y: number
   } | null>(null)
   useLayoutEffect(() => {
-    const refresh = () => set(bounds(layer))
+    const refresh = () => {
+      const draft = viewport.stage?.transient
+      const next = bounds(draft?.id === layer.id ? draft : layer, action.current?.order)
+      if (next || !action.current) set(next)
+    }
     const canvas = viewport.stage?.canvas
     refresh()
     canvas?.addEventListener('framepaint', refresh)
     return () => canvas?.removeEventListener('framepaint', refresh)
   }, [layer])
-  useLayoutEffect(
-    () => () => {
-      if (action.current) studio.finish()
-    },
-    [],
-  )
+  const end = (cancel = false) => {
+    const a = action.current
+    if (!a) return
+    action.current = null
+    a.transform.finish(cancel)
+    tip('')
+  }
+  useLayoutEffect(() => {
+    const cancel = () => end(true)
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && action.current) {
+        e.preventDefault()
+        cancel()
+      }
+    }
+    window.addEventListener('blur', cancel)
+    window.addEventListener('keydown', escape, true)
+    return () => {
+      window.removeEventListener('blur', cancel)
+      window.removeEventListener('keydown', escape, true)
+      action.current?.transform.finish(true)
+      action.current = null
+    }
+  }, [])
   if (!quad) return null
   const pos = (p: Pt) => ({ left: p.x, top: p.y })
   const start = (e: React.PointerEvent, mode: 'size' | 'spin') => {
+    if (e.button !== 0 || !viewport.stage || action.current || studio.drafting) return
     e.preventDefault()
     e.stopPropagation()
     const box = shape.current!.getBoundingClientRect()
@@ -86,31 +104,58 @@ function GripFrame({ layer }: { layer: Decal }) {
     const x = e.clientX - origin.x,
       y = e.clientY - origin.y
     e.currentTarget.setPointerCapture(e.pointerId)
-    action.current = { mode, origin, layer, radius: Math.max(5, Math.hypot(x, y)), theta: Math.atan2(y, x) }
-    studio.begin()
+    action.current = {
+      mode,
+      origin,
+      layer,
+      radius: Math.max(5, Math.hypot(x, y)),
+      theta: Math.atan2(y, x),
+      order: quad.order,
+      pointerId: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      transform: new LayerTransform(viewport.stage, layer),
+    }
   }
   const move = (e: React.PointerEvent) => {
     const a = action.current
-    if (!a) return
-    const x = e.clientX - a.origin.x,
-      y = e.clientY - a.origin.y
-    if (a.mode === 'size') {
-      const width = clamp((a.layer.width * Math.hypot(x, y)) / a.radius, 0.005, 3)
-      studio.update(layer.id, { width })
-      tip((width * 100).toFixed(1) + '%')
-    } else {
+    if (!a || a.pointerId !== e.pointerId || (a.x === e.clientX && a.y === e.clientY)) return
+    a.x = e.clientX
+    a.y = e.clientY
+    const x = a.x - a.origin.x,
+      y = a.y - a.origin.y,
+      snap = e.shiftKey
+    a.transform.move(() => {
+      if (a.mode === 'size') {
+        const width = clamp((a.layer.width * Math.hypot(x, y)) / a.radius, 0.005, 3)
+        tip((width * 100).toFixed(1) + '%')
+        return { width }
+      }
       const d = a.layer.rotation + ((Math.atan2(y, x) - a.theta) * 180) / Math.PI
-      const rotation = angle(e.shiftKey ? Math.round(d / 15) * 15 : Math.round(d * 10) / 10)
-      studio.update(layer.id, { rotation })
+      const rotation = angle(snap ? Math.round(d / 15) * 15 : Math.round(d * 10) / 10)
       tip(rotation.toFixed(1) + '°')
-    }
+      return { rotation }
+    })
   }
-  const end = () => {
-    if (action.current) {
-      studio.finish()
-      action.current = null
-      tip('')
-    }
+  const up = (e: React.PointerEvent) => {
+    if (e.pointerId !== action.current?.pointerId) return
+    move(e)
+    end()
+  }
+  const lost = (e: React.PointerEvent) => {
+    if (action.current?.pointerId === e.pointerId) end(true)
+  }
+  const command = (mode: 'delete' | 'copy') => {
+    if (studio.drafting || layer.id !== studio.selected?.id) return
+    safe(() => {
+      if (mode === 'copy') {
+        studio.duplicate(layer.id)
+        studio.notify('已复制图层')
+      } else {
+        studio.remove(layer.id)
+        studio.notify('已删除图层，可撤销')
+      }
+    })
   }
   const points = quad.corners.map((c) => c.x.toFixed(1) + ',' + c.y.toFixed(1)).join(' ')
   const key = (e: React.KeyboardEvent, mode: 'size' | 'spin') => {
@@ -128,19 +173,51 @@ function GripFrame({ layer }: { layer: Decal }) {
       <svg ref={shape} aria-hidden="true" width="100%" height="100%">
         <polygon points={points} stroke="#1a093c80" strokeWidth="2.25" fill="none" />
         <polygon points={points} stroke="white" strokeWidth="1.2" strokeDasharray="5 3" fill="none" />
-        {[quad.corners[0], quad.corners[3]].map((p, i) => (
-          <circle key={i} r="3.75" cx={p.x} cy={p.y} fill="#fff" stroke="#8544f2" strokeWidth="1.6" />
-        ))}
+        {quad.handles.map((p, i) => {
+          const corner = quad.corners[i]
+          return Math.hypot(p.x - corner.x, p.y - corner.y) > 17 ? (
+            <line
+              key={i}
+              x1={p.x}
+              y1={p.y}
+              x2={corner.x}
+              y2={corner.y}
+              stroke="#ffffffad"
+              strokeDasharray="3 3"
+            />
+          ) : null
+        })}
       </svg>
+      <button
+        type="button"
+        className="handle delete-handle"
+        aria-label="删除图层"
+        title="删除图层"
+        style={pos(quad.handles[0])}
+        onClick={() => command('delete')}
+      >
+        <Trash2 />
+      </button>
+      <button
+        type="button"
+        className="handle copy-handle"
+        aria-label="复制图层"
+        title="复制图层"
+        style={pos(quad.handles[3])}
+        onClick={() => command('copy')}
+      >
+        <Copy />
+      </button>
       <button
         className="handle spin-handle"
         aria-label="拖动旋转图层"
         title="拖动旋转，Shift 吸附 15°"
-        style={pos(quad.rotate)}
+        style={pos(quad.handles[1])}
         onPointerDown={(e) => start(e, 'spin')}
         onPointerMove={move}
-        onLostPointerCapture={end}
-        onPointerCancel={end}
+        onPointerUp={up}
+        onLostPointerCapture={lost}
+        onPointerCancel={lost}
         onKeyDown={(e) => key(e, 'spin')}
       >
         <RotateCw />
@@ -149,11 +226,12 @@ function GripFrame({ layer }: { layer: Decal }) {
         className="handle size-handle"
         aria-label="拖动缩放图层"
         title="拖动缩放"
-        style={pos(quad.scale)}
+        style={pos(quad.handles[2])}
         onPointerDown={(e) => start(e, 'size')}
         onPointerMove={move}
-        onLostPointerCapture={end}
-        onPointerCancel={end}
+        onPointerUp={up}
+        onLostPointerCapture={lost}
+        onPointerCancel={lost}
         onKeyDown={(e) => key(e, 'size')}
       >
         <Maximize2 />

@@ -13,6 +13,11 @@ self.onmessage = async ({ data }: MessageEvent<Init | Batch>) => {
     }
     self.postMessage(null)
   } catch (err) {
+    if ('barrier' in data && data.barrier) {
+      const pending = new Int32Array(api.memory.buffer, data.barrier, 1)
+      Atomics.store(pending, 0, -1)
+      Atomics.notify(pending, 0)
+    }
     self.postMessage(err instanceof Error ? err.message : String(err))
   }
 }

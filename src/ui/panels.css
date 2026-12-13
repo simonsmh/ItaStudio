@@ -399,23 +399,6 @@
   height: 1.38rem;
   stroke-width: 1.5;
 }
-.ghost {
-  position: fixed;
-  pointer-events: none;
-  z-index: 99;
-  max-width: 6rem;
-  max-height: 6rem;
-  padding: 0.2rem;
-  border: 2px solid #bc8aff;
-  border-radius: 0.84rem;
-  background: #282033be;
-  transform: translate(-50%, -80%);
-  box-shadow: 0 8px 22px #0006;
-}
-.ghost img {
-  max-height: 5.3rem;
-  object-fit: contain;
-}
 .sections {
   flex: 1;
   min-height: 0;
@@ -1709,11 +1692,6 @@ input.hue-range::-webkit-slider-thumb {
 }
 .scene-selectors > button:nth-child(2) {
   max-width: 17rem;
-}
-.modal-sceneImport .file-area span {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 @media (max-width: 740px), (max-aspect-ratio: 9/10) {
   .scene-selectors > button:nth-child(2) {

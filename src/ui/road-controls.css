@@ -24,14 +24,6 @@
   justify-content: center;
   gap: 1rem;
 }
-.road-action.subtle {
-  border-radius: 0.78rem;
-  padding: 0.83rem 0.46rem;
-  background: #994bff26;
-  color: #e0cbff;
-  flex-shrink: 0;
-  font-size: 0.96rem;
-}
 @media (max-width: 740px), (max-aspect-ratio: 9/10) {
   .scene-selectors {
     right: 10px;
@@ -202,12 +194,103 @@
     padding-bottom: 0.06rem;
   }
 }
-.scene-panel > .segments {
-  flex-shrink: 0;
-  min-height: 2.6rem;
+.scene-control-head {
+  display: flex;
+  gap: 0.42rem;
+  align-items: center;
 }
-.scene-panel > .segments svg,
-.scene-panel section .segments svg {
+.scene-active {
+  min-width: 0;
+  gap: 0.38rem;
+  min-height: 2.36rem;
+  margin-right: auto;
+  justify-content: start;
+  font-size: 1.02rem;
+}
+.scene-active strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scene-active svg:first-child {
+  width: 1.24rem;
+  height: 1.24rem;
+  color: #d4acff;
+}
+.scene-active svg:last-child {
+  width: 1.02rem;
+  height: 1.02rem;
+  color: var(--muted);
+}
+.scene-control-head .icon-button {
+  width: 2.26rem;
+  height: 2.36rem;
+}
+.road-action.subtle {
+  flex: none;
+  gap: 0.38rem;
+  border: 1px solid #bc8cff55;
+  border-radius: 0.65rem;
+  padding: 0 0.63rem;
+  min-height: 2.36rem;
+  background: #994bff26;
+  color: #e0cbff;
+  font-size: 0.87rem;
+  font-weight: 540;
+}
+.road-action.subtle svg {
   width: 1.2rem;
   height: 1.2rem;
+}
+.scene-panel .scene-card {
+  height: clamp(4.3rem, 7.45dvh, 5.65rem);
+}
+.scene-panel .scene-gallery {
+  scroll-margin-top: 0.3rem;
+}
+.lighting-block {
+  display: grid;
+  gap: 0.52rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.lighting-block .segments button,
+.rd-quality .segments button {
+  min-height: max(2.25rem, 32px);
+}
+.lamp-presets i {
+  width: 0.99rem;
+  height: 0.99rem;
+  border-radius: 50%;
+  display: block;
+  background: linear-gradient(135deg, #fff 20%, #dfe6f8 65%, #a6b3d1);
+  box-shadow:
+    inset 0 0 0 1px #ffffff52,
+    0 1px 3px #0b051f4a;
+}
+.lamp-presets .lamp-dawn {
+  background: linear-gradient(135deg, #fff4d6 18%, #ffbf80 58%, #ec7884);
+}
+.lamp-presets .lamp-night {
+  background: linear-gradient(135deg, #dcfaff 4%, #77b9ff 50%, #6644dc);
+}
+.lighting-block .slider-row,
+.parking-panel .slider-row {
+  grid-template-columns: 3.84rem minmax(0, 1fr) 4.6rem;
+  min-height: 2.14rem;
+}
+.scene-panel .parking-panel {
+  gap: 0.5rem;
+}
+@media (pointer: coarse) {
+  .lighting-block .segments button,
+  .rd-quality .segments button {
+    min-height: 36px;
+  }
+  .lighting-block .slider-row,
+  .parking-panel .slider-row {
+    min-height: 2.44rem;
+  }
+  .scene-panel .scene-card {
+    height: clamp(4rem, 6.95dvh, 7.4rem);
+  }
 }

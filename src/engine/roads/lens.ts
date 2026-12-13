@@ -102,6 +102,7 @@ export class Lens {
         Math.sin(offset) * Math.cos(this.pitch),
       )
       let dist = this.distance * this.dilation
+      if (studio) dist = Math.min(dist, 9.7)
       if (!studio && this.pitch < 0.69) {
         const z = this.position.z * Math.cos(d.heading) - this.position.x * Math.sin(d.heading)
         const rx = this.position.x * Math.cos(d.heading) + this.position.z * Math.sin(d.heading)

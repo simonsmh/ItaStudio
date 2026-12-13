@@ -107,23 +107,7 @@
 - [对向车辆的模型与加工说明](./roads/traffic/credits.txt)
 - 路面使用 [Clean Asphalt](https://polyhaven.com/a/clean_asphalt)，Dimitrios Savva 制作，Poly Haven CC0 许可，2K 漫反射、法线和粗糙度贴图。
 
-编辑模式下的霓虹街区使用 AI 生成的新宿风格静态街景，分辨率为 1536 × 1024。反光、照明、阴影与车身合成由渲染器完成。开场占位图取自编辑器自身的渲染。
-
-以下实拍全景来自 [Poly Haven](https://polyhaven.com/license)，素材按 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 提供，经过重采样、色调映射、编码和预览裁切。
-
-| 场景 | 原始全景 | 摄影与制作 |
-| --- | --- | --- |
-| 外滩夜景 | [Shanghai Bund](https://polyhaven.com/a/shanghai_bund) | Greg Zaal |
-| 都市楼宇 | [Modern Evening Street](https://polyhaven.com/a/modern_evening_street) | Grzegorz Wronkowski |
-| 海岸公路 | [Cloudy Cliffside Road](https://polyhaven.com/a/cloudy_cliffside_road) | Greg Zaal、Rico Cilliers |
-| 山间公路 | [Goegap Road](https://polyhaven.com/a/goegap_road) | Greg Zaal、James Ray Cock |
-| 晨光海滩 | [Umhlanga Sunrise](https://polyhaven.com/a/umhlanga_sunrise) | Greg Zaal |
-| 琥珀街巷 | [Hansaplatz](https://polyhaven.com/a/hansaplatz) | Greg Zaal |
-| 滨江广场 | [Shanghai Riverside](https://polyhaven.com/a/shanghai_riverside) | Alex Radosnov |
-| 摄影棚 | [Studio Small 08](https://polyhaven.com/a/studio_small_08) | Sergej Majboroda |
-| 林荫街道 | [Urban Street 01](https://polyhaven.com/a/urban_street_01) | Andreas Mischok |
-| 汽车工坊 | [Autoshop 01](https://polyhaven.com/a/autoshop_01) | Oliksiy Yakovlyev |
-| 阿尔卑斯 | [Alps Field](https://polyhaven.com/a/alps_field) | Andreas Mischok |
+摄影棚、街景、山路和海岸由三维网格构成。场景选择和冷启动时的预览图来自工作室自身的三维渲染。
 
 ## 角色及装饰
 

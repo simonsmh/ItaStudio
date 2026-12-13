@@ -9,6 +9,7 @@
 typedef float vec4 __attribute__((ext_vector_type(4)));
 #define V4(a,b,c,d) (vec4){a,b,c,d}
 #define xyz(a) V3((a)[0],(a)[1],(a)[2])
+#include "retouch.h"
 #define dot4(a,b) (dot((a),(b))+(a).w*(b).w)
 #define CLUSTER_SIZE 64
 #define NEAR .047f
@@ -43,6 +44,11 @@ static LOCAL int W,H,firstRow,lastRow,mode,high;
 static LOCAL Part *parts;
 static LOCAL int partCount;
 static LOCAL Hit *opaque,*trans;
+static LOCAL unsigned short *rainMask;
+// Per-lane visibility of the rigid car body in the car-relative camera.
+// Dynamic wheels and lamps, the district and all lighting remain live.
+static LOCAL Hit *rigid;
+static LOCAL int reuseRigid;
 static LOCAL Projected *scratch;
 static LOCAL u32 stamp;
 static LOCAL vec3 right,up,forward,eye,stepX,stepY,origin;
@@ -105,6 +111,8 @@ EXPORT("chunks") int chunks(){return countChunks;}
 // mode 0 = eye, 1 = reflected eye under y=0, 2..6 = local radiance, 7 = sunlight.
 EXPORT("camera") void camera(int width,int height,int y,int lines,Hit *layers,int pass){
  W=width;H=height;firstRow=y;lastRow=y+lines;mode=pass;
+ rigid=0;reuseRigid=0;
+ printPixels=0;rainMask=0;recording=0;
  opaque=layers;trans=layers+W*lines;
  int n=W*lines*(pass==0?2:1);
  __builtin_memset(layers,0,n*sizeof(Hit));
@@ -133,6 +141,9 @@ EXPORT("camera") void camera(int width,int height,int y,int lines,Hit *layers,in
  centreY=(H-1+(mode<2?f[70]*H:0.f))*.5f;
  origin=forward-stepX*centreX-stepY*centreY;
 }
+EXPORT("retain") void retain(Hit *buffer,int reuse){
+ if(!high&&mode<2){rigid=buffer;reuseRigid=reuse;}
+}
 static inline vec4 transform(float *m,vec3 d){
  vec3 p=xyz(m+12)-eye;
  return V4(dot(xyz(m),d),dot(xyz(m+4),d),dot(xyz(m+8),d),dot(p,d));
@@ -159,7 +170,11 @@ static inline void setup(Part *part){
  planes[0]=zRow;planes[0].w-=NEAR;
  planes[1]=xRow+zRow*.5f;planes[2]=zRow*(W-.5f)-xRow;
  planes[3]=yRow-zRow*(firstRow-.5f);planes[4]=zRow*(lastRow-.5f)-yRow;
- planes[5]=-zRow;planes[5].w+=880.f;
+ // A 72-pixel, 90-degree local probe cannot resolve sub-metre pieces
+ // beyond the neighbouring city blocks. The skyline has its own geometry
+ // and stays visible to every camera. Still and eye frusta remain intact.
+ float far=!high&&mode>=2&&(part->flags&ARCH)?probeSize*.74f:880.f;
+ planes[5]=-zRow;planes[5].w+=far;
  frontSign=(part->flags&DOUBLE)?0:((part->flags&BACK)?1:-1)*(mode==1?-1:1);
  stamp++;
 }
@@ -275,9 +290,14 @@ static __attribute__((noinline)) void clipped(Part *p,Triangle *t,Hit *buffer){
   triangle(p,t,buffer,clippedPoint(w[0]),clippedPoint(w[1]),clippedPoint(w[2]),w);
  }
 }
-EXPORT("draw") void draw(){
+static void projectScene(int bodyOnly){
  for(int i=0;i<partCount;i++){
   Part *p=parts+i;
+  if(rigid){
+   if(bodyOnly&&!(p->flags&CAR))break; // SceneBuffer packs the car first.
+   int fixed=(p->flags&(CAR|WHEEL|LAMP))==CAR;
+   if(bodyOnly!=fixed)continue;
+  }
   if(!p->visible||p->flags&HALO)continue;
   if(mode==7){
    if((p->flags&(CAR|TRANSLUCENT|RIDGE|SKYLINE|SEA|UNLIT))&&!(p->flags&(BODY|GLASS)))continue;
@@ -306,5 +326,17 @@ EXPORT("draw") void draw(){
   }
  }
 }
+EXPORT("draw") void draw(){
+ if(rigid){
+  int bytes=W*(lastRow-firstRow)*(mode==0?2:1)*sizeof(Hit);
+  if(reuseRigid)__builtin_memcpy(opaque,rigid,bytes);
+  else{
+   projectScene(1);
+   __builtin_memcpy(rigid,opaque,bytes);
+  }
+ }
+ projectScene(0);
+}
 #include "lighting.h"
+#include "rain.h"
 #include "film.h"

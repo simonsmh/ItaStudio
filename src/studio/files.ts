@@ -3,8 +3,7 @@ import { Box3, Mesh, Vector3 } from 'three'
 import { disposeObject, loader, modelKey } from '../engine/surfaces'
 import { loadImage } from '../engine/print'
 import { assetById, cars } from '../data/library'
-import { scenes, allScenes } from '../data/scenes'
-import { readHDR, checkPanorama } from '../engine/panorama'
+import { restoreScene, savedLocation } from './sceneMigration'
 import { sample } from './colors'
 import { decodeDds, decodeTga, checkSize } from './texture'
 import {
@@ -15,19 +14,18 @@ import {
   layouts,
   schemes,
   finishes,
-  weathers,
   checkMediaSize,
   maxFileBytes,
   type Asset,
   type Car,
   type Project,
-  type Panorama,
   type SurfacePoint,
 } from './types'
 import { studio } from './store'
 import { validZone } from './zones'
 
 const MB = 1024 * 1024
+export const maxImageBytes = 95 * MB
 const id = z.string().min(1).max(100)
 const hex = z.string().regex(/^#[a-fA-F0-9]{6}$/)
 const proportion = z.number().min(0).max(1)
@@ -95,16 +93,6 @@ const car = z.object({
   body: z.array(z.string().max(240)).min(1).max(180),
   credit: z.object({ author: z.string(), license: z.string(), source: z.literal(''), title: z.string() }),
 })
-const panorama = z.object({
-  id,
-  name: z.string().min(1).max(36),
-  time: z.enum(['studio', 'day', 'night']),
-  width: z.number().int().positive(),
-  height: z.number().int().positive(),
-  hdr: z.boolean(),
-  thumb: img,
-  src: z.union([img, z.string().startsWith('data:application/octet-stream;base64,')]),
-})
 const projectSchema = z.object({
   // Optional framing was added to v1 without changing the editable project.
   camera: z
@@ -133,21 +121,7 @@ const projectSchema = z.object({
     metal: proportion,
     finish: z.enum(finishes),
   }),
-  scene: z.object({
-    scene: id,
-    setting: z.enum(['model', 'photo']).optional(),
-    time: z.enum(['day', 'dawn', 'night']).optional(),
-    roadPosition: z.number().min(0).max(384).optional(),
-    roadLane: z.number().min(-5.6).max(5.6).optional(),
-    rotation: z.number().min(-180).max(180).optional(),
-    backgroundBlur: proportion.optional(),
-    cameraHeight: z.number().min(0.6).max(4).optional(),
-    weather: z.enum(weathers),
-    exposure: z.number().min(-2).max(2),
-    wetness: proportion,
-    lights: z.boolean(),
-    intensity: z.number().min(0.1).max(2),
-  }),
+  ...savedLocation.shape,
   settings: z.object({
     kit: id.optional(),
     kitColors: z.boolean().optional(),
@@ -182,21 +156,15 @@ const projectSchema = z.object({
   layers: z.array(decal).max(240),
   uploads: z.array(asset).max(500),
   cars: z.array(car).max(50),
-  worlds: z.array(panorama).max(16).optional(),
   skin: z.object({ assetId: id, opacity: proportion, carId: id }).optional(),
 })
 export function parseProject(data: unknown): Project & { camera?: CameraState } {
   const parsed = projectSchema.safeParse(data)
   if (!parsed.success) throw Error('无法读取设计文件，请选择本工作室导出的 .ita 文件')
-  const p = parsed.data
+  const { worlds, scene, ...design } = parsed.data
+  const p = { ...design, scene: restoreScene({ scene, worlds }) }
   checkMediaSize(p)
   for (const a of p.uploads) checkSize(a.width, a.height)
-  for (const w of p.worlds ?? []) {
-    checkPanorama(w.width, w.height, w.hdr)
-    if (w.src.startsWith('data:application/') !== w.hdr || scenes.some((s) => s.id === w.id))
-      throw Error('工程中的全景格式有误')
-  }
-  if (!allScenes(p).some((s) => s.id === p.scene.scene)) throw Error('找不到这个场景')
   const vehicles = [...cars, ...p.cars]
   if (!vehicles.some((c) => c.id === p.carId) || (p.skin && !vehicles.some((c) => c.id === p.skin?.carId)))
     throw Error('找不到这个车型')
@@ -222,7 +190,7 @@ export function parseProject(data: unknown): Project & { camera?: CameraState } 
   )
     throw Error('工程中的焦点素材有误')
   if (p.zones?.some((z) => !vehicles.some((c) => c.id === z.carId))) throw Error('保护区对应的车型不存在')
-  for (const group of [p.uploads, p.layers, vehicles, p.worlds || [], p.zones || []]) {
+  for (const group of [p.uploads, p.layers, vehicles, p.zones || []]) {
     if (new Set(group.map((a) => a.id)).size !== group.length) throw Error('设计文件包含重复编号')
   }
   if (p.uploads.some((a) => assetById(a.id))) throw Error('文件素材编号与内置素材冲突')
@@ -236,7 +204,17 @@ export async function readProject(file: File) {
   } catch {
     throw Error('设计文件损坏或格式不符')
   }
-  return parseProject(json)
+  const project = parseProject(json)
+  let migrationNotice: string | undefined
+  if (json.worlds?.length) {
+    migrationNotice =
+      json.scene.scene !== project.scene.scene
+        ? '已切换至三维摄影棚。请保留原 .ita 文件备份旧背景'
+        : '已打开三维工程。请保留原 .ita 文件备份旧背景'
+  } else if (json.scene.setting !== 'model') {
+    migrationNotice = '已将原场景转换为三维场景'
+  }
+  return { ...project, migrationNotice }
 }
 export function saveBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob)
@@ -252,9 +230,14 @@ export function saveProject(p: Project) {
   const file = { ...p, camera: studio.cameraProvider?.() }
   saveBlob(new Blob([JSON.stringify(file)], { type: 'application/json' }), p.name + '.ita')
 }
-function readData(blob: Blob): Promise<string> {
+function readData(blob: Blob, signal?: AbortSignal): Promise<string> {
+  signal?.throwIfAborted()
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
+    const cancel = () => reader.abort()
+    signal?.addEventListener('abort', cancel, { once: true })
+    reader.onloadend = () => signal?.removeEventListener('abort', cancel)
+    reader.onabort = () => reject(signal?.reason)
     reader.onload = () => resolve(String(reader.result))
     reader.onerror = () => reject(new Error('文件无法读取'))
     reader.readAsDataURL(blob)
@@ -262,8 +245,13 @@ function readData(blob: Blob): Promise<string> {
 }
 const textureRE = /\.(dds|tga)$/i
 export const acceptImages = 'image/png,image/jpeg,image/webp,image/avif,.tga,.dds'
-export async function fromFile(file: File, nativeUV = false): Promise<Asset> {
-  if (file.size > 95 * MB) throw Error('单个素材最大支持 95 MB')
+export async function fromFile(
+  file: File,
+  nativeUV = false,
+  { signal, requireVisible }: { signal?: AbortSignal; requireVisible?: boolean } = {},
+): Promise<Asset> {
+  signal?.throwIfAborted()
+  if (file.size > maxImageBytes) throw Error('单个素材最大支持 95 MB')
   let image: string
   const name = (file.name.replace(/\.[^.]+$/, '') || '我的图片').slice(0, 80)
   if (textureRE.test(file.name)) {
@@ -288,11 +276,13 @@ export async function fromFile(file: File, nativeUV = false): Promise<Asset> {
         } as Record<string, string>
       )[file.name.split('.').pop()?.toLowerCase() || '']
     if (!/^image\/(png|jpeg|webp|avif)$/.test(mime)) throw Error('支持 PNG、JPG、WebP、AVIF、TGA 或 DDS')
-    image = await readData(new Blob([file], { type: mime }))
+    image = await readData(new Blob([file], { type: mime }), signal)
   }
+  signal?.throwIfAborted()
   const el = await loadImage(image).catch(() => {
     throw Error('图片无法解码，请检查文件是否完整')
   })
+  signal?.throwIfAborted()
   const width = el.naturalWidth,
     height = el.naturalHeight
   checkSize(width, height)
@@ -303,6 +293,12 @@ export async function fromFile(file: File, nativeUV = false): Promise<Asset> {
   const ctx = canvas.getContext('2d')!
   ctx.imageSmoothingQuality = 'high'
   ctx.drawImage(el, 0, 0, canvas.width, canvas.height)
+  if (requireVisible) {
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data
+    if (!pixels.some((v, i) => i % 4 === 3 && v > 0)) throw Error('图片预览完全透明，请检查源图片')
+  }
+  const thumb = canvas.toDataURL('image/webp', 0.92)
+  if (!thumb.startsWith('data:image/')) throw Error('无法生成图片预览，请检查图片格式或尺寸')
   return {
     id: uid(),
     name,
@@ -311,7 +307,7 @@ export async function fromFile(file: File, nativeUV = false): Promise<Asset> {
     image,
     width,
     height,
-    thumb: canvas.toDataURL('image/webp', 0.92),
+    thumb,
     colors: sample(el),
   }
 }
@@ -320,8 +316,7 @@ export async function importImages(list: FileList | File[], point?: SurfacePoint
   if (!files.length) return
   if (files.length > 24 || files.reduce((sum, f) => sum + f.size, 0) > 150 * MB)
     throw Error('单次最多导入 24 张图片，合计不超过 150 MB')
-  if (studio.project.uploads.length + files.length > 500) throw Error('我的素材已满，请先移除未使用的图片')
-  if (point && studio.project.layers.length + files.length > 240) throw Error('添加后将超过 240 个图层')
+  studio.checkUpload(files.length, !!point)
   if (nativeUV && files.length !== 1) throw Error('请选择一张对应当前车型的 UV 贴图')
   const assets: Asset[] = []
   const vehicle = studio.project.carId
@@ -411,63 +406,5 @@ export function carFromModel(
     body,
     nativeUV: body.every((name) => info.materials.some((m) => m.name === name && m.uv)),
     credit: { author: '本地导入', license: '请遵守原模型许可', source: '', title: model },
-  }
-}
-
-export async function importWorld(file: File, time: Panorama['time'], name: string): Promise<Panorama> {
-  if (file.size > 95 * MB) throw Error('单个全景文件最大支持 95 MB')
-  const hdr = /\.hdr$/i.test(file.name)
-  let img: HTMLCanvasElement | HTMLImageElement, src: string
-  if (hdr) {
-    const data = readHDR(await file.arrayBuffer(), time)
-    data.probe.dispose()
-    img = data.canvas
-    src = await readData(new Blob([file], { type: 'application/octet-stream' }))
-  } else {
-    const mime =
-      file.type ||
-      (
-        {
-          png: 'image/png',
-          jpg: 'image/jpeg',
-          jpeg: 'image/jpeg',
-          webp: 'image/webp',
-          avif: 'image/avif',
-        } as Record<string, string>
-      )[file.name.split('.').pop()?.toLowerCase() || '']
-    if (!/^image\/(png|jpeg|webp|avif)$/.test(mime)) throw Error('请选择全景图片或 HDR 文件')
-    src = await readData(new Blob([file], { type: mime }))
-    img = new Image()
-    img.src = src
-    await img.decode().catch(() => {
-      throw Error('全景图片无法解码')
-    })
-    checkPanorama(img.width, img.height)
-  }
-  const canvas = document.createElement('canvas')
-  canvas.width = 380
-  canvas.height = 236
-  const ctx = canvas.getContext('2d')!
-  ctx.imageSmoothingQuality = 'high'
-  ctx.drawImage(
-    img,
-    img.width * 0.39,
-    img.height * 0.364,
-    img.width * 0.22,
-    img.height * 0.272,
-    0,
-    0,
-    380,
-    236,
-  )
-  return {
-    id: uid(),
-    name: (name.trim() || file.name.replace(/\.[^.]+$/, '') || '我的全景').slice(0, 36),
-    width: img.width,
-    height: img.height,
-    time,
-    hdr,
-    src,
-    thumb: canvas.toDataURL('image/webp', 0.91),
   }
 }

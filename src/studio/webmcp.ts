@@ -1,11 +1,13 @@
 import { z } from 'zod'
 import { inspectArtwork } from './inspection'
-import { zonesOn } from './zones'
+import { protectedAt, zonesOn } from './zones'
+import { assetFile, oneSource, sourceError, sourceFields } from './assetImport'
+import { fromFile } from './files'
 import { loadGuide, planningGuide, seams, guideDepth } from '../engine/guides'
 import { carById, cars, heroes, patterns, stickers, supportsSkin } from '../data/library'
 import { brandName, matchVehicle } from '../data/brands'
 import { matchMotifs, motifKits } from '../data/motifs'
-import { allScenes, scenes } from '../data/scenes'
+import { scenes } from '../data/scenes'
 import { drive, angles, daylight } from './drive'
 import { presets, preparePreset } from './presets'
 import { colorways, describeColorway, prepareColorway } from './colorways'
@@ -41,6 +43,19 @@ const shape = {
   flipX: z.boolean().optional(),
   flipY: z.boolean().optional(),
 }
+const placement = z.strictObject({ face, ...position, ...shape })
+const importSchema = z
+  .strictObject({
+    ...sourceFields.shape,
+    place: placement
+      .optional()
+      .describe('可选落点 / Place and select a new editable layer in the same undo step.'),
+  })
+  .refine(oneSource, sourceError)
+  .meta({
+    oneOf: [{ required: ['dataUrl'] }, { required: ['base64', 'mimeType'] }, { required: ['url'] }],
+    dependencies: { mimeType: ['base64'], base64: ['mimeType'] },
+  })
 const letters = {
   font: z.enum(['race', 'sans', 'serif', 'narrow']).optional(),
   color: hexColor.optional(),
@@ -174,7 +189,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     tool(
       'list_library',
       '查找素材与车型',
-      'Find 3D cars by Chinese or English brand, scenes, graphics, kits or presets. Use kind=colorways for built-in character palettes, searchable by character, game, English label, ID or theme. Assets and colorways are paged. Pass nextOffset as offset to continue. No file contents are returned.',
+      '查找已有素材，新图用 itasha_import_asset 导入。Find 3D cars by brand, scenes, graphics, kits or presets. For imports use kind=assets and assetType=custom, then pass an ID to itasha_place_asset. Use kind=colorways for character palettes by name, game, English label, ID or theme. Pass nextOffset as offset to continue. No file contents are returned.',
       z.strictObject({
         query: z.string().max(80).optional(),
         kind: z.enum(['cars', 'scenes', 'assets', 'kits', 'presets', 'colorways', 'all']).optional(),
@@ -232,11 +247,11 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
               : undefined,
           scenes:
             all || kind === 'scenes'
-              ? allScenes(store.project)
+              ? scenes
                   .map(({ id, name }) => ({
                     id,
                     name,
-                    drive: scenes.some((s) => s.id === id) && id !== 'studio',
+                    drive: id !== 'studio',
                     studio: id === 'studio',
                   }))
                   .filter(match)
@@ -289,7 +304,11 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
       'Start, change, inspect or stop the full 3D test drive. Uses the current vehicle, wrap and paint. Only park saves the road position, lights and optional trial finish as one undoable edit, then exits. Stop exits without editing. Use get_design for read-only telemetry. Positive steering is left. A driver command switches to manual and is held for at most 3 seconds. Release by setting steer, throttle, reverse or brake to 0.',
       z.strictObject({
         action: z.enum(['start', 'set', 'status', 'stop', 'park']),
-        route: key.optional().describe('Built-in scene ID. studio is stationary.'),
+        route: key
+          .optional()
+          .describe(
+            'Built-in scene ID. From the studio, omit route to drive in neon. Explicit studio is stationary.',
+          ),
         camera: z.enum(angles).optional(),
         mode: z.enum(['cruise', 'manual']).optional(),
         speed: z.number().int().min(10).max(150).optional().describe('Cruise target in km/h'),
@@ -486,10 +505,40 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
       ({ id }) => store.unprotect(id),
     ),
     tool(
+      'import_asset',
+      '导入图片素材',
+      '导入 PNG、JPEG、WebP 或 AVIF 到「我的素材」，可一步贴到车身。Import one image (up to 95 MiB) using exactly one source: dataUrl, base64 with mimeType, or a direct public HTTPS url with CORS. Optional place adds and selects a layer. Omit place for library only. Returns assetId, asset metadata and layer or null. Undo removes the import and its optional layer together. No file paths.',
+      importSchema,
+      async ({ place, ...source }, signal) => {
+        const current = store.project
+        const ensureEditable = () => {
+          ensureCurrent(current, signal)
+          if (store.state.dialog || drive.state.active) throw Error('请先结束当前操作，返回设计界面')
+          if (stage()?.isExporting) throw Error('正在导出照片，请稍后重试')
+        }
+        ensureEditable()
+        store.checkUpload(1, !!place)
+        if (place) {
+          const car = carById(current)
+          await loadGuide(car)
+          ensureEditable()
+          const guide = planningGuide(car.id, place.face, current.zones)
+          if (protectedAt(current, place) || (guide && !guideDepth(guide, place.x, place.y)))
+            throw Error('落点不在可贴区域，请用 itasha_get_surface 查询合适的坐标')
+        }
+        const file = await assetFile(source, signal)
+        ensureEditable()
+        const asset = await fromFile(file, false, { signal, requireVisible: true })
+        ensureEditable()
+        const layer = store.upload([asset], place)
+        return { assetId: asset.id, asset: assetInfo(asset), layer: layer ? plain(layer) : null }
+      },
+    ),
+    tool(
       'place_asset',
       '放置图案',
-      'Add a built-in illustration, sticker, pattern or previously imported image at a point on a paintable face. Width is a fraction of that face. The center of each door is near y=0.5.',
-      z.strictObject({ assetId: key, face, ...position, ...shape }),
+      '按素材 ID 贴到车身，新图请用 itasha_import_asset。Place an existing illustration, sticker, pattern or imported image by ID from itasha_list_library or itasha_import_asset. Width is a fraction of that face. The center of each door is near y=0.5.',
+      z.strictObject({ assetId: key, ...placement.shape }),
       ({ assetId, face, x, y, width, ...transform }) => {
         store.asset(assetId)
         store.begin()
@@ -654,17 +703,15 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     tool(
       'set_scene',
       '设置环境',
-      'Set the environment. For a fully modeled parked 3D street, use setting=model and choose a built-in scene, time, roadPosition (metres along the loop) and roadLane (lateral metres). For a photographic background, use setting=photo with rotation (degrees) and cameraHeight (metres). Switching scenes applies their lighting defaults before explicit overrides.',
+      'Choose a built-in 3D environment, time and lighting. Use studio for dry indoor lighting. On roads set roadPosition (metres along the loop) and roadLane (lateral metres). Switching scenes applies their defaults before explicit overrides.',
       z.strictObject({
         scene: key.optional(),
-        setting: z.enum(['model', 'photo']).optional(),
+        setting: z.enum(['model']).optional(),
         time: z.enum(daylight).optional(),
         roadPosition: z.number().min(0).max(384).optional(),
         roadLane: z.number().min(-5.6).max(5.6).optional(),
         weather: z.enum(weathers).optional(),
-        rotation: z.number().min(-180).max(180).optional(),
         backgroundBlur: pct.optional(),
-        cameraHeight: z.number().min(0.6).max(4).optional(),
         wetness: pct.optional(),
         intensity: z.number().min(0.1).max(2).optional(),
         exposure: z.number().min(-2).max(2).optional(),

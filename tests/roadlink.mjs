@@ -10,7 +10,7 @@ try {
   await model.waitFor({ timeout: 180000 })
   assert.equal(await page.locator('.render-canvas').count(), 0)
   const before = await design()
-  assert.equal(before.scene.scene, 'neon')
+  assert.equal(before.scene.scene, 'studio')
   assert.equal(before.scene.setting, 'model')
   assert.equal(before.drive.route, 'coast')
   assert.equal(before.drive.camera, 'chase')

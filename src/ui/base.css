@@ -388,7 +388,6 @@ kbd {
 }
 .render-error,
 .toast,
-.drop-hint,
 .preview-exit,
 .selection-tools {
   display: flex;
@@ -409,18 +408,73 @@ kbd {
 .render-error button {
   color: #dabaff;
 }
-.drop-hint {
+.drop-target {
   position: fixed;
-  z-index: 20;
   pointer-events: none;
+  top: 0;
+  left: 0;
+  z-index: 99;
+  will-change: transform;
+  --drop-color: #df4970;
+}
+.drop-target.valid {
+  --drop-color: #9952ff;
+}
+.drop-target.outside {
+  --drop-color: #6c667d;
+}
+.drop-target::before {
+  content: '';
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1.5px solid white;
+  box-shadow:
+    0 1px 6px #030311b3,
+    inset 0 0 0 3px var(--drop-color);
+}
+.drop-hint {
+  position: absolute;
+  width: max-content;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  white-space: nowrap;
+  padding: 7px 11px;
+  border-radius: 12px;
+  border: 1px solid #ffffff38;
   color: white;
-  background: #331729ef;
-  box-shadow: 0 4px 24px #0008;
+  font-size: 13px;
+  background: #181723f2;
+  box-shadow: 0 5px 18px #0005;
 }
-.drop-hint.valid {
-  background: #772decf0;
+.drop-hint::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: var(--drop-color);
+  border-radius: 50%;
 }
-.drop-hint svg,
+.drop-target.valid .drop-hint {
+  border-color: #c9a1ffc4;
+  background: #6021c9f5;
+}
+.drop-target.valid .drop-hint::before {
+  background: white;
+}
+.drop-thumb {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 7px;
+  object-fit: contain;
+  background: #ffffff1a;
+}
 .toast svg {
   width: 1.25rem;
   height: 1.25rem;
@@ -752,12 +806,11 @@ kbd {
 }
 .handles .handle {
   position: absolute;
-  display: grid;
-  place-items: center;
-  width: 2.03rem;
-  height: 2.03rem;
-  min-width: 26px;
-  min-height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(32px, 2.03rem, 42px);
+  height: clamp(32px, 2.03rem, 42px);
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: var(--purple);
@@ -767,10 +820,27 @@ kbd {
   touch-action: none;
   pointer-events: auto;
 }
-.handle svg {
-  width: 57%;
-  height: 57%;
-  stroke-width: 2.22;
+.handles .handle svg {
+  width: 58%;
+  height: 58%;
+  stroke-width: 2.1;
+}
+.handles .delete-handle {
+  background: #d73657;
+}
+.handles .handle:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.handles .copy-handle:active,
+.handles .delete-handle:active {
+  transform: translate(-50%, -50%) scale(0.94);
+}
+@media (pointer: coarse) {
+  .handles .handle {
+    width: 40px;
+    height: 40px;
+  }
 }
 .handles .size-handle,
 .handles .size-handle:active {

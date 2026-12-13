@@ -1,5 +1,5 @@
-// Same colour transfer, bilinear print sampling and physical panel projection
-// as the design viewport in ../../software/raster.c. No background maps.
+// Colour transfer, bilinear sampling and panel projection shared by the
+// software design viewport, export renderer and road cameras.
 typedef unsigned int u32;
 typedef unsigned char byte;
 typedef float vec3 __attribute__((ext_vector_type(3)));
@@ -91,7 +91,14 @@ static inline int faceUV(Surface s,vec2 *out){
  }
  return -1;
 }
-static inline vec3 paint(Surface s,vec3 base){
+typedef struct {
+ int face,valid;
+ vec2 uv;
+ float mask;
+ vec3 under,change;
+} InkProjection;
+static LOCAL InkProjection projectedInk;
+static inline vec3 paint(Surface s,vec3 base,int capture){
  if(f[32]>0&&maps[6].data){
    float a;
    vec3 original=texel(maps[6],fract(s.uv.x),fract(s.uv.y),&a);
@@ -101,15 +108,20 @@ static inline vec3 paint(Surface s,vec3 base){
  int face=faceUV(s,&uv);
  if(face<0||uv.y<0||uv.y>1||uv.x<0||uv.x>1)return base;
  Map t=maps[face];
- if(!t.data||t.width<=8)return base;
- float alpha;
- vec3 ink=texel(t,uv.x,uv.y,&alpha);
+ float mask=1.f;
  if(face<=1){
    vec3 q=s.p*invLength;
-   if(q.x+.5f<.1f)alpha*=smooth(.128f,.14f,absf(q.z));
-   if(q.y>.194f&&s.region<2.5f)alpha*=1.f-smooth(.194f,.213f,q.y);
+   if(q.x+.5f<.1f)mask*=smooth(.128f,.14f,absf(q.z));
+   if(q.y>.194f&&s.region<2.5f)mask*=1.f-smooth(.194f,.213f,q.y);
  }
- return mixv(base,linear(ink),alpha);
+ vec3 change=GRAY(0.f);
+ if(t.data&&t.width>8){
+  float alpha;
+  vec3 ink=linear(texel(t,uv.x,uv.y,&alpha));
+  change=(ink-base)*(alpha*mask);
+ }
+ if(capture)projectedInk=(InkProjection){face,1,uv,mask,base,change};
+ return base+change;
 }
 static inline float boxdistance(float x,float y,float w,float h,float r){
  float a=absf(x)-w+r,b=absf(y)-h+r;

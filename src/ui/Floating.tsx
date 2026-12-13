@@ -169,13 +169,12 @@ function Window({ panel, compact }: { panel: Panel; compact: boolean }) {
             onClick={() => studio.ui({ dialog: 'presets' })}
           />
         )}
-        {(panel === 'library' || panel === 'vehicles' || panel === 'scene') && (
+        {(panel === 'library' || panel === 'vehicles') && (
           <button
             className="subtle import"
             onClick={() =>
               studio.ui({
-                dialog:
-                  panel === 'library' ? 'import' : panel === 'scene' ? 'sceneImport' : 'vehicleImport',
+                dialog: panel === 'library' ? 'import' : 'vehicleImport',
               })
             }
           >

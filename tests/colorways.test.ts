@@ -29,18 +29,6 @@ function localProject(): Project {
     scene: { ...project.scene, scene: 'coast', exposure: 1.14 },
     settings: { ...project.settings, mirror: false, avoid: false, scheme: 'contrast' },
     uploads: [{ ...assetById('lily')!, id: 'imported', type: 'custom' }],
-    worlds: [
-      {
-        id: 'sky',
-        name: '本地天空',
-        src: 'x',
-        thumb: 'x',
-        hdr: false,
-        time: 'night',
-        width: 20,
-        height: 10,
-      },
-    ],
     zones: [
       {
         id: 'mask',
@@ -76,7 +64,7 @@ test('a sample download excludes unrelated local media without changing the libr
   const p = localProject()
   const full = makeColorway(p, 'lily', 'theme', 'design')
   const file = colorwayFile(full)
-  assert.deepEqual([file.uploads, file.cars, file.worlds, file.zones], [[], [], [], []])
+  assert.deepEqual([file.uploads, file.cars, file.zones], [[], [], []])
   assert.equal(file.skin, undefined)
   assert.equal(full.uploads.length, 1)
   assert.equal(full.cars.length, 1)
@@ -85,7 +73,7 @@ test('a sample download excludes unrelated local media without changing the libr
   assert.deepEqual(used.uploads, p.uploads)
   assert.deepEqual(used.skin, p.skin)
   assert.deepEqual(used.zones, p.zones)
-  assert.deepEqual(used.worlds, [])
+  assert.ok(!('worlds' in used))
 })
 
 test('Lily reproduces the three exported paint samples and flow layout', () => {
@@ -113,7 +101,7 @@ test('design starts a fresh Model 3 scene and carries local media and zones forw
     const result = makeColorway(source, 'lily', variant, 'design')
     assert.equal(result.name, '莉莉 · 白夜花信 · ' + colorwayNames[variant])
     assert.equal(result.carId, 'model3')
-    assert.equal(result.scene.scene, 'neon')
+    assert.equal(result.scene.scene, 'studio')
     assert.equal(result.scene.setting, 'model')
     assert.equal(result.paint.finish, 'gloss')
     assert.equal(result.settings.mode, 'flow')
@@ -125,8 +113,7 @@ test('design starts a fresh Model 3 scene and carries local media and zones forw
     assert.equal(result.skin, undefined)
     assert.equal(result.focuses, undefined)
     assert.ok(!result.layers.some((l) => source.layers.some((old) => old.id === l.id)))
-    for (const key of ['uploads', 'worlds', 'zones', 'cars'] as const)
-      assert.deepEqual(result[key], source[key])
+    for (const key of ['uploads', 'zones', 'cars'] as const) assert.deepEqual(result[key], source[key])
   }
   assert.deepEqual(source, previous)
   for (const id of ['missing', 'imported', 'ita-lily', 'shards'])
@@ -138,17 +125,7 @@ test('wrap respects custom vehicles, local paint finishes, manual layers, locks 
   const before = structuredClone(current)
   const next = await prepareColorway(current, 'lily', 'theme', 'wrap')
   assert.equal(next.hero, 'lily')
-  for (const key of [
-    'carId',
-    'name',
-    'scene',
-    'skin',
-    'zones',
-    'focuses',
-    'cars',
-    'uploads',
-    'worlds',
-  ] as const)
+  for (const key of ['carId', 'name', 'scene', 'skin', 'zones', 'focuses', 'cars', 'uploads'] as const)
     assert.deepEqual(next[key], current[key])
   for (const key of ['metal', 'coat', 'finish'] as const) assert.equal(next.paint[key], current.paint[key])
   for (const key of ['avoid', 'decoration', 'mirror', 'scheme'] as const)

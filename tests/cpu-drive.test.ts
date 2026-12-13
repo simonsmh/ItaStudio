@@ -52,11 +52,23 @@ function fixture(parallel = false) {
   f.set([4.6, 1.9, 1.44, 0, 0, 1], 26)
   f.set([0, 1, 0, 1, 1, 1, 1, 1, 1, 0.7, 0.7, 0.7], 33)
   f[62] = f[65] = 0.33
-  function prepare(withShadow = false) {
+  function prepare(withShadow = false, sharp = true, withMirror = false) {
     root.updateMatrixWorld(true)
     group.updateMatrixWorld(true)
     const scene = new SceneBuffer(arena, { root } as District, { group, paint } as Vehicle, lanes.length)
     scene.sync()
+    const samples = arena.allocate(56 * size)
+    const mask = arena.allocate(2 * size)
+    const retained = arena.allocate(40 * size)
+    const animated = arena.allocate(4 * size)
+    const dirty = arena.allocate(16)
+    const bounds = new Int32Array(arena.buffer, dirty, 4)
+    const mirror = arena.allocate(16 * 16 * 16)
+    const wetMask = new Uint16Array(arena.buffer, mask, size)
+    if (withMirror) {
+      const radiance = new Float32Array(arena.buffer, mirror, 16 * 16 * 4)
+      for (let i = 0; i < 256; i++) radiance.set([0.42, 0.08, 0.72], i * 4)
+    }
     new Float32Array(arena.buffer, params, f.length).set(f)
     const data = new Float32Array(arena.buffer, depth, 2 * size * 5)
     const image = new Uint32Array(arena.buffer, pixels, size)
@@ -68,10 +80,10 @@ function fixture(parallel = false) {
         scene.scratch[index],
         0,
         0,
-        0,
-        0,
-        0,
-        1,
+        mirror,
+        withMirror ? 16 : 0,
+        withMirror ? 16 : 0,
+        +sharp,
         shadow,
         withShadow ? height : 0,
       )
@@ -94,9 +106,35 @@ function fixture(parallel = false) {
       api.resolve(0)
       return new Float32Array(arena.buffer, shadow, height * height)
     }
-    return { lanes, data, image, draw, film, sunlight, depth, pixels }
+    const capture = (rain = false) => {
+      api.camera(width, height, 0, height, depth, 0)
+      api.capture(samples, size, rain ? mask : 0, 0, height)
+      api.draw()
+      api.resolve(pixels)
+    }
+    const animate = (time: number) => {
+      api.animateRain(pixels, animated, mask, time)
+      return new Uint32Array(arena.buffer, animated, size).slice()
+    }
+    return {
+      lanes,
+      data,
+      image,
+      draw,
+      film,
+      sunlight,
+      depth,
+      pixels,
+      capture,
+      animate,
+      retained,
+      wetMask,
+      dirty,
+      bounds,
+      animated,
+    }
   }
-  return { api, root, group, paint, f, prepare, texture }
+  return { api, root, group, paint, f, prepare, texture, arena }
 }
 
 function panel(color: number, z: number) {
@@ -169,6 +207,183 @@ test('Panel ink updates the current car and does not persist after the layer cle
   draw(scene.api, 0, height)
   assert.ok((image[index] & 255) > 110)
   assert.ok(((image[index] >>> 8) & 255) < 80)
+})
+
+test('Parked ink retains bare panel UV, metallic reflections and clipping under changed alpha', () => {
+  const scene = fixture()
+  scene.f.set([0, 0.67, 4], 0)
+  scene.paint.metalness = 0.63
+  scene.paint.clearcoat = 0.76
+  const body = new T.Mesh(new T.PlaneGeometry(3.5, 1.12), scene.paint)
+  body.position.set(0, 0.67, 0.85)
+  scene.group.add(body)
+  const window = panel(0x253043, 1)
+  window.position.y = 0.67
+  scene.root.add(window)
+  const { image, pixels, capture, draw, dirty, bounds } = scene.prepare()
+  capture()
+  const unpainted = image.slice()
+  scene.api.settle(pixels)
+  scene.texture(0, 0xb73cde09)
+  assert.equal(scene.api.reprint(pixels, 1, 0, dirty, width), 1)
+  const cached = image.slice()
+  const [left, top, w, h] = bounds
+  assert.ok(w > 0 && w < width && h > 0 && h < height)
+  for (let i = 0; i < size; i++) {
+    if (cached[i] === unpainted[i]) continue
+    const x = i % width,
+      y = Math.floor(i / width)
+    assert.ok(x >= left && x < left + w && y >= top && y < top + h)
+  }
+  assert.equal(scene.api.reprint(pixels, 1, 0, dirty, width), 1)
+  assert.equal(bounds[2] * bounds[3], 0)
+  assert.equal(cached[size / 2 + width / 2], unpainted[size / 2 + width / 2])
+  assert.notDeepEqual(cached, unpainted)
+  draw(scene.api, 0, height)
+  for (let i = 0; i < size; i++)
+    for (const shift of [0, 8, 16])
+      assert.ok(Math.abs(((cached[i] >> shift) & 255) - ((image[i] >> shift) & 255)) < 2)
+  capture()
+  scene.api.settle(pixels)
+  scene.api.texture(0, 0, 0, 0)
+  assert.equal(scene.api.reprint(pixels, 1, 0, dirty, width), 1)
+  for (let i = 0; i < size; i++) assert.ok(Math.abs((image[i] & 255) - (unpainted[i] & 255)) < 2)
+})
+
+test('Removing a decal restores the clean plate and allows rain to resume without trails', () => {
+  const scene = fixture()
+  scene.f.set([0, 0.67, 4], 0)
+  scene.f.set([0.86, 1, 1, 0, 0], 15)
+  const body = new T.Mesh(new T.PlaneGeometry(3.5, 1.12), scene.paint)
+  body.position.set(0, 0.67, 0.85)
+  scene.group.add(body)
+  const { capture, animate, pixels, animated, image, dirty } = scene.prepare()
+  capture(true)
+  scene.api.settle(pixels)
+  const dry = image.slice()
+  const rain = animate(0.45)
+  scene.texture(0, 0xff25c0ce)
+  assert.equal(scene.api.reprint(pixels, 1, animated, dirty, width), 1)
+  assert.notDeepEqual(image, dry)
+  assert.notDeepEqual(animate(0.45), rain)
+  scene.api.texture(0, 0, 0, 0)
+  assert.equal(scene.api.reprint(pixels, 1, animated, dirty, width), 1)
+  assert.deepEqual(image, dry)
+  assert.deepEqual(animate(0.45), rain)
+  assert.notDeepEqual(animate(0.55), rain)
+})
+
+test('Rigid car visibility can be reused while lights, world and weather remain live', () => {
+  const scene = fixture()
+  const body = panel(0x591139, -1.3)
+  scene.group.add(body)
+  const wall = panel(0x0cd9c2, -2)
+  wall.scale.setScalar(8)
+  scene.root.add(wall)
+  const { depth, retained, pixels, image } = scene.prepare(false, false)
+  function render(reuse: boolean) {
+    scene.api.camera(width, height, 0, height, depth, 0)
+    scene.api.retain(retained, +reuse)
+    const before = scene.api.triangles()
+    scene.api.draw()
+    scene.api.resolve(pixels)
+    return { tris: scene.api.triangles() - before, result: image.slice() }
+  }
+  const first = render(false)
+  const next = render(true)
+  assert.deepEqual(next.result, first.result)
+  assert.ok(next.tris > 0 && next.tris < first.tris)
+})
+
+test('Rain layers remain deterministic, depth-tested and free of isolated white sparks', () => {
+  const make = (rain: boolean, studio: boolean, occluded: boolean) => {
+    const scene = fixture()
+    scene.f[15] = 0.86
+    scene.f[16] = +rain
+    scene.f[17] = 1
+    scene.f[19] = +studio
+    if (occluded) {
+      const glass = panel(0x111315, -0.45)
+      glass.scale.setScalar(8)
+      scene.root.add(glass)
+    }
+    const { image, capture, animate } = scene.prepare()
+    capture(true)
+    const base = image.slice()
+    const a = animate(0.19)
+    const b = animate(0.27)
+    assert.deepEqual(animate(0.19), a)
+    assert.deepEqual(image, base)
+    return { base, a, b }
+  }
+  const { base, a, b } = make(true, false, false)
+  assert.notDeepEqual(a, b)
+  let count = 0
+  for (let i = 0; i < size; i++) {
+    if (base[i] === a[i]) continue
+    count++
+    for (const shift of [0, 8, 16])
+      assert.ok(Math.abs(((base[i] >> shift) & 255) - ((a[i] >> shift) & 255)) < 35)
+  }
+  assert.ok(count > 15)
+  for (const [rain, studio, occluded] of [
+    [false, false, false],
+    [true, true, false],
+    [true, false, true],
+  ]) {
+    const still = make(rain, studio, occluded)
+    assert.deepEqual(still.a, still.base)
+  }
+})
+
+test('Animated ripples distort the wet ground only, including behind foreground occluders', () => {
+  const scene = fixture()
+  scene.f.set([1, 1, 1, 0, 0], 15)
+  scene.f[12] = 0.73
+  scene.f[13] = 0.51
+  const post = panel(0x404758, -1.4)
+  post.position.set(0.3, 0.72, -1.4)
+  scene.root.add(post)
+  const { wetMask, capture, animate } = scene.prepare(false, true, true)
+  capture(true)
+  const all = wetMask.slice()
+  const hit = animate(0.125)
+  for (let i = 0; i < size; i++) wetMask[i] &= 0x7fff
+  const rain = animate(0.125)
+  let disturbed = 0
+  for (let i = 0; i < size; i++) {
+    if (hit[i] === rain[i]) continue
+    disturbed++
+    assert.ok(all[i] & 0x8000)
+    assert.ok(i >= size / 2)
+  }
+  assert.ok(disturbed > 4)
+  wetMask.set(all)
+  assert.deepEqual(animate(0.125), hit)
+})
+
+test('Neutral cyclorama has a broad falloff, no coloured ring, and a darker night floor', () => {
+  const floor = (night: boolean) => {
+    const scene = fixture()
+    scene.f.set([0, 4, 0, 1, 0, 0, 0, 0, -1, 0, -1, 0], 0)
+    scene.f[12] = 3
+    scene.f[13] = 2
+    scene.f[17] = +night
+    const { image, draw } = scene.prepare()
+    draw(scene.api, 0, height)
+    return image.slice(size / 2 + width / 2, size / 2 + width)
+  }
+  const day = floor(false),
+    night = floor(true)
+  for (let i = 10; i < 42; i++) {
+    const r = day[i] & 255,
+      g = (day[i] >> 8) & 255,
+      b = (day[i] >> 16) & 255
+    assert.ok(r < g && g < b && b - r < 15)
+    assert.ok((night[i] & 255) < r - 18)
+    assert.ok(Math.abs((day[i + 1] & 255) - r) < 4)
+  }
+  assert.ok((day[12] & 255) > (day[42] & 255))
 })
 
 test('Shared-memory worker stripes match serial output, with independent camera and depth state', () => {
@@ -280,4 +495,42 @@ test('Negative world scales preserve the visible face of the mirrored skyline', 
   const { draw, data } = scene.prepare()
   draw(scene.api, 0, height)
   assert.ok(Math.abs(data[(32 * width + 48) * 5] - 0.5) < 1e-6)
+})
+
+test('UV-bounded updates match full sampling and restore pixels behind moving stickers exactly', () => {
+  const scene = fixture()
+  scene.f.set([0, 0.67, 4], 0)
+  const body = new T.Mesh(new T.PlaneGeometry(3.5, 1.12), scene.paint)
+  body.position.set(0, 0.67, 0.85)
+  scene.group.add(body)
+  const { image, pixels, capture, dirty } = scene.prepare()
+  capture()
+  scene.api.settle(pixels)
+  const initial = image.slice()
+  const ptr = scene.arena.allocate(12 * 4)
+  const window = new Float32Array(scene.arena.buffer, ptr, 12)
+  scene.texture(0, 0xbb224499)
+  assert.equal(scene.api.reprint(pixels, 1, 0, dirty, width), 1)
+  const all = image.slice()
+  assert.notDeepEqual(all, initial)
+  image.set(initial)
+  const update = (l: number, r: number, at: number, end: number) => {
+    // Original layer outside the face, two positions on the door.
+    window.set([l, 0, r, 1, 1.2, 0, 1.3, 1, at, 0, end, 1])
+    assert.equal(scene.api.reprintRegion(pixels, 1, 0, dirty, width, ptr), 1)
+  }
+  update(0, 0.5, 0, 0.5)
+  const a = image.slice()
+  assert.notDeepEqual(a, initial)
+  assert.notDeepEqual(a, all)
+  update(0, 1, 0.5, 1)
+  const b = image.slice()
+  for (let i = 0; i < image.length; i++) {
+    if (a[i] !== initial[i]) {
+      assert.equal(a[i], all[i])
+      assert.equal(b[i], initial[i])
+    } else assert.equal(b[i], all[i])
+  }
+  update(0.5, 1, 1.2, 1.3)
+  assert.deepEqual(image, initial)
 })

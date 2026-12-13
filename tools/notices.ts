@@ -4,7 +4,6 @@ import { cars, heroes, patterns, stickers, supportsSkin } from '../src/data/libr
 import { scenes } from '../src/data/scenes'
 import { toolsFor } from '../src/studio/webmcp'
 import { Studio } from '../src/studio/store'
-import sources from './panorama-authors.json'
 import catalog from '../public/vehicles/catalog.json'
 
 const copyright = [
@@ -54,28 +53,7 @@ const copyright = [
   '- [对向车辆的模型与加工说明](./roads/traffic/credits.txt)',
   '- 路面使用 [Clean Asphalt](https://polyhaven.com/a/clean_asphalt)，Dimitrios Savva 制作，Poly Haven CC0 许可，2K 漫反射、法线和粗糙度贴图。',
   '',
-  '编辑模式下的霓虹街区使用 AI 生成的新宿风格静态街景，分辨率为 1536 × 1024。反光、照明、阴影与车身合成由渲染器完成。开场占位图取自编辑器自身的渲染。',
-  '',
-  '以下实拍全景来自 [Poly Haven](https://polyhaven.com/license)，素材按 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 提供，经过重采样、色调映射、编码和预览裁切。',
-  '',
-  '| 场景 | 原始全景 | 摄影与制作 |',
-  '| --- | --- | --- |',
-  ...scenes
-    .filter((s) => s.source)
-    .map((s) => {
-      const ref = sources[s.source as keyof typeof sources]
-      return (
-        '| ' +
-        s.name +
-        ' | [' +
-        ref.name +
-        '](https://polyhaven.com/a/' +
-        s.source +
-        ') | ' +
-        ref.authors.join('、') +
-        ' |'
-      )
-    }),
+  '摄影棚、街景、山路和海岸由三维网格构成。场景选择和冷启动时的预览图来自工作室自身的三维渲染。',
   '',
   '## 角色及装饰',
   '',

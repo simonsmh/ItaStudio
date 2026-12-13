@@ -96,12 +96,13 @@ static inline Surface surface(Hit hit,vec3 p,vec3 ray,vec3 *color){
 }
 static inline vec3 material(Part *m,Surface s,vec3 color){
  vec3 base=V3(m->r,m->g,m->b);
- if(m->flags&BODY)base=paint(s,base);
+ if(m->flags&BODY)base=paint(s,base,recording);
  if(m->map){
   vec2 uv=s.uv;
   if(m->flags&TILE){uv.x=fract(uv.x);uv.y=fract(uv.y);}
-  base*=linear(high&&mode==0?tex2(maps[m->map],uv):nearest(maps[m->map],uv));
+  color*=linear(high&&mode==0?tex2(maps[m->map],uv):nearest(maps[m->map],uv));
  }
+ if(recording&&(m->flags&BODY))materialGain=color;
  return base*color;
 }
 // The city district mirrors its actual opposite-bank meshes below the
@@ -173,6 +174,7 @@ static inline vec3 shadeVehicle(Part *m,Surface s,vec3 base,vec3 view){
  tint=mixv(tint,GRAY(1.f),edge*.84f);
  float ao=sat(.61f+s.p.y*1.13f);
  vec3 highlight=GRAY(0.f),reflected=GRAY(0.f);
+ vec3 metalGain=GRAY(0.f);
  vec3 local=street(s.p,n,refl,rough,body||glass||m->metal>.38f);
  lit+=local;
  if(body||glass||m->metal>.32f||rough<.42f){
@@ -190,6 +192,7 @@ static inline vec3 shadeVehicle(Part *m,Surface s,vec3 base,vec3 view){
   reflected=reflectance*bounce*visibility*(glass?1.49f:body?1.28f:1.08f);
   float lobe=(1.f-sat(dot(sun,refl)))/(.0038f+blur*blur*.081f);
   highlight=sunColor*light*reflectance*(2.6f/(1.f+lobe*lobe));
+  if(body&&recording)metalGain=bounce*(visibility*1.28f);
   highlight+=local*(.029f+edge*.06f+shine*.024f)*visibility;
   if(body||glass){
    if(high){
@@ -197,21 +200,69 @@ static inline vec3 shadeVehicle(Part *m,Surface s,vec3 base,vec3 view){
     lit+=edgeLight/(1.f+edgeLight)*.72f;
    }else lit+=ambient*.12f;
    reflected+=bounce*(shine*(.032f+.067f*edge));
-   if(high&&rain&&wet>.001f&&mode==0){
+   if(rain&&!studio&&wet>.001f&&mode==0){
     vec2 uv=absf(n.y)>.65f?V2(s.p.x,s.p.z):absf(n.z)>.58f?V2(s.p.x,s.p.y):V2(s.p.z,s.p.y);
-    vec2 droplet=bead(uv.x*43.f,uv.y*43.f);
-    if(high)droplet+=bead(uv.x*78.f+8.1f,uv.y*78.f)*.5f;
-    lit*=1.f-wet*droplet.y*.285f;
-    highlight+=wet*droplet.x*(.52f+edge*.78f)*V3(.71f,.83f,1.f);
+    // Subpixel beads lose contrast with distance. They bend and attenuate
+    // the local coloured reflection rather than adding white emission.
+    float diameter=.0037f*H/(tanY*max(.33f,dot(s.p-eye,forward)));
+    float coverage=wet*smooth(.36f,1.52f,diameter)*smooth(.03f,.53f,facing);
+    if(coverage>.001f){
+     vec2 droplet=bead(uv.x*38.f,uv.y*38.f);
+     if(high&&diameter>.94f)droplet+=bead(uv.x*71.f+8.1f,uv.y*71.f)*(.44f*smooth(.94f,2.33f,diameter));
+     vec3 glow=bounce/(1.f+bounce)+local/(1.f+local)*.38f;
+     lit*=1.f-coverage*droplet.y*.186f;
+     reflected*=1.f-coverage*droplet.y*.117f;
+     if(body&&recording)metalGain*=1.f-coverage*droplet.y*.117f;
+     highlight+=coverage*droplet.x*(.036f+.055f*edge)*(glow+ambient*.14f);
+    }
    }
   }
+  if(body&&recording){
+   metalGain+=sunColor*light*(2.6f/(1.f+lobe*lobe));
+   metalGain*=m->metal*(1.f-edge*.84f);
+  }
  }
- vec3 diffuse=base*(lit*.31831f+(.083f+.128f*upness)*f[31])*(1.f-m->metal*.72f);
+ vec3 diffuseGain=(lit*.31831f+(.083f+.128f*upness)*f[31])*(1.f-m->metal*.72f);
+ if(body&&recording)paintGain=(diffuseGain+metalGain)*ao;
+ vec3 diffuse=base*diffuseGain;
  return (diffuse+reflected+highlight)*ao+V3(m->er,m->eg,m->eb);
+}
+// The city builder emits flat quads with one per-face colour, normal and
+// emission. Reuse those terms along each span, keeping UV perspective,
+// glass reflection and fog per pixel. Never apply this to curved paint.
+typedef struct {
+ Triangle *tri;
+ vec3 base,n;
+ vec2 uv,du,dv;
+} FlatSpan;
+static LOCAL FlatSpan facade[2];
+static inline vec3 architectural(Hit hit,vec3 ray,vec3 view,float distance){
+ Part *m=hit.part;
+ int glass=!!(m->flags&TRANSLUCENT);
+ FlatSpan *span=facade+glass;
+ Triangle *t=hit.tri;
+ if(span->tri!=t){
+  span->tri=t;
+  Vertex *a=m->vertices+t->a,*b=m->vertices+t->b,*c=m->vertices+t->c;
+  vec3 n=norm(xyz(m->normal)*a->nx+xyz(m->normal+3)*a->ny+xyz(m->normal+6)*a->nz);
+  if(dot(n,ray)>0.f)n=-n;
+  span->n=n;
+  vec3 diffuse=(hemi(n)+sunColor*sat(dot(n,sun)))*.31831f+.027f+a->level;
+  span->base=V3(a->r*m->r,a->g*m->g,a->b*m->b)*diffuse;
+  span->uv=V2(a->u,a->v);span->du=V2(b->u,b->v)-span->uv;span->dv=V2(c->u,c->v)-span->uv;
+ }
+ vec3 lit=span->base;
+ if(m->map){
+  vec2 uv=span->uv+(span->du*hit.wb+span->dv*hit.wc)*distance;
+  lit*=linear(nearest(maps[m->map],uv));
+ }
+ if(glass)lit+=sky(span->n*(2.f*dot(view,span->n))-view,0)*.29f;
+ return mixv(lit,fog,haze(distance));
 }
 static inline vec3 shade(Hit hit,vec3 ray,vec3 view){
  Part *m=hit.part;
  float distance=1.f/hit.iz;
+ if(!high&&(m->flags&ARCH)&&(!shadowSize||mode))return architectural(hit,ray,view,distance);
  vec3 p=eye+ray*distance;
  if(m->flags&SEA)return litSea(p,view);
  vec3 color;
@@ -240,7 +291,42 @@ static inline float band(float x,float center,float half,float aa){
 static inline float wheel(float x,float z,float *data){
  return 1.f-smooth(.055f,.98f,length2((x-data[0])*.86f,z-data[1])/data[2]);
 }
+static inline float contactShadow(vec3 p){
+ float z=absf(p.z);
+ if(z>=f[27]*.52f+1.4f||absf(p.x)>=f[26]*.48f+1.4f)return 1.f;
+ float depth=boxdistance(p.x,p.z,f[26]*.44f,f[27]*.47f,.37f);
+ float shadow=1.f-.73f*(1.f-smooth(-.24f,.58f,depth))-.12f*(1.f-smooth(.09f,1.17f,depth));
+ float contact=max(wheel(p.x,z,f+60),wheel(p.x,z,f+63));
+ return shadow*(1.f-.91f*contact);
+}
+// The cyclorama meets a satin, 42 m-wide floor at y=0. These are inverse
+// neutral-tonemapped values, with footing radiance shared with studio.ts.
+static inline vec3 studioFloor(vec3 p,float sx,float sy,vec3 view){
+ float r=length2(p.x,p.z);
+ vec3 footing=night?V3(.0480f,.0504f,.0567f):V3(.09286f,.09951f,.10848f);
+ if(r>=11.f)return footing;
+ vec3 base=night?V3(.06275f,.06658f,.07659f):V3(.12195f,.12883f,.1434f);
+ float pool=1.f-smooth(.65f,5.9f,r);
+ vec3 lit=base*(1.f+pool*.118f);
+ if(mirrorW>1&&mirrorH>1){
+  float spread=.002f+.009f*smooth(1.2f,5.9f,r);
+  vec3 bounce=filtered(mirror,mirrorW,mirrorH,sx,sy)*.42f
+      +.19f*(filtered(mirror,mirrorW,mirrorH,sx,sy+spread)
+            +filtered(mirror,mirrorW,mirrorH,sx,sy-spread))
+      +.10f*(filtered(mirror,mirrorW,mirrorH,sx+spread*.62f,sy)
+            +filtered(mirror,mirrorW,mirrorH,sx-spread*.62f,sy));
+  float weight=(.038f+.084f*power4(1.f-sat(view.y)))*(1.f-smooth(3.f,7.8f,r));
+  lit=mixv(lit,bounce/(1.f+1.22f*bounce),weight);
+ }
+ if(f[30]){
+  float d=-p.x-f[26]*.43f;
+  float light=sat(1.f-power2((absf(p.z)-f[27]*.35f)/max(.15f,.15f+d*.33f)));
+  lit+=V3(.025f,.036f,.049f)*(smooth(.03f,.89f,d)*light/(1.f+d*d*.11f));
+ }
+ return mixv(lit*contactShadow(p),footing,smooth(6.3f,11.f,r));
+}
 static inline vec3 asphalt(vec3 p,float sx,float sy,vec3 view,float distance){
+ if(studio)return studioFloor(p,sx,sy,view);
  float laneX=p.x*f[22]+p.z*f[23]-f[25];
  float laneZ=p.z*f[22]-p.x*f[23]+f[24];
  if(nature){
@@ -259,11 +345,7 @@ static inline vec3 asphalt(vec3 p,float sx,float sy,vec3 view,float distance){
   normalX=perturbed.x-.50f;normalY=perturbed.y-.50f;
  }
  vec3 base;
- if(studio){
-  float radius=length2(p.x,p.z);
-  base=V3(.234f,.237f,.267f);
-  base+=V3(.265f,.149f,.35f)*band(radius,4.21f,.024f,aa);
- }else{
+ {
   float white=band(edge,6.084f,.064f,aa);
   white=max(white,band(edge,3.167f,.0645f,aa)*band(fract(laneX*.125f)*8.f,2.9f,1.9f,aa));
   if(!nature){
@@ -279,20 +361,15 @@ static inline vec3 asphalt(vec3 p,float sx,float sy,vec3 view,float distance){
   if(edge>6.63f)base=mixv(base,nature?V3(.065f,.073f,.062f):V3(.086f,.093f,.109f),smooth(6.63f,7.1f,edge));
   base*=1.f-wet*.29f;
  }
- vec3 n=norm(V3(normalX*(studio?.02f:.51f),1.f,normalY*(studio?.02f:.51f)));
+ vec3 n=norm(V3(normalX*.51f,1.f,normalY*.51f));
  vec3 refl=n*(2.f*dot(n,view))-view;
  float sunPower=directSun(p);
  vec3 sunlit=sunColor*(sat(dot(sun,n))*sunPower);
  vec3 local=GRAY(0.f);
  if(numLights&&distance<29.f)local=street(p,n,refl,.44f,1);
  vec3 lit=base*((fill*(.79f+.21f*sunPower)+sunlit+local)*.31831f+.026f);
- float shadow=1.f,contact=0.f;
- if(absZ<f[27]*.52f+1.4f&&absf(p.x)<f[26]*.48f+1.4f){
- float depth=boxdistance(p.x,p.z,f[26]*.44f,f[27]*.47f,.37f);
- shadow=1.f-.73f*(1.f-smooth(-.24f,.58f,depth))-.12f*(1.f-smooth(.09f,1.17f,depth));
- contact=max(wheel(p.x,absZ,f+60),wheel(p.x,absZ,f+63));
- }
- if(!night&&!studio&&!shadowSize){
+ float shadow=contactShadow(p);
+ if(!night&&!shadowSize){
   float sx=sun.x*.64f/max(sun.y,.19f),sz=sun.z*.64f/max(sun.y,.19f);
   float shifted=boxdistance(p.x+sx,p.z+sz,f[26]*.42f,f[27]*.48f,.46f);
   shadow*=.59f+.41f*smooth(-.21f,.47f,shifted);
@@ -311,14 +388,14 @@ static inline vec3 asphalt(vec3 p,float sx,float sy,vec3 view,float distance){
  }
  if(mirrorW>0){
   float breakup=high?sat(.55f+.56f*noise(laneX*.58f,laneZ*1.2f)-normalX*.82f):sat(.84f-normalX*.82f);
-  float blur=studio?.009f:.08f*(1.f-.75f*wet)+.012f;
-  float u=sx+normalX*blur,v=sy+normalY*blur*(studio?1.f:2.4f);
+  float blur=.08f*(1.f-.75f*wet)+.012f;
+  float u=sx+normalX*blur,v=sy+normalY*blur*2.4f;
   vec3 reflection=filtered(mirror,mirrorW,mirrorH,u,v);
   if(high)reflection=reflection*.55f+.225f*(filtered(mirror,mirrorW,mirrorH,u,v+.005f)+filtered(mirror,mirrorW,mirrorH,u,v-.005f));
   float fresnel=power4(1.f-sat(view.y));
-  float weight=studio?.16f:wet*(.093f+fresnel*.53f)*breakup;
+  float weight=wet*(.093f+fresnel*.53f)*breakup;
   lit=mixv(lit,reflection,weight);
  }
  lit+=(local*.016f+sunColor*sunPower*power4(power4(power4(sat(dot(sun,refl)))))*.24f)*wet;
- return mixv(lit*(shadow*(1.f-.91f*contact)),fog,haze(distance*.85f));
+ return mixv(lit*shadow,fog,haze(distance*.85f));
 }

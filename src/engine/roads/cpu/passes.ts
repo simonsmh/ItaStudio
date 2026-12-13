@@ -4,11 +4,14 @@ export type Pass = {
   camera: Parameters<RasterApi['camera']>
   pixels: number
   temp: number
-  phase?: 'depth' | 'shade'
+  rigid?: [number, number]
+  capture?: Parameters<RasterApi['capture']>
 }
 export type Batch = {
   settings: Parameters<RasterApi['state']>
   passes: Pass[]
+  // Address of one shared producer counter. The main thread never blocks.
+  barrier?: number
 }
 export type Init = {
   module: WebAssembly.Module
@@ -25,17 +28,33 @@ export type ThreadApi = RasterApi & {
 // Same rendering sequence on the UI thread and on isolated workers. Each
 // worker has its own stack, projection cache, visibility buffer and row range.
 export function execute(api: RasterApi, batch: Batch) {
-  if (batch.passes[0]?.phase !== 'shade') api.state(...batch.settings)
-  for (const { camera, pixels, temp, phase } of batch.passes) {
-    if (phase !== 'shade') {
-      api.camera(...camera)
-      api.draw()
+  api.state(...batch.settings)
+  const pending = batch.barrier ? new Int32Array(api.memory.buffer, batch.barrier, 1) : undefined
+  let produced = false
+  for (const { camera, pixels, temp, rigid, capture } of batch.passes) {
+    // Publish only the completed indirect targets. The other lanes can
+    // already shade while this one is still projecting the main camera.
+    if (pixels && pending && produced) {
+      if (Atomics.sub(pending, 0, 1) === 1) Atomics.notify(pending, 0)
+      produced = false
     }
-    if (phase === 'depth') continue
+    api.camera(...camera)
+    if (rigid) api.retain(...rigid)
+    if (capture) api.capture(...capture)
+    api.draw()
+    if (pixels && pending) {
+      while (true) {
+        const n = Atomics.load(pending, 0)
+        if (n === 0) break
+        if (n < 0 || Atomics.wait(pending, 0, n, 10000) === 'timed-out')
+          throw Error('软件渲染器等待光照贴图超时')
+      }
+    }
     api.resolve(pixels)
     if (pixels) {
       api.film(pixels, temp)
       api.antialias(pixels, temp)
-    }
+    } else produced = true
   }
+  if (produced && pending && Atomics.sub(pending, 0, 1) === 1) Atomics.notify(pending, 0)
 }

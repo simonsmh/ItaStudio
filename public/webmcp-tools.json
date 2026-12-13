@@ -17,7 +17,7 @@
     {
       "name": "itasha_list_library",
       "title": "查找素材与车型",
-      "description": "Find 3D cars by Chinese or English brand, scenes, graphics, kits or presets. Use kind=colorways for built-in character palettes, searchable by character, game, English label, ID or theme. Assets and colorways are paged. Pass nextOffset as offset to continue. No file contents are returned.",
+      "description": "查找已有素材，新图用 itasha_import_asset 导入。Find 3D cars by brand, scenes, graphics, kits or presets. For imports use kind=assets and assetType=custom, then pass an ID to itasha_place_asset. Use kind=colorways for character palettes by name, game, English label, ID or theme. Pass nextOffset as offset to continue. No file contents are returned.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -129,7 +129,7 @@
             ]
           },
           "route": {
-            "description": "Built-in scene ID. studio is stationary.",
+            "description": "Built-in scene ID. From the studio, omit route to drive in neon. Explicit studio is stationary.",
             "type": "string",
             "minLength": 1,
             "maxLength": 100
@@ -547,9 +547,140 @@
       }
     },
     {
+      "name": "itasha_import_asset",
+      "title": "导入图片素材",
+      "description": "导入 PNG、JPEG、WebP 或 AVIF 到「我的素材」，可一步贴到车身。Import one image (up to 95 MiB) using exactly one source: dataUrl, base64 with mimeType, or a direct public HTTPS url with CORS. Optional place adds and selects a layer. Omit place for library only. Returns assetId, asset metadata and layer or null. Undo removes the import and its optional layer together. No file paths.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "素材名称 / Display name. Defaults to 导入图片.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "dataUrl": {
+            "description": "含 MIME 的 Base64 图片 / A data:image/png;base64,… URL, or JPEG, WebP or AVIF.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 132819660
+          },
+          "base64": {
+            "description": "仅 Base64 内容 / Raw Base64 without a data URL prefix. Requires mimeType.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 132819628
+          },
+          "mimeType": {
+            "description": "仅与 base64 同用 / Only used with base64.",
+            "type": "string",
+            "enum": [
+              "image/png",
+              "image/jpeg",
+              "image/webp",
+              "image/avif"
+            ]
+          },
+          "url": {
+            "description": "公开 HTTPS 图片直链 / Direct public HTTPS image URL with CORS, no redirects or credentials.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "place": {
+            "description": "可选落点 / Place and select a new editable layer in the same undo step.",
+            "type": "object",
+            "properties": {
+              "face": {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right",
+                  "hood",
+                  "front",
+                  "rear",
+                  "roof"
+                ]
+              },
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "横向中心，0 左边界，1 右边界"
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "纵向中心，0 顶边，1 底边"
+              },
+              "width": {
+                "type": "number",
+                "minimum": 0.005,
+                "maximum": 3
+              },
+              "rotation": {
+                "type": "number",
+                "minimum": -360,
+                "maximum": 360
+              },
+              "opacity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "flipX": {
+                "type": "boolean"
+              },
+              "flipY": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "face",
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "dataUrl"
+            ]
+          },
+          {
+            "required": [
+              "base64",
+              "mimeType"
+            ]
+          },
+          {
+            "required": [
+              "url"
+            ]
+          }
+        ],
+        "dependencies": {
+          "mimeType": [
+            "base64"
+          ],
+          "base64": [
+            "mimeType"
+          ]
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
       "name": "itasha_place_asset",
       "title": "放置图案",
-      "description": "Add a built-in illustration, sticker, pattern or previously imported image at a point on a paintable face. Width is a fraction of that face. The center of each door is near y=0.5.",
+      "description": "按素材 ID 贴到车身，新图请用 itasha_import_asset。Place an existing illustration, sticker, pattern or imported image by ID from itasha_list_library or itasha_import_asset. Width is a fraction of that face. The center of each door is near y=0.5.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1206,7 +1337,7 @@
     {
       "name": "itasha_set_scene",
       "title": "设置环境",
-      "description": "Set the environment. For a fully modeled parked 3D street, use setting=model and choose a built-in scene, time, roadPosition (metres along the loop) and roadLane (lateral metres). For a photographic background, use setting=photo with rotation (degrees) and cameraHeight (metres). Switching scenes applies their lighting defaults before explicit overrides.",
+      "description": "Choose a built-in 3D environment, time and lighting. Use studio for dry indoor lighting. On roads set roadPosition (metres along the loop) and roadLane (lateral metres). Switching scenes applies their defaults before explicit overrides.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1218,8 +1349,7 @@
           "setting": {
             "type": "string",
             "enum": [
-              "model",
-              "photo"
+              "model"
             ]
           },
           "time": {
@@ -1248,20 +1378,10 @@
               "rain"
             ]
           },
-          "rotation": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
-          },
           "backgroundBlur": {
             "type": "number",
             "minimum": 0,
             "maximum": 1
-          },
-          "cameraHeight": {
-            "type": "number",
-            "minimum": 0.6,
-            "maximum": 4
           },
           "wetness": {
             "type": "number",

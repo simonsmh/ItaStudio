@@ -1,4 +1,4 @@
-import { newScene, sceneInfo, scenes } from '../data/scenes'
+import { newScene, scenes } from '../data/scenes'
 import { type Environment, type Project, type Weather, type Finish, clamp, weathers } from './types'
 import { coastKeys, circuit, type DriveMode, type DriveKeys } from '../engine/roads/simulation'
 
@@ -43,36 +43,30 @@ export type Telemetry = {
   quality: number
   renderer?: 'webgl' | 'cpu'
   position?: number
+  reflectionFps?: number
+  probeFps?: number
+  frameMs?: number
+  width?: number
+  height?: number
+  frameScale?: number
 }
 function routeDefaults(route: string) {
-  if (!scenes.some((s) => s.id === route)) throw new Error('请选择内置的三维场景')
-  const { weather, wetness, exposure, lights, intensity } = newScene(route)
-  const time = sceneInfo(route).time
-  return {
-    route,
-    time: time === 'studio' ? ('day' as const) : time,
-    weather,
-    wetness,
-    exposure,
-    lights,
-    intensity,
-  }
+  const { time, weather, wetness, exposure, lights, intensity, backgroundBlur } = newScene(route)
+  return { route, time, weather, wetness, exposure, lights, intensity, backgroundBlur }
 }
-const defaults = (): RoadOptions => ({
-  ...routeDefaults('neon'),
+const defaults = (route = 'neon'): RoadOptions => ({
+  ...routeDefaults(route),
   paused: false,
   mode: 'cruise',
   speed: 50,
   camera: 'quarter',
   quality: 'adaptive',
   traffic: true,
-  backgroundBlur: 0.32,
   finish: 'project',
 })
 export function parkedOptions(s: Environment): RoadOptions {
-  const init = routeDefaults(s.scene)
+  const init = defaults(s.scene)
   return {
-    ...defaults(),
     ...init,
     paused: true,
     traffic: false,
@@ -82,7 +76,7 @@ export function parkedOptions(s: Environment): RoadOptions {
     lights: s.lights,
     exposure: s.exposure,
     intensity: s.intensity,
-    backgroundBlur: s.backgroundBlur ?? 0.32,
+    backgroundBlur: s.backgroundBlur ?? init.backgroundBlur,
   }
 }
 export function roadPosition(metres: number) {
@@ -145,19 +139,11 @@ export class DriveSession {
   snapshot = () => this.state
   start(p: Project, options: Partial<RoadOptions> = {}) {
     const scene = p.scene
-    const route = scenes.find((s) => s.id === scene.scene)?.id ?? 'neon'
-    const init = { ...defaults(), ...routeDefaults(route) }
-    if (route === scene.scene)
-      Object.assign(init, {
-        weather: scene.weather,
-        wetness: scene.wetness,
-        lights: scene.lights,
-        exposure: scene.exposure,
-        intensity: scene.intensity,
-      })
-    if (route === scene.scene && scene.setting === 'model' && scene.time) init.time = scene.time
-    if (route === scene.scene && scene.setting === 'model')
-      init.backgroundBlur = scene.backgroundBlur ?? 0.32
+    // A generic test-drive action should always open a drivable road. An
+    // explicit studio link or route still opens the stationary inspection bay.
+    const route = options.route ?? (scene.scene === 'studio' ? 'neon' : scene.scene)
+    const init =
+      route === scene.scene ? { ...parkedOptions(scene), paused: false, traffic: true } : defaults(route)
     const next = this.calculate(init, options)
     this.keys = coastKeys()
     this.telemetry = initialTelemetry()
@@ -204,12 +190,13 @@ export class DriveSession {
       if (patch.weather === 'rain') next.wetness = Math.max(next.wetness, 0.82)
       else if (patch.weather !== old.weather) next.wetness = patch.weather === 'sun' ? 0.02 : 0.14
     }
-    if (patch.time && patch.lights === undefined) next.lights = patch.time !== 'day'
     if (route === 'studio') {
       next.weather = 'cloud'
       next.paused = true
       next.wetness = 0
       if (next.camera === 'hood' || next.camera === 'chase') next.camera = 'quarter'
+    } else if (patch.time && patch.lights === undefined) {
+      next.lights = patch.time !== 'day'
     }
     next.speed = clamp(next.speed, 10, 150)
     next.wetness = clamp(next.wetness)
@@ -241,6 +228,12 @@ export class DriveSession {
           steerDegrees: Math.round((t.steering * 180) / Math.PI),
           frames: t.frames,
           fps: t.fps,
+          reflectionFps: t.reflectionFps,
+          probeFps: t.probeFps,
+          frameMs: t.frameMs,
+          width: t.width,
+          height: t.height,
+          frameScale: t.frameScale,
           pixelRatio: +t.quality.toFixed(2),
           braking: t.braking,
           atRoadEdge: t.edge,

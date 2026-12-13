@@ -140,6 +140,7 @@ export class Film {
     d: Dynamics,
     carLength: number,
     tile?: Tile,
+    economical = false,
   ) {
     const { width, height } = renderer.domElement
     if (tile)
@@ -155,7 +156,8 @@ export class Film {
     const blur = Math.min(34, (tile?.fullHeight ?? height) * 0.014 * env.backgroundBlur)
     this.u.lensData.value.set(camera.near, camera.far, focus, blur)
     // 4× RGBA16F + depth can exceed the entire memory budget on a 4K capture.
-    const count = this.supportsMSAA && env.quality !== 'low' && width * height <= 3350000 ? 4 : 0
+    const count =
+      this.supportsMSAA && !economical && env.quality !== 'low' && width * height <= 3350000 ? 4 : 0
     if (count !== this.target.samples) {
       this.target.dispose()
       this.target.samples = count
@@ -168,8 +170,8 @@ export class Film {
     }
     if (this.target.width !== width || this.target.height !== height) this.target.setSize(width, height)
     this.u.night.value = +(env.time === 'night')
-    this.u.bloom.value = env.time === 'night' ? 0.158 : 0.052
-    this.u.high.value = +(env.quality !== 'low')
+    this.u.bloom.value = env.route === 'studio' ? 0.022 : env.time === 'night' ? 0.136 : 0.044
+    this.u.high.value = +(!economical && env.quality !== 'low')
     this.u.speed.value = env.paused ? 0 : Math.min(Math.abs(d.speed) / 30, 1.2)
     this.focus.set(-180, 1, 0).project(camera)
     this.u.source.value.set(this.focus.x * 0.5 + 0.5, this.focus.y * 0.5 + 0.5)
@@ -182,114 +184,5 @@ export class Film {
     this.target.dispose()
     this.pass.material.dispose()
     this.pass.geometry.dispose()
-  }
-}
-
-export class Showers {
-  private u = {
-    seconds: { value: 0 },
-    travel: { value: 0 },
-    speed: { value: 0 },
-    rain: { value: 0 },
-    night: { value: 0 },
-  }
-  private streaks: T.LineSegments<T.BufferGeometry, T.ShaderMaterial>
-  private spray: T.Points<T.BufferGeometry, T.ShaderMaterial>
-  root = new T.Group()
-  constructor() {
-    const u = this.u
-    const lines = new T.BufferGeometry(),
-      dew = new T.BufferGeometry()
-    const data = [],
-      dots = []
-    let seed = 3414
-    const rand = () => {
-      seed = (1664525 * seed + 1013904223) >>> 0
-      return seed / 4294967296
-    }
-    for (let i = 0; i < 4200; i++) {
-      const x = rand() * 38,
-        y = rand() * 11,
-        z = rand() * 20
-      data.push(x, y, z, x, y, z)
-    }
-    for (let i = 0; i < 370; i++) dots.push(rand(), rand(), rand())
-    lines.setAttribute('position', new T.Float32BufferAttribute(data, 3))
-    dew.setAttribute('position', new T.Float32BufferAttribute(dots, 3))
-    const common = {
-      uniforms: u,
-      depthWrite: false,
-      transparent: true,
-      blending: T.AdditiveBlending,
-    }
-    this.streaks = new T.LineSegments(
-      lines,
-      new T.ShaderMaterial({
-        ...common,
-        vertexShader: `
-        uniform float seconds,travel,speed;
-        varying float fade;
-        void main(){
-          vec3 p=position;
-          float h=fract(p.z*92.015+p.x);
-          float t=float(gl_VertexID % 2);
-          p.y=mod(p.y-seconds*(9.+h*5.),11.);
-          p.x=mod(p.x+travel+seconds*.41,38.)-19.;
-          p.z-=10.;
-          p+=t*vec3(-speed*.008,.126,.009);
-          vec4 mv=modelViewMatrix*vec4(p,1.);
-          fade= (.13+h*.18)*(1.-t*.77)*smoothstep(.8,2.3,-mv.z)*(1.-smoothstep(10.,21.,-mv.z));
-          gl_Position=projectionMatrix*mv;
-        }`,
-        fragmentShader: `
-        varying float fade;
-        uniform float rain,night;
-        void main(){gl_FragColor=vec4(vec3(.63,.73,1.),rain*fade*mix(.65,.36,night));}
-      `,
-      }),
-    )
-    this.spray = new T.Points(
-      dew,
-      new T.ShaderMaterial({
-        ...common,
-        vertexShader: `
-        uniform float seconds,speed;
-        varying float mist;
-        void main(){
-          float t=fract(seconds*1.3+position.x);
-          float edge=position.y>.5?1.:-1.;
-          vec3 p=vec3((1.68+t*3.8)*sign(speed),.05+sin(t*2.75)*position.z*.39,edge*(.76+position.z*t*.83));
-          vec4 mv=modelViewMatrix*vec4(p,1.);
-          mist=(1.-t)*smoothstep(3.,21.,abs(speed));
-          gl_PointSize=min(145.,(70.+165.*t)/max(.5,-mv.z));
-          gl_Position=projectionMatrix*mv;
-        }`,
-        fragmentShader: `
-        uniform float rain,night;
-        varying float mist;
-        void main(){
-          float w=1.-smoothstep(.0,.49,length(gl_PointCoord-.5));
-          gl_FragColor=vec4(mix(vec3(.65,.76,.85),vec3(.74,.28,.35),night),rain*mist*w*.055);
-        }`,
-      }),
-    )
-    this.streaks.frustumCulled = this.spray.frustumCulled = false
-    this.streaks.renderOrder = 6
-    this.spray.renderOrder = 5
-    this.root.add(this.streaks, this.spray)
-  }
-  step(d: Dynamics, env: RoadOptions) {
-    this.root.visible = env.weather === 'rain'
-    this.u.night.value = +(env.time === 'night')
-    this.u.seconds.value = d.time
-    this.u.travel.value = d.roll
-    this.u.speed.value = d.speed
-    this.u.rain.value = 0.47 + 0.53 * env.wetness
-  }
-  dispose() {
-    for (const m of [this.streaks, this.spray]) {
-      m.geometry.dispose()
-      m.material.dispose()
-    }
   }
 }

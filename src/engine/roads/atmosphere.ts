@@ -165,6 +165,26 @@ export class Atmosphere {
     this.rim.color.set(night ? 0xffd8fc : 0xcee4ff)
     this.rim.intensity = (night ? 0.79 : 0.32) * p.intensity
     this.scene.environmentIntensity = (night ? 0.16 : 0.32) * p.intensity
+    if (studio) {
+      // Broad, neutral overhead light leaves the artwork readable without
+      // baking coloured street highlights into the design reference.
+      this.baseSun.set(dusk ? -3.4 : -2.35, 8.4, night ? -1.8 : 1.45).normalize()
+      this.fill.color.set(night ? 0xd5e1ff : dusk ? 0xffebd1 : 0xffffff)
+      this.fill.groundColor.set(night ? 0x60657a : dusk ? 0xc9ae91 : 0xb2b4b9)
+      this.fill.intensity = (night ? 1.09 : 2.07) * p.intensity
+      this.sun.intensity = (night ? 0.6 : 1.17) * p.intensity
+      this.sun.color.set(night ? 0xbfceff : dusk ? 0xffcea3 : 0xffffff)
+      this.rim.color.set(night ? 0x98adff : dusk ? 0xffecd5 : 0xe9edff)
+      this.rim.position.set(1.3, 3.1, -3.5)
+      this.rim.intensity = (night ? 0.77 : 0.39) * p.intensity
+      this.scene.environmentIntensity = (night ? 0.28 : 0.41) * p.intensity
+    }
+    const span = studio ? 4.75 : 17
+    const shadow = this.sun.shadow
+    Object.assign(shadow.camera, { left: -span, right: span, top: span, bottom: -span })
+    shadow.camera.updateProjectionMatrix()
+    shadow.normalBias = studio ? 0.006 : 0.018
+    shadow.radius = studio ? 3.4 : 1.55
     this.turn(0, 0)
   }
   turn(heading: number, t: number) {

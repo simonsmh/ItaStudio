@@ -44,7 +44,7 @@ export function PresetsDialog({ start, busy }: Props) {
         <div className="look-preview">
           <div className="look-frame">
             <img
-              src={selection.thumb}
+              src={selection.thumb + '?v=120'}
               alt={selection.character + ' · ' + selection.vehicle + ' 的三维效果'}
             />
             <span>
@@ -81,7 +81,7 @@ export function PresetsDialog({ start, busy }: Props) {
           <div className="look-list" ref={list} aria-label="整车方案">
             {picks.map((p) => (
               <button key={p.id} aria-pressed={p === selection} onClick={() => select(p)}>
-                <img src={p.thumb} alt="" loading="lazy" />
+                <img src={p.thumb + '?v=120'} alt="" loading="lazy" />
                 <span>
                   <b>{p.name}</b>
                   <small>{p.vehicle}</small>

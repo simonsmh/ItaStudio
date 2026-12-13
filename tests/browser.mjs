@@ -166,7 +166,7 @@ try {
     .first()
     .dragTo(page.locator('.render-canvas'), { targetPosition: { x: 640, y: 395 } })
   assert.equal((await design()).layers.at(-1).assetId, 'lily-chibi')
-  log('panel controls and native card drag passed')
+  log('panel controls and pointer card drag passed')
   await click('导入')
   await page
     .locator('dialog input[type=file]')

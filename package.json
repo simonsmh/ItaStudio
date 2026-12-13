@@ -1,7 +1,7 @@
 {
   "name": "itastudio",
   "private": true,
-  "version": "1.1.1",
+  "version": "1.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3000",
@@ -32,6 +32,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.183.2",
+    "three-mesh-bvh": "0.10.1",
     "webmcp-types": "^0.2.1",
     "zod": "^4.6.7"
   },

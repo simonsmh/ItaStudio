@@ -7,6 +7,7 @@ import { launch } from './harness.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import sharp from 'sharp'
 
 const { page, browser, tmp, start, ready, log, close, shot, errors, urls } = await launch({
   screen: { width: 1400, height: 864 },
@@ -30,7 +31,7 @@ try {
   })
   await client.send('WebMCP.enable')
   assert.deepEqual([...tools.keys()].sort(), schema.map((t) => t.name).sort())
-  assert.equal(tools.size, 26)
+  assert.equal(tools.size, 27)
   log('Native discovery', browser.version(), tools.size)
   const call = async (name, input = {}) => {
     const t = tools.get('itasha_' + name)
@@ -103,6 +104,65 @@ try {
   assert.equal((await call('get_surface', guide.suggested)).atPoint, false)
   await call('unprotect_area', { id: zone.id })
   assert.equal((await call('get_surface', guide.suggested)).atPoint, true)
+  // Build one transparent decal, then exercise all three input forms via the
+  // browser's own WebMCP domain. No test page globals or app hooks are used.
+  const stamp = await sharp(
+    Buffer.from(
+      '<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg"><path fill="#f76137" d="M280 12 42 279h152L147 500l326-307H293Z"/></svg>',
+    ),
+  )
+    .png()
+    .toBuffer()
+  const base64 = stamp.toString('base64')
+  const name = 'WebMCP 闪电'
+  const custom = () => call('list_library', { kind: 'assets', assetType: 'custom', query: name })
+  const item = await call('import_asset', { name, dataUrl: 'data:image/png;base64,' + base64 })
+  assert.equal(item.assetId, item.asset.id)
+  assert.equal(item.asset.type, 'custom')
+  assert.equal(item.layer, null)
+  assert.deepEqual([item.asset.width, item.asset.height], [512, 512])
+  assert.deepEqual((await custom()).assets, [item.asset])
+  assert.doesNotMatch(JSON.stringify(item), /data:image|base64|thumb/)
+  const point = { face: 'left', x: 0.38, y: 0.43, width: 0.065 }
+  const placed = await call('place_asset', { ...point, assetId: item.assetId })
+  assert.equal(placed.assetId, item.assetId)
+  await call('history', { action: 'undo' })
+  await call('history', { action: 'undo' })
+  const place = { ...point, rotation: 12, opacity: 0.87, flipX: true, flipY: false }
+  const both = await call('import_asset', { name, base64, mimeType: 'image/png', place })
+  assert.partialDeepStrictEqual(both.layer, { ...place, assetId: both.assetId })
+  const snapshot = await call('get_design')
+  assert.equal(snapshot.selected, both.layer.id)
+  assert.deepEqual(snapshot.layers.at(-1), both.layer)
+  await call('inspect_view')
+  await shot('imported-layer')
+  assert.deepEqual((await call('history', { action: 'undo' })).layers, p.layers)
+  assert.equal((await custom()).totalAssets, 0)
+
+  // Fulfill a synthetic CORS response entirely in this test browser. Check that
+  // neither a credential nor the editor URL accompanies the remote request.
+  const url = 'https://cdn.example.com/studio-decal.webp'
+  const webp = await sharp(stamp).webp().toBuffer()
+  const headers = []
+  await page
+    .context()
+    .addCookies([{ name: 'cdn-session', value: 'test-only', url, sameSite: 'None', secure: true }])
+  await page.route(url, async (route) => {
+    headers.push(await route.request().allHeaders())
+    await route.fulfill({
+      contentType: 'image/webp',
+      headers: { 'access-control-allow-origin': '*' },
+      body: webp,
+    })
+  })
+  const fetched = await call('import_asset', { name, url })
+  assert.equal(fetched.asset.width, 512)
+  assert.ok(!JSON.stringify(fetched).includes(url))
+  assert.equal(headers.length, 1)
+  assert.equal(headers[0].origin, new URL(page.url()).origin)
+  for (const key of ['cookie', 'authorization', 'referer']) assert.equal(headers[0][key], undefined)
+  await call('history', { action: 'undo' })
+  log('WebMCP data URL, Base64, CORS, custom listing, selection and one-step undo passed')
   const sticker = await call('place_asset', { ...guide.suggested, assetId: 'flower', width: 0.065 })
   const [other] = await call('mirror_side', {
     from: 'left',
@@ -165,7 +225,7 @@ try {
   assert.equal(view.carId, 'model3')
   assert.deepEqual(new Set(trace.map((x) => x.name)), new Set(tools.keys()))
   assert.deepEqual(errors, [])
-  assert.deepEqual(urls, [])
+  assert.deepEqual(urls, [url])
   await shot('host-result')
   const summary = {
     browser: browser.version(),

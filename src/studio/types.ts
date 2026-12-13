@@ -46,7 +46,6 @@ export type Dialog =
   | 'import'
   | 'new'
   | 'vehicleImport'
-  | 'sceneImport'
   | 'transfer'
   | 'rename'
   | 'proof'
@@ -77,24 +76,12 @@ export interface Paint {
   metal: number
   finish: Finish
 }
-export interface Panorama {
-  id: string
-  name: string
-  time: 'day' | 'night' | 'studio'
-  width: number
-  height: number
-  src: string
-  hdr: boolean
-  thumb: string
-}
 export interface Environment {
-  setting?: 'model' | 'photo'
+  setting: 'model'
   time?: 'day' | 'night' | 'dawn'
   roadPosition?: number
   roadLane?: number
-  rotation?: number
   backgroundBlur?: number
-  cameraHeight?: number
   scene: string
   weather: Weather
   exposure: number
@@ -180,7 +167,6 @@ export interface Project {
   skin?: { assetId: string; opacity: number; carId: string }
   uploads: Asset[]
   cars: Car[]
-  worlds?: Panorama[]
 }
 export type SaveState = 'saving' | 'saved' | 'unsaved'
 export interface State {
@@ -218,11 +204,10 @@ export const viewFace = (view: View): Face => (view === 'free' || view === 'back
 export const maxFileBytes = 280 * 1024 * 1024
 // Keep headroom for layer metadata, names, credits, and multi-byte characters
 // in the JSON container. Media here are already encoded data URLs.
-export function checkMediaSize(p: Pick<Project, 'uploads' | 'worlds' | 'cars'>) {
+export function checkMediaSize(p: Pick<Project, 'uploads' | 'cars'>) {
   const bytes =
     p.uploads.reduce((n, a) => n + a.image.length + a.thumb.length, 0) +
-    p.cars.reduce((n, c) => n + (c.source?.length || 0), 0) +
-    (p.worlds || []).reduce((n, s) => n + s.src.length + s.thumb.length, 0)
+    p.cars.reduce((n, c) => n + (c.source?.length || 0), 0)
   if (bytes > maxFileBytes - 12 * 1024 * 1024)
     throw Error('工程素材过大，请先移除未使用的导入文件。编码后的素材合计不能超过 268 MB')
   return bytes

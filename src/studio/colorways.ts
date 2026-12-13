@@ -49,8 +49,8 @@ function select(p: Project, id: string, target: PresetTarget) {
   // Exclude user uploads, stickers, patterns and legacy redirects from catalog IDs.
   const asset = assetById(id)
   if (!asset || asset.type !== 'hero' || asset.id !== id) throw Error('找不到这张内置角色立绘')
-  const { uploads, cars, worlds, zones } = p
-  const base: Project = target === 'design' ? { ...projectTemplate(true), uploads, cars, worlds, zones } : p
+  const { uploads, cars, zones } = p
+  const base: Project = target === 'design' ? { ...projectTemplate(true), uploads, cars, zones } : p
   const hero = assetById(id, base)!
   return { base, hero, target, ...describeColorway(hero) }
 }
@@ -159,7 +159,6 @@ export function colorwayFile(p: Project): Project {
     skin,
     uploads: p.uploads.filter((a) => used.has(a.id)),
     cars: p.cars.filter((c) => c.id === p.carId),
-    worlds: p.worlds?.filter((w) => w.id === p.scene.scene),
     zones: p.zones?.filter((z) => z.carId === p.carId),
     focuses: p.focuses?.filter((f) => used.has(f.assetId)),
   }

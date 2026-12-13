@@ -1,7 +1,7 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
-  Permissions-Policy: microphone=(), camera=(), geolocation=()
+  Permissions-Policy: microphone=(), camera=(), geolocation=(), local-network-access=(), local-network=(), loopback-network=()
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
 /assets/*
@@ -9,8 +9,6 @@
 /vehicles/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /art/*
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
-/scenes/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /roads/city/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400

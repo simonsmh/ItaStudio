@@ -23,12 +23,10 @@ import {
   type Dialog,
   type Face,
   type Asset,
-  type Panorama,
 } from '../studio/types'
 import { carById, supportsSkin } from '../data/library'
 import {
   acceptImages,
-  importWorld,
   carFromModel,
   inspectCar,
   fromFile,
@@ -50,7 +48,6 @@ const titles: Record<Dialog, string> = {
   export: '导出设计',
   import: '导入素材',
   vehicleImport: '导入车辆',
-  sceneImport: '导入全景环境',
   new: '新建设计',
   rename: '重命名工程',
   transfer: '双侧布局',
@@ -369,8 +366,7 @@ function ExportDialog({ start, progress, loading, busy }: Props) {
           </div>
           <p className="hint">
             工程文件包含 {project.layers.length} 个图层、{project.uploads.length} 张导入图片、
-            {project.cars.length} 个本地模型、{project.worlds?.length ?? 0}{' '}
-            个全景、当前视角，以及车漆和环境设置。内置资源按编号引用。
+            {project.cars.length} 个本地模型、当前视角，以及车漆和环境设置。内置资源按编号引用。
           </p>
           <p className="hint">点击顶部工程名，选择「打开工程」可继续编辑。</p>
         </>
@@ -456,93 +452,6 @@ function MirrorDialog({ start }: Props) {
       <button className="primary wide" onClick={submit}>
         {mirror ? '镜像' : '复制'}
         {scope === 'all' ? '整侧' : '所选图层'}到{faceNames[other]}
-      </button>
-    </>
-  )
-}
-function SceneImportDialog({ start, busy, progress, loading }: Props) {
-  const [time, light] = useState<Panorama['time']>('day')
-  const [name, label] = useState('')
-  const [source, pick] = useState<File>()
-  const change = (files: File[]) => {
-    const file = files[0]
-    if (!file) return
-    pick(file)
-    label(file.name.replace(/\.[^.]+$/, '').slice(0, 36))
-  }
-  const add = () =>
-    start(async () => {
-      if (!source) return
-      progress('读取全景与环境光…')
-      const pano = await importWorld(source, time, name)
-      studio.addWorld(pano)
-      close()
-      studio.notify('已载入「' + pano.name + '」，可以旋转背景方向')
-    })
-  return (
-    <>
-      <FileArea
-        onFiles={change}
-        disabled={busy}
-        accept=".hdr,image/jpeg,image/webp,image/png,image/avif"
-        label={source ? '更换全景图' : '点选或拖入全景图'}
-        caption={
-          source ? (
-            <span className="file-label">
-              {source.name} · {(source.size / 1048576).toFixed(1)} MB
-            </span>
-          ) : (
-            <>
-              横向 2∶1 · 等距柱状投影
-              <br />
-              Radiance HDR、JPG、PNG、WebP、AVIF
-            </>
-          )
-        }
-      />
-      <label className="labeled">
-        场景名称
-        <input
-          className="field"
-          aria-label="场景名称"
-          maxLength={36}
-          placeholder="我的全景"
-          value={name}
-          onChange={(e) => label(e.target.value)}
-        />
-      </label>
-      <label className="labeled">
-        照明预设
-        <Segments
-          value={time}
-          label="照明预设"
-          items={[
-            ['day', '日间'],
-            ['night', '夜景'],
-            ['studio', '摄影棚'],
-          ]}
-          onChange={light}
-        />
-      </label>
-      <p className="hint">
-        推荐在空旷路面拍摄完整 360° 全景。HDR
-        保留线性光照，普通图片会估算环境反射。地平线和车轮接地位置可用「拍摄高度」调整。
-      </p>
-      <p className="fine-print">
-        保存在本机。单张最大 95 MB，普通全景不超过 8192 × 4096，HDR 最多 1600 万像素。
-      </p>
-      <button className="primary wide" disabled={busy || !source} onClick={add}>
-        {busy ? (
-          <>
-            <Spinner />
-            {loading}
-          </>
-        ) : (
-          <>
-            <Plus size={19} />
-            添加并使用全景
-          </>
-        )}
       </button>
     </>
   )
@@ -773,7 +682,7 @@ function NewDialog() {
   return (
     <>
       <p className="hint">
-        新的设计会替换本机的自动保存。已导入的素材、车型和全景会保留。切换前可以先下载当前工程。
+        新的设计会替换本机的自动保存。已导入的素材和车型会保留。切换前可以先下载当前工程。
       </p>
       <button className="subtle wide" onClick={() => saveProject(studio.project)}>
         <FileDown size={18} />
@@ -796,7 +705,6 @@ const components: Partial<Record<Dialog, React.ComponentType<Props>>> = {
   palette: ColorwayDialog,
   proof: ProofDialog,
   compare: CompareDialog,
-  sceneImport: SceneImportDialog,
   vehicleImport: VehicleImportDialog,
   import: ImportDialog,
   export: ExportDialog,

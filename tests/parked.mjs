@@ -16,6 +16,14 @@ try {
   await start()
   await ready()
   const before = await design()
+  assert.partialDeepStrictEqual(before.scene, {
+    scene: 'studio',
+    setting: 'model',
+    time: 'day',
+    lights: false,
+    wetness: 0,
+  })
+  const studio = await visuals('00-studio')
   const png = await sharp('public/stickers/lily-chibi.webp').png().toBuffer()
   await call('set_scene', {
     setting: 'model',
@@ -25,6 +33,7 @@ try {
     wetness: 0.86,
   })
   const first = await visuals('01-night')
+  assert.notEqual(first, studio)
   const car = await view({ x: 630 / 1320, y: (487 - 54) / 776 })
   assert.equal(car.hit?.face, 'left')
   const drop = async (x, y, fileName) => {
@@ -74,13 +83,17 @@ try {
   assert.equal(spec.paint.finish, 'matte')
   await call('set_camera', { view: 'right' })
   await visuals('04-right')
-  await call('set_scene', { setting: 'photo' })
-  await visuals('05-photo')
-  assert.equal((await design()).scene.setting, 'photo')
+  for (const obsolete of [{ setting: 'photo' }, { rotation: 15 }, { cameraHeight: 1.5 }]) {
+    await call('set_scene', obsolete, true)
+    assert.deepEqual((await design()).scene, spec.scene)
+  }
+  await call('set_scene', { scene: 'studio', weather: 'rain', wetness: 0.9 })
+  await visuals('05-studio')
+  assert.deepEqual((await design()).scene, before.scene)
+  await call('history', { action: 'undo' })
+  await view()
+  assert.deepEqual((await design()).scene, spec.scene)
   if (engine !== 'webgl') {
-    await call('history', { action: 'undo' })
-    await view()
-    assert.equal((await design()).scene.setting, 'model')
     await call('drive', { action: 'start', paused: true })
     await page.locator('.road-mode[data-status="ready"]').waitFor({ timeout: 120000 })
     const start = (await design()).drive
@@ -100,9 +113,11 @@ try {
     await call('history', { action: 'undo' })
     assert.equal((await design()).scene.scene, 'coast')
     await view()
+    await page.locator('.topbar button.saved').click()
+    await page.getByText('已保存到此浏览器', { exact: true }).waitFor()
     await page.reload({ waitUntil: 'domcontentloaded' })
     await ready()
-    assert.equal((await design()).scene.setting, 'model')
+    assert.deepEqual((await design()).scene, spec.scene)
   }
   assert.deepEqual(errors, [])
   assert.deepEqual(urls, [])

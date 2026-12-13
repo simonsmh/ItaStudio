@@ -7,7 +7,8 @@ try {
   await start()
   await ready()
   const capture = async (name) => {
-    await page.locator('.render-canvas').waitFor()
+    await ready()
+    await call('inspect_view')
     await shot(name)
   }
   const stats = await call('check_layout', { face: 'left' })
@@ -18,64 +19,155 @@ try {
   await call('edit_layer', { id: layerId, x: original.x - 0.04 })
   assert.ok((await call('check_layout', { face: 'left' })).needReview > 0)
   await call('history', { action: 'undo' })
+  const first = await design()
+  assert.equal(first.scene.setting, 'model')
+  assert.equal(first.scene.scene, 'studio')
   await click('场景', page.getByRole('navigation'))
-  await click('导入')
+  const panel = page.locator('.scene-panel')
+  await panel.waitFor()
+  const library = await call('list_library', { kind: 'scenes' })
+  assert.equal(await panel.locator('.scene-card').count(), library.scenes.length)
+  assert.equal(await page.getByRole('button', { name: '导入', exact: true }).count(), 0)
+  assert.equal(await page.getByText(/摄影背景|导入全景|全景镜头/).count(), 0)
+  await click('暖调', panel)
+  assert.equal((await design()).scene.time, 'dawn')
+  assert.equal((await design()).scene.lights, false)
+  await click('重置当前场景参数', panel)
+  assert.deepEqual((await design()).scene, first.scene)
+  await capture('18-studio')
+  await click('海岸公路', panel.locator('.locations'))
+  await call('set_scene', { roadPosition: 48, roadLane: -2.3, weather: 'sun', backgroundBlur: 0.31 })
+  await capture('19-coast')
+  const coast = (await design()).scene
+  assert.equal(coast.scene, 'coast')
+  assert.equal(coast.roadPosition, 48)
+  const exportFile = async (filename) => {
+    await page.locator('.file-name').click()
+    const path = await download(() => page.getByRole('menuitem', { name: '下载工程' }).click(), filename)
+    return JSON.parse(readFileSync(path, 'utf8'))
+  }
+  const open = async (project, text) => {
+    await page.locator('.topbar input[type=file]').setInputFiles({
+      name: 'old-project.ita',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(project)),
+    })
+    await page.locator('.toast').filter({ hasText: text }).waitFor()
+    await ready()
+    await call('inspect_view')
+  }
+  const current = await exportFile('coast.ita')
+  assert.deepEqual(current.scene, coast)
+  assert.ok(!('worlds' in current))
+  const oldScene = {
+    scene: 'coast',
+    setting: 'photo',
+    rotation: -85,
+    cameraHeight: 1.3,
+    weather: 'sun',
+    exposure: -0.2,
+    intensity: 0.92,
+    lights: false,
+    wetness: 0.12,
+  }
+  await open({ ...current, scene: oldScene }, /三维场景/)
+  const migrated = (await design()).scene
+  assert.equal(migrated.setting, 'model')
+  assert.equal(migrated.scene, 'coast')
+  assert.equal(migrated.exposure, oldScene.exposure)
+  assert.ok(!('rotation' in migrated) && !('cameraHeight' in migrated))
+
+  // This artificial v1 fixture never leaves the isolated test profile.
+  const bytes = await sharp({ create: { width: 1024, height: 512, channels: 3, background: '#923f24' } })
+    .png()
+    .toBuffer()
+  const img = 'data:image/png;base64,' + bytes.toString('base64')
+  const world = {
+    id: 'private-legacy',
+    name: 'Owned background',
+    src: img,
+    thumb: img,
+    time: 'day',
+    width: 1024,
+    height: 512,
+    hdr: false,
+  }
+  const legacy = { ...current, scene: { ...oldScene, scene: world.id }, worlds: [world] }
+  await open(legacy, /保留原 \.ita 文件/)
+  assert.deepEqual((await design()).scene, first.scene)
+  assert.deepEqual((await call('list_library', { kind: 'scenes' })).scenes, library.scenes)
+  await call('set_scene', { scene: world.id }, true)
+  const clean = await exportFile('migrated.ita')
+  assert.deepEqual(clean.layers, current.layers)
+  assert.deepEqual(clean.scene, first.scene)
+  assert.ok(!('worlds' in clean) && !('migrationNotice' in clean))
+  assert.ok(!JSON.stringify(clean).includes(img))
+  await open(current, /工程已打开/)
+  assert.deepEqual((await design()).scene, coast)
+
+  // Write the old autosave in a browser transaction only after the editor has
+  // flushed the current test project. Verify that saving and reopening the
+  // migrated design twice leaves all original data in the old slot intact.
+  const flush = async () => {
+    await page.locator('.topbar button.saved').click()
+    await page.getByText('已保存到此浏览器', { exact: true }).waitFor()
+  }
+  const storage = (key, value) =>
+    page.evaluate(
+      ({ key, value }) =>
+        new Promise((resolve, reject) => {
+          const request = indexedDB.open('keyval-store')
+          request.onerror = () => reject(request.error)
+          request.onsuccess = () => {
+            const db = request.result
+            const tx = db.transaction('keyval', value ? 'readwrite' : 'readonly')
+            const store = tx.objectStore('keyval')
+            const operation = value ? store.put(value, key) : store.get(key)
+            tx.onabort = () => {
+              db.close()
+              reject(tx.error)
+            }
+            tx.oncomplete = () => {
+              db.close()
+              resolve(operation.result)
+            }
+          }
+        }),
+      { key, value },
+    )
+  const oldKey = 'itastudio:active:v1'
+  const newKey = 'itastudio:active:3d:v1'
+  await flush()
+  const { camera, ...oldProject } = legacy
+  const saved = {
+    project: { ...oldProject, name: '旧设计备份' },
+    camera,
+    favorites: ['lily'],
+    recent: ['#accdee'],
+  }
+  await storage(oldKey, saved)
+  const reload = async () => {
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await ready()
+    await call('inspect_view')
+  }
+  await reload()
+  assert.equal((await design()).name, saved.project.name)
+  assert.deepEqual((await design()).scene, first.scene)
+  for (const base of ['#885544', '#439178']) {
+    await call('set_paint', { base })
+    await flush()
+    assert.deepEqual(await storage(oldKey), saved)
+    const latest = await storage(newKey)
+    assert.equal(latest.project.paint.base, base)
+    assert.ok(!('worlds' in latest.project))
+    assert.deepEqual(latest.favorites, saved.favorites)
+    await reload()
+    assert.equal((await design()).paint.base, base)
+    assert.deepEqual((await design()).scene, first.scene)
+  }
+  log('3D lighting, old files, private archive, safe autosave, placement and round trip passed')
   const file = page.locator('dialog input[type=file]')
-  await file.setInputFiles('public/ui/icon.png')
-  await click('添加并使用全景')
-  await page
-    .getByRole('alert')
-    .getByText(/等距柱状/)
-    .waitFor()
-  await file.setInputFiles('public/scenes/city.hdr')
-  await click('夜景')
-  await page.getByRole('textbox', { name: '场景名称' }).fill('外滩 HDR')
-  await click('添加并使用全景')
-  await page.getByRole('dialog').waitFor({ state: 'hidden' })
-  await ready()
-  const custom = (await design()).scene.scene
-  assert.notEqual(custom, 'neon')
-  const lib = await call('list_library', { kind: 'scenes' })
-  assert.ok(lib.scenes.some((l) => l.name === '外滩 HDR' && l.id === custom && !l.src))
-  await call('set_scene', {
-    rotation: 48,
-    cameraHeight: 1.46,
-    backgroundBlur: 0.25,
-    weather: 'rain',
-    wetness: 0.86,
-  })
-  await capture('18-custom-hdr')
-  await click('导入')
-  await file.setInputFiles('public/scenes/coast.webp')
-  await page.getByRole('textbox', { name: '场景名称' }).fill('海岸 360')
-  await click('添加并使用全景')
-  await page.getByRole('dialog').waitFor({ state: 'hidden' })
-  await ready()
-  const coast = (await design()).scene.scene
-  assert.notEqual(custom, coast)
-  const snap = () =>
-    page
-      .locator('.render-canvas')
-      .evaluate((el) => Array.from(el.getContext('2d').getImageData(197, 91, 1, 1).data))
-  const before = await snap()
-  await call('set_scene', { rotation: -85, cameraHeight: 1.3, backgroundBlur: 0.76, lights: false })
-  await capture('19-custom-ldr')
-  assert.notDeepEqual(before, await snap())
-  await page.locator('.file-name').click()
-  const project = await download(
-    () => page.getByRole('menuitem', { name: '下载工程' }).click(),
-    'with-panorama.ita',
-  )
-  assert.equal(JSON.parse(readFileSync(project, 'utf8')).worlds.length, 2)
-  await click('移除本地场景')
-  await ready()
-  assert.equal((await design()).scene.scene, 'neon')
-  await page.locator('.topbar input[type=file]').setInputFiles(project)
-  await page.getByText('工程已打开').waitFor()
-  await ready()
-  assert.equal((await design()).scene.scene, coast)
-  assert.equal((await design()).scene.rotation, -85)
-  log('Scene import, safe metadata, controls, placement checks, removal, round trip passed')
   await click('导入')
   await click('原车 UV')
   const buf = await sharp({ create: { width: 256, height: 256, channels: 4, background: '#40EDD2' } })

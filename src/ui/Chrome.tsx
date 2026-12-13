@@ -19,6 +19,7 @@ import {
   FilePlus,
   FolderOpen,
   GalleryHorizontalEnd,
+  LampDesk,
   Image,
   Layers,
   LoaderCircle,
@@ -267,8 +268,9 @@ function Tesla() {
 export function Selectors() {
   const { project, panel } = useStudio()
   const car = carById(project)
-  const scene = sceneInfo(project.scene.scene, project)
-  const Weather = { rain: CloudRain, sun: Sun, cloud: Cloud }[project.scene.weather]
+  const scene = sceneInfo(project.scene.scene)
+  const Weather =
+    scene.id === 'studio' ? LampDesk : { rain: CloudRain, sun: Sun, cloud: Cloud }[project.scene.weather]
   return (
     <div className="scene-selectors">
       <button
@@ -295,7 +297,7 @@ export function Selectors() {
       </button>
       <button
         className="glass try-road"
-        title="带着当前涂装进入三维路试"
+        title={scene.id === 'studio' ? '带着当前涂装前往霓虹街区路试' : '带着当前涂装进入三维路试'}
         aria-label="三维路试"
         onClick={() => drive.start(project)}
       >

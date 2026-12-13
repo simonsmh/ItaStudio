@@ -1,18 +1,15 @@
 import { cropCamera, tilesFor } from './tiles'
 import { protectedAt } from '../studio/zones'
 import { onBody, layerPoint, prepareGuide, loadGuide } from './guides'
-import { loadPanorama } from './panorama'
-import { SoftwareRenderer } from './software/renderer'
+import { indexVehicle } from './picking'
 import * as T from 'three'
 import { Vehicle, disposeObject, loader, projectPoint } from './surfaces'
 import { loadPrintAssets, Prints } from './print'
-import { Location, freeEnvironment, loadEnvironment, type EnvironmentMap } from './location'
 import {
   clamp,
   type Car,
   type Project,
   type Finish,
-  type Panorama,
   type CameraState,
   type View,
   type Decal,
@@ -21,6 +18,7 @@ import {
 import { focusBox } from '../studio/layout'
 import { assetById, carById } from '../data/library'
 import type { Parked } from './roads/parked'
+import { FrameBudget, GpuClock, nextDeadline } from './roads/budget'
 import { sceneInfo } from '../data/scenes'
 export const shots: Record<View, [number, number, number]> = {
   free: [0.674, 0.084, 1],
@@ -55,11 +53,8 @@ export function captureBlob(canvas: HTMLCanvasElement, format = 'image/png'): Pr
 }
 export class Stage {
   readonly renderer?: T.WebGLRenderer
-  readonly cpu?: SoftwareRenderer
-  readonly scene = new T.Scene()
   readonly camera = new T.PerspectiveCamera(29, 1, 0.05, 126)
   readonly target = new T.Vector3()
-  readonly location = new Location(this.scene)
   readonly raycaster = new T.Raycaster()
   readonly prints: Prints
   readonly software: boolean
@@ -67,13 +62,11 @@ export class Stage {
   private rendered?: Project
   private car?: Vehicle
   private assets?: Promise<void>
-  private mediaRequest?: { id: string; item?: Panorama; job: Promise<EnvironmentMap> }
+  private indexing?: AbortController
   private carRequest?: { car: Car; job: Promise<Vehicle> }
   private parked?: Parked
   private parkedKey = ''
   private parkedRequest?: { key: string; job: Promise<Parked> }
-  private currentPanorama?: Panorama
-  private sceneId = ''
   private revision = 0
   private width = 1
   private height = 1
@@ -90,7 +83,21 @@ export class Stage {
   private dragging = false
   private tween = 0
   private maxPrint: number
-  private size = new T.Vector2()
+  private readonly pointer = new T.Vector2()
+  private readonly intersections: T.Intersection[] = []
+  private readonly reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  private animation = 0
+  private previousRain = 0
+  private rainTime = 0
+  private rainBudget = new FrameBudget()
+  private rainGpu?: GpuClock
+  private rainWidth = 0
+  private rainHeight = 0
+  private rainFrames = 0
+  private hold = new Set<string>()
+  private previewLayer?: Decal
+  private draftStart = 0
+  private draftScale = 1
   private fitted: { fov: number; shiftX: number; shiftY: number } = { fov: 29, shiftX: 0, shiftY: 0 }
   cameraState: CameraState = { ...home }
   constructor(
@@ -98,6 +105,9 @@ export class Stage {
     private hooks: Hooks,
     mode = new URLSearchParams(location.search).get('renderer') || 'auto',
   ) {
+    this.raycaster.firstHitOnly = true
+    document.addEventListener('visibilitychange', this.visibility)
+    this.reduceMotion.addEventListener('change', this.motionPreference)
     const probe = mode === 'cpu' ? null : document.createElement('canvas').getContext('webgl2')
     const ext = probe?.getExtension('WEBGL_debug_renderer_info')
     const device = ext ? String(probe?.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : ''
@@ -107,19 +117,21 @@ export class Stage {
       (mode !== 'webgl' && /SwiftShader|llvmpipe|software|Microsoft Basic/i.test(device))
     probe?.getExtension('WEBGL_lose_context')?.loseContext()
     if (this.software) {
-      this.cpu = new SoftwareRenderer(canvas)
       this.maxPrint = 4096
       this.prints = new Prints(this.maxPrint, 8, true)
       return
     }
     this.renderer = new T.WebGLRenderer({
       canvas,
-      antialias: true,
+      // The HDR scene target owns MSAA. A second multisampled fullscreen
+      // framebuffer only increases the cost of resolving the final quad.
+      antialias: false,
       alpha: false,
       preserveDrawingBuffer: true,
       powerPreference: 'high-performance',
     })
     this.renderer.autoClear = false
+    this.rainGpu = new GpuClock(this.renderer.getContext() as WebGL2RenderingContext)
     this.renderer.toneMapping = T.NeutralToneMapping
     this.renderer.outputColorSpace = T.SRGBColorSpace
     this.maxPrint = Math.min(this.renderer.capabilities.maxTextureSize, 4096)
@@ -129,9 +141,13 @@ export class Stage {
   }
   private contextLost = (e: Event) => {
     e.preventDefault()
+    this.holdMotion('context', true)
     this.hooks.status('failed', '显存暂时不足，等待恢复')
   }
   private restored = () => {
+    this.holdMotion('context', false)
+    if (this.renderer) this.rainGpu = new GpuClock(this.renderer.getContext() as WebGL2RenderingContext)
+    this.parked?.refresh()
     this.hooks.status('loading')
     this.invalidate()
   }
@@ -139,24 +155,20 @@ export class Stage {
     if (this.car?.car === car) return Promise.resolve(this.car)
     if (!car.source && this.car?.car.id === car.id) return Promise.resolve(this.car)
     if (this.carRequest?.car === car) return this.carRequest.job
+    this.indexing?.abort()
+    const indexing = (this.indexing = new AbortController())
     const job = loader(!!car.source)
       .loadAsync(car.source || './vehicles/' + car.id + '.glb')
-      .then((g) => {
+      .then(async (g) => {
         if (this.disposed) {
           disposeObject(g.scene)
           throw Error('已关闭')
         }
-        return new Vehicle(g.scene, car, this.prints)
+        const loaded = new Vehicle(g.scene, car, this.prints)
+        await indexVehicle(loaded.meshes, indexing.signal)
+        return loaded
       })
     this.carRequest = { job, car }
-    return job
-  }
-  private environment(id: string, item?: Panorama) {
-    if (!this.parked && this.sceneId === id && this.currentPanorama === item && this.location.media)
-      return Promise.resolve(this.location.media)
-    if (this.mediaRequest?.id === id && this.mediaRequest.item === item) return this.mediaRequest.job
-    const job = item ? loadPanorama(item) : loadEnvironment(id)
-    this.mediaRequest = { id, item, job }
     return job
   }
   private road(key: string, p: Project) {
@@ -177,43 +189,29 @@ export class Stage {
     return job
   }
   update(p: Project, draft = false) {
-    if (this.disposed) return
+    if (this.disposed || (draft && this.hold.has('transform') && p === this.proj)) return
     const token = ++this.revision
     const car = carById(p),
       sceneId = p.scene.scene
-    const custom = p.worlds?.find((world) => world.id === sceneId)
-    const model = p.scene.setting === 'model' && !custom
     const night = (p.scene.time ?? sceneInfo(sceneId).time) === 'night'
-    const key = model ? sceneId + (night ? '-night' : '-day') : ''
-    const nextCar = this.loadCar(car),
-      nextMedia = model ? undefined : this.environment(sceneId, custom)
-    const nextRoad = model ? this.road(key, p) : undefined
-    const loading =
-      this.car?.car !== car ||
-      this.sceneId !== sceneId ||
-      this.currentPanorama !== custom ||
-      key !== this.parkedKey
+    const key = sceneId + (night ? '-night' : '-day')
+    const nextCar = this.loadCar(car)
+    const nextRoad = this.road(key, p)
+    const loading = this.car?.car !== car || key !== this.parkedKey
     if (loading) {
       this.pending = true
       this.hooks.status('loading')
     }
     this.assets = Promise.all([
       nextCar,
-      nextMedia,
       nextRoad,
       loadPrintAssets(p),
       document.fonts.ready,
-      this.cpu?.ready,
       car.source ? nextCar.then(prepareGuide) : loadGuide(car),
     ])
-      .then(([vehicle, media, parked]) => {
+      .then(([vehicle, parked]) => {
         if (this.disposed || token !== this.revision) {
           if (this.disposed || (this.carRequest?.job !== nextCar && vehicle !== this.car)) vehicle.dispose()
-          if (
-            media &&
-            (this.disposed || (this.mediaRequest?.job !== nextMedia && media !== this.location.media))
-          )
-            freeEnvironment(media)
           if (parked && (this.disposed || (this.parkedRequest?.job !== nextRoad && parked !== this.parked)))
             parked.dispose()
           return
@@ -240,29 +238,19 @@ export class Stage {
         )
           this.dirtyCamera = true
         this.carRequest = undefined
-        this.mediaRequest = undefined
         this.parkedRequest = undefined
-        this.sceneId = sceneId
-        this.currentPanorama = custom
-        if (media && media !== this.location.media) this.location.setMedia(media)
         this.pending = false
         this.proj = p
-        if (parked) {
-          parked.attach(vehicle, this.prints, p.scene)
-        } else {
-          if (vehicle.group.parent !== this.scene) this.scene.add(vehicle.group)
-          vehicle.setRoadProbe(this.prints)
-          this.location.configure(p, vehicle)
-        }
+        this.previewLayer = undefined
+        parked.attach(vehicle, this.prints, p.scene)
         this.prints.update(p, draft, this.textureBudget())
-        vehicle.update(p, media?.photo ?? null)
+        vehicle.update(p)
         if (this.renderer) this.renderer.toneMappingExposure = Math.pow(2, p.scene.exposure)
         this.invalidate(draft)
       })
       .catch((error: unknown) => {
         if (!this.disposed && token === this.revision) {
           this.pending = true
-          this.mediaRequest = undefined
           this.carRequest = undefined
           this.parkedRequest = undefined
           nextRoad
@@ -295,6 +283,20 @@ export class Stage {
     this.dirtyCamera = true
     this.invalidate()
   }
+  get editBounds() {
+    // Measured by the editor's ResizeObserver. No layout reads in a pointermove.
+    const verticalMargin = Math.min(this.height * 0.14, 86)
+    const top = Math.max(this.top, Math.min(66, this.height * 0.1))
+    const bottom = this.height - Math.max(this.bottom, verticalMargin)
+    // In the compact layout the selection bar floats above the camera strip.
+    const selection = this.bottom ? clamp(bottom - top - 112, 0, 43) : 0
+    return {
+      left: Math.max(0, this.left),
+      right: this.width - Math.max(0, this.right),
+      top,
+      bottom: bottom - selection,
+    }
+  }
   private position(width: number, height: number, exporting = false) {
     if (!this.car) return
     const cam = this.camera
@@ -305,10 +307,6 @@ export class Stage {
       right = exporting ? 0 : this.right,
       top = exporting ? 0 : this.top,
       bottom = exporting ? 0 : this.bottom
-    // Compose the main street view inside the unobstructed lens area. Keep a
-    // strip of peripheral bokeh behind the floating inspector on wide screens.
-    const openGate = clamp((right / width - 0.045) * 1.1, 0, 0.295)
-    this.location.uniforms.frameShift.value.x = openGate
     const w = Math.max(width * 0.38, width - left - right),
       h = Math.max(height * 0.26, height - top - bottom)
     const dist = L * 1.49
@@ -318,7 +316,7 @@ export class Stage {
       Math.cos(angle) * Math.cos(pitch),
     )
     this.target.set(0, Math.min(0.155 * L, car.height * 0.52), 0)
-    cam.far = this.parked ? 880 : 126
+    cam.far = this.proj?.scene.scene === 'studio' ? 48 : 880
     cam.position
       .copy(eye)
       .multiplyScalar(this.parked?.distance(eye, dist) ?? dist)
@@ -375,56 +373,141 @@ export class Stage {
     const width = exportWidth || this.width,
       height = exportHeight || this.height
     const exporting = !!exportWidth
-    const pixelLimit =
-      (this.parked ? (draft ? 208000 : 2100000) : draft ? 254000 : 3380000) / (width * height)
+    const pixels = width * height
     const dpr = exporting
       ? 1
       : this.software
-        ? Math.min(Math.sqrt(pixelLimit), draft ? 1 : Math.max(1.6, Math.min(2.5, window.devicePixelRatio)))
+        ? Math.min(
+            Math.sqrt((draft ? 292000 : 2990000) / pixels),
+            draft ? 1 : Math.max(1.65, Math.min(2.5, window.devicePixelRatio)),
+          )
         : draft
-          ? 1
-          : Math.min(
-              2,
-              Math.max(1.4, window.devicePixelRatio),
-              this.parked ? Math.sqrt(4600000 / (width * height)) : 2,
-            )
+          ? Math.min(1.15, Math.sqrt(2450000 / pixels)) * this.draftScale
+          : Math.min(2.25, Math.max(1.55, window.devicePixelRatio), Math.sqrt(6450000 / pixels))
     const rw = Math.max(1, Math.round(width * dpr)),
       rh = Math.max(1, Math.round(height * dpr))
     this.position(width, height, exporting)
     if (!draft && !exporting) this.prints.update(this.proj, false, this.textureBudget())
-    const { renderer, location, camera } = this
-    if (this.parked) {
-      if (renderer && (this.canvas.width !== rw || this.canvas.height !== rh))
-        renderer.setSize(rw, rh, false)
-      this.parked.draw(variant ?? this.proj, this.prints, camera, rw, rh, draft, exporting)
-      if (!draft && !exporting && !this.pending) this.hooks.status('ready')
-      return
+    const { renderer, camera, parked } = this
+    if (!parked) return
+    if (renderer && (this.canvas.width !== rw || this.canvas.height !== rh)) renderer.setSize(rw, rh, false)
+    parked.draw(
+      variant ?? this.proj,
+      this.prints,
+      camera,
+      rw,
+      rh,
+      draft,
+      exporting,
+      undefined,
+      undefined,
+      !!this.previewLayer,
+    )
+    if (!draft && !exporting && !this.pending) {
+      if (this.renderer) {
+        if (rw !== this.rainWidth || rh !== this.rainHeight) this.rainBudget.reset(true)
+        this.rainWidth = rw
+        this.rainHeight = rh
+      }
+      this.hooks.status('ready')
     }
-    if (this.cpu) {
-      this.cpu.render(
-        this.car,
-        variant ?? this.proj,
-        camera,
-        location,
-        this.cameraState,
-        this.prints,
-        rw,
-        rh,
-        draft,
-      )
-      if (!draft && !exporting && !this.pending) this.hooks.status('ready')
-      return
+  }
+  // A stationary scene is rendered once. In wet scenes keep motion separate
+  // from edits, hit tests, autosave, camera settling and tiled exports.
+  private canAnimate() {
+    return (
+      !this.disposed &&
+      !document.hidden &&
+      !this.hold.size &&
+      !this.reduceMotion.matches &&
+      !this.capturing &&
+      !this.dragging &&
+      !this.pending &&
+      !this.frame &&
+      !this.previewLayer &&
+      this.proj?.scene.weather === 'rain' &&
+      this.proj.scene.scene !== 'studio' &&
+      this.rendered === this.proj &&
+      !!this.parked
+    )
+  }
+  private weatherTick = (now: number) => {
+    this.animation = 0
+    if (!this.canAnimate()) return
+    const dt = this.previousRain ? Math.min(0.1, (now - this.previousRain) / 1000) : 1 / 60
+    // Skip surplus refresh slots on 120/144 Hz displays, without halving
+    // the rate on panels that report 16.6 instead of 16.7 ms.
+    if (now >= this.rainTime - 0.8) {
+      this.rainTime = nextDeadline(this.rainTime, now)
+      this.previousRain = now
+      try {
+        if (this.renderer && this.rainGpu && this.rainWidth && this.rainHeight) {
+          // Keep the full static mirror. Reduce only the live pass if the
+          // current GPU cannot sustain this view's inspection resolution.
+          const scale = this.rainBudget.scale
+          const w = Math.max(1, Math.round(this.rainWidth * scale))
+          const h = Math.max(1, Math.round(this.rainHeight * scale))
+          if (this.canvas.width !== w || this.canvas.height !== h) this.renderer.setSize(w, h, false)
+          const gpu = this.rainGpu.begin(this.rainFrames++)
+          try {
+            this.parked!.animate(this.camera, dt, scale)
+          } finally {
+            this.rainGpu.end()
+          }
+          this.rainBudget.record(now, 'adaptive', false, false, gpu)
+        } else this.parked!.animate(this.camera, dt)
+      } catch (error) {
+        console.warn('雨景动画已暂停', error)
+        this.hold.add('rain-error')
+        return
+      }
     }
-    if (!renderer) return
-    const size = renderer.getDrawingBufferSize(this.size)
-    if (size.x !== rw || size.y !== rh) renderer.setSize(rw, rh, false)
-    location.reflect(renderer, camera, this.target, rw, rh)
-    renderer.setRenderTarget(null)
-    renderer.clear()
-    const { pitch, angle, zoom } = this.cameraState
-    location.draw(renderer, camera, pitch, angle, zoom)
-    renderer.render(this.scene, camera)
-    if (!draft && !exporting && !this.pending) this.hooks.status('ready')
+    this.animation = requestAnimationFrame(this.weatherTick)
+  }
+  private motionPreference = () => {
+    this.visibility()
+    if (
+      this.reduceMotion.matches &&
+      this.rainWidth &&
+      this.canvas.width !== this.rainWidth &&
+      !this.previewLayer &&
+      !this.dragging
+    )
+      this.invalidate()
+  }
+  private visibility = () => {
+    if (this.animation) cancelAnimationFrame(this.animation)
+    this.animation = this.previousRain = this.rainTime = 0
+    this.rainBudget.reset()
+    if (this.canAnimate()) this.animation = requestAnimationFrame(this.weatherTick)
+  }
+  holdMotion(reason: string, hold: boolean) {
+    if (hold === this.hold.has(reason)) return
+    if (hold) this.hold.add(reason)
+    else this.hold.delete(reason)
+    this.visibility()
+  }
+  // A transform gesture produces a transient render only. The store and its
+  // subscribers receive one final change on pointerup, with a single undo.
+  get transient() {
+    return this.previewLayer
+  }
+  preview(project: Project, layer: Decal) {
+    if (this.disposed || this.pending || this.capturing || this.proj !== project || !this.car) return
+    if (this.frame) cancelAnimationFrame(this.frame)
+    this.frame = 0
+    clearTimeout(this.finishTimer)
+    this.dragging = false
+    this.previewLayer = layer
+    this.rendered = undefined
+    this.prints.preview(project, layer)
+    this.render(true)
+    this.canvas.dispatchEvent(new Event('framepaint'))
+  }
+  clearPreview() {
+    if (!this.previewLayer) return
+    this.previewLayer = undefined
+    this.invalidate()
   }
   invalidate(draft = false) {
     if (this.disposed) return
@@ -434,11 +517,18 @@ export class Stage {
       this.frame = requestAnimationFrame(() => {
         this.frame = 0
         try {
+          const now = performance.now()
+          if (this.dragging && !this.software && this.draftStart) {
+            const elapsed = now - this.draftStart
+            if (elapsed > 55 && elapsed < 350) this.draftScale = Math.max(0.64, this.draftScale - 0.12)
+          } else if (!this.dragging) this.draftScale = 1
+          this.draftStart = this.dragging ? now : 0
           this.render(this.dragging)
           this.rendered = this.dragging ? undefined : this.proj
           this.canvas.dispatchEvent(new Event('framepaint'))
           // Start the refinement clock *after* a draft. A slow frame must never queue
           // a full-quality render in the middle of the next pointer move.
+          if (!this.dragging) this.visibility()
           if (this.dragging)
             this.finishTimer = window.setTimeout(() => {
               this.invalidate()
@@ -569,7 +659,14 @@ export class Stage {
           performance.now() < until &&
           (this.frame || this.tween || (this.dragging && this.rendered !== project))))
     )
-    if (this.disposed || this.capturing || this.pending || !this.car || this.proj !== project)
+    if (
+      this.disposed ||
+      this.capturing ||
+      this.pending ||
+      this.previewLayer ||
+      !this.car ||
+      this.proj !== project
+    )
       throw Error('画布正在更新，请稍后重试')
     if (this.rendered !== project || this.frame || this.tween) throw Error('请等待视角或设计更新后再试')
   }
@@ -580,14 +677,14 @@ export class Stage {
   private hitTest(x: number, y: number): SurfacePoint | null {
     if (!this.car || this.pending || this.capturing) return null
     const rect = this.canvas.getBoundingClientRect()
-    if (this.cpu && !this.parked)
-      return this.cpu.pick((x - rect.left) / rect.width, (y - rect.top) / rect.height)
-    const ndc = new T.Vector2(
+    if (x < rect.left || y < rect.top || x >= rect.right || y >= rect.bottom) return null
+    const ndc = this.pointer.set(
       ((x - rect.left) / rect.width) * 2 - 1,
       1 - ((y - rect.top) / rect.height) * 2,
     )
     this.raycaster.setFromCamera(ndc, this.camera)
-    const hit = this.raycaster.intersectObjects(this.car.meshes, false)[0]
+    const hit = this.raycaster.intersectObjects(this.car.meshes, false, this.intersections)[0]
+    this.intersections.length = 0
     if (!hit || !(hit.object instanceof T.Mesh) || hit.object.material !== this.car.paint) return null
     const n = hit.normal || hit.face?.normal
     if (!n) return null
@@ -605,6 +702,7 @@ export class Stage {
       this.pending ||
       this.capturing ||
       this.dragging ||
+      this.previewLayer ||
       project !== this.rendered ||
       this.width < 2
     )
@@ -643,7 +741,7 @@ export class Stage {
       this.pending ||
       !this.car ||
       this.proj !== original ||
-      (!this.location.media && !this.parked)
+      !this.parked
     )
       throw Error('请等车身更新完成后再试')
     this.stop()
@@ -656,7 +754,7 @@ export class Stage {
       for (const finish of order) {
         signal.throwIfAborted()
         const variant = { ...original, paint: { ...original.paint, finish } }
-        this.car.update(variant, this.parked ? null : this.location.media!.photo)
+        this.car.update(variant)
         this.render(false, 1920, 1080, variant)
         const frame = await captureBlob(this.canvas)
         signal.throwIfAborted()
@@ -667,11 +765,12 @@ export class Stage {
     } finally {
       this.capturing = false
       this.dirtyCamera = true
-      if (!this.disposed && this.proj && (this.location.media || this.parked)) {
-        this.car.update(this.proj, this.parked ? null : this.location.media!.photo)
+      if (!this.disposed && this.proj && this.parked) {
+        this.car.update(this.proj)
         this.render()
         this.rendered = this.proj
         this.canvas.dispatchEvent(new Event('framepaint'))
+        this.visibility()
       }
     }
   }
@@ -684,7 +783,7 @@ export class Stage {
   ) {
     const renderer = this.renderer!
     const context = renderer.getContext()
-    const tiles = tilesFor(width, height, maxSize, this.parked ? 128 : 2)
+    const tiles = tilesFor(width, height, maxSize, 128)
     const photo = document.createElement('canvas')
     photo.width = width
     photo.height = height
@@ -701,36 +800,28 @@ export class Stage {
     try {
       const token = this.revision
       this.position(width, height, true)
-      const { pitch, angle, zoom } = this.cameraState
       const camera = this.camera.clone()
       renderer.setSize(tiles[0].width, tiles[0].height, false)
       if (context.drawingBufferWidth !== tiles[0].width || context.drawingBufferHeight !== tiles[0].height)
         throw Error('显存不足，浏览器缩小了画布，请降低输出尺寸')
-      if (!this.parked) this.location.reflect(renderer, camera, this.target, width, height)
       renderer.setRenderTarget(null)
       for (const [i, tile] of tiles.entries()) {
         progress?.('分块渲染 ' + (i + 1) + ' / ' + tiles.length)
         await new Promise<void>((resolve) => window.setTimeout(resolve, 18))
         if (this.disposed || token !== this.revision) throw Error('工程已更改，请重新导出')
         renderer.clear()
-        // The urban backplate, panoramas and reflection share one global ray
-        // field. The geometry pass uses the matching cropped frustum.
-        if (this.parked) {
-          this.parked.draw(
-            this.proj!,
-            this.prints,
-            cropCamera(camera, tile),
-            tile.width,
-            tile.height,
-            false,
-            true,
-            tile,
-            camera,
-          )
-        } else {
-          this.location.draw(renderer, camera, pitch, angle, zoom, tile)
-          renderer.render(this.scene, cropCamera(camera, tile))
-        }
+        // Reuse the complete camera's probe, mirror and weather across tiles.
+        this.parked!.draw(
+          this.proj!,
+          this.prints,
+          cropCamera(camera, tile),
+          tile.width,
+          tile.height,
+          false,
+          true,
+          tile,
+          camera,
+        )
         const b = tile.bleed,
           w = tile.width - 2 * b,
           h = tile.height - 2 * b
@@ -781,6 +872,7 @@ export class Stage {
       if (!this.disposed) {
         this.render()
         this.canvas.dispatchEvent(new Event('framepaint'))
+        this.visibility()
       }
     }
   }
@@ -795,8 +887,11 @@ export class Stage {
     this.car?.dispose()
     this.parked?.dispose()
     this.prints.dispose()
-    this.location.dispose()
+    this.indexing?.abort()
+    cancelAnimationFrame(this.animation)
+    document.removeEventListener('visibilitychange', this.visibility)
+    this.reduceMotion.removeEventListener('change', this.motionPreference)
+    this.rainGpu?.dispose()
     this.renderer?.dispose()
-    this.cpu?.dispose()
   }
 }

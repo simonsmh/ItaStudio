@@ -34,7 +34,11 @@ export class Parked {
     this.dynamics = new Dynamics(this.env.route)
     this.dynamics.speed = 0
     if (renderer) {
-      this.lighting = new RoadLighting(renderer, isSlowGPU(renderer.getContext() as WebGL2RenderingContext))
+      this.lighting = new RoadLighting(
+        renderer,
+        isSlowGPU(renderer.getContext() as WebGL2RenderingContext),
+        true,
+      )
       this.sky = this.lighting.sky
     } else {
       this.noise = noiseField()
@@ -68,7 +72,7 @@ export class Parked {
       this.dirty = true
       this.lighting?.refresh()
     }
-    d.time = position / 14
+    if (this.dirty) d.time = position / 14
     if (this.lighting) this.lighting.configure(car, p)
     else {
       this.sky.set(p)
@@ -82,7 +86,8 @@ export class Parked {
   }
   // Stay in front of lamps and shop windows even on the inside of a bend.
   distance(eye: T.Vector3, desired: number) {
-    if (this.env.route === 'studio' || eye.y > 0.71) return desired
+    if (this.env.route === 'studio') return Math.min(desired, 9.55)
+    if (eye.y > 0.71) return desired
     const d = this.dynamics,
       cs = Math.cos(d.heading),
       sn = Math.sin(d.heading)
@@ -91,6 +96,30 @@ export class Parked {
     const delta = d.offset - centre(d.route, d.s - x * desired)
     const limit = (6.49 - Math.sign(z) * delta) / Math.max(0.001, Math.abs(z))
     return Math.min(desired, Math.max(this.car!.car.width * 0.74 + 0.46, limit))
+  }
+  refresh() {
+    this.dirty = true
+    this.lighting?.refresh()
+  }
+  animate(camera: T.PerspectiveCamera, dt: number, scale = 1) {
+    if (this.disposed || !this.car || this.env.route === 'studio' || this.env.weather !== 'rain')
+      return false
+    const d = this.dynamics
+    d.time += dt
+    if (this.lighting) {
+      // Only water changes. Static illumination, shadow maps, and the
+      // underlying mirror are reused; ripples sample it at the new time.
+      this.lighting.draw(d, this.env, camera, {
+        exporting: false,
+        dirty: false,
+        frames: this.frames++,
+        atmosphereOnly: true,
+        scale,
+      })
+      return true
+    }
+    const ctx = this.canvas.getContext('2d', { alpha: false, willReadFrequently: true })
+    return ctx && this.cpu?.animateRain?.(ctx, d.time)
   }
   draw(
     project: Project,
@@ -102,6 +131,7 @@ export class Parked {
     exporting: boolean,
     tile?: Tile,
     fullCamera?: T.PerspectiveCamera,
+    editingDecal = false,
   ) {
     if (!this.car || this.disposed) return
     camera.updateMatrixWorld()
@@ -111,23 +141,22 @@ export class Parked {
       this.lighting.draw(d, env, camera, {
         exporting,
         dirty: this.dirty,
+        interactive: draft,
+        editingDecal,
         frames: this.frames++,
         tile,
         fullCamera,
       })
     } else if (this.cpu) {
+      const ctx = this.canvas.getContext('2d', { alpha: false, willReadFrequently: true })!
+      const frame = { world: this.world, car: this.car, project, sky: this.sky, dynamics: d, env, camera }
+      if (editingDecal && draft && !exporting && !this.dirty && this.cpu.redrawPrints?.(ctx, frame, prints))
+        return
       if (this.canvas.width !== w || this.canvas.height !== h) {
         this.canvas.width = w
         this.canvas.height = h
       }
-      const ctx = this.canvas.getContext('2d', { alpha: false, willReadFrequently: true })!
-      this.cpu.renderSync(
-        ctx,
-        { world: this.world, car: this.car, project, sky: this.sky, dynamics: d, env, camera },
-        prints,
-        !draft,
-        this.dirty,
-      )
+      this.cpu.renderSync(ctx, frame, prints, !draft, this.dirty)
     }
     this.dirty = false
   }

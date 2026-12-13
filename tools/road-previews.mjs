@@ -57,7 +57,7 @@ try {
     const { drive } = await import('/src/studio/drive.ts')
     const { TestDrive } = await import('/src/engine/roads/testDrive.ts')
     const project = projectTemplate()
-    project.scene.setting = 'photo' // Use the shot list for the initial camera station.
+    project.scene.roadPosition = 0
     const canvas = document.querySelector('canvas')
     const trial = new TestDrive(canvas, full)
     window.make = async (route, [camera, dist]) => {

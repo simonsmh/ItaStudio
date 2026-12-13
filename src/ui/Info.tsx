@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Bot, ChevronRight, Copy, ExternalLink, Keyboard, MousePointer2, ShieldCheck } from 'lucide-react'
 import { cars, heroes, stickers, patterns } from '../data/library'
-import { scenes } from '../data/scenes'
 import { studio } from '../studio/store'
 import { toolsFor } from '../studio/webmcp'
-import { Head, IconButton } from './Common'
+import { FaceSelect, Head, IconButton } from './Common'
+import { faceNames } from '../studio/types'
 import { copyText, openPanel, useStudio, viewport } from './session'
 
 const snippet = `const mc = document.modelContext
@@ -18,8 +18,18 @@ await call('place_asset', {
   assetId: 'flower', face: 'left',
   x: 0.43, y: 0.36, width: 0.08
 })`
+const importSnippet =
+  snippet.slice(0, snippet.indexOf('const design =')) +
+  `// 传入完整的 PNG Data URL
+const addImage = (dataUrl) => call('import_asset', {
+  name: '我的贴纸.png', dataUrl,
+  place: { face: 'left', x: 0.38, y: 0.43, width: 0.065 }
+})
+// await addImage('data:image/png;base64,...')`
 export function AgentPanel() {
-  const { mcp } = useStudio()
+  const { mcp, face } = useStudio()
+  const [target, setTarget] = useState(face)
+  const prompt = `请用当前 ItaStudio 标签页的 WebMCP 把我附的图片贴到${faceNames[target]}（face="${target}"）。先用 itasha_get_design 读取工程，用 itasha_get_surface 查找可贴区域，避开保护区和主图。调用 itasha_import_asset，用 dataUrl 传原图，或用 url 传我给的公开 HTTPS 图片直链。带上 place（face、x、y、width）一次贴好并选中，保留原有图层。最后用 itasha_inspect_view 确认效果。不要将图片上传到其他网站。`
   const list = useMemo(() => toolsFor(studio, () => viewport.stage), [])
   const [result, report] = useState('')
   const [busy, test] = useState(false)
@@ -51,19 +61,7 @@ export function AgentPanel() {
           <i className={'live-dot' + (enabled ? '' : ' offline')} />
           {mcp}
         </p>
-        <p>
-          在支持 WebMCP 的浏览器中，授权的 Agent
-          可以直接读取画布并调整图层、车漆、场景和视角。每次修改都能在本页查看。
-        </p>
-        <p>
-          工具与手工操作共享历史。打开工程后，先用读取工具取得最新的图层
-          ID。工具只返回素材信息，不包含上传的图片和模型原文件。
-        </p>
-        <p>
-          用 itasha_list_library 分页筛选品牌、作品和套装。itasha_drive
-          可沿用当前设计路试、切换镜头和控制巡航。路试状态可从 itasha_get_design 读取。用 park 保存取景或
-          stop 直接返回。
-        </p>
+        <p>授权 Agent 连接此标签页，即可编辑当前工程。手动操作和 Agent 修改共用撤销记录。</p>
         <button disabled={!enabled || busy} className="primary wide" onClick={() => void check()}>
           {busy ? '检测中…' : '检测协议并读取当前设计'}
         </button>
@@ -72,6 +70,32 @@ export function AgentPanel() {
             {result}
           </p>
         )}
+      </section>
+      <section>
+        <Head extra={<FaceSelect face={target} onChange={setTarget} />}>让 Agent 贴图</Head>
+        <p>选好车面，把下方指令和图片一起发给 Agent。也可以附上允许跨域读取的 HTTPS 图片直链。</p>
+        <button className="subtle wide" onClick={() => void copyText(prompt)}>
+          <Copy size={16} /> 复制{faceNames[target]}贴图指令
+        </button>
+        <details>
+          <summary>查看贴图指令</summary>
+          <p>{prompt}</p>
+        </details>
+        <details>
+          <summary>素材导入与隐私</summary>
+          <p>
+            itasha_import_asset 把图片保存到当前浏览器的「我的素材」。省略 place
+            可只入库。图片直链由浏览器直接访问，工具只返回素材信息。
+          </p>
+          <p>已有素材用 itasha_list_library 查找 ID，再用 itasha_place_asset 指定车面和位置。</p>
+        </details>
+        <details>
+          <summary>路试与取景</summary>
+          <p>
+            itasha_drive 可切换镜头和控制巡航。用 itasha_get_design 读取状态，用 park 保存取景或 stop
+            返回设计界面。
+          </p>
+        </details>
       </section>
       <section>
         <Head
@@ -83,6 +107,14 @@ export function AgentPanel() {
         </Head>
         <p>示例会读取工程，在左侧添加一朵百合花。需要 HTTPS 或 localhost，可在此页的开发者控制台中执行。</p>
         <pre>{snippet}</pre>
+        <details>
+          <summary>导入新图片并贴到左侧</summary>
+          <p>将示例中的 dataUrl 换成完整图片数据。只想放入素材库时，省略 place。</p>
+          <pre>{importSnippet}</pre>
+          <button className="subtle wide" onClick={() => void copyText(importSnippet)}>
+            <Copy size={16} /> 复制导入示例
+          </button>
+        </details>
       </section>
       <section>
         <Head extra={<small>{list.length} 项</small>}>可用工具</Head>
@@ -138,7 +170,8 @@ export function HelpPanel() {
           拖到车身，即可单独添加。手机上长按素材再拖动，也可以先选中车面再点选素材。你也可以从剪贴板粘贴图片。
         </p>
         <p>
-          点击车上的图案，再拖动来调整位置。双击图案打开详情。图层列表支持拖动排序、锁定、隐藏、变换和双侧复制。锁定图层可避免被智能布局重排。
+          点击车上的图案，再拖动来调整位置。选框左上角删除、左下角复制，右上角旋转、右下角缩放。拖动时按 Esc
+          可取消，双击图案打开详情。图层列表支持排序、锁定、隐藏和双侧复制。
         </p>
         <p>
           在「图层」里打开「分面校对」，对照钣金和出血图案。拖动图案可以定位，按住 Shift
@@ -178,19 +211,18 @@ export function HelpPanel() {
       <section>
         <Head>三维路试</Head>
         <p>
-          在「场景 →
-          三维场景」中移动停车点，比较不同位置的灯光和倒影。切换到「摄影背景」可选实拍全景或导入自己的环境。
+          打开「场景」，在摄影棚切换标准、暖调或冷夜灯光，检查涂装颜色。切换到室外后，可以沿路移动停车点，比较路灯和建筑在漆面上的倒影。
         </p>
         <p>
           在路试中点「在此处设计」会将当前位置、天气、光照和试漆一起写回工程，可撤销。「返回设计」保留出发前的设置。
         </p>
         <p>
-          点击车型和场景旁的「路试」，带着当前车贴巡航。按 W 加速、S 减速或倒车、A 和 D
-          转向，空格刹车。方向键和触屏踏板也可以接管驾驶。
+          在摄影棚点「路试」将前往霓虹街区。点左上角的场景名称可换一条路线或回棚看车。按 W 加速、S
+          减速或倒车、A 和 D 转向，空格刹车。方向键和触屏踏板也可以接管驾驶。
         </p>
         <p>
           按 C 更换镜头、H 切换车灯、P 暂停、V 隐藏界面。拖动绕车、滚轮或双指缩放，双击复位。Esc
-          返回设计。摄影棚用于停放检查，导入的全景图片仅用于编辑。
+          返回设计。在「路试设置」中选择画质，查看实测帧率和渲染分辨率。
         </p>
       </section>
       <section>
@@ -250,22 +282,12 @@ export function CreditsPanel() {
       </section>
       <section>
         <Head>环境与渲染</Head>
-        <p>
-          路试由实体建筑、道路、植被与高程网格组成。编辑器中的霓虹街区为生成式街景背景。其余全景与 HDR
-          环境贴图由 Poly Haven 按 CC0 提供。
-        </p>
+        <p>摄影棚和室外场景均采用三维建模。编辑和路试共用道路、建筑、植被及地形。</p>
         <p>
           <Link url="./roads/city/credits.txt" name="城市材质" />　
           <Link url="./roads/scenery/credits.md" name="山海与高程" />　
           <Link url="./roads/traffic/credits.txt" name="对向车辆" />
         </p>
-        {scenes
-          .filter((l) => l.source)
-          .map((l) => (
-            <p key={l.id}>
-              <Link url={'https://polyhaven.com/a/' + l.source} name={l.name + ' · ' + l.source} />
-            </p>
-          ))}
       </section>
       <section>
         <Head>角色与装饰</Head>

@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
+import sharp from 'sharp'
 import { launch } from './harness.mjs'
 
-const { page, ready, start, close, design, call, log, errors, urls, shot } = await launch()
+const { page, ready, start, close, design, call, log, errors, urls, shot, download } = await launch()
 try {
   const blocks = readFileSync('WEBMCP.md', 'utf8')
     .split('`'.repeat(3))
@@ -15,19 +16,47 @@ try {
     commands.map((c) => c.action),
     ['start', 'set', 'set', 'park'],
   )
-  assert.equal(snippets.length, 3)
+  assert.equal(snippets.length, 4)
   await start()
   await ready()
   const before = await design()
   const tools = await page.evaluate(async () => (await document.modelContext.getTools()).map((t) => t.name))
   const catalogue = JSON.parse(readFileSync('public/webmcp-tools.json', 'utf8'))
   assert.deepEqual(catalogue.tools.map((t) => t.name).sort(), tools.sort())
-  await page.evaluate('(async()=>{' + snippets.join('\n') + '})()')
+  // Exercise real image decoding. A valid header alone does not guarantee
+  // readable content or a visible thumbnail.
+  const blank = await sharp({
+    create: { width: 32, height: 64, channels: 4, background: '#00000000' },
+  })
+    .png()
+    .toBuffer()
+  for (const bytes of [blank, blank.subarray(0, 24), Buffer.from('<svg width="1" height="1"/>')]) {
+    await call('import_asset', { base64: bytes.toString('base64'), mimeType: 'image/png' }, true)
+  }
+  for (const format of ['avif', 'jpeg']) {
+    const bytes = await sharp({
+      create: { width: 75, height: 138, channels: 4, background: '#cc8344cc' },
+    })
+      .toFormat(format)
+      .toBuffer()
+    const result = await call('import_asset', {
+      base64: bytes.toString('base64'),
+      mimeType: 'image/' + format,
+    })
+    assert.equal(result.layer, null)
+    assert.partialDeepStrictEqual(result.asset, { name: '导入图片', width: 75, height: 138 })
+    await call('history', { action: 'undo' })
+  }
+  assert.equal((await call('list_library', { kind: 'assets', assetType: 'custom' })).totalAssets, 0)
+  assert.deepEqual((await design()).layers, before.layers)
+  const original = await page.evaluate(
+    '(async()=>{' + snippets.join('\n') + '\nreturn stamp.toDataURL("image/png")})()',
+  )
   await ready()
   const after = await design()
-  assert.equal(after.layers.length, before.layers.length + 2)
+  assert.equal(after.layers.length, before.layers.length + 3)
   assert.deepEqual(
-    after.layers.slice(-2).map((t) => [t.assetId, t.rotation, t.face]),
+    after.layers.slice(-3, -1).map((t) => [t.assetId, t.rotation, t.face]),
     [
       ['flower', -12, 'left'],
       ['flower', 12, 'right'],
@@ -35,7 +64,28 @@ try {
   )
   assert.equal(after.paint.finish, 'satin')
   assert.equal(after.scene.scene, 'coast')
+  const decal = after.layers.at(-1)
+  assert.partialDeepStrictEqual(decal, { name: '车门菱形', face: 'left', x: 0.64, y: 0.43, width: 0.065 })
+  assert.equal(after.selected, decal.id)
+  await call('inspect_view')
   await shot('docs')
+  await page.locator('.file-name').click()
+  const saved = await download(() => page.getByRole('menuitem', { name: '下载工程' }).click(), 'import.ita')
+  const exported = JSON.parse(readFileSync(saved, 'utf8'))
+  const image = exported.uploads.find((asset) => asset.id === decal.assetId)
+  assert.equal(image.image, original)
+  for (const source of [image.image, image.thumb]) {
+    const bytes = Buffer.from(source.split(',')[1], 'base64')
+    const pixels = await sharp(bytes).ensureAlpha().raw().toBuffer()
+    assert.equal(pixels[3], 0)
+    assert.ok(pixels.some((value, i) => i % 4 === 3 && value === 255))
+  }
+  await call('history', { action: 'undo' })
+  assert.equal((await call('list_library', { kind: 'assets', assetType: 'custom' })).totalAssets, 0)
+  await page.locator('.topbar input[type=file]').setInputFiles(saved)
+  await page.getByText('工程已打开', { exact: true }).waitFor()
+  await call('inspect_view')
+  assert.deepEqual((await design()).layers, after.layers)
   for (const command of commands) {
     await call('drive', command)
     if (command.action !== 'park')
@@ -59,7 +109,7 @@ try {
   assert.deepEqual(urls, [])
   assert.deepEqual(errors, [])
   log(
-    'All three WebMCP examples applied in order. Matched all',
+    'All four WebMCP examples, original PNG, thumbnail alpha and import round trip passed. Matched all',
     tools.length,
     'tool names and read packaged notices.',
   )

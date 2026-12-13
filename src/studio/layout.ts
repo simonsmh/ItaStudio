@@ -84,7 +84,8 @@ export function imageDecal(asset: Asset, point: SurfacePoint, scale?: number) {
     name: asset.name,
     assetId: asset.id,
     ...point,
-    width: scale ?? Math.min(maxSize, naturalSize * (isSide(point.face) ? 1 : 2)),
+    // Keep even narrow imported stripes inside the editable project format.
+    width: scale ?? Math.max(0.001, Math.min(maxSize, naturalSize * (isSide(point.face) ? 1 : 2))),
     ratio,
   })
 }
@@ -548,11 +549,11 @@ export function applyLayout(
 export function projectTemplate(blank = false): Project {
   return {
     version: 1,
-    name: blank ? '未命名设计' : '莉莉 · 霓虹夜行',
+    name: blank ? '未命名设计' : '莉莉 · 白夜花信',
     carId: 'model3',
     hero: blank ? '' : heroes[0].id,
     paint: { ...initialPaint },
-    scene: { ...newScene('neon'), setting: 'model', time: 'night', roadPosition: 10, backgroundBlur: 0.32 },
+    scene: newScene('studio'),
     layers: blank ? [] : createLayout(heroes[0], defaults),
     settings: { ...defaults },
     uploads: [],

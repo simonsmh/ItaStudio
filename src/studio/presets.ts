@@ -195,13 +195,12 @@ export function presetInfo(id: string) {
 export function makePreset(p: Project, id: string, target: PresetTarget) {
   const look = presetInfo(id)
   const full = target === 'design'
-  const { uploads, cars, worlds, zones } = p
+  const { uploads, cars, zones } = p
   const base: Project = full
     ? {
         ...projectTemplate(true),
         uploads,
         cars,
-        worlds,
         zones,
         name: look.character.split(' · ')[0] + ' · ' + look.name,
         carId: look.carId,

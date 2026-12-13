@@ -10,6 +10,7 @@ import { centre, circuit, naturalRoads, type Dynamics } from '../simulation'
 import type { District } from '../world'
 import { type Arena, SceneBuffer } from './mesh'
 import { Device } from './device'
+import { ParkedCache } from './parkedCache'
 import type { Batch } from './passes'
 
 export type DriveFrame = {
@@ -26,11 +27,25 @@ const axles = axleData as Record<string, { front: number[]; rear: number[] }>
 const vec3Bytes = 16 // clang's ext_vector_type(3) aligns like a float4
 const hitBytes = 20
 const maxPixels = 1_152_000
+// Bound lens drift at the actual car, including the compensation from the
+// tracking eye aiming at the same point as its suspension moves vertically.
+function projected(f: Float32Array, x: number, y: number, z: number) {
+  const dx = x - f[0],
+    dy = y - f[1],
+    dz = z - f[2]
+  const depth = dx * f[9] + dy * f[10] + dz * f[11]
+  if (depth < 0.5) return
+  return [
+    (dx * f[3] + dy * f[4] + dz * f[5]) / (depth * f[12]),
+    (dx * f[6] + dy * f[7] + dz * f[8]) / (depth * f[13]),
+  ]
+}
 
 export class CpuRenderer {
   private output?: ImageData
   private readonly memory: Arena
   private world?: SceneBuffer
+  private parked?: ParkedCache
   private readonly fixedEnd: number
   private staticEnd = 0
   private params = 0
@@ -41,6 +56,11 @@ export class CpuRenderer {
   private images = ''
   private frameBase = 0
   private readonly frameState = new Float32Array(522 + 64 * 8)
+  private readonly retainedView = new Float32Array(14)
+  private retainedKey = ''
+  private lightingKey = ''
+  reflected = false
+  probeFaces = 0
 
   static async createSyncRenderer() {
     return CpuRenderer.create(true)
@@ -62,7 +82,7 @@ export class CpuRenderer {
     })
     const device = await ready
     try {
-      return new CpuRenderer(device, diffuse, normal)
+      return new CpuRenderer(device, diffuse, normal, synchronous)
     } catch (err) {
       device.dispose()
       throw err
@@ -75,6 +95,7 @@ export class CpuRenderer {
     private readonly device: Device,
     diffuse: T.Texture,
     normal: T.Texture,
+    private readonly editing: boolean,
   ) {
     const memory = device.memory
     this.memory = memory
@@ -88,11 +109,14 @@ export class CpuRenderer {
 
   load(world: District, car: Vehicle) {
     const memory = this.memory
+    this.parked = undefined
     memory.next = this.fixedEnd
     this.world = new SceneBuffer(memory, world, car, this.device.count)
     this.staticEnd = memory.next
     this.images = ''
     this.edge = 0
+    this.retainedKey = ''
+    this.lightingKey = ''
   }
   private layers(prints: Prints) {
     const textures = [...faces.map((face) => prints.textures[face]), prints.skin]
@@ -214,6 +238,29 @@ export class CpuRenderer {
     new Float32Array(this.memory.buffer, this.params, f.length).set(f)
   }
 
+  // Wheel rotation and road travel do not move the rigid shell relative to
+  // this camera. Bound accumulated camera drift against the last *drawn*
+  // shell, not against the previous tick. Never reuse a close-up or a still.
+  private reuseView(key: string, width: number, height: number) {
+    const f = this.frameState,
+      v = this.retainedView
+    if (key && this.retainedKey === key) {
+      let reuse = true
+      for (let i = 0; i < 8 && reuse; i++) {
+        const x = f[26] * (i & 1 ? 0.5 : -0.5),
+          y = i & 2 ? f[28] : 0,
+          z = f[27] * (i & 4 ? 0.53 : -0.53)
+        const a = projected(f, x, y, z),
+          b = projected(v, x, y, z)
+        reuse = !!a && !!b && Math.hypot((a[0] - b[0]) * width, (a[1] - b[1]) * height) < 0.72
+      }
+      if (reuse) return true
+    }
+    this.retainedView.set(f.subarray(0, 14))
+    this.retainedKey = key
+    return false
+  }
+
   async render(
     ctx: CanvasRenderingContext2D,
     frame: DriveFrame,
@@ -232,6 +279,15 @@ export class CpuRenderer {
   ) {
     for (const batches of this.commands(ctx, frame, prints, sharp, refresh)) this.device.runSync(batches)
   }
+  animateRain(ctx: CanvasRenderingContext2D, time: number) {
+    return this.parked?.animateRain(ctx, time) ?? false
+  }
+  redrawPrints(ctx: CanvasRenderingContext2D, frame: DriveFrame, prints: Prints) {
+    if (!this.parked) return false
+    const redrawn = this.parked.redrawPrints(ctx, frame, prints)
+    if (redrawn) this.images = ''
+    return redrawn
+  }
   private *commands(
     ctx: CanvasRenderingContext2D,
     frame: DriveFrame,
@@ -245,6 +301,7 @@ export class CpuRenderer {
     if (!w || !h) return
     const memory = this.memory,
       env = frame.env
+    this.parked = undefined
     this.layers(prints)
     world.sync()
     const blur = env.backgroundBlur ?? 0.32
@@ -253,12 +310,12 @@ export class CpuRenderer {
     this.parameters(frame, world, aperture)
     memory.next = this.frameBase
     const detail = env.quality === 'high'
-    const edge = sharp ? 176 : detail ? 96 : 72
+    const edge = sharp ? 240 : detail ? 128 : 76
     const updateAll = refresh || edge !== this.edge || sharp
     this.edge = edge
     this.probe = memory.allocate(5 * edge * edge * vec3Bytes)
     const wet = env.route === 'studio' || env.wetness > 0.115
-    const scale = Math.min(sharp ? 0.46 : detail ? 0.39 : 0.31, (sharp ? 1024 : 424) / Math.max(w, h))
+    const scale = Math.min(sharp ? 0.56 : detail ? 0.45 : 0.345, (sharp ? 1536 : 512) / Math.max(w, h))
     const rw = wet ? Math.max(4, Math.round(w * scale)) : 0,
       rh = wet ? Math.max(4, Math.round(h * scale)) : 0
     const mirror = memory.allocate(rw * rh * vec3Bytes)
@@ -267,6 +324,38 @@ export class CpuRenderer {
     const shadow = memory.allocate(shadowSize * shadowSize * 4)
     const count = this.device.count
     const batchRows = Math.min(h, Math.floor(maxPixels / w))
+    const retain = !sharp && h <= batchRows && !frame.camera.view?.enabled
+    // Only the part below the main camera horizon can be sampled by y=0.
+    // Allow headroom for the wet normal displacement, filtering and roll.
+    const f = this.frameState
+    // An editor orbit changes the reflected eye but cannot move the sky,
+    // light probe or sun occluders. Include the actual memory addresses so
+    // a texture resize can never reuse overwritten indirect lighting.
+    const lightingKey = this.editing
+      ? JSON.stringify([
+          env.route,
+          this.probe,
+          edge,
+          shadow,
+          shadowSize,
+          ...f.subarray(14, 20),
+          ...f.subarray(22, 60),
+          ...f.subarray(68, 69),
+          ...f.subarray(72, 136),
+        ])
+      : ''
+    const fixedLighting = this.editing && !refresh && this.lightingKey === lightingKey
+    this.lightingKey = ''
+    const horizon = f[7] > 0.2 ? (1 + f[70] + (f[10] - Math.abs(f[4] * f[12])) / (f[7] * f[13])) / 2 : 0
+    const mirrorStart = sharp
+      ? 0
+      : Math.max(0, Math.min(rh - 2, 8 * Math.floor((rh * (horizon - 0.14) - 2) / 8)))
+    if (updateAll) this.retainedKey = ''
+    const reuse = this.reuseView(
+      retain ? [w, h, rw, rh, mirrorStart, shadowSize, this.frameBase, edge, f[69], f[70]].join(',') : '',
+      w,
+      h,
+    )
     // The middle strips usually cover the vehicle and both layer buffers.
     // Give those lanes fewer rows during playback. Export strips are uniform.
     const bounds =
@@ -311,17 +400,20 @@ export class CpuRenderer {
           i === shadowLane ? shadowSize * shadowSize : 0,
         ) * hitBytes,
       ),
+      rigid: retain ? memory.allocate(2 * rows * w * hitBytes) : 0,
     }))
 
     // Render the plane reflection and local radiance probes concurrently. The
     // mirror pass intentionally uses only direct light, not the probe it races.
+    this.reflected = wet
     if (wet)
       batches[mirrorLane].passes.push({
-        camera: [rw, rh, 0, rh, work[mirrorLane].depth, 1],
+        camera: [rw, rh, mirrorStart, rh - mirrorStart, work[mirrorLane].depth, 1],
+        rigid: retain ? [memory.allocate(rw * rh * hitBytes), +reuse] : undefined,
         pixels: 0,
         temp: 0,
       })
-    if (sun) {
+    if (sun && !fixedLighting) {
       const lane = shadowLane
       batches[lane].passes.push({
         camera: [shadowSize, shadowSize, 0, shadowSize, work[lane].depth, 7],
@@ -329,24 +421,35 @@ export class CpuRenderer {
         temp: 0,
       })
     }
-    const faceCount = updateAll ? 5 : detail ? 3 : 2
+    const faceCount = fixedLighting ? 0 : updateAll ? 5 : detail ? 3 : 2
+    this.probeFaces = faceCount
     if (updateAll) this.nextFace = 0
     for (let i = 0; i < faceCount; i++) {
-      const lane = (i + (sun && wet ? 1 : 0)) % Math.max(1, count - (wet || sun ? 1 : 0))
+      // The two horizontal street views can contain 90k+ triangles. Use
+      // the centre strips, whose retained vehicle geometry makes them the
+      // first lanes to otherwise stall at the lighting barrier.
+      const middle = retain && reuse && count === 4 && !detail
+      const lane = middle ? 1 + i : (i + (sun && wet ? 1 : 0)) % Math.max(1, count - (wet || sun ? 1 : 0))
       batches[lane].passes.push({
         camera: [edge, edge, 0, edge, work[lane].depth, 2 + (this.nextFace++ % 5)],
         pixels: 0,
         temp: 0,
       })
     }
+    if (count > 1) {
+      const address = memory.allocate(4)
+      const pending = new Int32Array(memory.buffer, address, 1)
+      Atomics.store(pending, 0, batches.filter((b) => b.passes.length).length)
+      for (const batch of batches) batch.barrier = address
+    }
+    const parked = this.editing ? ParkedCache.create(memory, ctx.canvas, frame, prints) : undefined
     // ImageData cannot view a shared WebAssembly.Memory directly. Reuse a
     // bounded staging image for all stripes, including a 3840-pixel export.
-    if (this.output?.width !== w || this.output.height !== batchRows)
+    if (!parked && (this.output?.width !== w || this.output.height !== batchRows))
       this.output = ctx.createImageData(w, batchRows)
     for (let top = 0; top < h; top += batchRows) {
       const height = Math.min(batchRows, h - top)
-      const interleave = count > 1 && top === 0
-      const visible = work.map(({ pixels, temp, depth }, i) => {
+      const visible = work.map(({ pixels, temp, depth, rigid }, i) => {
         const start = Math.round(height * bounds[i]),
           end = Math.round(height * bounds[i + 1])
         const y = Math.max(0, top + start - pad)
@@ -357,7 +460,8 @@ export class CpuRenderer {
             camera: [w, h, y, lines, depth, 0],
             pixels,
             temp,
-            phase: interleave ? 'depth' : undefined,
+            rigid: rigid ? [rigid, +reuse] : undefined,
+            capture: parked?.capture(top + start, top + end),
           })
         return {
           offset: w * 4 * start,
@@ -366,24 +470,21 @@ export class CpuRenderer {
         }
       })
       yield batches
-      if (interleave) {
-        // Barrier between the shared reflection/shadow producers and the
-        // consumers. Each lane retains its own depth buffer across this yield.
-        for (const batch of batches) {
-          const eye = batch.passes.at(-1)
-          batch.passes = eye?.phase === 'depth' ? [{ ...eye, phase: 'shade' }] : []
-        }
-        yield batches
-      }
       for (const { offset, source, bytes } of visible) {
-        if (bytes) this.output.data.set(new Uint8ClampedArray(memory.buffer, source, bytes), offset)
+        if (!bytes) continue
+        if (parked) parked.store(top * w * 4 + offset, source, bytes)
+        else this.output!.data.set(new Uint8ClampedArray(memory.buffer, source, bytes), offset)
       }
-      ctx.putImageData(this.output, 0, top, 0, 0, w, height)
+      if (!parked) ctx.putImageData(this.output!, 0, top, 0, 0, w, height)
     }
+    this.parked = parked
+    this.lightingKey = lightingKey
+    parked?.show(ctx, frame.dynamics.time)
   }
   dispose() {
     this.device.dispose()
     this.output = undefined
     this.world = undefined
+    this.parked = undefined
   }
 }

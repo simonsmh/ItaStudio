@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { AlertCircle, Check, ImagePlus, LoaderCircle, Move, X } from 'lucide-react'
+import { AlertCircle, Check, LoaderCircle, Move, X } from 'lucide-react'
+import { drive } from '../studio/drive'
 import { Stage } from '../engine/stage'
 import { locateLayer } from '../engine/print'
 import { clamp, faceNames, type SurfacePoint, type CameraState, type Decal } from '../studio/types'
@@ -7,6 +8,8 @@ import { studio } from '../studio/store'
 import { importImages } from '../studio/files'
 import { assetMime, openProjectFile, restoreCamera, openPanel, run, useStudio, viewport } from './session'
 import { IconButton, LayerThumb } from './Common'
+import { LayerTransform } from './transform'
+import { DropGuide } from './dropGuide'
 
 export function attachGestures(canvas: HTMLCanvasElement, stage: Stage) {
   const pointer = new Map<number, { x: number; y: number }>()
@@ -19,9 +22,11 @@ export function attachGestures(canvas: HTMLCanvasElement, stage: Stage) {
     layer?: Decal
     mode: 'waiting' | 'orbit' | 'pan' | 'move' | 'pinch'
     distance?: number
+    transform?: LayerTransform
+    insets?: ReturnType<typeof viewportInsets>
   } | null = null
   const clear = (cancel = false) => {
-    if (gesture?.mode === 'move') studio.finish(cancel)
+    gesture?.transform?.finish(cancel)
     gesture = null
     pointer.clear()
     canvas.style.cursor = ''
@@ -29,7 +34,7 @@ export function attachGestures(canvas: HTMLCanvasElement, stage: Stage) {
   }
   viewport.cancel = () => clear(true)
   const down = (e: PointerEvent) => {
-    if (e.button > 2 || pointer.size > 1) return
+    if (e.button > 2 || pointer.size > 1 || (studio.drafting && !gesture)) return
     e.preventDefault()
     stage.stop()
     canvas.setPointerCapture(e.pointerId)
@@ -37,7 +42,7 @@ export function attachGestures(canvas: HTMLCanvasElement, stage: Stage) {
       y = e.clientY
     pointer.set(e.pointerId, { x, y })
     if (pointer.size === 2) {
-      if (gesture?.mode === 'move') studio.finish()
+      gesture?.transform?.finish()
       const [a, b] = Array.from(pointer.values())
       gesture = {
         x: (a.x + b.x) / 2,
@@ -89,18 +94,22 @@ export function attachGestures(canvas: HTMLCanvasElement, stage: Stage) {
       ) {
         g.mode = 'move'
         g.layer = selected
-        studio.begin()
+        g.transform = new LayerTransform(stage, selected)
       } else g.mode = g.pan ? 'pan' : 'orbit'
+      if (g.mode === 'pan') g.insets = viewportInsets(canvas)
       canvas.classList.add('dragging')
       canvas.style.cursor = g.mode === 'orbit' ? 'grabbing' : 'move'
     }
     if (g.mode === 'move' && g.layer && g.hit) {
-      const point = stage.pick(e.clientX, e.clientY)
-      if (point && point.face === g.hit.face && studio.selected?.id === g.layer.id) {
-        studio.update(g.layer.id, { x: g.layer.x + point.x - g.hit.x, y: g.layer.y + point.y - g.hit.y })
-      }
+      const { layer, hit } = g
+      const { clientX: x, clientY: y } = e
+      g.transform?.move(() => {
+        const point = stage.pick(x, y)
+        if (!point || point.face !== hit.face) return
+        return { x: clamp(layer.x + point.x - hit.x, -1, 2), y: clamp(layer.y + point.y - hit.y, -2, 3) }
+      })
     } else if (g.mode === 'pan') {
-      const insets = viewportInsets(canvas)
+      const insets = g.insets!
       stage.setCamera(
         {
           panX: g.start.panX + dx / Math.max(w * 0.33, w - insets.left - insets.right),
@@ -119,6 +128,8 @@ export function attachGestures(canvas: HTMLCanvasElement, stage: Stage) {
   const up = (e: PointerEvent) => {
     const g = gesture
     if (!g || !pointer.has(e.pointerId)) return
+    const latest = pointer.get(e.pointerId)!
+    if (latest.x !== e.clientX || latest.y !== e.clientY) move(e)
     if (g.mode === 'waiting' && !g.pan && !studio.state.preview) {
       if (g.hit) studio.face(g.hit.face)
       studio.select(g.layer?.id ?? null)
@@ -149,6 +160,15 @@ export function attachGestures(canvas: HTMLCanvasElement, stage: Stage) {
     else stage.zoom(2, e.clientX, e.clientY)
   }
   const cancel = () => clear(true)
+  const lost = (e: PointerEvent) => {
+    if (pointer.has(e.pointerId)) cancel()
+  }
+  const key = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && gesture) {
+      e.preventDefault()
+      cancel()
+    }
+  }
   const context = (e: MouseEvent) => e.preventDefault()
   canvas.addEventListener('pointerdown', down)
   canvas.addEventListener('pointermove', move)
@@ -158,7 +178,10 @@ export function attachGestures(canvas: HTMLCanvasElement, stage: Stage) {
   canvas.addEventListener('dblclick', double)
   canvas.addEventListener('contextmenu', context)
   window.addEventListener('blur', cancel)
+  window.addEventListener('keydown', key, true)
+  canvas.addEventListener('lostpointercapture', lost)
   return () => {
+    cancel()
     viewport.cancel = undefined
     canvas.removeEventListener('pointerdown', down)
     canvas.removeEventListener('pointermove', move)
@@ -168,6 +191,8 @@ export function attachGestures(canvas: HTMLCanvasElement, stage: Stage) {
     canvas.removeEventListener('dblclick', double)
     canvas.removeEventListener('contextmenu', context)
     window.removeEventListener('blur', cancel)
+    window.removeEventListener('keydown', key, true)
+    canvas.removeEventListener('lostpointercapture', lost)
   }
 }
 function viewportInsets(canvas: HTMLCanvasElement) {
@@ -232,35 +257,41 @@ function Opening() {
   const { project } = useStudio()
   const poster = studio.firstFrame
   if (studio.resumed) {
-    const src =
-      poster?.image ||
-      project.worlds?.find((s) => s.id === project.scene.scene)?.thumb ||
-      './scenes/thumbs/' + project.scene.scene + '.webp'
+    const src = poster?.image || './roads/previews/' + project.scene.scene + '.webp?v=120'
     return (
       <img className={'opening' + (poster ? '' : ' opening-muted')} draggable={false} src={src} alt="" />
     )
   }
   return (
     <picture>
-      <source media="(max-width:559px) and (max-height:720px)" srcSet="./ui/opening-short.webp" />
-      <source media="(max-width:559px)" srcSet="./ui/opening-phone.webp" />
-      <source media="(max-height:565px) and (max-width:875px)" srcSet="./ui/opening-landscape.webp" />
-      <source media="(max-aspect-ratio:9/10), (max-width:740px)" srcSet="./ui/opening-tablet.webp" />
-      <source media="(max-aspect-ratio:29/20)" srcSet="./ui/opening-compact.webp" />
-      <source media="(min-aspect-ratio:41/20)" srcSet="./ui/opening-wide.webp" />
-      <img className="opening" src="./ui/opening.webp" alt="" draggable={false} fetchPriority="high" />
+      <source media="(max-width:559px) and (max-height:720px)" srcSet="./ui/opening-short.webp?v=120" />
+      <source media="(max-width:559px)" srcSet="./ui/opening-phone.webp?v=120" />
+      <source media="(max-height:565px) and (max-width:875px)" srcSet="./ui/opening-landscape.webp?v=120" />
+      <source media="(max-aspect-ratio:9/10), (max-width:740px)" srcSet="./ui/opening-tablet.webp?v=120" />
+      <source media="(max-aspect-ratio:29/20)" srcSet="./ui/opening-compact.webp?v=120" />
+      <source media="(min-aspect-ratio:41/20)" srcSet="./ui/opening-wide.webp?v=120" />
+      <img
+        className="opening"
+        src="./ui/opening.webp?v=120"
+        alt=""
+        draggable={false}
+        fetchPriority="high"
+      />
     </picture>
   )
 }
 export function Viewport({ onCamera }: { onCamera: (camera: CameraState) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const { panel, preview, project, selection } = useStudio()
+  const { panel, preview, project, selection, dialog } = useStudio()
   const [state, status] = useState<'loading' | 'failed' | 'ready'>('loading')
   const [message, setMessage] = useState('')
   const [loaded, setLoaded] = useState(false)
   const [slow, setSlow] = useState(false)
-  const [over, setOver] = useState<null | { x: number; y: number; face: string }>(null)
-  const last = useRef(0)
+  const dropGuide = useRef<DropGuide | null>(null)
+  const leaveDrop = () => {
+    dropGuide.current?.end()
+    dropGuide.current = null
+  }
   const [retry, attempt] = useState(0)
   const draft = studio.drafting
   useLayoutEffect(() => {
@@ -281,6 +312,8 @@ export function Viewport({ onCamera }: { onCamera: (camera: CameraState) => void
       return
     }
     viewport.stage = stage
+    window.addEventListener('blur', leaveDrop)
+    window.addEventListener('dragend', leaveDrop)
     studio.cameraProvider = () => ({ ...stage.cameraState })
     if (studio.restoreView) {
       restoreCamera(studio.restoreView)
@@ -288,6 +321,9 @@ export function Viewport({ onCamera }: { onCamera: (camera: CameraState) => void
     }
     studio.previewProvider = (p) => stage.poster(p)
     const remove = attachGestures(el, stage)
+    const pauseRain = () => stage.holdMotion('road', drive.state.active)
+    const unwatch = drive.subscribe(pauseRain)
+    pauseRain()
     const measure = () => {
       const { left, right, top, bottom } = viewportInsets(el)
       stage.resize(el.clientWidth, el.clientHeight, left, right, top, bottom)
@@ -298,6 +334,10 @@ export function Viewport({ onCamera }: { onCamera: (camera: CameraState) => void
     window.addEventListener('resize', measure)
     el.addEventListener('fitcamera', measure)
     return () => {
+      leaveDrop()
+      window.removeEventListener('blur', leaveDrop)
+      window.removeEventListener('dragend', leaveDrop)
+      unwatch()
       remove()
       observer.disconnect()
       window.removeEventListener('resize', measure)
@@ -311,6 +351,9 @@ export function Viewport({ onCamera }: { onCamera: (camera: CameraState) => void
   useLayoutEffect(() => {
     if (viewport.stage) viewport.stage.update(project, draft)
   }, [draft, project, retry])
+  useLayoutEffect(() => {
+    viewport.stage?.holdMotion('dialog', Boolean(dialog))
+  }, [dialog, retry])
   useLayoutEffect(() => {
     const handle = window.requestAnimationFrame(() => canvas.current?.dispatchEvent(new Event('fitcamera')))
     return () => window.cancelAnimationFrame(handle)
@@ -327,15 +370,13 @@ export function Viewport({ onCamera }: { onCamera: (camera: CameraState) => void
     e.preventDefault()
     if (!e.dataTransfer.types.includes(assetMime) && !e.dataTransfer.types.includes('Files')) return
     e.dataTransfer.dropEffect = 'copy'
-    const now = performance.now()
-    if (now - last.current < 45) return
-    last.current = now
-    const face = viewport.stage?.pick(e.clientX, e.clientY)?.face
-    setOver({ x: e.clientX, y: e.clientY, face: face ? faceNames[face] : '' })
+    if (!viewport.stage) return
+    const guide = (dropGuide.current ??= new DropGuide(viewport.stage))
+    guide.move(e.clientX, e.clientY)
   }
   function drop(e: React.DragEvent) {
     e.preventDefault()
-    setOver(null)
+    leaveDrop()
     const id = e.dataTransfer.getData(assetMime)
     const files = Array.from(e.dataTransfer.files)
     if (id) dropAsset(id, e.clientX, e.clientY)
@@ -357,12 +398,7 @@ export function Viewport({ onCamera }: { onCamera: (camera: CameraState) => void
     }
   }
   return (
-    <div
-      className={'viewport' + (over ? ' over' : '')}
-      onDragOver={dragOver}
-      onDragLeave={() => setOver(null)}
-      onDrop={drop}
-    >
+    <div className="viewport" onDragOver={dragOver} onDragLeave={leaveDrop} onDrop={drop}>
       {!loaded && <Opening />}
       <canvas
         key={retry}
@@ -371,18 +407,6 @@ export function Viewport({ onCamera }: { onCamera: (camera: CameraState) => void
         data-state={state}
         aria-label="三维车辆。拖动旋转，滚轮缩放，按住 Shift 拖动平移。把图片拖到车身即可添加贴纸。"
       />
-      {over && (
-        <div
-          className={'drop-hint ' + (over.face ? 'valid' : '')}
-          style={{
-            left: Math.min(innerWidth - 185, over.x + 18),
-            top: Math.min(innerHeight - 50, over.y + 18),
-          }}
-        >
-          {over.face ? <ImagePlus /> : <AlertCircle />}
-          {state === 'loading' ? '载入后定位图案' : over.face ? '放置到' + over.face : '请对准车身漆面'}
-        </div>
-      )}
       {state === 'loading' && slow && (
         <span className="loading-hint" role="status">
           <LoaderCircle className="spin" size={15} />

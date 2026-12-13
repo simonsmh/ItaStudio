@@ -122,13 +122,14 @@
   position: absolute;
   top: calc(max(var(--gap), env(safe-area-inset-top)) + 4rem);
   right: var(--gap);
-  padding: 1rem 1.15rem 1.27rem;
+  padding: 0 1.15rem 1.1rem;
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
   width: min(24.5rem, calc(100vw - var(--gap) * 2));
   max-height: calc(100dvh - max(var(--gap), env(safe-area-inset-top)) - 4rem - var(--floor));
   overflow: auto;
+  scroll-padding-top: 4rem;
   z-index: 3;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -145,8 +146,17 @@
   font-size: 1.2rem;
 }
 .rd-sheet > .section-title:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 -1.15rem;
+  padding: 0.69rem 1.15rem;
+  background: linear-gradient(112deg, #211d2b, #1b1724);
   border-bottom: 1px solid #ffffff24;
-  padding-bottom: 0.6rem;
+}
+.rd-sheet > .section-title .icon-button {
+  width: 2.38rem;
+  height: 2.38rem;
 }
 .rd-sheet .slider-row {
   margin: 0;
@@ -157,6 +167,68 @@
   font-size: 0.92rem;
   line-height: 1.65;
   margin: 0;
+}
+.rd-quality {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+  border-bottom: 1px solid #ffffff1c;
+  padding-bottom: 0.81rem;
+}
+.rd-target {
+  color: #dabfff;
+  font-size: 0.85rem;
+  font-weight: 540;
+}
+.rd-frame,
+.rd-fps {
+  display: flex;
+  align-items: center;
+}
+.rd-frame {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.43rem;
+  min-height: 2.25rem;
+  border-radius: 0.58rem;
+  background: #0c0a146e;
+  padding: 0.4rem 0.64rem;
+  color: #d5cde2;
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rd-reflection {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: 0.3rem 0.55rem;
+  justify-content: space-between;
+  padding-top: 0.34rem;
+  border-top: 1px solid #ffffff14;
+  color: #c0b8cf;
+  font-size: 0.8rem;
+}
+.rd-fps {
+  gap: 0.3rem;
+}
+.rd-fps i {
+  width: 0.43rem;
+  height: 0.43rem;
+  border-radius: 50%;
+  background: currentColor;
+  margin-right: 0.1rem;
+}
+.rd-fps[data-running='true'] {
+  color: #8aedc3;
+}
+.rd-fps strong {
+  font-size: 0.97rem;
+  font-weight: 650;
+}
+.rd-sheet .rd-quality p {
+  font-size: 0.85rem;
+  line-height: 1.58;
 }
 .rd-sheet ul {
   display: grid;
@@ -177,7 +249,6 @@
 .rd-location {
   right: auto;
   left: var(--gap);
-  width: min(29rem, calc(100vw - var(--gap) * 2));
 }
 .rd-grid {
   display: grid;
@@ -217,6 +288,12 @@
   padding: 0.54rem 0.66rem;
   font-size: 0.91rem;
   font-weight: 600;
+}
+.rd-grid .check-mark {
+  left: auto;
+  right: 0.39rem;
+  width: 1.32rem;
+  height: 1.32rem;
 }
 .rd-bar {
   position: absolute;
@@ -646,6 +723,7 @@
   }
   .rd-dials {
     top: calc(var(--gap) + 3.65rem);
+    bottom: auto;
   }
 }
 .rd-splash {
@@ -667,5 +745,94 @@
 @media (max-width: 760px) {
   .rd-top .rd-park span {
     display: none;
+  }
+}
+
+/* Keep the whole car visible without changing the canvas backing size.
+   Opening a drawer should not allocate new render targets or affect photos. */
+.road-mode:has(.rd-sheet) {
+  --rd-shift: min(11.4rem, 15.15vw);
+  --rd-position: calc(-1 * var(--rd-shift));
+  --rd-fit: 0.93;
+  --rd-side: to left;
+}
+.road-mode:has(.rd-location) {
+  --rd-shift: min(13.5rem, 18.2vw);
+  --rd-position: var(--rd-shift);
+  --rd-side: to right;
+}
+.road-mode:has(.rd-sheet) .rd-view {
+  transform: translateX(var(--rd-position)) scale(var(--rd-fit));
+}
+.road-mode:has(.rd-sheet):before {
+  --band: calc(50% - 50% * var(--rd-fit));
+  height: 100%;
+  background:
+    linear-gradient(
+      var(--rd-side),
+      #0d0b14 calc(var(--rd-shift) * 1.68),
+      transparent calc(var(--rd-shift) * 2.06)
+    ),
+    linear-gradient(
+      #0d0b14 var(--band),
+      transparent calc(var(--band) + 7%),
+      transparent calc(93% - var(--band)),
+      #0d0b14 calc(100% - var(--band))
+    );
+}
+.road-mode:has(.rd-sheet) .rd-hints,
+.road-mode:has(.rd-location) .rd-dials {
+  display: none;
+}
+@media (max-width: 1120px) {
+  .road-mode:has(.rd-sheet) {
+    --rd-fit: 0.8;
+  }
+}
+@media (max-width: 960px) {
+  .road-mode:has(.rd-sheet) {
+    --rd-fit: 0.74;
+  }
+  .rd-sheet {
+    max-width: min(22rem, 46vw);
+  }
+}
+@media (max-width: 1120px), (max-height: 720px), (pointer: coarse) {
+  .road-mode:has(.rd-sheet) :is(.rd-touch, .rd-dials, .rd-bar) {
+    display: none;
+  }
+}
+@media (orientation: portrait) {
+  .road-mode:has(.rd-sheet) .rd-view {
+    transform: translateY(-19dvh);
+  }
+  .road-mode:has(.rd-sheet):before {
+    background: linear-gradient(#09060fb5, transparent 16%, transparent 61%, #090811 80%);
+  }
+  .rd-sheet {
+    top: auto;
+    left: var(--gap);
+    right: var(--gap);
+    max-width: 44rem;
+    width: auto;
+    margin-inline: auto;
+    bottom: var(--floor);
+    max-height: min(45dvh, 33rem);
+  }
+  .rd-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.48rem;
+  }
+  .rd-grid button {
+    aspect-ratio: 1.68;
+  }
+  .rd-grid button > span:first-of-type {
+    padding: 0.44rem 0.52rem;
+    font-size: 0.88rem;
+  }
+}
+@media (orientation: portrait) and (min-width: 570px) {
+  .rd-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

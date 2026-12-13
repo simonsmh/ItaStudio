@@ -2,7 +2,8 @@ import { boundZone } from './zones'
 import { titleInk } from '../engine/print'
 import { get, set } from 'idb-keyval'
 import { assetById, cars, heroes, gameLabels, carById, supportsSkin } from '../data/library'
-import { newScene, allScenes } from '../data/scenes'
+import { newScene } from '../data/scenes'
+import { projectKey, readAutosave } from './sceneMigration'
 import {
   applyLayout,
   createLayout,
@@ -35,13 +36,12 @@ import {
   type Settings,
   type Paint,
   type Environment,
-  type Panorama,
   type Car,
 } from './types'
 
 export type Poster = { image: string; aspect: number }
-const PROJECT_KEY = 'itastudio:active:v1'
 export type Change = Partial<Project>
+type Placement = SurfacePoint & Partial<Pick<Decal, 'width' | 'rotation' | 'opacity' | 'flipX' | 'flipY'>>
 const baseState = (): State => ({
   project: projectTemplate(),
   selection: null,
@@ -79,6 +79,7 @@ export class Studio {
   private saveTimer?: ReturnType<typeof setTimeout>
   private toastTimer?: ReturnType<typeof setTimeout>
   private serial = 0
+  private storageKey: string | undefined = projectKey
   private saveChain = Promise.resolve()
   get state() {
     return this.data
@@ -112,21 +113,19 @@ export class Studio {
   }
   async start() {
     try {
-      const saved = await get<{
-        project: Project
-        favorites: string[]
-        recent: string[]
-        poster?: Poster
-        camera?: CameraState
-      }>(PROJECT_KEY)
-      if (saved?.project?.version === 1) {
-        const { project, favorites, recent, poster } = saved
+      const { key, design } = await readAutosave(get)
+      this.storageKey = key
+      if (design) {
+        const { project, favorites, recent, poster, camera, archived } = design
         this.data = { ...this.data, project, favorites: favorites || [], recent: recent || [] }
         this.resumed = true
-        this.restoreView = saved.camera
+        this.restoreView = camera
         if (poster?.image.startsWith('data:image/webp;')) this.firstFrame = poster
+        if (archived) this.notify('旧背景已留在本机备份。后续编辑只保存三维设计')
       }
     } catch {
+      // Never overwrite a potentially recoverable save after a failed read.
+      this.storageKey = undefined
       this.ui({ save: 'unsaved' })
     }
     this.ui({ ready: true })
@@ -163,7 +162,8 @@ export class Studio {
         } catch {
           /* Preview failures must not block saving the project. */
         }
-        await set(PROJECT_KEY, { project, favorites, recent, poster, camera })
+        if (!this.storageKey) throw Error('无法读取原有自动保存，请下载工程文件')
+        await set(this.storageKey, { project, favorites, recent, poster, camera })
         if (this.project === project) this.ui({ save: 'saved' })
       } catch {
         this.ui({ save: 'unsaved' })
@@ -201,7 +201,7 @@ export class Studio {
   }
   change(patch: Change, selection = this.data.selection) {
     const next = { ...this.project, ...patch }
-    if (patch.uploads || patch.cars || patch.worlds) checkMediaSize(next)
+    if (patch.uploads || patch.cars) checkMediaSize(next)
     if (!this.draft) this.record(this.project)
     this.adopt(next, selection)
   }
@@ -228,8 +228,8 @@ export class Studio {
     this.adopt(p, null)
   }
   reset(blank: boolean) {
-    const { uploads, cars, worlds } = this.project
-    this.replace({ ...projectTemplate(blank), uploads, cars, worlds })
+    const { uploads, cars } = this.project
+    this.replace({ ...projectTemplate(blank), uploads, cars })
   }
   toggleFavorite(id: string) {
     const fav = this.data.favorites
@@ -251,15 +251,8 @@ export class Studio {
     this.change({ paint: { ...this.project.paint, ...patch } })
   }
   environment(patch: Partial<Environment>, finish: Paint['finish'] | 'project' = 'project') {
-    if (patch.scene && !allScenes(this.project).some((s) => s.id === patch.scene))
-      throw Error('找不到这个场景')
     const scene = this.project.scene
-    const custom = this.project.worlds?.some((w) => w.id === (patch.scene ?? scene.scene))
-    if (custom && patch.setting === 'model') throw Error('本地全景没有对应的三维道路')
-    const old =
-      patch.scene && patch.scene !== scene.scene
-        ? { ...newScene(patch.scene, this.project), setting: custom ? ('photo' as const) : scene.setting }
-        : scene
+    const old = patch.scene !== undefined && patch.scene !== scene.scene ? newScene(patch.scene) : scene
     const weather = patch.weather
     const wetness =
       patch.wetness ??
@@ -270,32 +263,17 @@ export class Studio {
             ? 0.04
             : 0.2
         : old.wetness)
-    const result = { ...old, ...patch, wetness }
-    if (
-      patch.backgroundBlur === undefined &&
-      (result.setting !== scene.setting || result.scene !== scene.scene)
-    ) {
-      result.backgroundBlur = result.setting === 'model' ? 0.32 : 0
-    }
-    if (patch.time && patch.lights === undefined) result.lights = patch.time !== 'day'
-    if (result.setting === 'model' && result.scene === 'studio') {
+    const result = { ...old, ...patch, setting: 'model' as const, wetness }
+    if (result.scene === 'studio') {
       result.weather = 'cloud'
       result.wetness = 0
+    } else if (patch.time && patch.lights === undefined) {
+      result.lights = patch.time !== 'day'
     }
     this.change({
       scene: result,
       ...(finish === 'project' ? {} : { paint: { ...this.project.paint, finish } }),
     })
-  }
-  addWorld(world: Panorama) {
-    if ((this.project.worlds?.length || 0) >= 16) throw Error('单个工程最多保存 16 个本地场景')
-    const worlds = [world, ...(this.project.worlds || [])]
-    this.change({ worlds, scene: newScene(world.id, { worlds }) })
-  }
-  removeWorld(id: string) {
-    if (!this.project.worlds?.some((s) => s.id === id)) throw Error('本地场景不存在')
-    const worlds = this.project.worlds.filter((s) => s.id !== id)
-    this.change({ worlds, scene: this.project.scene.scene === id ? newScene('neon') : this.project.scene })
   }
   vehicle(id: string) {
     if (![...cars, ...this.project.cars].some((c) => c.id === id)) throw Error('车型不存在')
@@ -370,8 +348,8 @@ export class Studio {
       ...original,
       id: uid(),
       name: original.name.slice(0, 197) + ' 副本',
-      x: clamp(original.x + 0.025, -1, 2),
-      y: clamp(original.y + 0.04, -2, 3),
+      x: clamp(original.x + (original.x > 0.95 ? -0.025 : 0.025), -1, 2),
+      y: clamp(original.y + (original.y > 0.92 ? -0.04 : 0.04), -2, 3),
       generated: false,
       locked: false,
       slot: undefined,
@@ -620,7 +598,9 @@ export class Studio {
           ),
         )
       ensureRoom(layers.length)
-      const projectName = old && p.name === old.name + ' · 霓虹夜行' ? asset.name + ' · 霓虹夜行' : p.name
+      const defaultTitle =
+        old && [' · 霓虹夜行', ' · 白夜花信'].find((suffix) => p.name === old.name + suffix)
+      const projectName = defaultTitle ? asset.name + defaultTitle : p.name
       this.change({ hero: id, paint, layers, name: projectName }, null)
     }
   }
@@ -656,10 +636,14 @@ export class Studio {
     this.notify('已将 ' + targets.length + ' 个图层' + (mirror ? '镜像' : '复制') + '到' + faceNames[to])
     return extra
   }
-  upload(assets: Asset[], pt?: SurfacePoint, nativeUV = false) {
+  checkUpload(count: number, place: boolean) {
+    if (this.project.uploads.length + count > 500) throw Error('个人素材上限为 500 张')
+    if (place) ensureRoom(this.project.layers.length + count)
+  }
+  upload(assets: Asset[], pt?: Placement, nativeUV = false) {
     const p = this.project
     if (!assets.length) return
-    if (assets.length + p.uploads.length > 500) throw Error('个人素材上限为 500 张')
+    this.checkUpload(assets.length, !!pt && !nativeUV)
     const uploads = assets.concat(p.uploads)
     const extra: Change = { uploads }
     let selection: string | null = null
@@ -667,8 +651,11 @@ export class Studio {
       if (!supportsSkin(carById(p))) throw Error('当前车型缺少可用的整车 UV，请使用分面贴图')
       extra.skin = { assetId: assets[0].id, carId: p.carId, opacity: 1 }
     } else if (pt) {
-      const layers = assets.map((a, i) => imageDecal(a, { ...pt, x: clamp(pt.x + i * 0.065, 0.02, 0.98) }))
-      ensureRoom(p.layers.length + layers.length)
+      const { face, x, y, width, ...transform } = pt
+      const layers = assets.map((a, i) => ({
+        ...imageDecal(a, { face, y, x: i === 0 ? x : clamp(x + i * 0.065, 0.02, 0.98) }, width),
+        ...transform,
+      }))
       extra.layers = p.layers.concat(layers)
       selection = layers[0].id
     }
@@ -681,6 +668,7 @@ export class Studio {
           ? '图片已贴到' + faceNames[pt.face]
           : '已加入我的素材，可直接拖到车身',
     )
+    return this.selected
   }
   removeAsset(id: string) {
     if (this.project.layers.some((l) => l.assetId === id) || this.project.skin?.assetId === id)

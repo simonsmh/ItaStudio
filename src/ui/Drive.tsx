@@ -16,28 +16,24 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleHelp,
-  Cloud,
-  CloudRain,
   Eye,
   EyeOff,
   Gauge,
   Lightbulb,
   MapPin,
   Minus,
-  Moon,
   Pause,
   Play,
   Plus,
   RotateCcw,
   Settings2,
-  Sun,
-  Sunset,
   X,
   type LucideIcon,
 } from 'lucide-react'
 import { drive, angles, angleLabel, type DriveState } from '../studio/drive'
 import { carById } from '../data/library'
-import { scenes, sceneInfo } from '../data/scenes'
+import { sceneInfo } from '../data/scenes'
+import { LightControls, sceneChoices } from './Lighting'
 import { saveBlob } from '../studio/files'
 import { clamp, finishes, finishNames } from '../studio/types'
 import { TestDrive } from '../engine/roads/testDrive'
@@ -47,7 +43,7 @@ import { CarFront } from 'lucide-react'
 import { speedKmh } from '../engine/roads/simulation'
 import { useStudio, openPanel } from './session'
 import { studio as editor } from '../studio/store'
-import { Head, IconButton, Mark, Segments, Slider, Spinner, Toggle } from './Common'
+import { Head, IconButton, Mark, Segments, Spinner, Toggle } from './Common'
 import './drive.css'
 
 type Drawer = 'location' | 'settings' | 'help' | null
@@ -131,11 +127,93 @@ function Readout({ p }: { p: DriveState }) {
     </div>
   )
 }
+function sampleFrame() {
+  const { fps, frames, width, height, frameMs, frameScale, reflectionFps, probeFps } = drive.telemetry
+  const measured = (n?: number) => (n && Number.isFinite(n) && n > 0 ? n : undefined)
+  return {
+    fps: frames ? measured(fps) : undefined,
+    width: measured(width),
+    height: measured(height),
+    frameMs: measured(frameMs),
+    frameScale: measured(frameScale),
+    reflectionFps,
+    probeFps,
+  }
+}
+
+// Telemetry updates on every rendered frame. Poll only while this drawer is
+// open and isolate updates here, so the rest of the car controls stay still.
+function FrameReadout() {
+  const [sample, setSample] = useState(sampleFrame)
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (!document.hidden) setSample(sampleFrame())
+    }, 680)
+    return () => window.clearInterval(id)
+  }, [])
+  const { fps, width, height, frameScale, frameMs, reflectionFps, probeFps } = sample
+  return (
+    <div className="rd-frame" role="group" aria-label="实时渲染数据" aria-live="off">
+      <span className="rd-fps" data-running={!!fps}>
+        <i aria-hidden />
+        {fps ? (
+          <>
+            <strong>{Math.round(fps)}</strong> FPS
+          </>
+        ) : (
+          '采样中'
+        )}
+      </span>
+      {width && height ? (
+        <span title="实际渲染分辨率">
+          {Math.round(width)} × {Math.round(height)}
+        </span>
+      ) : null}
+      {frameScale && frameScale <= 1 ? (
+        <span title="当前渲染比例">{Math.round(frameScale * 100)}%</span>
+      ) : null}
+      {frameMs ? <span title="平均帧间隔">{frameMs.toFixed(1)} ms</span> : null}
+      {fps && reflectionFps != null && probeFps != null ? (
+        <div className="rd-reflection" title="每秒更新次数。车身反射分方向轮换，静止时复用上次结果。">
+          <span>地面倒影 {reflectionFps} 次/秒</span>
+          <span>车身反射 {probeFps} 次/秒</span>
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+const qualityText = {
+  adaptive: '根据实时负载调整渲染分辨率，优先保持巡航流畅。',
+  high: '优先呈现车身反光和远景细节，帧率受设备性能影响。',
+  low: '降低渲染负载，适合移动设备或较长时间的驾驶。',
+}
 function Settings({ p }: { p: DriveState }) {
   const { project } = useStudio()
   const finish = p.finish === 'project' ? project.paint.finish : p.finish
+  const indoor = p.route === 'studio'
+  const software = drive.telemetry.renderer === 'cpu'
   return (
     <>
+      <div className="rd-quality">
+        <Head extra={<span className="rd-target">目标 60 FPS</span>}>画质</Head>
+        <Segments
+          label="路试画质"
+          value={p.quality}
+          onChange={(quality) => drive.change({ quality })}
+          items={[
+            ['adaptive', '自适应'],
+            ['high', '高质量'],
+            ['low', '流畅'],
+          ]}
+        />
+        {!p.paused && p.status === 'ready' && <FrameReadout key={p.route} />}
+        <p>
+          {software
+            ? '当前使用软件渲染，部分光效已简化。开启浏览器硬件加速可改善流畅度。'
+            : qualityText[p.quality]}
+        </p>
+      </div>
       <Head extra={<small>原稿 · {finishNames[project.paint.finish]}</small>}>试漆</Head>
       <Segments
         label="路试漆面"
@@ -146,97 +224,8 @@ function Settings({ p }: { p: DriveState }) {
       {p.finish !== 'project' && (
         <p>当前试用{finishNames[finish]}。选「在此处设计」会保留试漆，直接返回则沿用原稿。</p>
       )}
-      <Head>光线</Head>
-      <Segments
-        label="时段"
-        value={p.time}
-        onChange={(time) => drive.change({ time })}
-        items={[
-          [
-            'day',
-            <>
-              <Sun />
-              白昼
-            </>,
-          ],
-          [
-            'dawn',
-            <>
-              <Sunset />
-              晨昏
-            </>,
-          ],
-          [
-            'night',
-            <>
-              <Moon />
-              夜晚
-            </>,
-          ],
-        ]}
-      />
-      {p.route !== 'studio' && (
-        <>
-          <Head>天气</Head>
-          <Segments
-            label="路试天气"
-            value={p.weather}
-            onChange={(weather) => drive.change({ weather })}
-            items={[
-              [
-                'sun',
-                <>
-                  <Sun />
-                  晴天
-                </>,
-              ],
-              [
-                'cloud',
-                <>
-                  <Cloud />
-                  多云
-                </>,
-              ],
-              [
-                'rain',
-                <>
-                  <CloudRain />
-                  雨天
-                </>,
-              ],
-            ]}
-          />
-          <Slider label="积水" value={p.wetness} onChange={(wetness) => drive.change({ wetness })} />
-        </>
-      )}
-      <Slider
-        label="曝光"
-        min={-2}
-        max={2}
-        step={0.05}
-        digits={2}
-        percent={false}
-        value={p.exposure}
-        onChange={(exposure) => drive.change({ exposure })}
-      />
-      <Slider
-        label="灯光"
-        min={0.1}
-        max={2}
-        value={p.intensity}
-        onChange={(intensity) => drive.change({ intensity })}
-      />
-      <Slider
-        label="景深虚化"
-        value={p.backgroundBlur}
-        onChange={(backgroundBlur) => drive.change({ backgroundBlur })}
-      />
-      <Toggle
-        label="车辆灯光"
-        icon={Lightbulb}
-        checked={p.lights}
-        onChange={(lights) => drive.change({ lights })}
-      />
+      <Head>{indoor ? '摄影棚灯光' : '光线与天气'}</Head>
+      <LightControls value={p} indoor={indoor} live onChange={(patch) => drive.change(patch)} />
       {supportsTraffic(p.route) && drive.telemetry.renderer === 'webgl' && (
         <Toggle
           label="对向车流"
@@ -245,21 +234,11 @@ function Settings({ p }: { p: DriveState }) {
           onChange={(traffic) => drive.change({ traffic })}
         />
       )}
-      <Head>画质</Head>
-      <Segments
-        label="路试画质"
-        value={p.quality}
-        onChange={(quality) => drive.change({ quality })}
-        items={[
-          ['adaptive', '自适应'],
-          ['high', '精细'],
-          ['low', '流畅'],
-        ]}
-      />
-      {drive.telemetry.renderer === 'cpu' && (
-        <p>当前使用软件渲染，部分光效已简化。开启浏览器硬件加速可获得更流畅的实时反射。</p>
-      )}
-      <p>返回设计会保留原场景。暂停后选「在此处设计」，可将当前道路位置和光照带入编辑器。</p>
+      <p>
+        {indoor
+          ? '从左上角切换到室外场景即可继续巡航。'
+          : '暂停后点「在此处设计」，可将当前道路位置和光照带入编辑器。'}
+      </p>
     </>
   )
 }
@@ -526,7 +505,7 @@ export default function Drive() {
         <>
           <div
             className="rd-splash"
-            style={{ backgroundImage: 'url(./roads/previews/' + p.route + '.webp)' }}
+            style={{ backgroundImage: 'url(./roads/previews/' + p.route + '.webp?v=120)' }}
           />
           <div className="rd-busy" role="status">
             <Spinner />
@@ -601,13 +580,13 @@ export default function Drive() {
             </div>
           </div>
           {drawer && (
-            <div className={'rd-sheet rd-' + drawer}>
+            <div key={drawer} className={'rd-sheet rd-' + drawer}>
               <Head extra={<IconButton label="关闭路试面板" icon={X} onClick={() => open(null)} />}>
                 {drawer === 'location' ? '三维场景' : drawer === 'settings' ? '路试设置' : '驾驶帮助'}
               </Head>
               {drawer === 'location' ? (
                 <div className="rd-grid">
-                  {scenes.map((s) => (
+                  {sceneChoices.map((s) => (
                     <button
                       key={s.id}
                       className={s.id === p.route ? 'chosen' : ''}
@@ -617,7 +596,7 @@ export default function Drive() {
                         open(null)
                       }}
                     >
-                      <img src={'./roads/previews/' + s.id + '.webp'} alt="" />
+                      <img src={'./roads/previews/' + s.id + '.webp?v=120'} alt="" />
                       <span>{s.name}</span>
                       {s.id === p.route && <Mark />}
                     </button>

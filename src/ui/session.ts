@@ -49,10 +49,10 @@ export function restoreCamera(camera?: CameraState) {
   viewport.stage?.setCamera(camera)
 }
 export async function openProjectFile(file: File) {
-  const { camera, ...project } = await readProject(file)
+  const { camera, migrationNotice, ...project } = await readProject(file)
   studio.replace(project)
   restoreCamera(camera)
-  studio.notify('工程已打开')
+  studio.notify(migrationNotice || '工程已打开')
 }
 export function preserveFace(face: Face) {
   studio.face(face)

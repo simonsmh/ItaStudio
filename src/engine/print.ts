@@ -83,6 +83,7 @@ export function drawLayer(
   p: Project,
   l: Decal,
   frame: { width: number; height: number } = ctx.canvas,
+  source?: CanvasImageSource,
 ) {
   const W = frame.width,
     H = frame.height,
@@ -98,7 +99,7 @@ export function drawLayer(
   if (l.kind === 'text') drawLetters(ctx, l, w, h)
   if (l.kind === 'image') {
     const src = assetById(l.assetId, p)?.image
-    const img = src && loaded.get(src)
+    const img = source ?? (src && loaded.get(src))
     if (img) ctx.drawImage(img, 0, 0, w, h)
   }
   ctx.restore()
@@ -206,7 +207,74 @@ export function locateLayer(p: Project, pt: SurfacePoint) {
   return undefined
 }
 
+type InkBounds = [number, number, number, number]
+export type InkRegion = {
+  face: Face
+  union: InkBounds
+  original: InkBounds
+  current: InkBounds
+}
+function footprint(l: Decal, width: number, height: number): InkBounds {
+  const radians = (l.rotation * Math.PI) / 180
+  const c = Math.abs(Math.cos(radians)),
+    s = Math.abs(Math.sin(radians))
+  const x = l.width * width * 0.5,
+    y = x / l.ratio
+  // Include filter taps and antialiased edges of a rotated source image.
+  const u = (x * c + y * s + 3) / width,
+    v = (x * s + y * c + 3) / height
+  return [l.x - u, l.y - v, l.x + u, l.y + v]
+}
+
+// Cache the layers both below and above the moving decal so stacking, alpha
+// and local protection masks stay correct throughout a drag.
+function makePreview(p: Project, layer: Decal, canvas: HTMLCanvasElement) {
+  const { width, height } = canvas
+  const buffer = (w = width, h = height) => {
+    const surface = document.createElement('canvas')
+    surface.width = w
+    surface.height = h
+    const ctx = surface.getContext('2d')!
+    ctx.imageSmoothingQuality = 'medium'
+    return ctx
+  }
+  let below: CanvasRenderingContext2D | undefined
+  let above: CanvasRenderingContext2D | undefined
+  let front = false
+  for (const next of p.layers) {
+    if (next.id === layer.id) front = true
+    else if (next.visible && next.face === layer.face)
+      drawLayer(front ? (above ??= buffer()) : (below ??= buffer()), p, next)
+  }
+  let image: HTMLCanvasElement | undefined
+  if (layer.kind === 'image') {
+    const url = assetById(layer.assetId, p)?.image
+    const el = url && loaded.get(url)
+    if (el && Math.max(el.width, el.height) > 1536) {
+      const scale = 1536 / Math.max(el.width, el.height)
+      const reduced = buffer(
+        Math.max(1, Math.round(el.width * scale)),
+        Math.max(1, Math.round(el.height * scale)),
+      )
+      image = reduced.canvas
+      reduced.drawImage(el, 0, 0, image.width, image.height)
+    }
+  }
+  const original = footprint(p.layers.find((l) => l.id === layer.id) ?? layer, width, height)
+  return {
+    project: p,
+    id: layer.id,
+    below: below?.canvas,
+    above: above?.canvas,
+    image,
+    original,
+    previous: original,
+  }
+}
+
 export class Prints {
+  private transient?: ReturnType<typeof makePreview>
+  region?: InkRegion
   readonly textures = {} as Record<Face, CanvasTexture>
   readonly skin = new Texture()
   private keys = new Map<Face, string>()
@@ -229,7 +297,46 @@ export class Prints {
     this.skin.colorSpace = SRGBColorSpace
     this.skin.anisotropy = Math.min(8, aniso)
   }
+  preview(p: Project, layer: Decal) {
+    const face = layer.face
+    const texture = this.textures[face]
+    const canvas: HTMLCanvasElement = texture.image
+    if (!this.transient || this.transient.id !== layer.id || this.transient.project !== p) {
+      const width = isSide(face) ? 1536 : 1024
+      if (canvas.width !== width) {
+        texture.dispose()
+        canvas.width = width
+        canvas.height = Math.round(width / printRatios[face])
+      }
+      this.keys.delete(face)
+      this.transient = makePreview(p, layer, canvas)
+    }
+    const { below, above, image, original, previous } = this.transient
+    // Vector graphics may include glow or glyphs beyond the bounding box.
+    // For raster layers only the old and new footprint can change.
+    if (layer.kind === 'image') {
+      const current = footprint(layer, canvas.width, canvas.height)
+      const union: InkBounds = [
+        Math.min(previous[0], current[0]),
+        Math.min(previous[1], current[1]),
+        Math.max(previous[2], current[2]),
+        Math.max(previous[3], current[3]),
+      ]
+      this.region = { face, union, original, current }
+      this.transient.previous = current
+    } else this.region = undefined
+    const ctx = canvas.getContext('2d')!
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
+    ctx.imageSmoothingQuality = 'low'
+    if (below) ctx.drawImage(below, 0, 0)
+    drawLayer(ctx, p, layer, canvas, image)
+    if (above) ctx.drawImage(above, 0, 0)
+    maskZones(ctx, p, face, canvas)
+    texture.needsUpdate = true
+  }
   update(p: Project, draft = false, forceWidth?: number) {
+    this.transient = undefined
+    this.region = undefined
     if (p.uploads !== this.uploads) {
       // Two versions of the same portable project may reuse layer and asset IDs.
       this.keys.clear()
@@ -264,6 +371,8 @@ export class Prints {
     clearUnused(p)
   }
   dispose() {
+    this.transient = undefined
+    this.region = undefined
     Object.values(this.textures).forEach((t) => t.dispose())
     this.skin.dispose()
   }

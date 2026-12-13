@@ -8,9 +8,10 @@ import { studio } from '../studio/store'
 import { importImages } from '../studio/files'
 import { type Asset, type State, type Settings, type Scheme, type Layout } from '../studio/types'
 import { Head, IconButton, Mark, PatternArt, SearchBox, Segments, Select, Spinner, Toggle } from './Common'
-import { assetMime, activeHero, autoLayout, openPanel, run, safe, useOutside, useStudio } from './session'
+import { viewport, activeHero, autoLayout, openPanel, run, safe, useOutside, useStudio } from './session'
 import { FocusPicker } from './FocusPicker'
 import { dropAsset } from './Viewport'
+import { DropGuide } from './dropGuide'
 
 type Tab = State['tab']
 const tabs: [Tab, string][] = [
@@ -39,82 +40,95 @@ const searchable = (a: Asset, q: string) => {
     .every((k) => text.includes(compact(k)))
 }
 function Card({ a, selected, favorite }: { a: Asset; selected: boolean; favorite: boolean }) {
-  const long = useRef<{
+  const drag = useRef<{
     id: number
-    time: number
     x: number
     y: number
-    ghost?: HTMLElement
+    touch: boolean
+    time?: number
+    target: HTMLButtonElement
+    guide?: DropGuide
     cleanup: () => void
   } | null>(null)
   const suppress = useRef(false)
   const cancel = () => {
-    const l = long.current
-    if (!l) return
-    clearTimeout(l.time)
-    l.cleanup()
-    l.ghost?.remove()
-    long.current = null
+    const d = drag.current
+    if (!d) return
+    drag.current = null
+    clearTimeout(d.time)
+    d.cleanup()
+    d.guide?.end()
+    if (d.target.hasPointerCapture(d.id)) d.target.releasePointerCapture(d.id)
   }
   useEffect(() => cancel, [])
+  const activate = (x: number, y: number) => {
+    const d = drag.current
+    if (!d || d.guide || !viewport.stage) return
+    suppress.current = true
+    d.guide = new DropGuide(viewport.stage, a, d.touch)
+    d.guide.move(x, y)
+  }
   const down = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (e.pointerType !== 'touch') return
+    if (e.button !== 0 || !e.isPrimary || drag.current) return
     suppress.current = false
     const { clientX: x, clientY: y, pointerId: id, currentTarget: target } = e
-    // Let ordinary swipes scroll, then claim the touch only when a hold has
-    // opened a drag preview. React's delegated touchmove listener is passive.
-    target.draggable = false
+    const touch = e.pointerType === 'touch'
+    target.setPointerCapture(id)
+    // Keep ordinary swipes available to scroll the gallery until a long press.
     const take = (event: TouchEvent) => {
-      if (long.current?.ghost && event.cancelable) event.preventDefault()
+      if (drag.current?.guide && event.cancelable) event.preventDefault()
     }
-    target.addEventListener('touchmove', take, { passive: false })
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        suppress.current = true
+        cancel()
+      }
+    }
+    if (touch) target.addEventListener('touchmove', take, { passive: false })
+    window.addEventListener('blur', cancel)
+    window.addEventListener('keydown', escape, true)
     const cleanup = () => {
       target.removeEventListener('touchmove', take)
-      target.draggable = true
+      window.removeEventListener('blur', cancel)
+      window.removeEventListener('keydown', escape, true)
     }
-    const time = window.setTimeout(() => {
-      if (!long.current) return
-      if (!target.hasPointerCapture(id))
-        try {
-          target.setPointerCapture(id)
-        } catch {
-          cancel()
-          return
-        }
-      const ghost = document.createElement('div')
-      ghost.className = 'ghost'
-      ghost.style.left = x + 'px'
-      ghost.style.top = y + 'px'
-      const image = document.createElement('img')
-      if (a.thumb) {
-        image.src = a.thumb
-        ghost.append(image)
-      } else ghost.textContent = a.name
-      document.body.append(ghost)
-      long.current.ghost = ghost
-      suppress.current = true
-    }, 310)
-    long.current = { id, time, x, y, cleanup }
+    drag.current = {
+      id,
+      x,
+      y,
+      touch,
+      target,
+      cleanup,
+      time: touch ? window.setTimeout(() => activate(x, y), 310) : undefined,
+    }
   }
   const move = (e: React.PointerEvent) => {
-    const l = long.current
-    if (!l) return
-    if (!l.ghost) {
-      if (Math.hypot(e.clientX - l.x, e.clientY - l.y) > 7) cancel()
+    const d = drag.current
+    if (!d || d.id !== e.pointerId) return
+    if (!d.guide) {
+      const distance = Math.hypot(e.clientX - d.x, e.clientY - d.y)
+      if (d.touch) {
+        if (distance > 7) {
+          suppress.current = true
+          cancel()
+        }
+      } else if (distance > 4) activate(e.clientX, e.clientY)
       return
     }
-    l.ghost.style.left = e.clientX + 'px'
-    l.ghost.style.top = e.clientY + 'px'
+    d.guide.move(e.clientX, e.clientY)
   }
   const up = (e: React.PointerEvent) => {
-    if (long.current?.ghost) {
+    const d = drag.current
+    if (!d || d.id !== e.pointerId) return
+    if (d.guide) {
       e.preventDefault()
-      dropAsset(a.id, e.clientX, e.clientY)
+      if (d.guide.overCanvas(e.clientX, e.clientY)) dropAsset(a.id, e.clientX, e.clientY)
     }
     cancel()
   }
-  const choose = () => {
-    if (suppress.current) {
+  const choose = (e: React.MouseEvent) => {
+    if (suppress.current && e.detail !== 0) {
       suppress.current = false
       return
     }
@@ -130,20 +144,14 @@ function Card({ a, selected, favorite }: { a: Asset; selected: boolean; favorite
         title={a.type === 'pattern' ? a.name : a.name + ' · ' + a.width + ' × ' + a.height + ' px'}
         aria-label={a.name + ' · ' + a.game}
         aria-pressed={selected}
-        draggable
+        draggable={false}
         onClick={choose}
-        onDragStart={(e) => {
-          if (long.current) {
-            e.preventDefault()
-            return
-          }
-          e.dataTransfer.effectAllowed = 'copy'
-          e.dataTransfer.setData(assetMime, a.id)
-        }}
+        onDragStart={(e) => e.preventDefault()}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={cancel}
+        onLostPointerCapture={cancel}
         onContextMenu={(e) => e.preventDefault()}
       >
         {a.type === 'pattern' ? (

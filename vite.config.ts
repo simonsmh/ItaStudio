@@ -39,8 +39,14 @@ const allowedHosts = process.env.PREVIEW_HOST ? [process.env.PREVIEW_HOST] : []
 const headers = {
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Cross-Origin-Embedder-Policy': 'require-corp',
+  'Permissions-Policy':
+    'microphone=(), camera=(), geolocation=(), local-network-access=(), local-network=(), loopback-network=()',
 }
 export default defineConfig({
+  // Keep the BVH helpers, GLTF loader and WASM geometry adapter on a single
+  // Three.js instance, including during Vite's first dependency pre-bundle.
+  resolve: { dedupe: ['three'] },
+  optimizeDeps: { include: ['three', 'three-mesh-bvh'] },
   plugins: [
     react(),
     { name: 'studio-media', configureServer: mountAssets, configurePreviewServer: mountAssets },

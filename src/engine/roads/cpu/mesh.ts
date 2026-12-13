@@ -34,6 +34,19 @@ export type RasterApi = {
     shadowSize: number,
   ): void
   camera(width: number, height: number, y: number, rows: number, zBuffer: number, pass: number): void
+  retain(address: number, reuse: number): void
+  capture(samples: number, capacity: number, mask: number, y: number, end: number): void
+  animateRain(source: number, target: number, mask: number, time: number): void
+  reprint(target: number, faces: number, present: number, dirty: number, width: number): number
+  reprintRegion(
+    target: number,
+    faces: number,
+    present: number,
+    dirty: number,
+    width: number,
+    region: number,
+  ): number
+  settle(target: number): void
   draw(): void
   resolve(target: number): void
   film(target: number, temporary: number): void
@@ -244,7 +257,7 @@ export class SceneBuffer {
         const count = 3 * Math.floor((end - start) / 3)
         if (!material || count < 3) continue
         let flags = isCar ? CAR : 0
-        if (isCar && o.parent && o.parent.name.startsWith('wheel-')) flags |= WHEEL
+        if (isCar && o.parent && /^(wheel|caliper)-/.test(o.parent.name)) flags |= WHEEL
         if (material === vehicle.paint) flags |= BODY
         if (material === vehicle.glass) flags |= GLASS
         if (
@@ -259,7 +272,7 @@ export class SceneBuffer {
         if (material.transparent && material.opacity < 0.999) flags |= TRANSLUCENT
         if (material.name === 'wind-sea' || o.name === 'wind-sea') flags |= SEA
         if (o.name === 'Light falloff') flags |= HALO
-        if (o.name === 'Architecture') flags |= ARCH
+        if (o.name === 'Architecture' || o.name === 'Display windows') flags |= ARCH
         if (
           o.name === 'City at infinity' ||
           o.name === 'Financial district' ||

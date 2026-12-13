@@ -3,7 +3,7 @@
 import { launch } from '../tests/harness.mjs'
 import { writeFileSync } from 'node:fs'
 const { page, start, ready, log, close, call } = await launch({
-  engine: 'cpu',
+  engine: process.env.ENGINE || 'webgl',
   screen: { width: 1585, height: 992 },
 })
 try {

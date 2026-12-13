@@ -91,7 +91,7 @@ export class District {
       for (const source of tile.lights) this.lights.push({ source, weight: 0, x: 0 })
     }
     if (this.lights.length) {
-      for (let i = 0; i < this.lightBudget; i++) {
+      for (let i = 0; i < Math.min(this.lightBudget, this.lights.length); i++) {
         const light = new T.PointLight(0xffffff, 0, 12, 2)
         this.street.push(light)
         this.scenery.add(light)
@@ -140,6 +140,12 @@ export class District {
       }
     }
     this.sky.turn(heading, d.time)
+  }
+  // A glossy panel cannot resolve minor distant details. The horizon and
+  // skyline stay visible, while fogged blocks are culled from auxiliary views.
+  range(metres = Infinity) {
+    if (this.env.route === 'studio') return
+    for (const { group } of this.tiles) group.visible = Math.abs(group.position.x) < metres + segment * 0.5
   }
   attachPavement(mesh: T.Mesh) {
     this.scenery.add(mesh)

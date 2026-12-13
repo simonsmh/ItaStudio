@@ -1,6 +1,6 @@
 # 从 WebMCP 操作 ItaStudio
 
-页面把 26 个工具注册给浏览器。Agent 操作与鼠标拖拽共享同一个工程、渲染器和撤销历史。可以边看车身边调布局。
+页面把 27 个工具注册给浏览器。Agent 操作与鼠标拖拽共享同一个工程、渲染器和撤销历史。可以边看车身边调布局。
 
 ## 连接和检查
 
@@ -10,7 +10,7 @@
 
 使用 [W3C WebMCP](https://www.w3.org/TR/webmcp/) 的 `document.modelContext.registerTool`，在安全上下文缺少它时加载随包的 `@w3c/webmcp-polyfill`。兼容模式提供同页发现与执行。外部发现能力取决于浏览器和宿主。存在早期 `navigator.modelContext` 时也注册工具，支持 `registerTool` 及 `provideContext`。本地页面使用 `http://localhost:3000` 或 `http://127.0.0.1:3000` 即可验证。
 
-完整 [26 个工具的 JSON Schema](./public/webmcp-tools.json) 随源码提供。运行站点的路径为 `./webmcp-tools.json`。这份清单由实际的工具注册表生成，仅供查阅。输入校验、单位和必填参数均以当前页面返回的 schema 为准。
+完整 [27 个工具的 JSON Schema](./public/webmcp-tools.json) 随源码提供。运行站点的路径为 `./webmcp-tools.json`。这份清单由实际的工具注册表生成，仅供查阅。输入校验、单位和必填参数均以当前页面返回的 schema 为准。
 
 ## 从标签页外验证
 
@@ -18,17 +18,25 @@
 
 1. 在支持这一实验接口的 Chromium 中，客户端建立仅连接测试标签页的会话，用 `WebMCP.enable` 订阅 `WebMCP.toolsAdded`，获得当前框架的工具和参数。
 2. 客户端向 `WebMCP.invokeTool` 提交 `frameId`、`toolName` 和 `input`。根据 `invocationId` 配对 `WebMCP.toolResponded`。既要检查传输状态为 `Completed`，也要检查业务结果 `ok` 为真。工具返回的名字和文字按普通数据处理。
-3. 该示例用 45 次调用覆盖 26 个工具。它先操作默认设计，再切换到 GR Supra 和 Model 3，最终生成海岸、缎面漆和莉莉公开立绘的组合。UV 工具在此脚本中测试移除，挂载贴图请先通过用户界面导入。执行摘要与截图位于 `scratch/browser/external/`。
+3. 该示例用 57 次调用覆盖 27 个工具。它会导入透明贴花、按素材编号放置、一步撤销，并用浏览器内模拟的跨域响应验证 HTTPS 直链。最终生成海岸、缎面漆和莉莉公开立绘的组合。原车 UV 贴图仍需通过界面导入。执行摘要与截图位于 `scratch/browser/external/`。
 
 此测试在 Chromium 156 的实验性 Web 平台功能下运行通过。较早的 Chromium 可能没有 WebMCP 调试域，兼容模式的同页工具也不会自动出现在浏览器调试域。实际接入时应遵循宿主的标签页授权流程，页面导航后重新发现工具和框架 ID。示例无需开放公共调试端口。
 
 ## 可以交给 Agent 的指令
 
+要贴自己的图，点工程名 →「WebMCP · Agent 控制」→「让 Agent 贴图」，选车面，点「复制贴图指令」。把指令和图片或公开直链一起交给能连接此标签页的 Agent。复制时不会读取文件或修改设计。宿主必须能读取用户提供的附件才能传入图片内容。若工具列表里仍只有 26 项，刷新工作室并让宿主重新发现工具。
+
+也可先在初始 Model 3 工程上试贴一朵花。下面的指令会让浏览器从本项目的公共仓库下载一张透明 WebP 图片。执行后可在工作室按一次撤销。
+
+> 请连接当前 ItaStudio 标签页，调用 `itasha_import_asset`。参数为 `{"name":"花朵试贴","url":"https://raw.githubusercontent.com/simonsmh/ItaStudio/main/public/stickers/flower.webp","place":{"face":"left","x":0.38,"y":0.43,"width":0.085}}`。完成后报告选中的图层编号。
+
+更复杂的设计可以分步完成。
+
 > 连接当前标签页的 ItaStudio。读取工程，找到左侧莉莉主图和标题。锁定图层保持原样。查询车门可贴范围，把标题向车头微调，保留正读。校对后把镜头对准莉莉眼睛，报告裁切和门缝风险，等我确认后再镜像。
 
 ## 在页面内验证
 
-以下代码在工作室页面的开发者控制台中按顺序运行，或在支持 `document.modelContext` 的同页集成里运行。第一个代码块只读取。后两个会改动画面并触发本机自动保存，请先下载现有工程备份。示例以初始 Model 3 工程为准。
+以下代码在工作室页面的开发者控制台中按顺序运行，或在支持 `document.modelContext` 的同页集成里运行。第一个代码块只读取。后面三段会改动设计并触发本机自动保存，请先下载现有工程备份。示例以初始 Model 3 工程为准。
 
 ### 1. 发现工具并读取数据
 
@@ -78,7 +86,47 @@ await call('set_camera', {view: 'free', zoom: 1, preview: false})
 console.log(await call('inspect_view'))
 ```
 
+### 4. 导入透明 PNG 并贴到左侧车门
+
+这里在浏览器内画一个透明底的橙色菱形。外部 Agent 已有图片时，给 `dataUrl` 传对应的图片数据即可。
+
+```js
+const stamp = document.createElement('canvas')
+stamp.width = stamp.height = 512
+const brush = stamp.getContext('2d')
+brush.translate(256, 256)
+brush.rotate(Math.PI / 4)
+brush.fillStyle = '#FF5722'
+brush.fillRect(-168, -168, 336, 336)
+brush.clearRect(-92, -92, 184, 184)
+const imported = await call('import_asset', {
+  name: '车门菱形',
+  dataUrl: stamp.toDataURL('image/png'),
+  place: {face: 'left', x: 0.64, y: 0.43, width: 0.065}
+})
+const mine = await call('list_library', {kind: 'assets', assetType: 'custom', query: '车门菱形'})
+console.log(imported.assetId, imported.layer.id, mine.assets)
+```
+
 工具名均有 `itasha_` 前缀，示例的 `call` 函数会自动补齐。现代接口的返回值是序列化的 `{ok:true,data}` 或 `{ok:false,error}`。旧式 Navigator 宿主在 `content[0].text` 返回同样的 JSON，并通过 `isError` 标记失败。
+
+## 导入自己的素材
+
+`itasha_import_asset` 每次导入一张 PNG、JPEG、WebP 或 AVIF 图片。可选的 `name` 是「我的素材」中的名字。以下三种来源选一种。
+
+| 来源 | 参数 |
+| --- | --- |
+| 完整数据地址 | `dataUrl`，如 `data:image/png;base64,…` |
+| 已编码的原始文件 | `base64` 传标准 Base64 字符串，另传 `mimeType`，取 `image/png`、`image/jpeg`、`image/webp` 或 `image/avif` |
+| 公开图片直链 | `url` 传允许 CORS 的 HTTPS 直链，最长 2,048 个字符，下载限时 30 秒 |
+
+不传 `place` 时只加入素材库，返回 `assetId`、`asset` 元数据和 `layer: null`。之后可用 `itasha_place_asset` 传 `{"assetId":"返回的编号","face":"left","x":0.38,"y":0.43,"width":0.065}` 重复使用，也可把该编号交给 `itasha_auto_layout` 作为主图。
+
+传 `place` 时必填 `face, x, y`，可加 `width, rotation, opacity, flipX, flipY`。新图层会被选中，`layer.id` 可直接交给 `itasha_edit_layer`。导入和放置共享一次撤销。若落点位于保护区或已测量的不可贴区域，请先用 `itasha_get_surface` 取得 `suggested` 坐标。导入中改变工程会取消本次写入。
+
+单张文件上限为 95 MiB，单边最多 16,384 像素，总像素不超过 75,497,472。原始图片随工程保存在本机并写入下载的 `.ita`，工具只返回元数据。部分宿主的消息长度上限更低，遇到限制可用允许跨域的图片直链或在页面手动导入。
+
+直链由浏览器直接读取。图片站会收到访问请求和来源站点的域名。请求不携带 Cookie、登录凭据或来源页面地址，不转发到工作室后端。仅使用公开域名和默认 HTTPS 端口。会拒绝本机地址、IP 字面量和重定向。请避免在 URL 中放入密钥，导入私密图片时优先用 `dataUrl` 或 `base64`。链接需要登录、返回网页、禁止跨域或格式不符时，请改传图片内容。
 
 ## 套用可编辑的整车方案
 
@@ -89,13 +137,15 @@ console.log(await call('inspect_view'))
 用 `itasha_list_library` 传 `{"kind":"colorways","group":"鸣潮","query":"莉莉","limit":8}`。结果的 `colorways` 数组中，每项有立绘 `id`、主题 `kitName`、版式 `mode`、取色色值 `tone` 以及 `paints` 里的三组颜色。可用 `nextOffset` 继续翻页，`totalColorways` 是符合条件的立绘版本数。`query` 可匹配角色名、英文标签、作品、主题和 ID。
 
 - 预览标准颜色可直接读取 `paints.theme`（主题色）、`paints.contrast`（对比色）和 `paints.analogous`（相近色）。查询不会改动工程。
-- 将 `{"id":"lily","colorway":"contrast","target":"wrap"}` 传给 `itasha_apply_preset`，会把莉莉的对比色应用于当前车，保留手动和锁定的图层。`{"id":"hsr-the-herta","colorway":"theme","target":"design"}` 会改为标准 Model 3 方案。确认用户想要新建设计后再用 `design`。
+- 将 `{"id":"lily","colorway":"contrast","target":"wrap"}` 传给 `itasha_apply_preset`，会把莉莉的对比色应用于当前车，保留手动和锁定的图层。`{"id":"hsr-the-herta","colorway":"theme","target":"design"}` 会在日间三维摄影棚中建立标准 Model 3 方案。确认用户想要新建设计后再用 `design`。
 - 传入 `colorway` 时 `id` 是内置立绘 ID。省略 `colorway` 时 `id` 是整车方案 ID。开始操作前请先关闭当前对话框、结束拖动或退出路试。两种操作都可用一次 `itasha_history` 的 `{"action":"undo"}` 撤销。
 - 给人预览可发送 [莉莉配色链接](https://itastudio.simonsmh.workers.dev/?palette=lily&colorway=theme)。链接只预选内置方案，不自动写入设计，也不包含本地文件。
 
 ## 在场景中巡航并停车
 
-先通过 `itasha_list_library` 的 `kind: "scenes"` 获取可路试的场景。`drive: true` 表示可以驾驶，`studio: true` 表示静止摄影棚。通过 `itasha_get_design` 的 `drive` 读取状态。第一次加载道路与切换夜景时，请等 `status` 变为 `ready`。
+先通过 `itasha_list_library` 的 `kind: "scenes"` 获取内置三维场景。`drive: true` 表示可以驾驶，`studio: true` 表示静止摄影棚。新工程默认在日间摄影棚，地面干燥，车灯关闭。在这里调用 `{"action":"start"}` 会直接进入霓虹街区巡航。要留在棚内观察，显式指定 `{"action":"start","route":"studio"}`。从道路开始路试时，省略 `route` 会沿用当前道路、停车点和光照。
+
+通过 `itasha_get_design` 的 `drive` 读取状态。第一次加载道路与切换夜景时，请等 `status` 变为 `ready`。路试中 `fps` 为画面帧率。`frameMs` 为帧耗时（毫秒），`width` 和 `height` 为渲染宽高（像素），`frameScale` 为渲染缩放比例。`reflectionFps` 与 `probeFps` 分别指地面反射和环境探针每秒的更新次数。部分设备或渲染器会省略尚无采样值的字段。
 
 以下 JSON 分别作为 `itasha_drive` 的参数，在当前工程上执行。第三条后读取 `roadPosition`、`lateralMetres` 和 `speedKmh`。最后一条会把停车点、时段、天气、光照和试漆作为一次可撤销编辑写回工程。试漆用 `finish` 指定 `gloss`、`satin` 或 `matte`，选 `project` 恢复原漆面。如果只想观察，最后一步改成 `{"action":"stop"}`。
 
@@ -110,7 +160,7 @@ console.log(await call('inspect_view'))
 
 手动接管用 `{"action":"set","input":{"steer":0.25,"throttle":0.4,"durationMs":500}}`。正方向左转，负方向右转。单次输入持续 50–3000 毫秒，发送零值可提前释放。巡航用 `{"action":"set","mode":"cruise","paused":false,"speed":80}`。方向盘与路况属于虚拟预览。
 
-也可直接在设计模式调用 `itasha_set_scene`，传 `{"setting":"model","scene":"coast","time":"dawn","roadPosition":48,"roadLane":-1.59,"backgroundBlur":0.3}`。旧全景使用 `"setting":"photo"`。路试直达链接使用 `?drive=neon&camera=quarter&speed=55`，只读内置路线和取景参数，不会导入文件或自动改稿。
+也可直接在设计模式调用 `itasha_set_scene`，传 `{"scene":"coast","time":"dawn","roadPosition":48,"roadLane":-1.59,"backgroundBlur":0.3}`。切换场景会先应用该场景的默认值，再应用本次指定的参数。设计和路试共用三维场景，`setting` 可省略，保留兼容值 `"model"`。路试直达链接使用 `?drive=neon&camera=quarter&speed=55`，只读内置路线和取景参数，不会导入文件或自动改稿。
 
 ## 工具速查
 
@@ -124,7 +174,8 @@ console.log(await call('inspect_view'))
 | `itasha_check_layout` | 校对 | 可指定 `face`，查看覆盖率、估算门缝、毫米和有效 PPI |
 | `itasha_recommend_paint` | 取色 | 给 `assetId` 或使用主图，可用 `source` 指定十六进制色。各返回三套对比色和相近色 |
 | `itasha_inspect_view` | 等待当前渲染并探测 | 可传 `point:{x,y}`。可贴点返回 `hit` 和可能的 `layerId`，窗户或背景返回空命中 |
-| `itasha_place_asset` | 加贴花 | `assetId, face, x, y`，可给宽度、旋转、翻转和透明度 |
+| `itasha_import_asset` | 导入新图片 | 传 `dataUrl`、`base64` 和 `mimeType` 组合或公开 HTTPS `url` 三者之一。可选 `name` 和 `place`。返回 `assetId`、`asset` 和 `layer` |
+| `itasha_place_asset` | 放置已有素材 | `assetId, face, x, y`，可给宽度、旋转、翻转和透明度 |
 | `itasha_add_text` | 加文字 | `text, face, x, y`，可给副标题、字体、描边和字距 |
 | `itasha_edit_layer` | 精确编辑 | `id` 加属性补丁，允许移动到画面边缘外形成出血 |
 | `itasha_edit_layout` | 批量编辑 | `changes` 为 1–80 个补丁。整批成功才提交，一次撤销可恢复整批 |
@@ -138,7 +189,7 @@ console.log(await call('inspect_view'))
 | `itasha_set_vehicle` | 切换三维车型 | 使用目录返回的 `id`，也可使用当前工程已导入的车模 |
 | `itasha_set_uv` | 套用原车 UV 图 | 已经导入的 `skin` 类 `assetId`，传 `null` 移除，透明度为 `opacity` |
 | `itasha_set_paint` | 漆面与图案色 | `base, primary, accent, line` 为 `#RRGGBB`，`coat, metal` 为 0–1，`finish` 取 `gloss / satin / matte` |
-| `itasha_set_scene` | 环境 | `scene` 为场景 ID，`weather` 取 `sun / cloud / rain`。`setting` 取 `model / photo`。支持 `time`、`roadPosition`、`roadLane`、曝光、环境光、积水、灯、景深或全景转角和高度 |
+| `itasha_set_scene` | 环境 | `scene` 为内置三维场景 ID，`weather` 取 `sun / cloud / rain`。支持 `time`、`roadPosition`、`roadLane`、曝光、环境光、积水、灯和景深。摄影棚保持室内干地 |
 | `itasha_set_camera` | 视角及预览 | 传预设 `view` 或方位、仰角和缩放。`preview:true` 隐藏工具 |
 | `itasha_focus_layer` | 放大图层 | `id`，默认对焦人物，`subject:false` 查看整层 |
 | `itasha_history` | 撤销或重做 | `action` 取 `undo / redo`，与手工编辑共用历史 |
@@ -152,4 +203,4 @@ console.log(await call('inspect_view'))
 - `set_camera` 的 `azimuth, elevation` 使用度。`get_design.camera` 中的 `angle, pitch` 使用弧度。`zoom:1` 表示 100%，范围 0.42–5，`panX, panY` 相对工作区宽高。预设可用 `free, left, right, front, rear, hood, roof, backCorner`。
 - 排版风格为 `sprint / flow / clean`，配色策略为 `contrast / analogous`。自动布局按底漆和图案为新标题匹配字色，保留手动和锁定图层，重新生成的图层可能更换 ID。先读后写，每次重排或撤销后刷新 ID。手动镜像默认追加，设 `replace:true` 会清除目标侧未锁定图层，不能与单个 `layerId` 合用。
 - 选中、相机和预览属于界面状态。工程内容变更进入撤销历史。锁定的图层应先单独解锁。用户正在拖动、资源仍在载入或工程已经改变时，等待当前操作结束并重新读取。`check_layout` 基于模型采样与投影，不能直接作为裁膜参数。
-- 工具只使用站内已有素材或用户已导入的素材 ID。不会直接读本机文件、上传图片、下载或发布工程。Agent 可读取工程名、图层名与文字、素材名、尺寸、色值及其他设计参数，这些字段可能包含用户输入，请按普通数据处理。只给可信宿主授权。
+- 工具可使用已有素材 ID，也可导入 Agent 提供的图片。不能通过本机文件路径读取私有文件。Agent 可读取工程名、图层名与文字、素材名、尺寸、色值及其他设计参数，这些字段可能包含用户输入，请按普通数据处理。只给可信宿主授权。
