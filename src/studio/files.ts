@@ -1,4 +1,7 @@
 import { z } from 'zod'
+import { projectFontsSchema, fontIdSchema, loadProjectFonts, validateProjectFonts } from './fonts'
+import { vectorSchema } from './vector'
+import { layerEffectsSchema } from './layerEffects'
 import { paintEffects } from '../engine/paintEffect'
 import { restorePortraits } from '../data/portraits'
 import { Box3, Mesh, Vector3 } from 'three'
@@ -53,6 +56,11 @@ const asset = z.object({
   colors: z.array(hex).max(5).optional(),
 })
 const decal = z.object({
+  group: id.optional(),
+  vector: vectorSchema.optional(),
+  effects: layerEffectsSchema.optional(),
+  curve: z.number().min(-180).max(180).optional(),
+  fontId: fontIdSchema.optional(),
   id,
   name: z.string().max(200),
   kind: z.enum(['image', 'text', 'pattern']),
@@ -172,6 +180,7 @@ const projectSchema = z.object({
     .max(240)
     .optional(),
   layers: z.array(decal).max(240),
+  fonts: projectFontsSchema.optional(),
   uploads: z.array(asset).max(500),
   cars: z.array(car).max(50),
   skin: z
@@ -193,6 +202,7 @@ export function parseProject(data: unknown): Project & { camera?: CameraState } 
   const { worlds, scene, ...design } = parsed.data
   const p = restorePortraits({ ...design, scene: restoreScene({ scene, worlds }) })
   checkMediaSize(p)
+  validateProjectFonts(p)
   for (const a of p.uploads) checkSize(a.width, a.height)
   const vehicles = [...cars, ...p.cars]
   if (!vehicles.some((c) => c.id === p.carId) || (p.skin && !vehicles.some((c) => c.id === p.skin?.carId)))
@@ -213,12 +223,23 @@ export function parseProject(data: unknown): Project & { camera?: CameraState } 
   }
   if (p.hero && !['custom', 'hero'].includes(assetById(p.hero, p)?.type || ''))
     throw Error('缺少主图或车身贴图')
+  const groupFaces = new Map<string, string>()
+  for (const layer of p.layers) {
+    if (layer.group) {
+      const first = groupFaces.get(layer.group)
+      if (first && first !== layer.face) throw Error('请在同一车面选择图层')
+      groupFaces.set(layer.group, layer.face)
+    }
+    if (layer.curve !== undefined && layer.kind !== 'text') throw Error('只有文字层可以修改文本')
+    if (Boolean(layer.vector) !== (layer.kind === 'pattern' && layer.assetId === 'vector'))
+      throw Error('图层素材缺失')
+  }
   if (
     p.layers.some((l) =>
       l.kind === 'text'
         ? l.assetId !== ''
         : l.kind === 'pattern'
-          ? assetById(l.assetId, p)?.type !== 'pattern'
+          ? !l.vector && assetById(l.assetId, p)?.type !== 'pattern'
           : !['hero', 'custom', 'sticker'].includes(assetById(l.assetId, p)?.type || ''),
     )
   )
@@ -245,6 +266,7 @@ export async function readProject(file: File) {
     throw Error('设计文件损坏或格式不符')
   }
   const project = parseProject(json)
+  await loadProjectFonts(project, true)
   let migrationNotice: string | undefined
   if (json.worlds?.length) {
     migrationNotice =

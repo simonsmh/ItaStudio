@@ -31,7 +31,7 @@ try {
   })
   await client.send('WebMCP.enable')
   assert.deepEqual([...tools.keys()].sort(), schema.map((t) => t.name).sort())
-  assert.equal(tools.size, 32)
+  assert.equal(tools.size, 37)
   log('Native discovery', browser.version(), tools.size)
   const call = async (name, input = {}) => {
     const t = tools.get('itasha_' + name)
@@ -202,6 +202,56 @@ try {
   const left = (await call('get_design')).layers.find((l) => l.id === sticker.id)
   assert.equal(left.opacity, sticker.opacity)
   assert.equal(left.rotation, -12)
+  const base16 = await call('get_design')
+  await call('set_workspace', { mode: 'split' })
+  const fontBytes = readFileSync(
+    'node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
+  )
+  const font = await call('import_font', {
+    name: 'Inter',
+    dataUrl: 'data:font/woff2;base64,' + fontBytes.toString('base64'),
+  })
+  assert.equal(font.reused, false)
+  assert.deepEqual((await call('get_design')).fonts, [{ name: 'Inter', id: font.id }])
+  const vector = await call('add_vector', {
+    face: 'left',
+    x: 0.57,
+    y: 0.58,
+    width: 0.06,
+    vector: { shape: 'star', sides: 7, fill: '#7630ea', gradient: { to: '#ffa600', angle: 23 } },
+  })
+  const preview = await call('continue_layer', { action: 'check', id: vector.id, to: 'front', share: 0.45 })
+  assert.equal(preview.layerId, null)
+  assert.equal((await call('get_design')).layers.at(-1).x, 0.57)
+  const extended = await call('continue_layer', {
+    action: 'apply',
+    id: vector.id,
+    to: 'front',
+    share: 0.45,
+  })
+  assert.deepEqual(extended.target, preview.target)
+  assert.equal((await call('get_design')).layers.at(-1).id, extended.layerId)
+  await call('history', { action: 'undo' })
+  const badge = await call('add_text', {
+    face: 'left',
+    x: 0.58,
+    y: 0.5,
+    width: 0.1,
+    text: 'RACE',
+    curve: 90,
+    fontId: font.id,
+  })
+  const batch = await call('batch_layers', { ids: [badge.id, vector.id], command: { action: 'group' } })
+  assert.equal(batch.layers.length, 2)
+  assert.equal(batch.layers[0].group, batch.layers[1].group)
+  assert.ok(batch.layers[0].group)
+  const batchMove = await call('batch_layers', {
+    command: { action: 'transform', dx: 0.014, rotation: 10 },
+  })
+  assert.equal(batchMove.layers[0].rotation, 10)
+  for (let i = 0; i < 5; i++) await call('history', { action: 'undo' })
+  assert.deepEqual((await call('get_design')).layers, base16.layers)
+  await call('set_workspace', { mode: '3d' })
   const word = await call('add_text', { face: 'left', x: 0.29, y: 0.52, width: 0.065, text: '03' })
   await call('manage_layer', { id: word.id, operation: 'delete' })
   assert.ok(!(await call('get_design')).layers.some((l) => l.id === word.id))
@@ -284,6 +334,7 @@ try {
     trace,
   }
   writeFileSync(join(tmp, 'host-result.json'), JSON.stringify(summary, null, 2))
+  assert.equal(summary.passed, summary.discovered)
   log('All external tool calls passed', summary.invocations, summary.passed)
   await client.send('WebMCP.disable')
   await client.detach()

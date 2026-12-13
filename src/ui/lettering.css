@@ -1,0 +1,93 @@
+.lettering-editor {
+  display: grid;
+  gap: 0.46rem;
+  min-width: 0;
+}
+.lettering-files {
+  display: flex;
+  gap: 0.32rem;
+  min-width: 0;
+  align-items: center;
+}
+.lettering-files .select-box {
+  min-width: 0;
+  flex: 1;
+}
+.lettering-files select {
+  text-overflow: ellipsis;
+  width: 100%;
+}
+.lettering-files .icon-button {
+  width: 2.32rem;
+  height: 2.32rem;
+}
+.lettering-import {
+  width: 100%;
+  min-height: 2.28rem;
+  border-radius: 0.56rem;
+  padding: 0.38rem 0.62rem;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+}
+.lettering-import span {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.015em;
+}
+.lettering-note {
+  color: var(--faint);
+  font-size: 0.765rem;
+  line-height: 1.38;
+}
+.lettering-curve {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.42rem;
+  align-items: center;
+}
+.lettering-curve canvas {
+  width: 100%;
+  height: 3.55rem;
+  object-fit: contain;
+  background: #0c071666;
+  border: 1px solid var(--edge);
+  border-radius: 0.6rem;
+}
+.lettering-presets {
+  display: flex;
+  background: #0e0c1966;
+  padding: 0.19rem;
+  border-radius: 0.64rem;
+  border: 1px solid var(--edge);
+}
+.lettering-presets button {
+  padding: 0;
+  width: 2.34rem;
+  height: 2.32rem;
+  color: var(--muted);
+  border-radius: 0.45rem;
+}
+.lettering-presets button[aria-pressed='true'] {
+  background: #aa68ff33;
+  box-shadow: inset 0 0 0 1px #ca8cff6b;
+  color: #e9d3ff;
+}
+.lettering-presets button:hover:not(:disabled) {
+  color: var(--white);
+  background: #ac6ffa42;
+}
+.lettering-editor .slider-row {
+  grid-template-columns: minmax(3rem, 28%) minmax(0, 1fr) 4.5rem;
+}
+.lettering-editor .slider-row > span:first-child {
+  white-space: normal;
+  line-height: 1.25;
+}
+@media (pointer: coarse) {
+  .lettering-presets button,
+  .lettering-files .icon-button {
+    width: 2.62rem;
+    height: 2.68rem;
+  }
+}

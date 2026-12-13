@@ -1,3 +1,4 @@
+import { loadProjectFonts } from '../studio/fonts'
 import { Box2, CanvasTexture, SRGBColorSpace, Texture, type WebGLRenderer } from 'three'
 import { maskZones, protectedAt, zonesOn } from '../studio/zones'
 import { assetById, carById } from '../data/library'
@@ -11,10 +12,17 @@ import {
   type SurfacePoint,
 } from '../studio/types'
 import { drawLetters, pattern } from './graphics'
+import { compositeLayer, effectMargin } from './layerCompositor'
+import { hasLayerEffects } from '../studio/layerEffects'
+import { drawVector } from '../studio/vector'
 import { labelContrast, textContrast } from '../studio/colors'
 const images = new Map<string, Promise<HTMLImageElement>>()
 const loaded = new Map<string, HTMLImageElement>()
-type Preview = { carId: string; ready: Promise<HTMLCanvasElement>; canvas?: HTMLCanvasElement }
+type Preview = {
+  carId: string
+  ready: Promise<HTMLCanvasElement>
+  canvas?: HTMLCanvasElement
+}
 const previews = new WeakMap<HTMLImageElement, Preview>()
 async function loadTesla(project: Project, src: string) {
   const image = await loadImage(src)
@@ -89,7 +97,12 @@ function loadFonts() {
 // fallback fonts differ widely (or may omit the characters entirely).
 const titleFonts = [
   { name: 'Ita Brush', file: 'ma-shan-zheng-si', weight: '400', use: /祀/ },
-  { name: 'Ita Mincho', file: 'noto-serif-sc-yae', weight: '700', use: /[八重神子]/ },
+  {
+    name: 'Ita Mincho',
+    file: 'noto-serif-sc-yae',
+    weight: '700',
+    use: /[八重神子]/,
+  },
 ]
 const fontJobs = new Map<string, Promise<void>>()
 function loadTitles(p: Project) {
@@ -100,7 +113,9 @@ function loadTitles(p: Project) {
       )
       .map(({ name, file, weight }) => {
         if (!fontJobs.has(name)) {
-          const font = new FontFace(name, 'url("./ui/type/' + file + '.ttf")', { weight })
+          const font = new FontFace(name, 'url("./ui/type/' + file + '.ttf")', {
+            weight,
+          })
           fontJobs.set(
             name,
             font
@@ -131,12 +146,33 @@ export function loadPrintAssets(project: Project) {
   return Promise.all([
     loadFonts(),
     loadTitles(project),
+    loadProjectFonts(project),
     ...prepared,
     ...[...sources]
       .map((id) => assetById(id, project)?.image)
       .filter((v): v is string => !!v)
       .map(loadImage),
   ])
+}
+
+function paintArtwork(
+  ctx: CanvasRenderingContext2D,
+  p: Project,
+  l: Decal,
+  w: number,
+  h: number,
+  source?: CanvasImageSource,
+) {
+  if (l.kind === 'pattern') {
+    if (l.vector) drawVector(ctx, l.vector, w, h)
+    else pattern(ctx, l.assetId, p.paint, w, h)
+  }
+  if (l.kind === 'text') drawLetters(ctx, l, w, h)
+  if (l.kind === 'image') {
+    const src = assetById(l.assetId, p)?.image
+    const img = source ?? (src && loaded.get(src))
+    if (img) ctx.drawImage(img, 0, 0, w, h)
+  }
 }
 
 export function drawLayer(
@@ -150,19 +186,45 @@ export function drawLayer(
     H = frame.height,
     w = W * l.width,
     h = w / l.ratio
+  if (!Number.isFinite(h) || !(w > 0 && h > 0) || !l.opacity) return
   ctx.save()
-  ctx.translate(W * l.x, H * l.y)
-  ctx.rotate((l.rotation * Math.PI) / 180)
-  ctx.scale(l.flipX ? -1 : 1, l.flipY ? -1 : 1)
-  ctx.translate(-w * 0.5, -h * 0.5)
-  ctx.globalAlpha = l.opacity
-  if (l.kind === 'pattern') pattern(ctx, l.assetId, p.paint, w, h)
-  if (l.kind === 'text') drawLetters(ctx, l, w, h)
-  if (l.kind === 'image') {
-    const src = assetById(l.assetId, p)?.image
-    const img = source ?? (src && loaded.get(src))
-    if (img) ctx.drawImage(img, 0, 0, w, h)
+  try {
+    ctx.translate(W * l.x, H * l.y)
+    ctx.rotate((l.rotation * Math.PI) / 180)
+    ctx.scale(l.flipX ? -1 : 1, l.flipY ? -1 : 1)
+    ctx.translate(-w * 0.5, -h * 0.5)
+    const fx = l.effects
+    if (l.vector?.erasers?.length || hasLayerEffects(fx)) {
+      if (l.kind === 'image' && fx?.blend && !fx.gradient && !fx.mask && !fx.shadow && !fx.outline) {
+        ctx.globalCompositeOperation = fx.blend === 'normal' ? 'source-over' : fx.blend
+      } else {
+        compositeLayer(
+          ctx,
+          w,
+          h,
+          fx ?? {},
+          l.opacity,
+          (src) => paintArtwork(src, p, l, w, h, source),
+          l.kind,
+        )
+        return
+      }
+    }
+    ctx.globalAlpha = l.opacity
+    paintArtwork(ctx, p, l, w, h, source)
+  } finally {
+    ctx.restore()
   }
+}
+
+// Ink on a vehicle is composited into an independent, transparent texture.
+// Flat proofs and lettering checks must blend against the same ink stack.
+const blendsInk = (l: Decal) => l.effects?.blend && l.effects.blend !== 'normal'
+function undercoat(ctx: CanvasRenderingContext2D, p: Project, w: number, h: number, behind: boolean) {
+  ctx.save()
+  if (behind) ctx.globalCompositeOperation = 'destination-over'
+  ctx.fillStyle = p.paint.base
+  ctx.fillRect(0, 0, w, h)
   ctx.restore()
 }
 
@@ -177,12 +239,13 @@ function titleBackground(p: Project, title: Decal) {
   c.height = Math.round(c.width / printRatios[title.face])
   const ctx = c.getContext('2d', { willReadFrequently: true })
   if (!ctx) return samples
-  ctx.fillStyle = p.paint.base
-  ctx.fillRect(0, 0, c.width, c.height)
+  const blend = p.layers.some((l) => l.face === title.face && l.visible && blendsInk(l))
+  if (!blend) undercoat(ctx, p, c.width, c.height, false)
   for (const l of p.layers) {
     if (l.id === title.id) break
     if (l.visible && l.face === title.face) drawLayer(ctx, p, l)
   }
+  if (blend) undercoat(ctx, p, c.width, c.height, true)
   const rgba = ctx.getImageData(0, 0, c.width, c.height).data
   const theta = (title.rotation * Math.PI) / 180
   const cos = Math.cos(theta),
@@ -271,13 +334,12 @@ export function paintRegion(
   includePaint: boolean,
   frame: { width: number; height: number },
 ) {
-  if (includePaint) {
-    ctx.fillStyle = p.paint.base
-    ctx.fillRect(0, 0, frame.width, frame.height)
-  }
+  const blend = includePaint && p.layers.some((l) => l.face === face && l.visible && blendsInk(l))
+  if (includePaint && !blend) undercoat(ctx, p, frame.width, frame.height, false)
   ctx.imageSmoothingEnabled = true
   ctx.imageSmoothingQuality = 'high'
   for (const l of p.layers) if (l.face === face && l.visible) drawLayer(ctx, p, l, frame)
+  if (blend) undercoat(ctx, p, frame.width, frame.height, true)
   maskZones(ctx, p, face, frame)
 }
 export function locateLayer(p: Project, pt: SurfacePoint) {
@@ -302,7 +364,31 @@ export function* hitLayers(
       dy = (pt.y - l.y) / printRatios[l.face]
     const u = ((dx * Math.cos(a) - dy * Math.sin(a)) / l.width) * (l.flipX ? -1 : 1) + 0.5
     const v = ((dx * Math.sin(a) + dy * Math.cos(a)) / l.width) * l.ratio * (l.flipY ? -1 : 1) + 0.5
-    if (u < 0 || u > 1 || v < 0 || v > 1) continue
+    // A custom path can have no fill at all. Sample its outer stroke as
+    // well. The alpha test below rejects all empty space beyond the ink.
+    if (!l.vector && !l.curve && (u < 0 || u > 1 || v < 0 || v > 1)) continue
+    if (l.effects?.mask || l.vector || l.curve) {
+      // Sample only the visible artwork. Neither a soft shadow nor a
+      // discarded piece of an image may steal hits from the layer below.
+      const w = 512,
+        h = w / l.ratio
+      if (!Number.isFinite(h)) continue
+      ctx.clearRect(0, 0, 1, 1)
+      ctx.save()
+      ctx.translate(0.5 - u * w, 0.5 - v * h)
+      compositeLayer(
+        ctx,
+        w,
+        h,
+        { mask: l.effects?.mask },
+        1,
+        (local) => paintArtwork(local, p, l, w, h),
+        l.kind,
+      )
+      ctx.restore()
+      if (ctx.getImageData(0, 0, 1, 1).data[3] > 30) yield l
+      continue
+    }
     if (l.kind === 'text') {
       yield l
       continue
@@ -338,8 +424,10 @@ function footprint(l: Decal, width: number, height: number): InkBounds {
   const x = l.width * width * 0.5,
     y = x / l.ratio
   // Include filter taps and antialiased edges of a rotated source image.
-  const u = (x * c + y * s + 3) / width,
-    v = (x * s + y * c + 3) / height
+  const margin =
+    3 + (l.effects?.shadow || l.effects?.outline ? effectMargin(l.effects, 2 * Math.min(x, y)) : 0)
+  const u = (x * c + y * s + margin) / width,
+    v = (x * s + y * c + margin) / height
   return [l.x - u, l.y - v, l.x + u, l.y + v]
 }
 
@@ -357,11 +445,16 @@ function makePreview(p: Project, layer: Decal, canvas: HTMLCanvasElement) {
   }
   let below: CanvasRenderingContext2D | undefined
   let above: CanvasRenderingContext2D | undefined
+  // A blend above the moving layer depends on the pixels underneath it.
+  // Cache ordinary overlays up to that point, then replay the dependent tail.
+  const dependent: Decal[] = []
   let front = false
   for (const next of p.layers) {
     if (next.id === layer.id) front = true
-    else if (next.visible && next.face === layer.face)
-      drawLayer(front ? (above ??= buffer()) : (below ??= buffer()), p, next)
+    else if (next.visible && next.face === layer.face) {
+      if (front && (dependent.length || blendsInk(next))) dependent.push(next)
+      else drawLayer(front ? (above ??= buffer()) : (below ??= buffer()), p, next)
+    }
   }
   let image: HTMLCanvasElement | undefined
   if (layer.kind === 'image') {
@@ -384,6 +477,7 @@ function makePreview(p: Project, layer: Decal, canvas: HTMLCanvasElement) {
     face: layer.face,
     below: below?.canvas,
     above: above?.canvas,
+    dependent,
     image,
     original,
     previous: original,
@@ -493,6 +587,7 @@ export class Prints {
     if (below) ctx.drawImage(below, 0, 0)
     drawLayer(ctx, p, layer, canvas, image)
     if (above) ctx.drawImage(above, 0, 0)
+    for (const next of transient.dependent) drawLayer(ctx, p, next, canvas)
     maskZones(ctx, p, face, canvas)
     if (partial) ctx.restore()
     if (partial && renderer) {
@@ -501,6 +596,19 @@ export class Prints {
       this.patch.image = canvas
       renderer.copyTextureToTexture(this.patch, texture, this.rect, this.rect.min)
     } else texture.needsUpdate = true
+  }
+  // A multi-layer transform can contain non-contiguous layers, masks and
+  // blend modes. Recompose only their face in paint order, never the atlas.
+  previewBatch(p: Project, face: Face, moving: readonly Decal[]) {
+    this.transient = undefined
+    this.region = undefined
+    this.keys.delete(face)
+    const t = this.textures[face]
+    const width = isSide(face) ? 1536 : 1024
+    if (t.image.width !== width) t.dispose()
+    const byId = new Map(moving.map((l) => [l.id, l]))
+    renderPrint({ ...p, layers: p.layers.map((l) => byId.get(l.id) ?? l) }, face, width, false, t.image)
+    t.needsUpdate = true
   }
   update(p: Project, draft = false, forceWidth?: number) {
     this.transient = undefined

@@ -145,7 +145,7 @@ test('WebMCP exposes only built-in modeled locations and refuses obsolete contro
   studio.replace(parseProject(legacy))
   const before = studio.project
   const tools = toolsFor(studio, () => undefined)
-  assert.equal(tools.length, 32)
+  assert.equal(tools.length, 37)
   assert.ok(tools.some((tool) => tool.name === 'itasha_export_uv_template'))
   const tool = (name: string) => tools.find((t) => t.name === 'itasha_' + name)!
   assert.doesNotMatch(JSON.stringify(tool('set_scene')), /cameraHeight|photo|rotation/)

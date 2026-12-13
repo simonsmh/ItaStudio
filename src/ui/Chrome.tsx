@@ -29,6 +29,7 @@ import {
   Minus,
   Palette,
   PencilLine,
+  PanelsTopLeft,
   Plus,
   Redo2,
   RotateCcw,
@@ -50,6 +51,7 @@ import { GraphicsButton } from './Graphics'
 import { IconButton } from './Common'
 import {
   go,
+  compactQuery,
   openProjectFile,
   openPanel,
   run,
@@ -105,8 +107,15 @@ function LandscapeIcon() {
     </svg>
   )
 }
+function toggleDesk() {
+  const { panel, flat } = studio.state
+  if (studio.drafting) return
+  const overlay = window.matchMedia(compactQuery).matches
+  studio.ui({ flat: !flat || !!(overlay && panel), preview: false, panel: overlay ? null : panel })
+}
 export function Rail() {
-  const { panel } = useStudio()
+  const { panel, flat } = useStudio()
+  const deskActive = flat && !(panel && window.matchMedia(compactQuery).matches)
   return (
     <nav className="rail glass" aria-label={tr('设计工具')}>
       {controls.map(([key, Icon, title]) => {
@@ -125,6 +134,16 @@ export function Rail() {
           </button>
         )
       })}
+      <button
+        className={'flat-toggle' + (deskActive ? ' active' : '')}
+        aria-label={tr('平面编辑')}
+        aria-pressed={!!deskActive}
+        title={tr('平面编辑') + ' · B'}
+        onClick={toggleDesk}
+      >
+        <PanelsTopLeft />
+        <span>{tr('画板')}</span>
+      </button>
     </nav>
   )
 }
@@ -432,18 +451,28 @@ export function useShortcuts() {
       }
       const ctrl = e.ctrlKey || e.metaKey
       const l = studio.selected
+      const multi = studio.selectedIds.length > 1
       if (k === 'escape') {
         viewport.cancel?.()
         if (s.preview) studio.ui({ preview: false })
         else if (l) studio.select(null)
-        else openPanel(null)
+        else if (s.panel) openPanel(null)
+        else if (s.flat) toggleDesk()
       } else if (ctrl && k === 'z') {
         if (e.shiftKey) studio.redo()
         else studio.undo()
       } else if (ctrl && k === 'y') studio.redo()
       else if (ctrl && k === 's') void saveLocal()
-      else if (ctrl && k === 'd' && l) safe(() => studio.duplicate(l.id))
+      else if (ctrl && k === 'a' && !s.preview) {
+        studio.selectMany(
+          s.project.layers.filter((l) => l.face === s.face && l.visible && !l.locked).map((l) => l.id),
+        )
+      } else if (ctrl && k === 'g' && l && !s.preview)
+        safe(() => studio.batch({ action: e.shiftKey ? 'ungroup' : 'group' }))
+      else if (ctrl && k === 'd' && l && !s.preview)
+        safe(() => (multi ? studio.batch({ action: 'duplicate' }) : studio.duplicate(l.id)))
       else if (ctrl || e.altKey) return
+      else if (k === 'b' && !s.preview) toggleDesk()
       else if (k === 'p') studio.ui({ preview: !s.preview })
       else if (k === 'f') void run(fullScreen)
       else if (k === ' ' && !(e.target instanceof HTMLButtonElement)) viewport.space = true
@@ -452,14 +481,16 @@ export function useShortcuts() {
       else if (k === '=' || k === '+' || k === '-')
         viewport.stage?.zoom((viewport.stage?.cameraState.zoom || 1) + (k === '-' ? -0.1 : 0.1))
       else if (k === '?') openPanel('help')
-      else if ((k === 'delete' || k === 'backspace') && l && !s.preview) safe(() => studio.remove(l.id))
+      else if ((k === 'delete' || k === 'backspace') && l && !s.preview)
+        safe(() => (multi ? studio.batch({ action: 'delete' }) : studio.remove(l.id)))
       else if (k.startsWith('arrow') && l && !s.preview) {
         const delta = e.shiftKey ? 0.02 : 0.002
+        const dx = k === 'arrowleft' ? -delta : k === 'arrowright' ? delta : 0
+        const dy = k === 'arrowup' ? -delta : k === 'arrowdown' ? delta : 0
         safe(() =>
-          studio.update(l.id, {
-            x: l.x + (k === 'arrowleft' ? -delta : k === 'arrowright' ? delta : 0),
-            y: l.y + (k === 'arrowup' ? -delta : k === 'arrowdown' ? delta : 0),
-          }),
+          multi
+            ? studio.batch({ action: 'transform', dx, dy })
+            : studio.update(l.id, { x: l.x + dx, y: l.y + dy }),
         )
       } else return
       e.preventDefault()

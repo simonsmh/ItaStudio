@@ -13,6 +13,7 @@ import { studio } from '../studio/store'
 import { faceNames, faces, clamp, type Face, type Asset, type Decal } from '../studio/types'
 import { assetById } from '../data/library'
 import { pattern, drawLetters } from '../engine/graphics'
+import { drawVector } from '../studio/vector'
 import { preserveFace, useStudio } from './session'
 
 type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'title'> & {
@@ -285,7 +286,11 @@ export function Slider({
         max={max}
         step={step}
         value={value}
-        style={{ '--progress': clamp((value - min) / (max - min)) * 100 + '%' } as CSSProperties}
+        style={
+          {
+            '--progress': clamp((value - min) / (max - min)) * 100 + '%',
+          } as CSSProperties
+        }
         onChange={(e) => onChange(Number(e.target.value))}
         onPointerDown={(e) => {
           if (e.button === 0) {
@@ -328,16 +333,31 @@ export function LayerThumb({ layer }: { layer: Decal }) {
   const { project } = useStudio()
   const a = assetById(layer.assetId, project)
   useEffect(() => {
-    if (layer.kind !== 'text') return
+    if (layer.kind !== 'text' && !layer.vector) return
     const el = canvas.current!
     el.width = 240
-    el.height = Math.min(320, Math.round(240 / layer.ratio))
+    el.height = clamp(Math.round(240 / layer.ratio), 1, 320)
     const ctx = el.getContext('2d')!
-    drawLetters(ctx, layer, el.width, el.height)
-  }, [layer])
+    if (layer.vector) drawVector(ctx, layer.vector, el.width, el.height)
+    else drawLetters(ctx, layer, el.width, el.height)
+    // Repositioning a group leaves all thumbnail pixels unchanged.
+  }, [
+    layer.kind,
+    layer.vector,
+    layer.ratio,
+    layer.font,
+    layer.fontId,
+    layer.curve,
+    layer.text,
+    layer.subtitle,
+    layer.color,
+    layer.stroke,
+    layer.outline,
+    layer.spacing,
+  ])
   return (
     <span className="layer-thumb">
-      {layer.kind === 'text' ? (
+      {layer.kind === 'text' || layer.vector ? (
         <canvas ref={canvas} />
       ) : a?.thumb ? (
         <img draggable={false} src={a.thumb} alt="" />

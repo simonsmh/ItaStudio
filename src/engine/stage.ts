@@ -113,6 +113,7 @@ export class Stage {
   private rainFrames = 0
   private hold = new Set<string>()
   private previewLayer?: Decal
+  private previewGroup?: readonly Decal[]
   private draftStart = 0
   private draftScale = 1
   private fitted: { fov: number; shiftX: number; shiftY: number } = { fov: 29, shiftX: 0, shiftY: 0 }
@@ -402,6 +403,7 @@ export class Stage {
         this.pending = false
         this.proj = p
         this.previewLayer = undefined
+        this.previewGroup = undefined
         parked.attach(vehicle, this.prints, p.scene)
         this.matchScene()
         parked.setGraphics(this.preferences)
@@ -507,7 +509,7 @@ export class Stage {
       }
       const f = Math.min(
         (w * (exporting ? 0.883 : 0.982)) / (hx - lx),
-        (h * (exporting ? 0.72 : 0.685)) / (hy - ly),
+        (h * (exporting ? 0.72 : bottom > height * 0.3 && top > 0 ? 0.81 : 0.685)) / (hy - ly),
       )
       const fov = (2 * Math.atan(height / (2 * f)) * 180) / Math.PI
       this.fitted = { fov, shiftX: (hx + lx) * f * 0.5, shiftY: (hy + ly) * f * 0.5 }
@@ -705,7 +707,10 @@ export class Stage {
   get transient() {
     return this.previewLayer
   }
-  preview(project: Project, layer: Decal) {
+  get transients() {
+    return this.previewGroup
+  }
+  preview(project: Project, layer: Decal, group?: readonly Decal[]) {
     if (this.disposed || this.pending || this.capturing || this.proj !== project || !this.car) return
     if (this.frame) cancelAnimationFrame(this.frame)
     this.frame = 0
@@ -713,10 +718,12 @@ export class Stage {
     this.dragging = false
     this.benchmark?.interrupt()
     this.previewLayer = layer
+    this.previewGroup = group
     this.rendered = undefined
     this.perf.begin('layer')
     try {
-      this.prints.preview(project, layer, this.renderer)
+      if (group && group.length > 1) this.prints.previewBatch(project, layer.face, group)
+      else this.prints.preview(project, layer, this.renderer)
       this.render(true)
       this.perf.end()
     } finally {
@@ -727,6 +734,7 @@ export class Stage {
   clearPreview() {
     if (!this.previewLayer) return
     this.previewLayer = undefined
+    this.previewGroup = undefined
     this.invalidate()
   }
   invalidate(draft = false) {

@@ -26,13 +26,14 @@ import { connectMCP } from './studio/webmcp'
 import { useStudio, viewport } from './ui/session'
 import { home } from './engine/stage'
 import type { CameraState } from './studio/types'
+const FlatDesk = lazy(() => import('./ui/FlatDesk').then(({ FlatDesk }) => ({ default: FlatDesk })))
 const Drive = lazy(() => import('./ui/Drive'))
 
 function App() {
   // Re-render existing components in place. In particular, do not unmount
   // the WebGL context or reset a user's selection when changing language.
   useSyncExternalStore(locale.subscribe, locale.current)
-  const { preview, panel } = useStudio()
+  const { preview, panel, flat } = useStudio()
   const driving = useSyncExternalStore(drive.subscribe, drive.snapshot).active
   const [editorLoaded, initEditor] = useState(!driving)
   useEffect(() => {
@@ -51,7 +52,12 @@ function App() {
         <div
           inert={driving}
           aria-hidden={driving || undefined}
-          className={'app' + (preview ? ' preview' : '') + (panel ? ' panel-open' : '')}
+          className={
+            'app' +
+            (preview ? ' preview' : '') +
+            (panel ? ' panel-open' : '') +
+            (!preview && flat ? ' flat-open' : '')
+          }
         >
           {!preview && <Header />}
           <main className="workspace" aria-label={tr('痛车设计工作区')}>
@@ -65,6 +71,11 @@ function App() {
                 <Rail />
                 <ViewTools camera={camera} />
                 <SelectionTools />
+                {flat && (
+                  <Suspense fallback={null}>
+                    <FlatDesk />
+                  </Suspense>
+                )}
                 <Floating />
               </>
             )}

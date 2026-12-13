@@ -1,3 +1,4 @@
+import { drawLettering, letteringFont } from './lettering'
 import { drawEdition } from '../editions'
 import type { Paint, Decal } from '../studio/types'
 import { mix } from '../studio/colors'
@@ -204,17 +205,10 @@ export function pattern(c: Context, kind: string, p: Paint, w: number, h: number
 }
 
 export function drawLetters(ctx: Context, l: Decal, w: number, h: number) {
+  if (l.fontId || l.curve) return drawLettering(ctx, l, w, h)
   const word = l.text || ''
   const racing = l.font === 'race'
-  const font = racing
-    ? 'italic 900 136px "Playfair Display",Georgia,"Times New Roman",serif'
-    : l.font === 'serif'
-      ? word === '祀'
-        ? '400 132px "Ita Brush","Noto Serif CJK SC",serif'
-        : 'bold 132px "Ita Mincho","Noto Serif CJK SC",serif'
-      : l.font === 'narrow'
-        ? '800 135px "Barlow Condensed",sans-serif'
-        : '850 135px "Inter Variable","Noto Sans CJK SC",sans-serif'
+  const font = letteringFont(l)
   ctx.save()
   ctx.font = font
   ctx.textBaseline = 'alphabetic'
@@ -237,7 +231,7 @@ export function drawLetters(ctx: Context, l: Decal, w: number, h: number) {
   ctx.restore()
   if (l.subtitle) {
     ctx.save()
-    ctx.font = 'italic 800 48px "Barlow Condensed",sans-serif'
+    ctx.font = letteringFont(l, true)
     ctx.textAlign = 'left'
     ctx.textBaseline = 'top'
     const title = ctx.measureText(l.subtitle)

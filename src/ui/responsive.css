@@ -797,3 +797,51 @@
 .workspace:has(.float-panel[data-edge='left']) .view-tools {
   left: var(--dock-on-right);
 }
+
+/* The 2D pane and the camera dock share the same bottom inset. The panel
+   variable follows the resizable divider, including on touch devices. */
+.flat-open .workspace .view-tools {
+  bottom: calc(var(--flat-height) + var(--flat-bottom) + 0.56rem);
+}
+@media (min-height: 566px) and (min-width: 741px) and (min-aspect-ratio: 9/10) {
+  .rail:has(.flat-toggle) {
+    height: min(62%, 34rem);
+    min-height: min(71%, 25.5rem);
+    gap: 0.28rem;
+  }
+}
+@media (max-height: 565px) and (min-width: 560px) and (min-aspect-ratio: 9/10) {
+  .flat-open .workspace .view-tools {
+    display: none;
+  }
+  .rail:has(.flat-toggle) {
+    gap: 0.04rem;
+  }
+}
+@media (max-width: 559px), (max-width: 740px) and (min-height: 566px), (max-aspect-ratio: 9/10) {
+  .flat-open.panel-open .workspace .view-tools {
+    bottom: calc(var(--mobile-gap) + 1rem + env(safe-area-inset-bottom));
+  }
+  .rail button {
+    min-width: 0;
+    padding-inline: 0.1rem;
+  }
+  .rail button span {
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+@media (min-width: 741px) and (min-aspect-ratio: 9/10) {
+  .app.flat-open .toast {
+    top: calc(var(--header) + 4.4rem);
+    bottom: auto;
+    max-width: min(60%, 36rem);
+  }
+}
+@media (max-width: 559px), (max-width: 740px) and (min-height: 566px), (max-aspect-ratio: 9/10) {
+  .app.flat-open:not(.panel-open) .selection-tools {
+    display: none;
+  }
+}

@@ -3,6 +3,10 @@ import { editionById, editionForHero, readablePatterns } from '../editions'
 import { trimOpenings } from '../engine/openings'
 import { z } from 'zod'
 import { paintEffects } from '../engine/paintEffect'
+import { batchSchema } from './batch'
+import { vectorDecal, vectorSchema } from './vector'
+import { layerEffectsSchema } from './layerEffects'
+import { fontIdSchema, readProjectFont } from './fonts'
 import { photoOptions, photoPlan } from './photography'
 import { rigSchema } from './sceneMigration'
 import { inspectArtwork } from './inspection'
@@ -91,6 +95,14 @@ const importSchema = z
     dependencies: { mimeType: ['base64'], base64: ['mimeType'] },
   })
 const letters = {
+  curve: z
+    .number()
+    .min(-180)
+    .max(180)
+    .optional()
+    .describe('Text on an arc, in degrees. Positive bends up, negative down.'),
+  fontId: fontIdSchema.optional().describe('Previously imported project font ID.'),
+  effects: layerEffectsSchema.optional(),
   font: z.enum(['race', 'sans', 'serif', 'narrow']).optional(),
   color: hexColor.optional(),
   stroke: hexColor.optional(),
@@ -110,6 +122,13 @@ const editSchema = z.strictObject({
   y: z.number().min(-2).max(3).optional(),
   ...shape,
   ...letters,
+  fontId: fontIdSchema
+    .nullable()
+    .optional()
+    .describe('Set a project font by ID. Use null to revert to a built-in font.'),
+  vector: vectorSchema
+    .optional()
+    .describe('Replace the complete vector path or primitive on an existing vector layer.'),
   text: z.string().trim().min(1).max(96).optional(),
   subtitle: z.string().max(60).optional(),
   name: key.optional(),
@@ -223,6 +242,9 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
       scene: p.scene,
       activeFace: store.state.face,
       selected: store.state.selection,
+      selectedIds: store.selectedIds,
+      workspace: store.state.flat ? 'split' : '3d',
+      fonts: p.fonts?.map(({ id, name }) => ({ id, name })) ?? [],
       layout: p.settings,
       presetId: editionById(p.settings.edition)?.id,
       skin: p.skin,
@@ -239,9 +261,16 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     }
   }
   const applyEdit = ({ id, pivot, ...patch }: z.infer<typeof editSchema>) => {
-    if (patch.text !== undefined && store.layer(id).kind !== 'text') throw Error('只有文字层可以修改文本')
+    const layer = store.layer(id)
+    if (
+      ['text', 'subtitle', 'fontId', 'curve', 'font'].some((prop) => prop in patch) &&
+      layer.kind !== 'text'
+    )
+      throw Error('只有文字层可以修改文本')
+    if (patch.vector && !layer.vector) throw Error('请先选择矢量图层')
     if (!Object.keys(patch).length) throw Error('请指定需要修改的属性')
-    return store.update(id, patch, pivot)
+    const { fontId, ...other } = patch
+    return store.update(id, 'fontId' in patch ? { ...other, fontId: fontId ?? undefined } : other, pivot)
   }
   return [
     tool(
@@ -737,6 +766,106 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
       },
     ),
     tool(
+      'set_workspace',
+      '切换编辑视图',
+      'Show the linked flat artwork and 3D workspaces (split) or the 3D editor only (3d). Optionally switch to one face. Does not edit the project.',
+      z.strictObject({ mode: z.enum(['3d', 'split']), face: face.optional() }),
+      ({ mode, face }) => {
+        if (drive.state.active || store.state.dialog) throw Error('请先返回设计界面')
+        const compact =
+          typeof matchMedia !== 'undefined' &&
+          matchMedia(
+            '(max-width: 559px), (max-width: 740px) and (min-height: 566px), (max-aspect-ratio: 9/10)',
+          ).matches
+        store.ui({
+          preview: false,
+          flat: mode === 'split',
+          ...(mode === 'split' && compact ? { panel: null } : {}),
+        })
+        if (face) {
+          store.face(face)
+          stage()?.go(face)
+        }
+        return { mode, face: store.state.face }
+      },
+    ),
+    tool(
+      'add_vector',
+      '添加矢量图形',
+      'Create an editable vector shape or path. Path anchor and control coordinates are local to the unrotated layer. Stroke width is a fraction of layer width. Gradient starts at fill and ends at gradient.to. Center x and y default to 0.5.',
+      z.strictObject({
+        face,
+        x: pct.optional(),
+        y: pct.optional(),
+        ...shape,
+        ratio: z.number().min(0.005).max(200).optional(),
+        name: key.optional(),
+        vector: vectorSchema,
+        effects: layerEffectsSchema.optional(),
+      }),
+      ({ face, vector, rotation, flipX, flipY, opacity, effects, ...box }) => {
+        const layer = vectorDecal(face, vector, box)
+        return store.insert({
+          ...layer,
+          rotation: rotation ?? 0,
+          flipX: !!flipX,
+          flipY: !!flipY,
+          opacity: opacity ?? 1,
+          ...(effects ? { effects } : {}),
+        })
+      },
+    ),
+    tool(
+      'batch_layers',
+      '批量操作图层',
+      'Select exact layer IDs on one face, optionally transform, align, distribute, reorder, group, duplicate or change them together. If ids is absent use the current selection. A transform moves the group by normalized dx/dy, rotates clockwise in degrees and scales about its center or the supplied origin. Each change is a single undo step. Omit command to select only.',
+      z.strictObject({
+        ids: z.array(key).max(240).optional(),
+        primary: key.optional(),
+        command: batchSchema.optional(),
+      }),
+      ({ ids, primary, command }) => {
+        if (!ids && (!command || primary)) throw Error('请指定需要修改的属性')
+        const prior = { selection: store.state.selection, face: store.state.face, multi: store.state.multi }
+        try {
+          if (ids) store.selectMany(ids, primary)
+          if (command) store.batch(command)
+          const selectedIds = store.selectedIds
+          return {
+            selectedIds,
+            selected: store.state.selection,
+            layers: store.project.layers.filter((l) => selectedIds.includes(l.id)),
+          }
+        } catch (error) {
+          if (ids) store.ui(prior)
+          throw error
+        }
+      },
+    ),
+    tool(
+      'import_font',
+      '导入工程字体',
+      'Import a user-supplied TTF, OTF, WOFF or WOFF2 font from an inline data URL. No remote fetch. Returns its local font ID and name, never the font data. Use fontId in add_text or edit_layer. Existing identical files are reused.',
+      z.strictObject({
+        name: key,
+        dataUrl: z
+          .string()
+          .max(33554464)
+          .regex(/^data:font\/(?:ttf|otf|woff2?);base64,[A-Za-z0-9+/]+={0,2}$/),
+      }),
+      async ({ name, dataUrl }, signal) => {
+        const original = store.project
+        const raw = atob(dataUrl.slice(dataUrl.indexOf(',') + 1))
+        const bytes = new Uint8Array(raw.length)
+        for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i)
+        const imported = await readProjectFont(new File([bytes], name))
+        ensureCurrent(original, signal)
+        const existing = original.fonts?.find((f) => f.id === imported.id)
+        if (!existing) store.change({ fonts: [...(original.fonts ?? []), imported] })
+        return { id: imported.id, name: existing?.name ?? imported.name, reused: !!existing }
+      },
+    ),
+    tool(
       'add_text',
       '添加车身文字',
       'Add a text layer. A race font with subtitle creates a motorsport wordmark. Use a CSS hex color like #FFFFFF.',
@@ -799,18 +928,41 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
       },
     ),
     tool(
+      'continue_layer',
+      '跨面续贴',
+      'Align an ungrouped visible layer across a measured paint boundary. From the left/right, choose front or rear, or vice versa. Front and hood can also be joined. Check returns two proposed placements and seam points. Apply moves the source and appends a separate editable layer in one undo step. The share on the source is 0.1–0.9 (default 0.5). Projection is approximate. Inspect curved corners after placement.',
+      z.strictObject({
+        id: key,
+        to: face,
+        action: z.enum(['check', 'apply']),
+        share: z.number().min(0.1).max(0.9).optional(),
+      }),
+      ({ id, to, action, share }, signal) =>
+        store.continueLayer(id, to, share ?? 0.5, action === 'apply', signal),
+    ),
+    tool(
       'mirror_side',
       '复制或镜像两侧',
-      'Copy layers from the left or right side to the opposite side. Default: mirror the graphics, keep text legible and append to the target. Set replace to replace unlocked target layers. Optionally copy only one layer.',
+      'Copy layers from the left or right side to the opposite side. Default: mirror the graphics, keep text legible and append to the target. Set replace to replace unlocked target layers. Optionally choose one layerId or multiple ids.',
       z.strictObject({
         from: z.enum(['left', 'right']),
         mirror: z.boolean().optional(),
         replace: z.boolean().optional(),
         layerId: key.optional(),
+        ids: z.array(key).min(1).max(240).optional(),
         readableText: z.boolean().optional(),
       }),
-      (a) =>
-        store.copySide(a.from, a.mirror ?? true, a.replace ?? false, a.layerId, a.readableText ?? true),
+      (a) => {
+        if (a.ids && a.layerId) throw Error('请在同一车面选择图层')
+        if (a.ids?.some((id) => store.layer(id).face !== a.from)) throw Error('请在同一车面选择图层')
+        return store.copySide(
+          a.from,
+          a.mirror ?? true,
+          a.replace ?? false,
+          a.ids ?? a.layerId,
+          a.readableText ?? true,
+        )
+      },
     ),
     tool(
       'auto_layout',

@@ -1,3 +1,6 @@
+import type { ProjectFont } from './fonts'
+import type { LayerEffects } from './layerEffects'
+import type { VectorSpec } from './vector'
 import type { PaintEffect } from '../engine/paintEffect'
 import type { StudioRig } from '../engine/roads/studioRig'
 
@@ -155,6 +158,11 @@ export interface Environment {
   intensity: number
 }
 export interface Decal {
+  vector?: VectorSpec
+  effects?: LayerEffects
+  group?: string
+  curve?: number
+  fontId?: string
   id: string
   name: string
   kind: 'image' | 'text' | 'pattern'
@@ -222,6 +230,7 @@ export interface Zone {
   shape: 'rect' | 'ellipse'
 }
 export interface Project {
+  fonts?: ProjectFont[]
   version: 1
   artRevision?: 2
   name: string
@@ -240,6 +249,8 @@ export interface Project {
 }
 export type SaveState = 'saving' | 'saved' | 'unsaved'
 export interface State {
+  multi?: string[]
+  flat?: boolean
   project: Project
   pendingVehicle?: { id: string }
   selection: string | null
@@ -288,8 +299,9 @@ export const viewFace = (view: View): Face => (view === 'free' || view === 'back
 export const maxFileBytes = 280 * 1024 * 1024
 // Keep headroom for layer metadata, names, credits, and multi-byte characters
 // in the JSON container. Media here are already encoded data URLs.
-export function checkMediaSize(p: Pick<Project, 'uploads' | 'cars'>) {
+export function checkMediaSize(p: Pick<Project, 'uploads' | 'cars' | 'fonts'>) {
   const bytes =
+    (p.fonts?.reduce((n, f) => n + f.data.length, 0) ?? 0) +
     p.uploads.reduce((n, a) => n + a.image.length + a.thumb.length, 0) +
     p.cars.reduce((n, c) => n + (c.source?.length || 0), 0)
   if (bytes > maxFileBytes - 12 * 1024 * 1024)

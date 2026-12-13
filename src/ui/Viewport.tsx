@@ -9,7 +9,7 @@ import { studio } from '../studio/store'
 import { importImages } from '../studio/files'
 import { assetMime, openProjectFile, restoreCamera, openPanel, run, useStudio, viewport } from './session'
 import { IconButton, LayerThumb } from './Common'
-import { LayerTransform } from './transform'
+import { LayerTransform, selectedLayers } from './transform'
 import { DropGuide } from './dropGuide'
 
 export function attachGestures(canvas: HTMLCanvasElement, stage: Stage) {
@@ -92,7 +92,8 @@ export function attachGestures(canvas: HTMLCanvasElement, stage: Stage) {
         selected &&
         !selected.locked &&
         selected.visible &&
-        (g.layer?.id === selected.id || e.altKey)
+        ((g.layer && studio.selectedIds.includes(g.layer.id)) || e.altKey) &&
+        !selectedLayers().some((l) => l.locked)
       ) {
         g.mode = 'move'
         g.layer = selected
@@ -135,8 +136,8 @@ export function attachGestures(canvas: HTMLCanvasElement, stage: Stage) {
     const latest = pointer.get(e.pointerId)!
     if (latest.x !== e.clientX || latest.y !== e.clientY) move(e)
     if (g.mode === 'waiting' && !g.pan && !studio.state.preview) {
-      if (g.hit) studio.face(g.hit.face)
-      studio.select(g.layer?.id ?? null)
+      if (g.hit && g.hit.face !== studio.state.face) studio.face(g.hit.face)
+      studio.select(g.layer?.id ?? null, e.shiftKey || e.ctrlKey || e.metaKey)
     } else if (g.mode === 'orbit' && !studio.selected) {
       const { angle, pitch } = stage.cameraState
       if (pitch > 1) studio.face('roof')
@@ -222,6 +223,12 @@ function viewportInsets(canvas: HTMLCanvasElement) {
   } else if (panel && panel.right > p.width * 0.88)
     right = clamp(p.width - panel.left + 10, 0, p.width * 0.36)
   else right = p.width * 0.045
+  const desk = document.querySelector('.flat-desk')?.getBoundingClientRect()
+  if (desk && desk.height > 1) {
+    const limit = tools && tools.height > 0 ? Math.min(tools.top, desk.top) : desk.top
+    bottom = Math.max(0, p.bottom - limit + 6)
+    top = Math.min(54, Math.max(0, (p.height - bottom) * 0.13))
+  }
   return { left, right, bottom, top }
 }
 function guardDrop(hit: SurfacePoint | null) {
@@ -293,7 +300,7 @@ function Opening() {
 }
 export function Viewport({ onCamera }: { onCamera: (camera: CameraState) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const { panel, preview, project, selection, dialog } = useStudio()
+  const { panel, preview, project, selection, dialog, flat } = useStudio()
   const [state, status] = useState<'loading' | 'failed' | 'ready'>('loading')
   const [message, setMessage] = useState('')
   const [loaded, setLoaded] = useState(false)
@@ -369,7 +376,7 @@ export function Viewport({ onCamera }: { onCamera: (camera: CameraState) => void
     // Measure the committed panel before the first render with its new
     // camera. An extra RAF here can leave a stale hit projection for a frame.
     canvas.current?.dispatchEvent(new Event('fitcamera'))
-  }, [panel, preview, selection, retry])
+  }, [panel, preview, selection, retry, flat])
   useEffect(() => {
     if (state !== 'loading') {
       setSlow(false)
@@ -448,11 +455,12 @@ export function SelectionTools() {
   const { preview, panel, selection } = useStudio()
   const layer = studio.selected
   if (preview || !selection || !layer || panel === 'layers' || panel === 'text') return null
+  const count = studio.selectedIds.length
   return (
     <div className="selection-tools glass">
-      <button onClick={() => openPanel(layer.kind === 'text' ? 'text' : 'layers')}>
+      <button onClick={() => openPanel(count === 1 && layer.kind === 'text' ? 'text' : 'layers')}>
         <LayerThumb layer={layer} />
-        <span>{layer.generated ? tr(layer.name) : layer.name}</span>
+        <span>{count > 1 ? tr('已选 {0} 层', count) : layer.generated ? tr(layer.name) : layer.name}</span>
         <Move size={15} />
       </button>
       <i className="sep" />

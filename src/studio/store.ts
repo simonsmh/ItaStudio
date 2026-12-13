@@ -1,8 +1,12 @@
+import { letteringRatio } from '../engine/lettering'
+import { loadProjectFonts, validateProjectFonts } from './fonts'
 import { assetName, t } from '../i18n'
 import { editionForHero, editionById } from '../editions'
 import { boundZone } from './zones'
+import { applyBatch, expandGroups, relinkCopies, tidyGroups, type BatchCommand } from './batch'
 import { checkTeslaUV } from '../engine/tesla'
-import { loadGuide } from '../engine/guides'
+import { loadGuide, planningGuide } from '../engine/guides'
+import { continueAcross } from './continuation'
 import { waitForShared } from './waitForShared'
 import { titleInk } from '../engine/print'
 import { get, set } from 'idb-keyval'
@@ -56,6 +60,7 @@ import {
 
 export type Poster = { image: string; aspect: number }
 export type Change = Partial<Project>
+type HistoryEntry = Pick<State, 'project' | 'selection' | 'multi' | 'face'>
 type Placement = SurfacePoint & Partial<Pick<Decal, 'width' | 'rotation' | 'opacity' | 'flipX' | 'flipY'>>
 const baseState = (): State => ({
   project: projectTemplate(),
@@ -88,9 +93,9 @@ export class Studio {
   previewProvider?: (p: Project) => Poster | undefined
   private data: State = baseState()
   private subscriptions = new Set<() => void>()
-  private previous: Project[] = []
-  private future: Project[] = []
-  private draft: Project | null = null
+  private previous: HistoryEntry[] = []
+  private future: HistoryEntry[] = []
+  private draft: HistoryEntry | null = null
   private saveTimer?: ReturnType<typeof setTimeout>
   private toastTimer?: ReturnType<typeof setTimeout>
   private serial = 0
@@ -104,6 +109,10 @@ export class Studio {
   }
   get selected() {
     return this.project.layers.find((l) => l.id === this.data.selection)
+  }
+  get selectedIds(): string[] {
+    const { selection, multi } = this.data
+    return multi ? [...multi] : selection ? [selection] : []
   }
   // Keep a manual pivot choice local to the selection. Existing projects
   // retain their exact coordinates and WebMCP defaults to image-centre edits.
@@ -133,6 +142,7 @@ export class Studio {
   }
   ui(patch: Partial<Omit<State, 'project'>>) {
     if (patch.selection !== undefined && patch.selection !== this.data.selection) {
+      if (!('multi' in patch)) patch.multi = undefined
       const layer = patch.selection && this.project.layers.find((l) => l.id === patch.selection)
       // Hold this choice until deselection. Zooming below 100% must not
       // suddenly switch a continuous drag back to the centre of the image.
@@ -154,7 +164,13 @@ export class Studio {
       this.storageKey = key
       if (design) {
         const { project, favorites, recent, poster, camera, archived } = design
-        this.data = { ...this.data, project, favorites: favorites || [], recent: recent || [] }
+        await loadProjectFonts(project, true)
+        this.data = {
+          ...this.data,
+          project,
+          favorites: favorites || [],
+          recent: recent || [],
+        }
         this.resumed = true
         this.restoreView = camera
         if (poster?.image.startsWith('data:image/webp;')) this.firstFrame = poster
@@ -200,7 +216,13 @@ export class Studio {
           /* Preview failures must not block saving the project. */
         }
         if (!this.storageKey) throw Error('无法读取原有自动保存，请下载工程文件')
-        await set(this.storageKey, { project, favorites, recent, poster, camera })
+        await set(this.storageKey, {
+          project,
+          favorites,
+          recent,
+          poster,
+          camera,
+        })
         if (this.project === project) this.ui({ save: 'saved' })
       } catch {
         this.ui({ save: 'unsaved' })
@@ -208,59 +230,84 @@ export class Studio {
     })
     await this.saveChain
   }
-  private adopt(project: Project, selection = this.data.selection) {
+  private checkpoint(): HistoryEntry {
+    const { project, selection, multi, face } = this.data
+    return { project, selection, multi, face }
+  }
+  private restore(entry: HistoryEntry) {
+    this.adopt(entry.project, entry.selection, entry.multi ?? [], entry.face)
+  }
+  private adopt(
+    project: Project,
+    selection = this.data.selection,
+    multi = selection === this.data.selection ? this.data.multi : undefined,
+    face = this.data.face,
+  ) {
     this.data = { ...this.data, project, pendingVehicle: undefined }
-    const layer = project.layers.find((l) => l.id === selection)
+    let layer = project.layers.find((l) => l.id === selection)
+    let retained: string[] | undefined
+    if (multi?.length && selection) {
+      const available = new Set(
+        project.layers.filter((l) => l.face === (layer?.face ?? face)).map((l) => l.id),
+      )
+      const ids = multi.filter((id) => available.has(id))
+      layer ??= project.layers.find((l) => l.id === ids.at(-1))
+      if (ids.length > 1 && layer && ids.includes(layer.id)) retained = ids
+    }
     this.ui({
       canUndo: this.previous.length > 0,
       canRedo: this.future.length > 0,
       selection: layer?.id ?? null,
-      face: layer?.face ?? this.data.face,
+      multi: retained,
+      face: layer?.face ?? face,
       save: 'saving',
     })
     if (!this.draft) this.schedule()
   }
-  private record(p: Project) {
-    this.previous.push(p)
+  private record(entry: HistoryEntry) {
+    this.previous.push(entry)
     if (this.previous.length > maxHistory) this.previous.shift()
     this.future = []
   }
   begin() {
-    if (!this.draft) this.draft = this.project
+    if (!this.draft) this.draft = this.checkpoint()
   }
   finish(cancel = false) {
     if (!this.draft) return
     const before = this.draft
     this.draft = null
-    if (this.project === before) return
-    if (!cancel) this.record(before)
-    this.adopt(cancel ? before : this.project)
+    if (this.project === before.project) return
+    if (cancel) return this.restore(before)
+    this.record(before)
+    this.adopt(this.project)
   }
-  change(patch: Change, selection = this.data.selection) {
+  change(patch: Change, selection = this.data.selection, multi?: string[]) {
     const next = { ...this.project, ...patch }
-    if (patch.uploads || patch.cars) checkMediaSize(next)
-    if (!this.draft) this.record(this.project)
-    this.adopt(next, selection)
+    if (patch.uploads || patch.cars || patch.fonts) checkMediaSize(next)
+    if (patch.fonts) validateProjectFonts(next)
+    if (patch.layers) next.layers = tidyGroups(patch.layers)
+    if (!this.draft) this.record(this.checkpoint())
+    this.adopt(next, selection, multi)
   }
   undo() {
     this.finish()
     const old = this.previous.pop()
     if (!old) return false
-    this.future.push(this.project)
-    this.adopt(old)
+    this.future.push(this.checkpoint())
+    this.restore(old)
     return true
   }
   redo() {
     this.finish()
     const next = this.future.pop()
     if (!next) return false
-    this.previous.push(this.project)
-    this.adopt(next)
+    this.previous.push(this.checkpoint())
+    this.restore(next)
     return true
   }
   replace(p: Project) {
     this.finish()
-    this.record(this.project)
+    this.record(this.checkpoint())
     this.ui({
       tab: 'characters',
       face: 'left',
@@ -273,24 +320,65 @@ export class Studio {
     this.adopt(p, null)
   }
   reset(blank: boolean) {
-    const { uploads, cars } = this.project
-    this.replace({ ...projectTemplate(blank), uploads, cars })
+    const { uploads, cars, fonts } = this.project
+    this.replace({ ...projectTemplate(blank), uploads, cars, fonts })
   }
   toggleFavorite(id: string) {
     const fav = this.data.favorites
-    this.ui({ favorites: fav.includes(id) ? fav.filter((f) => f !== id) : [id, ...fav] })
+    this.ui({
+      favorites: fav.includes(id) ? fav.filter((f) => f !== id) : [id, ...fav],
+    })
     this.schedule()
   }
   rememberColor(color: string) {
-    this.ui({ recent: [color, ...this.data.recent.filter((c) => c !== color)].slice(0, 7) })
+    this.ui({
+      recent: [color, ...this.data.recent.filter((c) => c !== color)].slice(0, 7),
+    })
     this.schedule()
   }
-  select(id: string | null) {
+  select(id: string | null, extend = false) {
     const layer = this.project.layers.find((l) => l.id === id)
-    this.ui({ selection: layer?.id ?? null, face: layer?.face ?? this.data.face })
+    if (!layer) return this.selectMany([])
+    const linked = layer.group ? expandGroups(this.project.layers, [layer.id]) : [layer.id]
+    if (!extend || layer.face !== this.data.face) return this.selectMany(linked, layer.id)
+    const current = new Set(this.selectedIds)
+    const toggleOff = linked.every((key) => current.has(key))
+    for (const key of linked) {
+      if (toggleOff) current.delete(key)
+      else current.add(key)
+    }
+    const primary = toggleOff ? this.data.selection : layer.id
+    this.selectMany([...current], primary && current.has(primary) ? primary : undefined)
+  }
+  // Unlike select(), this precise API can isolate one member for editing.
+  selectMany(ids: readonly string[], primary?: string) {
+    const unique = [...new Set(ids)]
+    const selection = primary ?? unique.at(-1) ?? null
+    if (selection !== null && !unique.includes(selection)) throw Error('主图层不在选区内')
+    const lookup = new Map(this.project.layers.map((l) => [l.id, l]))
+    const face = selection ? lookup.get(selection)?.face : this.data.face
+    if (!face || unique.some((id) => !lookup.has(id))) throw Error('图层不存在')
+    if (unique.some((id) => lookup.get(id)!.face !== face)) throw Error('请在同一车面选择图层')
+    this.ui({ selection, face, multi: unique.length > 1 ? unique : undefined })
+  }
+  batch(command: BatchCommand, initial?: readonly Decal[]) {
+    const selected = this.selectedIds
+    const { layers, ids } = applyBatch(this.project.layers, selected, command, initial)
+    if (
+      layers.length !== this.project.layers.length ||
+      layers.some((l, i) => l !== this.project.layers[i])
+    ) {
+      const index = selected.indexOf(this.data.selection!)
+      this.change({ layers }, ids[index] ?? ids.at(-1) ?? null, ids)
+    }
+    const active = new Set(ids)
+    return this.project.layers.filter((l) => active.has(l.id))
   }
   face(face: Face) {
-    this.ui({ face, selection: this.selected?.face === face ? this.data.selection : null })
+    this.ui({
+      face,
+      selection: this.selected?.face === face ? this.data.selection : null,
+    })
   }
   paint(patch: Partial<Paint>) {
     this.change({ paint: { ...this.project.paint, ...patch } })
@@ -375,7 +463,11 @@ export class Studio {
   addCar(car: Car) {
     if (this.project.cars.length >= 50) throw Error('每个工程支持 50 台本地车辆')
     this.change(
-      { cars: [...this.project.cars, car], carId: car.id, layers: refitVehicle(this.project, car.id) },
+      {
+        cars: [...this.project.cars, car],
+        carId: car.id,
+        layers: refitVehicle(this.project, car.id),
+      },
       null,
     )
   }
@@ -422,6 +514,17 @@ export class Studio {
       patch.name ??= patch.text || '文字'
     }
     const l = { ...old, ...patch }
+    if (l.fontId && !this.project.fonts?.some((f) => f.id === l.fontId))
+      throw Error('工程字体数据无效，请重新导入字体')
+    if (
+      l.kind === 'text' &&
+      (old.curve || old.fontId || l.curve || l.fontId) &&
+      (['text', 'subtitle', 'font', 'fontId', 'curve', 'spacing', 'outline'] as const).some(
+        (k) => k in patch && patch[k] !== old[k],
+      )
+    )
+      l.ratio = letteringRatio(l)
+    if (l.face !== old.face) delete l.group
     if (
       l.fitOrigin &&
       (['x', 'y', 'width', 'ratio', 'rotation', 'face', 'flipX', 'flipY'] as const).some(
@@ -437,12 +540,46 @@ export class Studio {
     if (this.layer(id).locked) throw Error('图层已锁定，请先解锁')
     this.change({ layers: this.project.layers.filter((l) => l.id !== id) })
   }
+  async continueLayer(id: string, to: Face, share: number, apply: boolean, signal?: AbortSignal) {
+    if (this.drafting) throw Error('设计正在更改，请重新读取后再试')
+    const original = this.project,
+      car = carById(original),
+      layer = this.layer(id)
+    if (original.layers.length >= 240) throw Error('已达图层上限，请先清理隐藏或重复图层')
+    const map = await waitForShared(loadGuide(car), signal)
+    signal?.throwIfAborted()
+    if (this.drafting || this.project !== original) throw Error('设计正在更改，请重新读取后再试')
+    if (!map) throw Error('车身可贴范围尚未就绪')
+    const result = continueAcross(
+      layer,
+      to,
+      share,
+      map[layer.face],
+      map[to],
+      planningGuide(car.id, layer.face, original.zones),
+      planningGuide(car.id, to, original.zones),
+    )
+    if (!apply) return { ...result, applied: false, layerId: null }
+    const source: Decal = {
+      ...layer,
+      ...result.source,
+      generated: false,
+      slot: undefined,
+      fitOrigin: undefined,
+    }
+    const target: Decal = { ...source, ...result.target, id: uid() }
+    const layers = original.layers.map((d) => (d === layer ? source : d))
+    layers.push(target)
+    this.change({ layers }, target.id)
+    return { ...result, applied: true, layerId: target.id }
+  }
   duplicate(id: string) {
     const original = this.layer(id)
     const d = {
       ...original,
       id: uid(),
       name: original.name.slice(0, 197) + ' 副本',
+      group: undefined,
       x: clamp(original.x + (original.x > 0.95 ? -0.025 : 0.025), -1, 2),
       y: clamp(original.y + (original.y > 0.92 ? -0.04 : 0.04), -2, 3),
       generated: false,
@@ -468,6 +605,9 @@ export class Studio {
   addText(text: string, face = this.data.face, params: Partial<Decal> = {}) {
     if (!text.trim()) throw Error('请先输入文字')
     const layer = textDecal(text.trim().slice(0, 96), face, params)
+    if (layer.fontId && !this.project.fonts?.some((f) => f.id === layer.fontId))
+      throw Error('工程字体数据无效，请重新导入字体')
+    if ((layer.fontId || layer.curve) && params.ratio === undefined) layer.ratio = letteringRatio(layer)
     return this.insert(
       params.x === undefined && params.y === undefined ? suggestPlacement(this.project, layer) : layer,
     )
@@ -477,7 +617,12 @@ export class Studio {
     if (asset.type !== 'custom' && asset.type !== 'hero') throw Error('请先选择角色或导入图片')
     const focuses = (this.project.focuses || []).filter((f) => f.assetId !== assetId)
     if (point)
-      focuses.push({ assetId, x: clamp(point.x), y: clamp(point.y), width: clamp(point.width, 0.02, 1) })
+      focuses.push({
+        assetId,
+        x: clamp(point.x),
+        y: clamp(point.y),
+        width: clamp(point.width, 0.02, 1),
+      })
     this.change({ focuses })
     return { assetId, focus: this.asset(assetId).focus || null }
   }
@@ -487,7 +632,9 @@ export class Studio {
     if (id && !target) throw Error('当前车型中没有该保护区')
     if (!target && zones.length >= 240) throw Error('单个工程最多保存 240 个保护区')
     const zone = boundZone({ ...area, id: target?.id || uid(), carId })
-    this.change({ zones: target ? zones.map((z) => (z === target ? zone : z)) : [...zones, zone] })
+    this.change({
+      zones: target ? zones.map((z) => (z === target ? zone : z)) : [...zones, zone],
+    })
     return zone
   }
   unprotect(id: string) {
@@ -519,7 +666,12 @@ export class Studio {
       if (l !== original && (!all || l.kind !== 'image' || l.locked || l.assetId !== original.assetId))
         return l
       if (asset.type === 'sticker' && l.slot === 'main') throw Error('请选择角色或导入图片替换主图')
-      const next = { ...l, assetId: asset.id, name: asset.name, ratio: asset.width / asset.height }
+      const next = {
+        ...l,
+        assetId: asset.id,
+        name: asset.name,
+        ratio: asset.width / asset.height,
+      }
       if (Math.abs(next.ratio - l.ratio) > 0.01) delete next.fitOrigin
       updated.push(next)
       return next
@@ -599,7 +751,11 @@ export class Studio {
     const current = this.activeSkin()
     if (!current) throw Error('请先应用一张整车 UV 贴图')
     if (current.side) return current
-    const skin: Skin = { ...current, side: 'left', oppositeId: current.assetId }
+    const skin: Skin = {
+      ...current,
+      side: 'left',
+      oppositeId: current.assetId,
+    }
     this.change({ skin })
     return skin
   }
@@ -635,7 +791,11 @@ export class Studio {
       return
     }
     if (asset.type !== 'hero') {
-      const initial = imageDecal(asset, { face: this.state.face, x: 0.46, y: 0.5 })
+      const initial = imageDecal(asset, {
+        face: this.state.face,
+        x: 0.46,
+        y: 0.5,
+      })
       this.insert(asset.type === 'pattern' ? initial : suggestPlacement(p, initial))
       this.notify(t('已添加「{0}」，拖动可调整位置', assetName(asset)))
       return
@@ -704,7 +864,12 @@ export class Studio {
     const kit = designKit(asset, p.settings)
     const paint =
       kit && p.settings.kitColors && p.settings.decoration && p.settings.mode !== 'clean'
-        ? { ...p.paint, primary: kit.palette[0], accent: kit.palette[1], line: kit.palette[2] }
+        ? {
+            ...p.paint,
+            primary: kit.palette[0],
+            accent: kit.palette[1],
+            line: kit.palette[2],
+          }
         : p.paint
     if (!targets.length) {
       const d = fitCharacter(
@@ -748,7 +913,13 @@ export class Studio {
               p.zones,
               p.settings.mirror ? 'mirror' : 'normal',
             )
-          return { ...d, id: l.id, visible: l.visible, rotation: l.rotation, opacity: l.opacity }
+          return {
+            ...d,
+            id: l.id,
+            visible: l.visible,
+            rotation: l.rotation,
+            opacity: l.opacity,
+          }
         }
         if (
           l.generated &&
@@ -850,21 +1021,39 @@ export class Studio {
     this.change(next, null)
     this.notify(settings.mirror ? '已完成双侧布局，文字保持正读' : t('已完成{0}布局', t(faceNames[face])))
   }
-  copySide(from: Face, mirror: boolean, replace: boolean, onlyId?: string, readable = true) {
+  copySide(
+    from: Face,
+    mirror: boolean,
+    replace: boolean,
+    onlyId?: string | readonly string[],
+    readable = true,
+  ) {
     if (!isSide(from)) throw Error('请在左侧或右侧执行双向复制')
     const to = opposite(from)
-    const targets = this.project.layers.filter((l) => l.face === from && (!onlyId || l.id === onlyId))
+    const ids = onlyId === undefined ? undefined : new Set(typeof onlyId === 'string' ? [onlyId] : onlyId)
+    const targets = this.project.layers.filter((l) => l.face === from && (!ids || ids.has(l.id)))
     if (!targets.length) throw Error('当前侧没有可复制的图层')
-    const extra = targets.map((l) => ({
-      ...transfer(l, to, mirror, readable),
-      generated: false,
-      slot: undefined,
-      fitOrigin: undefined,
-    }))
-    if (onlyId && replace) throw Error('单层复制不支持替换整侧')
+    if (ids && targets.length !== ids.size) throw Error('请在同一车面选择图层')
+    const extra = relinkCopies(
+      targets.map((l) => ({
+        ...transfer(l, to, mirror, readable),
+        generated: false,
+        slot: undefined,
+        fitOrigin: undefined,
+      })),
+    )
+    if (ids && replace) throw Error('单层复制不支持替换整侧')
     const layers = this.project.layers.filter((l) => !replace || l.face !== to || l.locked)
     if (layers.length + extra.length > 240) throw Error('图层过多，请先清理再复制')
-    this.change({ layers: layers.concat(extra) }, onlyId ? extra[0].id : null)
+    const primary = Math.max(
+      0,
+      targets.findIndex((l) => l.id === this.data.selection),
+    )
+    this.change(
+      { layers: layers.concat(extra) },
+      ids ? extra[primary].id : null,
+      ids ? extra.map((l) => l.id) : undefined,
+    )
     this.face(to)
     this.notify(
       t(mirror ? '已将 {0} 个图层镜像到{1}' : '已将 {0} 个图层复制到{1}', targets.length, t(faceNames[to])),
@@ -895,7 +1084,11 @@ export class Studio {
       selection = layers[0].id
     }
     this.change(extra, selection)
-    this.ui({ tab: 'uploads', dialog: null, panel: pt ? 'layers' : nativeUV ? 'paint' : 'library' })
+    this.ui({
+      tab: 'uploads',
+      dialog: null,
+      panel: pt ? 'layers' : nativeUV ? 'paint' : 'library',
+    })
     this.notify(
       side
         ? t('已更新{0}贴图，另一侧保持不变', t(faceNames[side]))

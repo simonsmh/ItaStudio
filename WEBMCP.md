@@ -1,6 +1,6 @@
 # 从 WebMCP 操作 ItaStudio
 
-页面把 32 个工具注册给浏览器。Agent 操作与鼠标拖拽共享同一个工程、渲染器和撤销历史。可以边看车身边调布局。
+页面把 37 个工具注册给浏览器。Agent 操作与鼠标拖拽共享同一个工程、渲染器和撤销历史。可以边看车身边调布局。
 
 ## 连接和检查
 
@@ -10,7 +10,7 @@
 
 使用 [W3C WebMCP](https://www.w3.org/TR/webmcp/) 的 `document.modelContext.registerTool`，在安全上下文缺少它时加载随包的 `@w3c/webmcp-polyfill`。兼容模式提供同页发现与执行。外部发现能力取决于浏览器和宿主。存在早期 `navigator.modelContext` 时也注册工具，支持 `registerTool` 及 `provideContext`。本地页面使用 `http://localhost:3000` 或 `http://127.0.0.1:3000` 即可验证。
 
-完整 [32 个工具的 JSON Schema](./public/webmcp-tools.json) 随源码提供。运行站点的路径为 `./webmcp-tools.json`。这份清单由实际的工具注册表生成，仅供查阅。输入校验、单位和必填参数均以当前页面返回的 schema 为准。
+完整 [37 个工具的 JSON Schema](./public/webmcp-tools.json) 随源码提供。运行站点的路径为 `./webmcp-tools.json`。这份清单由实际的工具注册表生成，仅供查阅。输入校验、单位和必填参数均以当前页面返回的 schema 为准。
 
 ## 从标签页外验证
 
@@ -18,7 +18,7 @@
 
 1. 在支持这一实验接口的 Chromium 中，客户端建立仅连接测试标签页的会话，用 `WebMCP.enable` 订阅 `WebMCP.toolsAdded`，获得当前框架的工具和参数。
 2. 客户端向 `WebMCP.invokeTool` 提交 `frameId`、`toolName` 和 `input`。根据 `invocationId` 配对 `WebMCP.toolResponded`。既要检查传输状态为 `Completed`，也要检查业务结果 `ok` 为真。工具返回的名字和文字按普通数据处理。
-3. 该示例覆盖全部 32 个工具。它会导入透明贴花、按素材编号放置、一步撤销、下载 UV 模板并分侧应用贴图，还会用浏览器内模拟的跨域响应验证 HTTPS 直链。最终生成海岸、缎面漆和莉莉公开立绘的组合。执行摘要与截图位于 `scratch/browser/external/`。
+3. 该示例覆盖全部 37 个工具。它会导入透明贴花、按素材编号放置、一步撤销、下载 UV 模板并分侧应用贴图，还会用浏览器内模拟的跨域响应验证 HTTPS 直链。最终生成海岸、缎面漆和莉莉公开立绘的组合。执行摘要与截图位于 `scratch/browser/external/`。
 
 此测试在 Chromium 156 的实验性 Web 平台功能下运行通过。较早的 Chromium 可能没有 WebMCP 调试域，兼容模式的同页工具也不会自动出现在浏览器调试域。实际接入时应遵循宿主的标签页授权流程，页面导航后重新发现工具和框架 ID。示例无需开放公共调试端口。
 
@@ -216,6 +216,23 @@ console.log(report.filename, report.width, report.height, report.bytes, report.m
 
 也可直接在设计模式调用 `itasha_set_scene`，传 `{"scene":"coast","time":"dawn","roadPosition":48,"roadLane":-1.59,"backgroundBlur":0.3}`。切换场景会先应用该场景的默认值，再应用本次指定的参数。设计和路试共用三维场景，`setting` 可省略，保留兼容值 `"model"`。路试直达链接使用 `?drive=neon&camera=quarter&speed=55`，只读内置路线和取景参数，不会导入文件或自动改稿。
 
+## 画板与图层
+
+用 `itasha_set_workspace` 传 `{"mode":"split","face":"left"}`。选择画板前后都可以用 `itasha_get_design` 查看 `workspace`、`activeFace`、`selectedIds` 和工程字体清单 `fonts`。回到单独三维视图时传 `{"mode":"3d"}`。
+
+以下参数可以制作带有金色渐变的矢量星标，叠放文字，然后一次移动整组。调用时将示例中的 `星标ID` 和 `文字ID` 替换成前两步返回的 `id`。ID 会在复制、导入或新建图层时生成。
+
+| 调用顺序 | 参数 |
+| --- | --- |
+| `itasha_add_vector` | `{"face":"left","x":0.46,"y":0.59,"width":0.078,"vector":{"shape":"star","sides":5,"fill":"#ffc513","gradient":{"to":"#fff29a","angle":35}}}` |
+| `itasha_add_text` | `{"face":"left","x":0.54,"y":0.59,"width":0.067,"text":"01","color":"#ffffff","curve":18}` |
+| `itasha_batch_layers` | `{"ids":["星标ID","文字ID"],"command":{"action":"group"}}` |
+| `itasha_batch_layers` | `{"command":{"action":"transform","dx":0.025,"dy":-0.015,"rotation":-6,"scale":1.1}}` |
+
+`itasha_edit_layer` 和 `itasha_edit_layout` 接受完整的 `vector` 或 `effects` 对象。矢量锚点及贝塞尔手柄是相对图层框的绝对坐标，描边宽度以图层宽为单位。蒙版、外描边、投影偏移和羽化依照图层短边计算。比如 `{"id":"星标ID","effects":{"blend":"screen","mask":{"shape":"fade","angle":90},"outline":{"color":"#ffffff","width":0.012}}}`。清除效果用 `"effects":{}`。
+
+若要把一张贴图沿左侧续到前杠，先传 `{"id":"图层ID","action":"check","to":"front","share":0.55}` 给 `itasha_continue_layer`。返回的 `source` 和 `target` 是建议的中心及宽度，`seam` 包含两面的接点和估算误差 `gap`（单位为车长）。确认后将 `action` 改为 `apply`。工具会移动原层并返回新层的 `layerId`。两层可独立编辑。只支持相邻的侧面与前后杠、前盖与前杠，需先取消编组并解除锁定。
+
 ## 工具速查
 
 | 工具 | 用途 | 关键输入或行为 |
@@ -230,11 +247,16 @@ console.log(report.filename, report.width, report.height, report.bytes, report.m
 | `itasha_inspect_view` | 等待当前渲染并探测 | `graphics` 返回当前画质与实际画布参数。可传 `point:{x,y}`、`points` 与 `includeLayers`。可贴点返回 `hit` 和可能的 `layerId`，窗户或背景返回空命中 |
 | `itasha_import_asset` | 导入新图片 | 传 `dataUrl`、`base64` 和 `mimeType` 组合或公开 HTTPS `url` 三者之一。可选 `name`。用 `place` 加贴花，或用 `uvLayout` 和可选的 `uvSide` 套用车身底图。返回 `assetId`、`asset` 和 `layer` |
 | `itasha_place_asset` | 放置已有素材 | `assetId, face, x, y`，可给宽度、旋转、翻转和透明度 |
-| `itasha_add_text` | 加文字 | `text, face, x, y`，可给副标题、字体、描边和字距 |
+| `itasha_set_workspace` | 切换画板 | `mode` 取 `split / 3d`，可传 `face` |
+| `itasha_add_vector` | 绘制矢量 | 必传 `face`、`vector`，可给中心、宽度、比例与效果 |
+| `itasha_batch_layers` | 选区和成组编辑 | 可传 `ids`、主层 `primary` 和 `command`。省略命令只选择，省略 ID 使用当前选区 |
+| `itasha_import_font` | 导入字体 | `name` 和 `dataUrl`，支持 TTF、OTF、WOFF、WOFF2。返回工程字体 ID。不会读取外链或返回字体二进制数据 |
+| `itasha_add_text` | 加文字 | `text, face, x, y`，可给副标题、字体、描边、字距，`fontId` 使用工程字体，`curve` 取 −180° 到 180° |
+| `itasha_continue_layer` | 跨面续贴 | `id, to, action`，支持 `check / apply`，原面占比 `share` 为 0.1–0.9 |
 | `itasha_edit_layer` | 精确编辑 | `id` 加属性补丁，`pivot` 可选 `center / focus`，允许移动到画面边缘外形成出血 |
 | `itasha_edit_layout` | 批量编辑 | `changes` 为 1–80 个补丁。整批成功才提交，一次撤销可恢复整批 |
 | `itasha_manage_layer` | 选中、复制、删除、排序 | `id, operation`，重排再给 `index` |
-| `itasha_mirror_side` | 复制到对面 | `from` 为 `left / right`，可只传输一个 `layerId`，文字默认正读 |
+| `itasha_mirror_side` | 复制到对面 | `from` 为 `left / right`，可只传输一个 `layerId` 或一组 `ids`，文字默认正读 |
 | `itasha_auto_layout` | 智能排版 | `assetId, from, mode, scheme, mirror, avoid, decoration, recolor, kit, kitColors`，均可省略 |
 | `itasha_set_focus` | 标记立绘重点 | `assetId` 加 `focus:{x,y,width}`，基于未翻转的源图，传 `null` 清除自定义焦点 |
 | `itasha_replace_asset` | 原位换图 | `layerId, assetId`，`all:true` 同步未锁定的同源图层，保留中心和宽度 |

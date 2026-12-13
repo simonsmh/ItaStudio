@@ -92,7 +92,12 @@ type Props = {
   loading: string
 }
 function close() {
-  studio.ui({ dialog: null, presetEntry: undefined, paletteEntry: undefined, exportTemplate: undefined })
+  studio.ui({
+    dialog: null,
+    presetEntry: undefined,
+    paletteEntry: undefined,
+    exportTemplate: undefined,
+  })
 }
 function FileArea({
   label,
@@ -537,7 +542,7 @@ function MirrorDialog({ start }: Props) {
         face,
         mirror,
         scope === 'all' && replace,
-        scope === 'one' ? l?.id : undefined,
+        scope === 'one' ? studio.selectedIds : undefined,
         readable,
       )
       close()

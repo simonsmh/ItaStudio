@@ -1,33 +1,31 @@
 import { t as tr, display } from '../i18n'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import {
-  ArrowDown,
-  ArrowUp,
-  Copy,
-  Eye,
-  EyeOff,
   FlipHorizontal2,
   FlipVertical2,
-  GripVertical,
   ImageUp,
   Layers,
-  Lock,
   LockOpen,
   Plus,
+  PenTool,
   Scan,
-  ScanSearch,
-  Trash2,
   Type,
   WandSparkles,
 } from 'lucide-react'
 import { titleInk } from '../engine/print'
+import { letteringRatio } from '../engine/lettering'
+import { ContinuationPanel } from './Continuation'
+import { LayerEffectsPanel } from './LayerEffects'
+import { Lettering } from './Lettering'
+import { BatchPanel, LayerStack } from './LayerStack'
 import { inspectLayer } from '../studio/inspection'
 import { acceptImages, fromFile } from '../studio/files'
 import { studio } from '../studio/store'
 import { textDecal, focusBox } from '../studio/layout'
 import { isSide, faceNames, opposite, type Decal, type Face } from '../studio/types'
-import { FaceSelect, FaceStrip, Head, IconButton, LayerThumb, NumberBox, Slider, Toggle } from './Common'
-import { layerMime, openPanel, preserveFace, run, safe, useStudio, viewport } from './session'
+import { FaceSelect, FaceStrip, Head, NumberBox, Slider, Toggle } from './Common'
+import { compactQuery, openPanel, preserveFace, run, safe, useStudio } from './session'
+import './layer-stack.css'
 
 function SourceImage({ layer: l }: { layer: Decal }) {
   const { project } = useStudio()
@@ -194,6 +192,19 @@ function Transform({ layer: l }: { layer: Decal }) {
           {tr('垂直翻转')}
         </button>
       </div>
+      {l.vector && (
+        <button
+          className="subtle wide"
+          onClick={() =>
+            studio.ui({ flat: true, ...(window.matchMedia(compactQuery).matches ? { panel: null } : {}) })
+          }
+        >
+          <PenTool size={16} />
+          {tr('进入平面编辑')}
+        </button>
+      )}
+      <ContinuationPanel layer={l} />
+      <LayerEffectsPanel layer={l} />
       {l.kind === 'image' && <SourceImage layer={l} />}
       {l.kind === 'text' && (
         <button className="subtle wide" onClick={() => openPanel('text')}>
@@ -204,129 +215,19 @@ function Transform({ layer: l }: { layer: Decal }) {
     </section>
   )
 }
-function Row({ l }: { l: Decal }) {
-  const { selection } = useStudio()
-  const node = useRef<HTMLDivElement>(null)
-  const [over, set] = useState(false)
-  const selected = selection === l.id
-  useEffect(() => {
-    const el = node.current
-    if (!selected || !el) return
-    const list = el.parentElement!
-    if (
-      el.offsetTop < list.scrollTop ||
-      el.offsetTop + el.offsetHeight > list.scrollTop + list.clientHeight
-    )
-      list.scrollTop = el.offsetTop - 4
-  }, [selected])
-  return (
-    <div
-      className={'layer' + (selected ? ' chosen' : '') + (over ? ' over' : '')}
-      ref={node}
-      draggable={!l.locked}
-      onDragStart={(e) => {
-        e.dataTransfer.effectAllowed = 'move'
-        e.dataTransfer.setData(layerMime, l.id)
-      }}
-      onDragOver={(e) => {
-        if (e.dataTransfer.types.includes(layerMime)) {
-          e.preventDefault()
-          set(true)
-        }
-      }}
-      onDragLeave={() => set(false)}
-      onDrop={(e) => {
-        set(false)
-        const id = e.dataTransfer.getData(layerMime)
-        if (id && id !== l.id) {
-          e.preventDefault()
-          safe(() => studio.reorder(id, studio.project.layers.indexOf(l)))
-        }
-      }}
-    >
-      <button
-        className="layer-select"
-        onClick={() => studio.select(selected ? null : l.id)}
-        aria-pressed={selected}
-        title={l.generated ? tr(l.name) : l.name}
-        onDoubleClick={() => {
-          studio.select(l.id)
-          if (l.kind === 'text') openPanel('text')
-        }}
-      >
-        <GripVertical size={16} />
-        <LayerThumb layer={l} />
-        <span style={{ opacity: l.visible ? 1 : 0.6 }}>{l.generated ? tr(l.name) : l.name}</span>
-      </button>
-      <IconButton
-        icon={l.visible ? Eye : EyeOff}
-        label={tr(l.visible ? '隐藏{0}' : '显示{0}', l.generated ? tr(l.name) : l.name)}
-        size={17}
-        onClick={() => studio.update(l.id, { visible: !l.visible })}
-      />
-      <IconButton
-        icon={l.locked ? Lock : LockOpen}
-        label={tr(l.locked ? '解锁{0}' : '锁定{0}', l.generated ? tr(l.name) : l.name)}
-        size={16}
-        className={l.locked ? 'accent' : ''}
-        onClick={() => studio.update(l.id, { locked: !l.locked })}
-      />
-    </div>
-  )
-}
 export function LayerPanel() {
   const { project, face } = useStudio()
   const l = studio.selected
   const list = project.layers.filter((d) => d.face === face).reverse()
-  const idx = l ? list.indexOf(l) : -1
-  const shift = (delta: number) => {
-    if (l && list[idx + delta]) safe(() => studio.reorder(l.id, project.layers.indexOf(list[idx + delta])))
-  }
+  const keys = new Set(studio.selectedIds)
+  const selected = list.filter((layer) => keys.has(layer.id))
+  const multiple = selected.length > 1
   return (
     <>
       <FaceStrip value={face} />
       <div className="sections layer-content">
         {list.length ? (
-          <section>
-            <div className="layer-list" key={face}>
-              {list.map((l) => (
-                <Row key={l.id} l={l} />
-              ))}
-            </div>
-            {l && (
-              <div className="layer-actions">
-                <IconButton
-                  icon={ArrowUp}
-                  size={17}
-                  label="上移一层"
-                  disabled={idx <= 0 || l.locked}
-                  onClick={() => shift(-1)}
-                />
-                <IconButton
-                  icon={ArrowDown}
-                  size={17}
-                  label="下移一层"
-                  disabled={idx === list.length - 1 || l.locked}
-                  onClick={() => shift(1)}
-                />
-                <IconButton
-                  icon={ScanSearch}
-                  size={17}
-                  label="放大查看图层"
-                  onClick={() => safe(() => viewport.stage?.focusLayer(l))}
-                />
-                <span className="spacer" />
-                <button onClick={() => safe(() => studio.duplicate(l.id))}>
-                  <Copy />
-                  {tr('复制')}
-                </button>
-                <button disabled={l.locked} onClick={() => safe(() => studio.remove(l.id))}>
-                  <Trash2 />
-                  {tr('删除')}
-                </button>
-              </div>
-            )}
-          </section>
+          <LayerStack key={face} layers={list} selected={selected} />
         ) : (
           <div className="empty">
             <Layers />
@@ -337,14 +238,16 @@ export function LayerPanel() {
             <button onClick={() => openPanel('library')}>{tr('添加素材')}</button>
           </div>
         )}
-        {l ? (
+        {l && multiple ? (
+          <BatchPanel primary={l} layers={selected} />
+        ) : l ? (
           <Transform key={l.id} layer={l} />
         ) : (
           !!list.length && (
             <p className="hint">{tr('选择图层调整位置和大小，拖动列表里的图层可以改变叠放顺序。')}</p>
           )
         )}
-        {l && (
+        {l && !multiple && (
           <p className="hint">
             {tr('X、Y 为相对当前车面的中心位置。')}
             {l.generated ? tr('锁定后，智能布局会保留此图层。') : ''}
@@ -370,7 +273,7 @@ const fonts = [
 export function TextPanel() {
   const { project, face } = useStudio()
   const selected = studio.selected
-  const text = selected?.kind === 'text' ? selected : null
+  const text = selected?.kind === 'text' && studio.selectedIds.length === 1 ? selected : null
   const [draft, set] = useState(() => textDecal('', face))
   const l = text || draft
   const update = (patch: Partial<Decal>) => {
@@ -382,7 +285,11 @@ export function TextPanel() {
       if (!text) patch.width = temp.width
     }
     if (text) safe(() => studio.update(text.id, patch))
-    else set({ ...draft, ...patch })
+    else {
+      const next = { ...draft, ...patch }
+      if (next.curve || draft.curve || next.fontId || draft.fontId) next.ratio = letteringRatio(next)
+      set(next)
+    }
   }
   const focus = () => {
     if (text) studio.begin()
@@ -397,7 +304,11 @@ export function TextPanel() {
     safe(() => {
       if (!draft.text?.trim()) throw Error('请先输入文字')
       const { id, x, y, ...parameters } = draft
-      studio.addText(draft.text, face, { ...parameters, face, name: draft.text.trim() })
+      studio.addText(draft.text, face, {
+        ...parameters,
+        face,
+        name: draft.text.trim(),
+      })
       studio.notify(tr('文字已添加到{0}', tr(faceNames[face])))
     })
   }
@@ -416,7 +327,7 @@ export function TextPanel() {
                 key={t.id}
                 aria-pressed={l.id === t.id}
                 className={'subtle' + (l.id === t.id ? ' chosen' : '')}
-                onClick={() => studio.select(t.id === text?.id ? null : t.id)}
+                onClick={() => studio.selectMany(t.id === text?.id ? [] : [t.id])}
               >
                 {t.generated ? tr(t.name) : t.name}
               </button>
@@ -458,15 +369,16 @@ export function TextPanel() {
               <div className="font-options">
                 {fonts.map(([id, name]) => (
                   <button
-                    className={'subtle ' + id + (id === l.font ? ' chosen' : '')}
+                    className={'subtle ' + id + (!l.fontId && id === l.font ? ' chosen' : '')}
                     key={id}
-                    onClick={() => update({ font: id })}
+                    onClick={() => update({ font: id, fontId: undefined })}
                   >
                     <b>Aa</b>
                     {display(name)}
                   </button>
                 ))}
               </div>
+              <Lettering layer={l} onChange={update} />
             </section>
             <section>
               <div className="paint-inputs">

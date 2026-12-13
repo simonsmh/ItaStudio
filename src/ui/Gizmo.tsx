@@ -10,7 +10,7 @@ import { clamp, type Decal } from '../studio/types'
 import { focusBox, pivotTransform } from '../studio/layout'
 import { safe, useStudio, viewport } from './session'
 import { arrangeHandles, screenOrder, type Point as Pt } from './handles'
-import { LayerTransform } from './transform'
+import { LayerTransform, selectedLayers, selectionFrame } from './transform'
 
 type Quad = { corners: Pt[]; center: Pt; handles: Pt[]; order: number[] }
 const normals = {
@@ -46,7 +46,8 @@ function angle(x: number) {
   return ((((x + 540) % 360) + 360) % 360) - 180
 }
 function GripFrame({ layer, notice }: { layer: Decal; notice?: number }) {
-  const pivot = studio.focusAnchor(layer)
+  const batch = studio.selectedIds.length > 1
+  const pivot = batch ? undefined : studio.focusAnchor(layer)
   const [quad, set] = useState<Quad | null>(null)
   const [value, tip] = useState('')
   const shape = useRef<SVGSVGElement>(null)
@@ -65,7 +66,8 @@ function GripFrame({ layer, notice }: { layer: Decal; notice?: number }) {
   useLayoutEffect(() => {
     const refresh = () => {
       const draft = viewport.stage?.transient
-      const actual = draft?.id === layer.id ? draft : layer
+      const group = viewport.stage?.transients
+      const actual = draft?.id === layer.id ? (group ? selectionFrame(group, draft) : draft) : layer
       const next = bounds(pivot ? focusBox(pivot, actual) : actual, action.current?.order)
       if (next || !action.current) set(next)
     }
@@ -184,10 +186,12 @@ function GripFrame({ layer, notice }: { layer: Decal; notice?: number }) {
     if (studio.drafting || layer.id !== studio.selected?.id) return
     safe(() => {
       if (mode === 'copy') {
-        studio.duplicate(layer.id)
+        if (batch) studio.batch({ action: 'duplicate' })
+        else studio.duplicate(layer.id)
         studio.notify('已复制图层')
       } else {
-        studio.remove(layer.id)
+        if (batch) studio.batch({ action: 'delete' })
+        else studio.remove(layer.id)
         studio.notify('已删除图层，可撤销')
       }
     })
@@ -198,6 +202,15 @@ function GripFrame({ layer, notice }: { layer: Decal; notice?: number }) {
     e.preventDefault()
     e.stopPropagation()
     const d = (e.key === 'ArrowUp' || e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 10 : 1)
+    if (batch) {
+      safe(() =>
+        studio.batch({
+          action: 'transform',
+          ...(mode === 'size' ? { scale: Math.max(0.01, 1 + d * 0.01) } : { rotation: d }),
+        }),
+      )
+      return
+    }
     studio.update(
       layer.id,
       mode === 'size' ? { width: layer.width + d * 0.005 } : { rotation: angle(layer.rotation + d) },
@@ -289,5 +302,7 @@ export function Gizmo() {
     ['scene', 'paint', 'vehicles'].includes(panel || '')
   )
     return null
-  return <GripFrame key={layer.id} layer={layer} notice={notice?.serial} />
+  const layers = selectedLayers()
+  if (layers.some((l) => l.locked)) return null
+  return <GripFrame key={layer.id} layer={selectionFrame(layers, layer)} notice={notice?.serial} />
 }

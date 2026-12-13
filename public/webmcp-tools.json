@@ -830,6 +830,802 @@
       }
     },
     {
+      "name": "itasha_set_workspace",
+      "title": "切换编辑视图",
+      "description": "Show the linked flat artwork and 3D workspaces (split) or the 3D editor only (3d). Optionally switch to one face. Does not edit the project.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "3d",
+              "split"
+            ]
+          },
+          "face": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right",
+              "hood",
+              "front",
+              "rear",
+              "roof"
+            ]
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_add_vector",
+      "title": "添加矢量图形",
+      "description": "Create an editable vector shape or path. Path anchor and control coordinates are local to the unrotated layer. Stroke width is a fraction of layer width. Gradient starts at fill and ends at gradient.to. Center x and y default to 0.5.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "face": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right",
+              "hood",
+              "front",
+              "rear",
+              "roof"
+            ]
+          },
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "width": {
+            "type": "number",
+            "minimum": 0.005,
+            "maximum": 3
+          },
+          "rotation": {
+            "type": "number",
+            "minimum": -360,
+            "maximum": 360
+          },
+          "opacity": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "flipX": {
+            "type": "boolean"
+          },
+          "flipY": {
+            "type": "boolean"
+          },
+          "ratio": {
+            "type": "number",
+            "minimum": 0.005,
+            "maximum": 200
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "vector": {
+            "type": "object",
+            "properties": {
+              "shape": {
+                "type": "string",
+                "enum": [
+                  "path",
+                  "brush",
+                  "rect",
+                  "ellipse",
+                  "polygon",
+                  "star",
+                  "bolt",
+                  "wing",
+                  "ribbon"
+                ]
+              },
+              "nodes": {
+                "minItems": 1,
+                "maxItems": 1536,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "number",
+                      "minimum": -8,
+                      "maximum": 9
+                    },
+                    "y": {
+                      "type": "number",
+                      "minimum": -8,
+                      "maximum": 9
+                    },
+                    "in": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": -8,
+                          "maximum": 9
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": -8,
+                          "maximum": 9
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y"
+                      ]
+                    },
+                    "out": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": -8,
+                          "maximum": 9
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": -8,
+                          "maximum": 9
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y"
+                      ]
+                    },
+                    "p": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y"
+                  ]
+                }
+              },
+              "closed": {
+                "type": "boolean"
+              },
+              "fill": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "gradient": {
+                "type": "object",
+                "properties": {
+                  "to": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "angle": {
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "linear",
+                      "radial"
+                    ]
+                  }
+                },
+                "required": [
+                  "to"
+                ]
+              },
+              "stroke": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "strokeWidth": {
+                "type": "number",
+                "minimum": 0.00001,
+                "maximum": 2
+              },
+              "dash": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "dashed",
+                  "dots"
+                ]
+              },
+              "radius": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.5
+              },
+              "sides": {
+                "type": "integer",
+                "minimum": 3,
+                "maximum": 24
+              },
+              "inner": {
+                "type": "number",
+                "minimum": 0.08,
+                "maximum": 0.94
+              },
+              "erasers": {
+                "maxItems": 64,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "width": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 256
+                    },
+                    "points": {
+                      "minItems": 1,
+                      "maxItems": 384,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "x": {
+                            "type": "number",
+                            "minimum": -512,
+                            "maximum": 513
+                          },
+                          "y": {
+                            "type": "number",
+                            "minimum": -512,
+                            "maximum": 513
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "width",
+                    "points"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "shape"
+            ],
+            "additionalProperties": false
+          },
+          "effects": {
+            "type": "object",
+            "properties": {
+              "blend": {
+                "description": "Blend with ink on layers below this one on the same face.",
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "multiply",
+                  "screen",
+                  "overlay",
+                  "soft-light",
+                  "hard-light",
+                  "darken",
+                  "lighten",
+                  "color-dodge",
+                  "color-burn",
+                  "difference",
+                  "exclusion",
+                  "hue",
+                  "saturation",
+                  "color",
+                  "luminosity"
+                ]
+              },
+              "mask": {
+                "type": "object",
+                "properties": {
+                  "shape": {
+                    "type": "string",
+                    "enum": [
+                      "ellipse",
+                      "rectangle",
+                      "diamond",
+                      "polygon",
+                      "fade",
+                      "brush"
+                    ],
+                    "description": "Brush starts fully revealed. Polygon uses normalized points, fade uses a clockwise angle."
+                  },
+                  "x": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 0.005,
+                    "maximum": 2
+                  },
+                  "height": {
+                    "type": "number",
+                    "minimum": 0.005,
+                    "maximum": 2
+                  },
+                  "angle": {
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
+                  },
+                  "feather": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.15
+                  },
+                  "invert": {
+                    "type": "boolean"
+                  },
+                  "points": {
+                    "minItems": 3,
+                    "maxItems": 48,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "strokes": {
+                    "maxItems": 64,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "erase",
+                            "restore"
+                          ]
+                        },
+                        "radius": {
+                          "type": "number",
+                          "minimum": 0.002,
+                          "maximum": 0.5
+                        },
+                        "points": {
+                          "minItems": 1,
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "x": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              },
+                              "y": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              }
+                            },
+                            "required": [
+                              "x",
+                              "y"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "mode",
+                        "radius",
+                        "points"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "shape"
+                ],
+                "additionalProperties": false,
+                "description": "Normalized local coordinates before rotation or flips. Center defaults to (0.5,0.5), size to (1,1)."
+              },
+              "gradient": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "pattern": "^#[a-fA-F0-9]{6}$"
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^#[a-fA-F0-9]{6}$"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "linear",
+                      "radial"
+                    ]
+                  },
+                  "angle": {
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
+                  },
+                  "opacity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false
+              },
+              "outline": {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[a-fA-F0-9]{6}$"
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.1
+                  },
+                  "opacity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "color",
+                  "width"
+                ],
+                "additionalProperties": false
+              },
+              "shadow": {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[a-fA-F0-9]{6}$"
+                  },
+                  "x": {
+                    "type": "number",
+                    "minimum": -0.5,
+                    "maximum": 0.5
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": -0.5,
+                    "maximum": 0.5
+                  },
+                  "blur": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.15
+                  },
+                  "opacity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "color",
+                  "x",
+                  "y",
+                  "blur"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false,
+            "description": "Layer-local effects. Stroke radius, outline width, shadow offsets, blur and feather are fractions of the shorter edge. Angles are clockwise degrees. Use {} to reset."
+          }
+        },
+        "required": [
+          "face",
+          "vector"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_batch_layers",
+      "title": "批量操作图层",
+      "description": "Select exact layer IDs on one face, optionally transform, align, distribute, reorder, group, duplicate or change them together. If ids is absent use the current selection. A transform moves the group by normalized dx/dy, rotates clockwise in degrees and scales about its center or the supplied origin. Each change is a single undo step. Omit command to select only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "maxItems": 240,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          "primary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "command": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "dx": {
+                    "type": "number",
+                    "minimum": -8,
+                    "maximum": 8
+                  },
+                  "dy": {
+                    "type": "number",
+                    "minimum": -8,
+                    "maximum": 8
+                  },
+                  "scale": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 3000
+                  },
+                  "rotation": {
+                    "type": "number",
+                    "minimum": -3600,
+                    "maximum": 3600
+                  },
+                  "origin": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "action": {
+                    "type": "string",
+                    "const": "transform"
+                  }
+                },
+                "required": [
+                  "action"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "const": "align"
+                  },
+                  "edge": {
+                    "type": "string",
+                    "enum": [
+                      "left",
+                      "centerX",
+                      "right",
+                      "top",
+                      "centerY",
+                      "bottom"
+                    ]
+                  },
+                  "to": {
+                    "type": "string",
+                    "enum": [
+                      "selection",
+                      "face"
+                    ]
+                  }
+                },
+                "required": [
+                  "action",
+                  "edge"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "const": "distribute"
+                  },
+                  "axis": {
+                    "type": "string",
+                    "enum": [
+                      "x",
+                      "y"
+                    ]
+                  }
+                },
+                "required": [
+                  "action",
+                  "axis"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "const": "opacity"
+                  },
+                  "opacity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "action",
+                  "opacity"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "const": "reorder"
+                  },
+                  "target": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "where": {
+                    "type": "string",
+                    "enum": [
+                      "above",
+                      "below"
+                    ]
+                  }
+                },
+                "required": [
+                  "action",
+                  "target",
+                  "where"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "group",
+                      "ungroup",
+                      "delete",
+                      "duplicate",
+                      "hide",
+                      "show",
+                      "lock",
+                      "unlock",
+                      "flipX",
+                      "flipY",
+                      "front",
+                      "forward",
+                      "backward",
+                      "back"
+                    ]
+                  }
+                },
+                "required": [
+                  "action"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_import_font",
+      "title": "导入工程字体",
+      "description": "Import a user-supplied TTF, OTF, WOFF or WOFF2 font from an inline data URL. No remote fetch. Returns its local font ID and name, never the font data. Use fontId in add_text or edit_layer. Existing identical files are reused.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "dataUrl": {
+            "type": "string",
+            "maxLength": 33554464,
+            "pattern": "^data:font\\/(?:ttf|otf|woff2?);base64,[A-Za-z0-9+/]+={0,2}$"
+          }
+        },
+        "required": [
+          "name",
+          "dataUrl"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
       "name": "itasha_add_text",
       "title": "添加车身文字",
       "description": "Add a text layer. A race font with subtitle creates a motorsport wordmark. Use a CSS hex color like #FFFFFF.",
@@ -863,6 +1659,273 @@
             "minimum": 0,
             "maximum": 1,
             "description": "纵向中心，0 顶边，1 底边"
+          },
+          "curve": {
+            "description": "Text on an arc, in degrees. Positive bends up, negative down.",
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "fontId": {
+            "description": "Previously imported project font ID.",
+            "type": "string",
+            "pattern": "^font-[0-9a-f]{32}$"
+          },
+          "effects": {
+            "type": "object",
+            "properties": {
+              "blend": {
+                "description": "Blend with ink on layers below this one on the same face.",
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "multiply",
+                  "screen",
+                  "overlay",
+                  "soft-light",
+                  "hard-light",
+                  "darken",
+                  "lighten",
+                  "color-dodge",
+                  "color-burn",
+                  "difference",
+                  "exclusion",
+                  "hue",
+                  "saturation",
+                  "color",
+                  "luminosity"
+                ]
+              },
+              "mask": {
+                "type": "object",
+                "properties": {
+                  "shape": {
+                    "type": "string",
+                    "enum": [
+                      "ellipse",
+                      "rectangle",
+                      "diamond",
+                      "polygon",
+                      "fade",
+                      "brush"
+                    ],
+                    "description": "Brush starts fully revealed. Polygon uses normalized points, fade uses a clockwise angle."
+                  },
+                  "x": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 0.005,
+                    "maximum": 2
+                  },
+                  "height": {
+                    "type": "number",
+                    "minimum": 0.005,
+                    "maximum": 2
+                  },
+                  "angle": {
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
+                  },
+                  "feather": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.15
+                  },
+                  "invert": {
+                    "type": "boolean"
+                  },
+                  "points": {
+                    "minItems": 3,
+                    "maxItems": 48,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "strokes": {
+                    "maxItems": 64,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "erase",
+                            "restore"
+                          ]
+                        },
+                        "radius": {
+                          "type": "number",
+                          "minimum": 0.002,
+                          "maximum": 0.5
+                        },
+                        "points": {
+                          "minItems": 1,
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "x": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              },
+                              "y": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              }
+                            },
+                            "required": [
+                              "x",
+                              "y"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "mode",
+                        "radius",
+                        "points"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "shape"
+                ],
+                "additionalProperties": false,
+                "description": "Normalized local coordinates before rotation or flips. Center defaults to (0.5,0.5), size to (1,1)."
+              },
+              "gradient": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "pattern": "^#[a-fA-F0-9]{6}$"
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^#[a-fA-F0-9]{6}$"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "linear",
+                      "radial"
+                    ]
+                  },
+                  "angle": {
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
+                  },
+                  "opacity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false
+              },
+              "outline": {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[a-fA-F0-9]{6}$"
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.1
+                  },
+                  "opacity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "color",
+                  "width"
+                ],
+                "additionalProperties": false
+              },
+              "shadow": {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[a-fA-F0-9]{6}$"
+                  },
+                  "x": {
+                    "type": "number",
+                    "minimum": -0.5,
+                    "maximum": 0.5
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": -0.5,
+                    "maximum": 0.5
+                  },
+                  "blur": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.15
+                  },
+                  "opacity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "color",
+                  "x",
+                  "y",
+                  "blur"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false,
+            "description": "Layer-local effects. Stroke radius, outline width, shadow offsets, blur and feather are fractions of the shorter edge. Angles are clockwise degrees. Use {} to reset."
           },
           "font": {
             "type": "string",
@@ -992,6 +2055,280 @@
           "flipY": {
             "type": "boolean"
           },
+          "curve": {
+            "description": "Text on an arc, in degrees. Positive bends up, negative down.",
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "fontId": {
+            "description": "Set a project font by ID. Use null to revert to a built-in font.",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^font-[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "effects": {
+            "type": "object",
+            "properties": {
+              "blend": {
+                "description": "Blend with ink on layers below this one on the same face.",
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "multiply",
+                  "screen",
+                  "overlay",
+                  "soft-light",
+                  "hard-light",
+                  "darken",
+                  "lighten",
+                  "color-dodge",
+                  "color-burn",
+                  "difference",
+                  "exclusion",
+                  "hue",
+                  "saturation",
+                  "color",
+                  "luminosity"
+                ]
+              },
+              "mask": {
+                "type": "object",
+                "properties": {
+                  "shape": {
+                    "type": "string",
+                    "enum": [
+                      "ellipse",
+                      "rectangle",
+                      "diamond",
+                      "polygon",
+                      "fade",
+                      "brush"
+                    ],
+                    "description": "Brush starts fully revealed. Polygon uses normalized points, fade uses a clockwise angle."
+                  },
+                  "x": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 0.005,
+                    "maximum": 2
+                  },
+                  "height": {
+                    "type": "number",
+                    "minimum": 0.005,
+                    "maximum": 2
+                  },
+                  "angle": {
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
+                  },
+                  "feather": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.15
+                  },
+                  "invert": {
+                    "type": "boolean"
+                  },
+                  "points": {
+                    "minItems": 3,
+                    "maxItems": 48,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "strokes": {
+                    "maxItems": 64,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "erase",
+                            "restore"
+                          ]
+                        },
+                        "radius": {
+                          "type": "number",
+                          "minimum": 0.002,
+                          "maximum": 0.5
+                        },
+                        "points": {
+                          "minItems": 1,
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "x": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              },
+                              "y": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              }
+                            },
+                            "required": [
+                              "x",
+                              "y"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "mode",
+                        "radius",
+                        "points"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "shape"
+                ],
+                "additionalProperties": false,
+                "description": "Normalized local coordinates before rotation or flips. Center defaults to (0.5,0.5), size to (1,1)."
+              },
+              "gradient": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "pattern": "^#[a-fA-F0-9]{6}$"
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^#[a-fA-F0-9]{6}$"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "linear",
+                      "radial"
+                    ]
+                  },
+                  "angle": {
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
+                  },
+                  "opacity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false
+              },
+              "outline": {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[a-fA-F0-9]{6}$"
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.1
+                  },
+                  "opacity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "color",
+                  "width"
+                ],
+                "additionalProperties": false
+              },
+              "shadow": {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[a-fA-F0-9]{6}$"
+                  },
+                  "x": {
+                    "type": "number",
+                    "minimum": -0.5,
+                    "maximum": 0.5
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": -0.5,
+                    "maximum": 0.5
+                  },
+                  "blur": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.15
+                  },
+                  "opacity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "color",
+                  "x",
+                  "y",
+                  "blur"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false,
+            "description": "Layer-local effects. Stroke radius, outline width, shadow offsets, blur and feather are fractions of the shorter edge. Angles are clockwise degrees. Use {} to reset."
+          },
           "font": {
             "type": "string",
             "enum": [
@@ -1018,6 +2355,202 @@
             "type": "number",
             "minimum": -6,
             "maximum": 24
+          },
+          "vector": {
+            "description": "Replace the complete vector path or primitive on an existing vector layer.",
+            "type": "object",
+            "properties": {
+              "shape": {
+                "type": "string",
+                "enum": [
+                  "path",
+                  "brush",
+                  "rect",
+                  "ellipse",
+                  "polygon",
+                  "star",
+                  "bolt",
+                  "wing",
+                  "ribbon"
+                ]
+              },
+              "nodes": {
+                "minItems": 1,
+                "maxItems": 1536,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "number",
+                      "minimum": -8,
+                      "maximum": 9
+                    },
+                    "y": {
+                      "type": "number",
+                      "minimum": -8,
+                      "maximum": 9
+                    },
+                    "in": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": -8,
+                          "maximum": 9
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": -8,
+                          "maximum": 9
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y"
+                      ]
+                    },
+                    "out": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": -8,
+                          "maximum": 9
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": -8,
+                          "maximum": 9
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y"
+                      ]
+                    },
+                    "p": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y"
+                  ]
+                }
+              },
+              "closed": {
+                "type": "boolean"
+              },
+              "fill": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "gradient": {
+                "type": "object",
+                "properties": {
+                  "to": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "angle": {
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "linear",
+                      "radial"
+                    ]
+                  }
+                },
+                "required": [
+                  "to"
+                ]
+              },
+              "stroke": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "strokeWidth": {
+                "type": "number",
+                "minimum": 0.00001,
+                "maximum": 2
+              },
+              "dash": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "dashed",
+                  "dots"
+                ]
+              },
+              "radius": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.5
+              },
+              "sides": {
+                "type": "integer",
+                "minimum": 3,
+                "maximum": 24
+              },
+              "inner": {
+                "type": "number",
+                "minimum": 0.08,
+                "maximum": 0.94
+              },
+              "erasers": {
+                "maxItems": 64,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "width": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 256
+                    },
+                    "points": {
+                      "minItems": 1,
+                      "maxItems": 384,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "x": {
+                            "type": "number",
+                            "minimum": -512,
+                            "maximum": 513
+                          },
+                          "y": {
+                            "type": "number",
+                            "minimum": -512,
+                            "maximum": 513
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "width",
+                    "points"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "shape"
+            ],
+            "additionalProperties": false
           },
           "text": {
             "type": "string",
@@ -1119,6 +2652,280 @@
                 "flipY": {
                   "type": "boolean"
                 },
+                "curve": {
+                  "description": "Text on an arc, in degrees. Positive bends up, negative down.",
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                },
+                "fontId": {
+                  "description": "Set a project font by ID. Use null to revert to a built-in font.",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^font-[0-9a-f]{32}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "effects": {
+                  "type": "object",
+                  "properties": {
+                    "blend": {
+                      "description": "Blend with ink on layers below this one on the same face.",
+                      "type": "string",
+                      "enum": [
+                        "normal",
+                        "multiply",
+                        "screen",
+                        "overlay",
+                        "soft-light",
+                        "hard-light",
+                        "darken",
+                        "lighten",
+                        "color-dodge",
+                        "color-burn",
+                        "difference",
+                        "exclusion",
+                        "hue",
+                        "saturation",
+                        "color",
+                        "luminosity"
+                      ]
+                    },
+                    "mask": {
+                      "type": "object",
+                      "properties": {
+                        "shape": {
+                          "type": "string",
+                          "enum": [
+                            "ellipse",
+                            "rectangle",
+                            "diamond",
+                            "polygon",
+                            "fade",
+                            "brush"
+                          ],
+                          "description": "Brush starts fully revealed. Polygon uses normalized points, fade uses a clockwise angle."
+                        },
+                        "x": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "width": {
+                          "type": "number",
+                          "minimum": 0.005,
+                          "maximum": 2
+                        },
+                        "height": {
+                          "type": "number",
+                          "minimum": 0.005,
+                          "maximum": 2
+                        },
+                        "angle": {
+                          "type": "number",
+                          "minimum": -360,
+                          "maximum": 360
+                        },
+                        "feather": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 0.15
+                        },
+                        "invert": {
+                          "type": "boolean"
+                        },
+                        "points": {
+                          "minItems": 3,
+                          "maxItems": 48,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "x": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              },
+                              "y": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              }
+                            },
+                            "required": [
+                              "x",
+                              "y"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "strokes": {
+                          "maxItems": 64,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "mode": {
+                                "type": "string",
+                                "enum": [
+                                  "erase",
+                                  "restore"
+                                ]
+                              },
+                              "radius": {
+                                "type": "number",
+                                "minimum": 0.002,
+                                "maximum": 0.5
+                              },
+                              "points": {
+                                "minItems": 1,
+                                "maxItems": 256,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "x": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1
+                                    },
+                                    "y": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1
+                                    }
+                                  },
+                                  "required": [
+                                    "x",
+                                    "y"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "mode",
+                              "radius",
+                              "points"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "shape"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Normalized local coordinates before rotation or flips. Center defaults to (0.5,0.5), size to (1,1)."
+                    },
+                    "gradient": {
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "type": "string",
+                          "pattern": "^#[a-fA-F0-9]{6}$"
+                        },
+                        "to": {
+                          "type": "string",
+                          "pattern": "^#[a-fA-F0-9]{6}$"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "linear",
+                            "radial"
+                          ]
+                        },
+                        "angle": {
+                          "type": "number",
+                          "minimum": -360,
+                          "maximum": 360
+                        },
+                        "opacity": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "to"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "outline": {
+                      "type": "object",
+                      "properties": {
+                        "color": {
+                          "type": "string",
+                          "pattern": "^#[a-fA-F0-9]{6}$"
+                        },
+                        "width": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 0.1
+                        },
+                        "opacity": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      },
+                      "required": [
+                        "color",
+                        "width"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "shadow": {
+                      "type": "object",
+                      "properties": {
+                        "color": {
+                          "type": "string",
+                          "pattern": "^#[a-fA-F0-9]{6}$"
+                        },
+                        "x": {
+                          "type": "number",
+                          "minimum": -0.5,
+                          "maximum": 0.5
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": -0.5,
+                          "maximum": 0.5
+                        },
+                        "blur": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 0.15
+                        },
+                        "opacity": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      },
+                      "required": [
+                        "color",
+                        "x",
+                        "y",
+                        "blur"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false,
+                  "description": "Layer-local effects. Stroke radius, outline width, shadow offsets, blur and feather are fractions of the shorter edge. Angles are clockwise degrees. Use {} to reset."
+                },
                 "font": {
                   "type": "string",
                   "enum": [
@@ -1145,6 +2952,202 @@
                   "type": "number",
                   "minimum": -6,
                   "maximum": 24
+                },
+                "vector": {
+                  "description": "Replace the complete vector path or primitive on an existing vector layer.",
+                  "type": "object",
+                  "properties": {
+                    "shape": {
+                      "type": "string",
+                      "enum": [
+                        "path",
+                        "brush",
+                        "rect",
+                        "ellipse",
+                        "polygon",
+                        "star",
+                        "bolt",
+                        "wing",
+                        "ribbon"
+                      ]
+                    },
+                    "nodes": {
+                      "minItems": 1,
+                      "maxItems": 1536,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "x": {
+                            "type": "number",
+                            "minimum": -8,
+                            "maximum": 9
+                          },
+                          "y": {
+                            "type": "number",
+                            "minimum": -8,
+                            "maximum": 9
+                          },
+                          "in": {
+                            "type": "object",
+                            "properties": {
+                              "x": {
+                                "type": "number",
+                                "minimum": -8,
+                                "maximum": 9
+                              },
+                              "y": {
+                                "type": "number",
+                                "minimum": -8,
+                                "maximum": 9
+                              }
+                            },
+                            "required": [
+                              "x",
+                              "y"
+                            ]
+                          },
+                          "out": {
+                            "type": "object",
+                            "properties": {
+                              "x": {
+                                "type": "number",
+                                "minimum": -8,
+                                "maximum": 9
+                              },
+                              "y": {
+                                "type": "number",
+                                "minimum": -8,
+                                "maximum": 9
+                              }
+                            },
+                            "required": [
+                              "x",
+                              "y"
+                            ]
+                          },
+                          "p": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ]
+                      }
+                    },
+                    "closed": {
+                      "type": "boolean"
+                    },
+                    "fill": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "gradient": {
+                      "type": "object",
+                      "properties": {
+                        "to": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "angle": {
+                          "type": "number",
+                          "minimum": -360,
+                          "maximum": 360
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "linear",
+                            "radial"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "to"
+                      ]
+                    },
+                    "stroke": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "strokeWidth": {
+                      "type": "number",
+                      "minimum": 0.00001,
+                      "maximum": 2
+                    },
+                    "dash": {
+                      "type": "string",
+                      "enum": [
+                        "solid",
+                        "dashed",
+                        "dots"
+                      ]
+                    },
+                    "radius": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.5
+                    },
+                    "sides": {
+                      "type": "integer",
+                      "minimum": 3,
+                      "maximum": 24
+                    },
+                    "inner": {
+                      "type": "number",
+                      "minimum": 0.08,
+                      "maximum": 0.94
+                    },
+                    "erasers": {
+                      "maxItems": 64,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "width": {
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "maximum": 256
+                          },
+                          "points": {
+                            "minItems": 1,
+                            "maxItems": 384,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "x": {
+                                  "type": "number",
+                                  "minimum": -512,
+                                  "maximum": 513
+                                },
+                                "y": {
+                                  "type": "number",
+                                  "minimum": -512,
+                                  "maximum": 513
+                                }
+                              },
+                              "required": [
+                                "x",
+                                "y"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "width",
+                          "points"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "shape"
+                  ],
+                  "additionalProperties": false
                 },
                 "text": {
                   "type": "string",
@@ -1223,9 +3226,57 @@
       }
     },
     {
+      "name": "itasha_continue_layer",
+      "title": "跨面续贴",
+      "description": "Align an ungrouped visible layer across a measured paint boundary. From the left/right, choose front or rear, or vice versa. Front and hood can also be joined. Check returns two proposed placements and seam points. Apply moves the source and appends a separate editable layer in one undo step. The share on the source is 0.1–0.9 (default 0.5). Projection is approximate. Inspect curved corners after placement.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "to": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right",
+              "hood",
+              "front",
+              "rear",
+              "roof"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "check",
+              "apply"
+            ]
+          },
+          "share": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 0.9
+          }
+        },
+        "required": [
+          "id",
+          "to",
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
       "name": "itasha_mirror_side",
       "title": "复制或镜像两侧",
-      "description": "Copy layers from the left or right side to the opposite side. Default: mirror the graphics, keep text legible and append to the target. Set replace to replace unlocked target layers. Optionally copy only one layer.",
+      "description": "Copy layers from the left or right side to the opposite side. Default: mirror the graphics, keep text legible and append to the target. Set replace to replace unlocked target layers. Optionally choose one layerId or multiple ids.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1246,6 +3297,16 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 100
+          },
+          "ids": {
+            "minItems": 1,
+            "maxItems": 240,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
           },
           "readableText": {
             "type": "boolean"

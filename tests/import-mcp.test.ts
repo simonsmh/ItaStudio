@@ -25,7 +25,7 @@ function session() {
 
 test('WebMCP advertises exactly one image source and validates transforms before importing', async (t) => {
   const { studio, tools, tool } = session()
-  assert.equal(tools.length, 32)
+  assert.equal(tools.length, 37)
   assert.ok(tools.some((tool) => tool.name === 'itasha_export_uv_template'))
   assert.equal(tool.annotations.readOnlyHint, false)
   assert.partialDeepStrictEqual(tool.inputSchema, {

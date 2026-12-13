@@ -21,6 +21,8 @@ npm run dev
 | --- | --- |
 | 浮窗、贴花手柄、导入和导出 | [src/ui](../src/ui/)、[files.ts](../src/studio/files.ts)、[output.ts](../src/studio/output.ts) |
 | 图层、撤销、工程状态与 Agent 操作 | [store.ts](../src/studio/store.ts)、[webmcp.ts](../src/studio/webmcp.ts) |
+| 平面画板与批量编辑 | [FlatDesk.tsx](../src/ui/FlatDesk.tsx)、[batch.ts](../src/studio/batch.ts)、[continuation.ts](../src/studio/continuation.ts) |
+| 矢量、文字、蒙版和混合 | [vector.ts](../src/studio/vector.ts)、[lettering.ts](../src/engine/lettering.ts)、[layerCompositor.ts](../src/engine/layerCompositor.ts) |
 | 智能布局、配色和精选涂装 | [layout.ts](../src/studio/layout.ts)、[src/editions](../src/editions/) |
 | 相机、漆面材质和贴图投影 | [stage.ts](../src/engine/stage.ts)、[surfaces.ts](../src/engine/surfaces.ts)、[projection.ts](../src/engine/projection.ts) |
 | 路试、光照、天气和后期 | [src/engine/roads](../src/engine/roads/)、[软件渲染器说明](../src/engine/roads/cpu/README.md) |
@@ -45,6 +47,8 @@ npm run test:webgl
 | 验证范围 | 命令 |
 | --- | --- |
 | 所有内置车型、角色、三种版式和左右两侧的组合 | `npm run test:matrix` |
+| 画板、批量变换、矢量节点、工程字体与跨面续贴 | `npm run test:browser -- flatdesk multilayer vector lettering continuation` 和 `npm run test:webgl -- flatdesk` |
+| 蒙版、透明像素、混合与 16K 分块描边 | `UHD=1 npm run test:browser -- layereffects` |
 | 语言、精选方案、图层焦点 | `npm run test:browser -- language editions pivot` |
 | 路试、停靠、场景直达链接、车型搜索 | `npm run test:browser -- drive parked roadlink catalog` |
 | 实际标签页中的 [WebMCP](../WEBMCP.md) 工具发现与执行 | `npm run test:browser -- external examples` |
