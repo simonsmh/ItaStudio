@@ -69,6 +69,9 @@ try {
   assert.ok(await page.locator('.model-info .vehicle-uv').isEnabled())
   await shot('01-model3')
   await page.setViewportSize({ width: 390, height: 844 })
+  // matchMedia notifies React after the viewport changes. Measure the garage
+  // once the compact panel has replaced the desktop vehicle details.
+  await page.locator('.model-info details > summary').waitFor()
   assert.ok(await page.locator('.garage').evaluate((el) => el.getBoundingClientRect().height > 115))
   assert.equal(await page.getByLabel('按品牌筛选', { exact: true }).inputValue(), 'Tesla')
   await shot('02-garage-mobile')
