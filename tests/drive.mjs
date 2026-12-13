@@ -48,7 +48,7 @@ try {
   await call('drive', { action: 'set', paused: true }, true)
   await call('drive', { action: 'start', route: 'invalid' }, true)
   const list = (await call('list_library', { kind: 'scenes' })).scenes
-  assert.equal(list.filter((s) => s.drive).length, 11)
+  assert.equal(list.filter((s) => s.drive).length, 15)
   assert.equal(list.filter((s) => s.studio).length, 1)
   await call('drive', {
     action: 'start',
@@ -121,7 +121,7 @@ try {
     await click('暂停路试', panel)
     await click('霓虹街区', panel)
     const items = panel.locator('.rd-grid img')
-    assert.equal(await items.count(), 12)
+    assert.equal(await items.count(), (await call('list_library', { kind: 'scenes' })).scenes.length)
     await items.evaluateAll((nodes) => Promise.all(nodes.map((image) => image.decode())))
     await shot('03-route')
     await click('摄影棚', panel)

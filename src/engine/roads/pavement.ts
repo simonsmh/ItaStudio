@@ -2,6 +2,7 @@ import * as T from 'three'
 import { centre, circuit, type Dynamics, naturalRoads } from './simulation'
 import { dropSampling, tyreGeometry } from './showers'
 import { studioFloor } from './studioRig'
+import { surfaceId } from './venueFloor'
 import { waterField } from './roadWater'
 import type { RoadOptions } from '../../studio/drive'
 import type { Car } from '../../studio/types'
@@ -51,7 +52,7 @@ const definitions =
   waterField +
   `
  ${asphaltBasis}
- uniform float lamp, rain, braking, urban, quality, speed, turn;
+ uniform float lamp, rain, braking, urban, quality, speed, turn, venue;
  uniform vec2 rotation;
  varying vec2 lane;
  varying vec2 road;
@@ -113,12 +114,28 @@ const markings = `
      amber*=1.-fillBand(localX,0.,4.);
    }
    float reflectors=fillBand(abs(edge-.334),-.1,.063)*fillBand(mod(p.x+1.,8.),.8,1.);
-   float lit=clamp(max(white,amber)+reflectors,0.,1.);
+   bool sealed=venue>.5&&venue<2.5;
+   bool stone=venue>1.5&&sealed;
+   float lit=venue>.5?0.:clamp(max(white,amber)+reflectors,0.,1.);
    float grain=texture2D(roughnessMap,roadUv).r;
    vec3 asphalt=diffuseColor.rgb*(.415+.14*grains.b+.18*pits)*(1.-.072*rubber);
    float erosion=mix(.76,1.,smoothstep(.08,.51,grains.b))*mix(.87,1.,grain);
    vec3 line=mix(vec3(.53,.53,.51),vec3(.94,.52,.07),clamp(amber+reflectors,0.,1.));
    diffuseColor.rgb=mix(asphalt,line,lit*erosion*(.67+.24*grain));
+   if(sealed){
+     // Stone slabs meet under the display cars. Garage epoxy has only
+     // narrow expansion cuts. World units keep the joints still at speed.
+     vec2 tileSize=stone?vec2(2.4,1.2):vec2(8.,6.);
+     vec2 cell=p/tileSize+vec2(.5);
+     vec2 seam=(.5-abs(fract(cell)-.5))*tileSize;
+     float aa=max(.0005,max(fwidth(p.x),fwidth(p.y))*.6);
+     float joint=(1.-smoothstep(.003-aa,.003+aa,min(seam.x,seam.y)))*min(1.,.011/aa);
+     float vein=sin(3.14159*(p.x/4.+p.y*.71)+bed.b*8.+grains.x*.21+.45*depressions.b);
+     float stratum=.955+.12*(bed.r-.5)+.086*grain-.052*smoothstep(.84,.999,vein);
+     vec3 terrazzo=vec3(.492,.470,.436)*stratum;
+     vec3 epoxy=vec3(.158,.179,.215)*(.83+.17*bed.b+.18*grain+.094*grains.r);
+     diffuseColor.rgb=(stone?terrazzo:epoxy)*(1.-joint*.34);
+   }
 
    // Separate the dark capillary film from deeper pools. A passing tyre
    // displaces the film and leaves two short tracks that gradually refill.
@@ -161,6 +178,7 @@ const surfaceNormal = `
    vec2 micro=stoneAxes*relief*(.52-.168*damp-.281*deep)/length(stoneAxes[0]);
    vec2 swell=(depressions.gb-.5)*.019+(grains.rg-.5)*(.094-.063*deep);
    vec2 offset=micro+swell*damp+ripple.xy*(.052+.116*deep);
+   if(sealed)offset=micro*(stone?.017:.079)+.0017*(bed.rg-.5);
    vec2 slope=mat2(rotation,-rotation.y,rotation.x)*offset;
    slope.y+=sign(channel*pathZ)*bank*water*.047;
    vec3 viewSlope=mat3(viewMatrix)*vec3(slope.x,0.,slope.y);
@@ -186,13 +204,15 @@ const shading = `
      // sweeps through the shutter. Soften only this reflection, not the car.
      float film=mix(deep,water*(.51-.21*drain),.21*rush);
      float blur=clamp(scaleLod+(1.-film)*3.07+.39*grain+.77*(1.-fine)+1.16*rush,.0,5.2);
+     if(sealed)blur=clamp(scaleLod+(stone?.72:2.41)+.38*grain+.34*rush,.0,4.1);
      vec3 image=textureLod(puddle,uv,blur).rgb;
-     if(quality>.5&&fine>.002){
+     if(quality>.5&&fine>.002&&!sealed){
         vec2 stepY=vec2(.0,.0013+(.009+.008*grazing)*(1.-deep));
         vec3 extra=textureLod(puddle,uv-stepY,blur).rgb+textureLod(puddle,uv+stepY,blur).rgb;
         image=mix(image,.5*extra,.39*fine);
      }
      float spec=(.058*damp+.308*film+grazing*(.44*damp+.44*film))*(1.-.31*lit);
+     if(sealed)spec=(stone?.147:.074)+(stone?.45:.295)*grazing;
      float peak=max(image.x,max(image.y,image.z));
      image/=1.+.116*max(0.,peak-4.);
      outgoingLight=mix(outgoingLight,image,inFrame*min(.93,spec));
@@ -278,6 +298,7 @@ export class Pavement {
     braking: { value: 0 },
     clock: { value: 0 },
     urban: { value: 1 },
+    venue: { value: 0 },
     rotation: { value: new T.Vector2(1, 0) },
     speed: { value: 0 },
     turn: { value: 0 },
@@ -356,6 +377,7 @@ export class Pavement {
             float roughnessFactor=mix(.61+.32*grain,.207+.172*grain,damp);
             roughnessFactor=mix(roughnessFactor,.082+.059*grain,deep);
             roughnessFactor+=water*(.038*rim+.035*ripple.z+.044*bank+.035*rush);
+            if(sealed)roughnessFactor=(stone?.176:.296)+grain*.051;
           `,
           )
           .replace('#include <normal_fragment_maps>', surfaceNormal)
@@ -381,12 +403,15 @@ export class Pavement {
       this.floorControls.polish.value = reflect
     }
     this.u.amplitude.value = centre(p.route, circuit * 0.25) / (1 + 0.205 * Math.sin(Math.PI + 0.73))
-    this.u.urban.value = +!naturalRoads.has(p.route)
+    this.u.venue.value = surfaceId(p.route)
+    this.u.urban.value = +(!naturalRoads.has(p.route) && !this.u.venue.value)
     this.u.night.value = p.time === 'night' ? 1 : studio ? 0 : p.time === 'dawn' ? 0.54 : 0.071
     this.u.rain.value = +(p.weather === 'rain')
     this.u.water.value = p.wetness
     this.u.lamp.value = +p.lights
-    this.u.reflective.value = +(studio ? this.floorControls.polish.value > 0 : p.wetness > 0.025)
+    this.u.reflective.value = +(studio
+      ? this.floorControls.polish.value > 0
+      : p.wetness > 0.025 || p.route === 'garage' || p.route === 'showroom')
   }
   step(d: Dynamics, low = false) {
     this.u.clock.value = d.time

@@ -7,6 +7,8 @@ import { terrain } from './scenery/land'
 import { grove } from './scenery/grove'
 import { relief } from './scenery/massif'
 import { ocean } from './scenery/sea'
+import { mountainPass } from './scenery/pass'
+import { maritime } from './scenery/maritime'
 import { verge } from './scenery/verge'
 
 export interface SceneryLight {
@@ -28,7 +30,7 @@ export interface Scenery {
 }
 
 export function createScenery(id: string, night: boolean, seed = 173): Scenery {
-  const district = id === 'coast' || id === 'beach' || id === 'hills' ? id : 'alps'
+  const district = id === 'coast' || id === 'beach' || id === 'hills' || id === 'pass' ? id : 'alps'
   const controller = new AbortController()
   const palette = materials(district, night)
   const mountains = relief(palette, controller.signal)
@@ -41,8 +43,12 @@ export function createScenery(id: string, night: boolean, seed = 173): Scenery {
       terrain(segment)
       grove(segment)
       verge(segment)
-      shoreline(segment)
-      landmarks(segment)
+      if (segment.id === 'pass') mountainPass(segment)
+      else {
+        shoreline(segment)
+        landmarks(segment)
+        if (segment.id === 'coast') maritime(segment)
+      }
       sea?.tile(segment)
       groups.push(segment.group)
       return segment.finish()

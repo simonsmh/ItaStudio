@@ -29,7 +29,7 @@ test('the dome, shadow caster and rim light share the road frame, with no accumu
 })
 
 test('software sky keeps clouds stationary for a fixed world view on left and right bends', () => {
-  const module = new WebAssembly.Module(readFileSync('public/roads/cpu/drive.wasm'))
+  const module = new WebAssembly.Module(readFileSync('public/roads/cpu/v2/drive.wasm'))
   const api = new WebAssembly.Instance(module).exports as unknown as RasterApi
   const w = 156,
     h = 76

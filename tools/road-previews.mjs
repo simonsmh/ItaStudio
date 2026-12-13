@@ -7,9 +7,13 @@ import { join } from 'node:path'
 
 const arrangements = {
   neon: ['quarter', 10],
-  city: ['chase', 32],
+  city: ['side', 32],
   towers: ['chase', 95],
   coast: ['quarter', 48],
+  pass: ['chase', 144],
+  garage: ['quarter', 12],
+  showroom: ['quarter', 8],
+  pits: ['quarter', 24],
   hills: ['chase', 110],
   beach: ['quarter', 42],
   square: ['quarter', 5],

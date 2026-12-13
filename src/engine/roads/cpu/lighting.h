@@ -8,6 +8,7 @@ static inline vec3 nearest(Map m,vec2 uv){
  return rgb(m.data[y*m.width+x]);
 }
 static inline vec3 sky(vec3 d,int clouds){
+ if(f[1106]==1.f||f[1106]==2.f)return fog;
  float elevation=smooth(-.02f,.81f,d.y);
  float angle=sat(dot(sun,d));
  float sharp=power4(power4(angle)),disk=power4(power2(sharp));
@@ -93,7 +94,7 @@ static inline Surface surface(Hit hit,vec3 p,vec3 ray,vec3 *color){
  n=norm(n);if(dot(n,ray)>0.f)n=-n;
  vec2 uv=V2(interpolate(u),interpolate(v));
  if(m->flags&BODY){
-  if(f[1036]!=0.f && ((p.z>=0.f)==(f[1036]>0.f)))uv=V2(interpolate(g),interpolate(b));
+  if(f[1036]!=0.f && ((panelLocal(p,1.f).z>=0.f)==(f[1036]>0.f)))uv=V2(interpolate(g),interpolate(b));
   float ao=interpolate(r); *color=V3(ao,ao,ao);
  }else *color=V3(interpolate(r),interpolate(g),interpolate(b));
  float level=(m->flags&CAR)?a->level:interpolate(level);
@@ -125,14 +126,27 @@ static inline vec3 river(vec3 p,float *opacity){
  vec3 tint=night?V3(.008f,.014f,.032f):V3(.111f,.209f,.251f);
  return tint+V3(.31f,.46f,.66f)*(power4(crest*crest)*(night?.22f:1.f));
 }
-static inline vec3 litSea(vec3 p,vec3 view){
+static inline vec3 litSea(vec3 p,vec3 view,Hit hit,float distance){
  float pulse=noise((p.x-f[25])*.25f+clockTime*.8f,p.z*1.32f);
  float ripple=noise(p.x*.58f-clockTime*.45f,p.z*3.15f+clockTime*.35f)-.5f;
  vec3 n=norm(V3((pulse-.5f)*.155f,1.f,ripple*.18f));
  vec3 r=n*(2.f*dot(view,n))-view;
  vec3 shallow=night?V3(.007f,.018f,.033f):V3(.013f,.185f,.195f);
  vec3 water=mixv(shallow*(.78f+pulse*.5f),sky(r,0),.21f+.38f*power4(1.f-sat(view.y)));
- return water+sunColor*power4(power4(power4(sat(dot(sun,r)))))*(.38f+.85f*pulse);
+ vec3 color=water+sunColor*power4(power4(power4(sat(dot(sun,r)))))*(.38f+.85f*pulse);
+ // The existing region channel carries near-shore exposure. Other sea
+ // vertices default to zero. Skip probes and reuse the two wave samples.
+ if(mode==0 && distance<68.f){
+  Triangle *t=hit.tri;Vertex *v=hit.part->vertices;
+  float a=v[t->a].level,b=v[t->b].level,c=v[t->c].level;
+  if(a+b+c>0.f){
+   float exposure=a+((b-a)*hit.wb+(c-a)*hit.wc)*distance;
+   float crest=smooth(.47f,1.21f,pulse+.59f*ripple+.55f*exposure);
+   vec3 foam=night?V3(.047f,.089f,.144f):V3(.79f,1.01f,1.08f);
+   color=mixv(color,foam,exposure*crest*(1.f-smooth(48.f,68.f,distance)));
+  }
+ }
+ return color;
 }
 static inline vec3 litRidge(Surface s,float distance){
  float slope=s.n.y;
@@ -141,7 +155,8 @@ static inline vec3 litRidge(Surface s,float distance){
  vec3 forest=f[66]?V3(.084f,.116f,.069f):V3(.106f,.157f,.087f);
  vec3 rock=mixv(V3(.144f,.132f,.122f),V3(.354f,.325f,.301f),.42f+s.region*.21f+grain*.48f);
  vec3 base=mixv(rock,forest,smooth(.46f,.84f,slope-.006f*s.p.y+grain*.32f));
- if(f[66])base=mixv(base,V3(.91f,.95f,1.08f),smooth(36.f,65.f,s.p.y+18.f*grain+6.f*s.region)*smooth(.325f,.87f,slope+grain*.47f));
+ if(f[66]==2.f)base=mixv(base,V3(.97f,.98f,1.07f),smooth(102.f,130.f,s.p.y+16.f*grain+11.f*s.region)*smooth(.16f,.79f,slope+grain*.42f));
+ else if(f[66])base=mixv(base,V3(.91f,.95f,1.08f),smooth(36.f,65.f,s.p.y+18.f*grain+6.f*s.region)*smooth(.325f,.87f,slope+grain*.47f));
  vec3 lit=base*(.81f+grain*.64f)*(1.f+s.region*.54f)*(hemi(s.n)+sunColor*sat(dot(s.n,sun)+grain*.5f))*.387f;
  float factor=distance*.0015f;
  return mixv(lit,fog*(f[59]?V3(.93f,.91f,.94f):V3(.72f,.82f,.92f)),.09f+.53f*factor*factor/(1.f+factor*factor));
@@ -213,12 +228,14 @@ static inline vec3 shadeVehicle(Part *m,Surface s,vec3 base,vec3 view,vec3 slope
    }else lit+=ambient*.12f;
    reflected+=bounce*(shine*(.032f+.067f*edge));
    if(rain&&!studio&&wet>.001f&&mode==0){
-    vec2 uv=absf(n.y)>.65f?V2(s.p.x,s.p.z):absf(n.z)>.58f?V2(s.p.x,s.p.y):V2(s.p.z,s.p.y);
+
     // Subpixel beads lose contrast with distance. They bend and attenuate
     // the local coloured reflection rather than adding white emission.
     float diameter=.0037f*H/(tanY*max(.33f,dot(s.p-eye,forward)));
     float coverage=wet*smooth(.36f,1.52f,diameter)*smooth(.03f,.53f,facing);
     if(coverage>.001f){
+     vec3 beadPos=panelLocal(s.p,1.f),beadNormal=panelLocal(n,0.f);
+     vec2 uv=absf(beadNormal.y)>.65f?beadPos.xz:absf(beadNormal.z)>.58f?beadPos.xy:beadPos.zy;
      vec2 droplet=bead(uv.x*38.f,uv.y*38.f);
      if(high&&diameter>.94f)droplet+=bead(uv.x*71.f+8.1f,uv.y*71.f)*(.44f*smooth(.94f,2.33f,diameter));
      vec3 glow=bounce/(1.f+bounce)+local/(1.f+local)*.38f;
@@ -276,7 +293,7 @@ static inline vec3 shade(Hit hit,vec3 ray,vec3 view){
  float distance=1.f/hit.iz;
  if(!high&&(m->flags&ARCH)&&(!shadowSize||mode))return architectural(hit,ray,view,distance);
  vec3 p=eye+ray*distance;
- if(m->flags&SEA)return litSea(p,view);
+ if(m->flags&SEA)return litSea(p,view,hit,distance);
  vec3 color;
  Surface s=surface(hit,p,ray,&color);
  if(m->flags&RIDGE)return litRidge(s,distance);
@@ -359,7 +376,15 @@ static inline vec3 asphalt(vec3 p,float sx,float sy,vec3 view,float distance){
   normalX=perturbed.x-.50f;normalY=perturbed.y-.50f;
  }
  vec3 base;
- {
+ int floorKind=(int)f[1106],sealed=floorKind==1||floorKind==2,stone=floorKind==2;
+ if(sealed) {
+  float w=stone?2.4f:8.f, h=stone?1.2f:6.f;
+  float seam=min((.5f-absf(fract(laneX/w+.5f)-.5f))*w,(.5f-absf(fract(laneZ/h+.5f)-.5f))*h);
+  float joint=(1.f-smooth(.003f-aa,.003f+aa,seam))*min(1.f,.011f/aa);
+  float var=(high||detail)?noise(laneX*.25f,laneZ*.45f)-.5f:0.f;
+  base=(stone?V3(.492f,.470f,.436f):V3(.158f,.179f,.215f))*(.94f+.18f*grain+.12f*var)*(1.f-.34f*joint);
+  normalX*=stone?.017f:.079f;normalY*=stone?.017f:.079f;
+ }else{
   float white=band(edge,6.084f,.064f,aa);
   white=max(white,band(edge,3.167f,.0645f,aa)*band(fract(laneX*.125f)*8.f,2.9f,1.9f,aa));
   if(!nature){
@@ -370,6 +395,7 @@ static inline vec3 asphalt(vec3 p,float sx,float sy,vec3 view,float distance){
   float macro=high?.79f+.22f*noise(laneX*.17f,laneZ*.42f)+.21f*noise(laneX*.061f,laneZ*.13f):1.f;
   grain=.024f+grain*grain*.65f;
   base=V3(.97f,1.f,1.07f)*(grain*macro);
+  if(floorKind==3)white=amber=0.f;
   base=mixv(base,V3(.77f,.805f,.83f),white*.85f);
   base=mixv(base,V3(.98f,.53f,.055f),amber*.95f);
   if(edge>6.63f)base=mixv(base,nature?V3(.065f,.073f,.062f):V3(.086f,.093f,.109f),smooth(6.63f,7.1f,edge));
@@ -408,6 +434,7 @@ static inline vec3 asphalt(vec3 p,float sx,float sy,vec3 view,float distance){
   if(high)reflection=reflection*.55f+.225f*(filtered(mirror,mirrorW,mirrorH,u,v+.005f)+filtered(mirror,mirrorW,mirrorH,u,v-.005f));
   float fresnel=power4(1.f-sat(view.y));
   float weight=wet*(.093f+fresnel*.53f)*breakup;
+  if(sealed)weight=(stone?.147f:.074f)+(stone?.45f:.295f)*fresnel;
   lit=mixv(lit,reflection,weight);
  }
  lit+=(local*.016f+sunColor*sunPower*power4(power4(power4(sat(dot(sun,refl)))))*.24f)*wet;

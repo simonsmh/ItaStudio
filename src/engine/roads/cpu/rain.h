@@ -27,6 +27,9 @@ static void showers(u32 *pixels){
  float scale=max(1.f,filmH*(1.f/670.f));
  int count=(int)(filmW*filmH/(492.f*scale));
  vec3 tint=night?V3(.43f,.57f,.76f):V3(.62f,.72f,.78f);
+ // Animated parked rain already has a developed plate. Tint the sparse
+ // additions only, so the grade never accumulates on the underlying car.
+ if(rainMask&&GRADE[11]>0.f)tint=printEmulsion(tint);
  for(int i=0;i<count;i++){
   float near=hash(i,23),speed=.64f+near*near*1.42f;
   float fall=clockTime*speed*.79f;
@@ -61,7 +64,10 @@ static inline void crest(u32 *pixels,int x,int row,float rayX,float rayY,float w
     (x+.5f+filmX)/filmW+rayX*.0036f,(row+.5f+filmY)/filmH+rayY*.012f);
  reflected=convert(reflected/(1.f+reflected));
  vec3 tint=night?V3(.026f,.041f,.085f):V3(.061f,.073f,.081f);
- *dst=encode(mixv(c,reflected*.71f+c*.25f+tint,weight));
+ if(rainMask&&GRADE[11]>0.f){
+  vec3 light=printEmulsion(reflected*.71f+tint);
+  *dst=encode(mixv(c,light+c*.25f,weight));
+ }else *dst=encode(mixv(c,reflected*.71f+c*.25f+tint,weight));
 }
 static void splashes(u32 *pixels){
  if(!mirrorW||wet<.075f)return;

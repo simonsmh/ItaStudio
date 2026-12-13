@@ -65,7 +65,7 @@ test('Detailed shadows and reflections are budgeted separately from print upload
 
 test('A mounted rig keeps world geometry resident through rim swaps and material edits', () => {
   const binary = new WebAssembly.Module(
-    readFileSync(new URL('../public/roads/cpu/drive.wasm', import.meta.url)),
+    readFileSync(new URL('../public/roads/cpu/v2/drive.wasm', import.meta.url)),
   )
   const api = new WebAssembly.Instance(binary).exports as unknown as RasterApi
   const arena = new Arena(api)

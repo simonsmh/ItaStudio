@@ -1,23 +1,19 @@
 import * as T from 'three'
 import { inflateSync } from 'fflate'
-import { centre, circuit, naturalRoads, slope, type Dynamics } from './simulation'
 import type { RoadOptions } from '../../studio/drive'
+import type { Dynamics } from './simulation'
+import { subjectLayer } from './optics'
+import { softwareTraffic } from './trafficCpu'
+import {
+  TrafficDriver,
+  TrafficRoute,
+  supportsTraffic,
+  smooth,
+  type Triple,
+  type TrafficCar as Car,
+} from './trafficMotion'
 
-const cityRoutes = new Set(['city', 'neon', 'towers', 'alley', 'square', 'bund'])
-export function supportsTraffic(route: string) {
-  return cityRoutes.has(route) || naturalRoads.has(route)
-}
-
-type Triple = [number, number, number]
-type Car = {
-  id: string
-  count: number
-  indexCount: number
-  hubs: [number, number, number, number][]
-  bounds: Triple // half length, height, half width, including mirrors
-  front: Triple
-  rear: Triple
-}
+export { supportsTraffic }
 type Header = { version: number; roles: string[]; cars: Car[] }
 
 // RGB, roughness, metallic fraction, lamp strength. Opaque smoked glazing
@@ -82,85 +78,134 @@ function geometry(car: Car, roles: string[], view: DataView, start: number) {
   return g
 }
 
-// One opaque draw per car, with four independently rotating wheel groups.
-// Screen-space coverage keeps fading mirrors, wheels and windows in sync
-// without revealing the interior faces of a simplified shell.
-function shell(car: Car, g: T.BufferGeometry) {
-  const lamps = { value: 1 }
+// One draw for lit bodywork and wheels. The road clock drives actual wheel
+// travel, front axle steering, suspension pitch, braking and turn signals.
+function webglTraffic(car: Car, g: T.BufferGeometry) {
+  const lamps = { value: new T.Vector4() } // headlight, brake, indicator, wetness
+  const motion = { value: new T.Vector4() } // steer, speed ratio, tyre phase, haze
   const centres = { value: new T.Vector4(car.front[2], car.front[1], car.rear[2], car.rear[1]) }
+  const track = { value: new T.Vector2(car.hubs[0][2], car.hubs[1][2]) }
   const pivots = [new T.Vector4(0, 0, 1, 0), ...car.hubs.map((h) => new T.Vector4(h[0], h[1], 1, 0))]
-  const m = new T.MeshStandardMaterial({ vertexColors: true })
-  m.onBeforeCompile = (shader) => {
-    shader.uniforms.trafficLamps = lamps
-    shader.uniforms.centres = centres
-    shader.uniforms.pivots = { value: pivots }
+  const material = new T.MeshStandardMaterial({ vertexColors: true })
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, {
+      trafficLamps: lamps,
+      trafficMotion: motion,
+      centres,
+      track,
+      pivots: { value: pivots },
+    })
     shader.vertexShader =
       `
       attribute vec3 finish;
       attribute float axle;
-      uniform vec4 pivots[5];
+      uniform vec4 pivots[5], trafficLamps, trafficMotion;
+      uniform vec2 track;
       varying vec3 vFinish,vLocal;
     ` +
       shader.vertexShader
         .replace(
           '#include <beginnormal_vertex>',
           `
-        #include <beginnormal_vertex>
-        vec4 hub=pivots[int(axle)];
-        mat2 turn=mat2(hub.z,hub.w,-hub.w,hub.z);
-        objectNormal.xy=turn*objectNormal.xy;
-      `,
+      #include <beginnormal_vertex>
+      vec4 hub=pivots[int(axle)];
+      mat2 turn=mat2(hub.z,hub.w,-hub.w,hub.z);
+      objectNormal.xy=turn*objectNormal.xy;
+      float angle=trafficMotion.x;
+      mat2 steer=mat2(cos(angle),-sin(angle),sin(angle),cos(angle));
+      bool frontAxle=axle>.5 && axle<2.5;
+      if(frontAxle) objectNormal.xz=steer*objectNormal.xz;
+    `,
         )
         .replace(
           '#include <begin_vertex>',
           `
-        #include <begin_vertex>
-        transformed.xy=hub.xy+turn*(transformed.xy-hub.xy);
-        vFinish=finish;
-        vLocal=transformed;
-      `,
+      #include <begin_vertex>
+      transformed.xy=hub.xy+turn*(transformed.xy-hub.xy);
+      if(frontAxle){
+        vec2 joint=vec2(hub.x,axle<1.5?track.x:track.y);
+        transformed.xz=joint+steer*(transformed.xz-joint);
+      }else if(axle<.5){
+        float lean=clamp(angle*trafficMotion.y*.45,-.024,.024);
+        transformed.y+=lean*position.z+.009*trafficLamps.y*position.x;
+      }
+      vFinish=finish;
+      vLocal=position;
+    `,
         )
     shader.fragmentShader =
-      'uniform float trafficLamps;\nuniform vec4 centres;\nvarying vec3 vFinish,vLocal;\n' +
+      `
+      uniform vec4 trafficLamps, centres;
+      varying vec3 vFinish,vLocal;
+    ` +
       shader.fragmentShader
         .replace(
           '#include <alphahash_fragment>',
           `
-        if(opacity<1. && opacity<fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))) discard;
-      `,
+      if(opacity<1. && opacity<fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))) discard;
+    `,
         )
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vFinish.x;')
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `
+      float roughnessFactor=vFinish.x*(1.-.24*trafficLamps.w*step(.12,vFinish.y));
+    `,
+        )
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vFinish.y;')
         .replace(
           '#include <emissivemap_fragment>',
           `
-        if(vFinish.z>0.){
-          vec2 origin=vLocal.x<0.?centres.xy:centres.zw;
-          vec2 offset=vec2(abs(vLocal.z),vLocal.y)-origin;
-          float strip=1.-smoothstep(.008,.024,abs(offset.y-.16*offset.x+.032));
-          float lens=1.-smoothstep(.014,.063,length(offset));
-          float bulb=vLocal.x<0.?2.67:.84;
-          totalEmissiveRadiance+=diffuseColor.rgb*(.18+.86*strip+bulb*lens)*vFinish.z*trafficLamps;
-        }
-      `,
+      if(vFinish.z>0.){
+        bool front=vLocal.x<0.;
+        vec2 origin=front?centres.xy:centres.zw;
+        vec2 offset=vec2(abs(vLocal.z),vLocal.y)-origin;
+        float strip=1.-smoothstep(.008,.024,abs(offset.y-.16*offset.x+.032));
+        float lens=1.-smoothstep(.014,.067,length(offset));
+        float intensity=trafficLamps.x+(front?0.:1.64*trafficLamps.y);
+        vec3 lamp=diffuseColor.rgb*(.18+.86*strip+(front?2.67:.84)*lens)*vFinish.z*intensity;
+        float blink=step(.1,-trafficLamps.z*vLocal.z)*smoothstep(.014,.096,offset.x);
+        totalEmissiveRadiance+=mix(lamp,vec3(3.5,.76,.014)*(.64+.5*strip),blink);
+      }
+    `,
         )
   }
-  const body = new T.Mesh(g, m)
+  const body = new T.Mesh(g, material)
+  const fx = optics(car, lamps, motion)
+  body.add(fx)
   body.receiveShadow = true
-  return { body, lamps, pivots }
+  return {
+    body,
+    update(d: TrafficDriver, light: number, wet: number, haze: number, alpha: number) {
+      body.castShadow = alpha > 0.96 && Math.abs(d.x) < 32
+      body.material.opacity = fx.material.uniforms.fade.value = alpha
+      lamps.value.set(light, d.brake, d.signal, wet)
+      motion.value.set(d.steer, d.speed / 17, (d.roll * 0.41) % 1, haze)
+      fx.geometry.setDrawRange(0, wet > 0.025 ? 54 : haze > 0.04 ? 42 : 30)
+      for (let h = 0; h < 4; h++) {
+        const phase = d.roll / car.hubs[h][3]
+        pivots[h + 1].z = Math.cos(phase)
+        pivots[h + 1].w = Math.sin(phase)
+      }
+    },
+    dispose() {
+      body.geometry.dispose()
+      body.material.dispose()
+      fx.geometry.dispose()
+      fx.material.dispose()
+    },
+  }
 }
 
-// Second draw per car: wheel contact darkening, pools of light on asphalt
-// and four directional lens glints. The mirror sees the lamps but culls the
-// road overlay from below. No extra scene lights or shadow maps are needed.
-function optics(car: Car) {
-  const g = new T.BufferGeometry(),
-    pos: number[] = [],
+// One transparent draw for contact, lamp glints, scattered light and two
+// wheel wakes. The last four quads are excluded entirely in dry, clear air.
+function optics(car: Car, lamps: T.IUniform<T.Vector4>, motion: T.IUniform<T.Vector4>) {
+  const g = new T.BufferGeometry()
+  const pos: number[] = [],
     effect: number[] = [],
     indices: number[] = []
   const [length, , width] = car.bounds
   const [front, , rear] = car.hubs
-  for (const kind of [0, 1, -1]) {
+  for (const kind of [0, 1, -1, 2, 3]) {
     const lamp = kind > 0 ? car.front : car.rear
     for (const side of kind ? [1, -1] : [1]) {
       const j = pos.length / 3
@@ -170,8 +215,9 @@ function optics(car: Car) {
         [1, 1],
         [-1, 1],
       ]) {
-        if (kind) pos.push(lamp[0], lamp[1], lamp[2] * side)
-        else pos.push(u * (length + 5.4) - 2.65, 0.009, -v * (width + 1.43))
+        if (kind === 3) pos.push(rear[0] + 0.18, 0.09, rear[2] * side)
+        else if (kind) pos.push(lamp[0], lamp[1], lamp[2] * side)
+        else pos.push(u * (length + 6.35) - 3.57, 0.009, -v * (width + 1.56))
         effect.push(u, v, kind)
       }
       indices.push(j, j + 1, j + 2, j, j + 2, j + 3)
@@ -181,7 +227,8 @@ function optics(car: Car) {
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
   g.setAttribute('effect', new T.Float32BufferAttribute(effect, 3))
   const uniforms = {
-    strength: { value: 1 },
+    lamps,
+    motion,
     fade: { value: 1 },
     extent: { value: new T.Vector2(length, width) },
     tyres: { value: new T.Vector4(front[0], front[2], rear[0], rear[2]) },
@@ -195,36 +242,52 @@ function optics(car: Car) {
     blendDst: T.OneMinusSrcAlphaFactor,
     vertexShader: `
       attribute vec3 effect;
+      uniform vec4 motion,lamps;
       varying vec2 pt;
-      varying float kind,energy;
+      varying float kind,energy,side;
       void main(){
         vec4 p=modelViewMatrix*vec4(position,1.);
         kind=effect.z;
-        energy=exp(-.00026*dot(p.xyz,p.xyz));
+        side=sign(position.z);
+        pt=effect.xy;
+        energy=exp(-(.00019+.00019*motion.w)*dot(p.xyz,p.xyz));
         if(kind==0.){
           pt=position.xz;
+        }else if(kind>1.5){
+          // Project the actual wake / cone axis, then expand only its
+          // transverse footprint. Front and reflected views share the ray.
+          bool spray=kind>2.5;
+          float t=.5+.5*pt.x;
+          vec3 axis=spray?vec3(1.2+2.83*motion.y,.2+.36*motion.y,.43*side):
+                          vec3(-5.4,-.47,.12*side);
+          vec3 span=mat3(modelViewMatrix)*axis;
+          vec2 edge=vec2(-span.y,span.x);
+          p.xyz+=span*t;
+          float width=spray?.13+t*(.31+.32*motion.y):.13+.87*t;
+          p.xy+=edge*inversesqrt(.0001+dot(edge,edge))*width*pt.y;
+          pt.x=t;
         }else{
-          pt=effect.xy;
-          vec3 axis=normalize(vec3(-kind,.02,.52*sign(position.z)));
+          vec3 axis=normalize(vec3(-kind,.02,.44*side));
           float facing=dot(normalize(-p.xyz),normalMatrix*axis);
-          energy*=smoothstep(.05,.83,facing);
-          p.xy+=pt*vec2(.84,.51);
+          energy*=smoothstep(.03,.83,facing);
+          p.xy+=pt*vec2(.84,.49)*(1.+.31*motion.w);
           p.xyz*=1.-.055/max(.1,-p.z);
         }
         gl_Position=projectionMatrix*p;
       }
     `,
     fragmentShader: `
-      uniform float strength,fade;
+      uniform vec4 lamps,motion,tyres;
+      uniform float fade;
       uniform vec2 extent;
-      uniform vec4 tyres;
       varying vec2 pt;
-      varying float kind,energy;
+      varying float kind,energy,side;
       void main(){
         vec3 cold=vec3(.69,.852,1.);
         vec3 warm=vec3(1.,.025,.013);
         vec3 light;
         float cover=0.;
+        float rear=.63*lamps.x+1.36*lamps.y;
         if(kind==0.){
           vec2 d=vec2(pt.x,abs(pt.y));
           float body=length(max(abs(d)-extent*vec2(.78,.55),vec2(0.)));
@@ -232,68 +295,64 @@ function optics(car: Car) {
           cover=max(.79*(1.-smoothstep(.02,.71,body)),.975*(1.-smoothstep(.028,.3,tyre)));
           float x=-pt.x-extent.x;
           float z=abs(d.y-.68*extent.y);
-          float beam=smoothstep(.14,2.1,x)*(1.-smoothstep(2.2,7.8,x));
+          float beam=smoothstep(.14,1.83,x)*(1.-smoothstep(2.2,9.91,x));
           float glow=smoothstep(.0,.44,pt.x-extent.x)*(1.-smoothstep(.3,2.65,pt.x-extent.x));
-          light=.098*cold*beam*(1.-smoothstep(.0,.51+max(x,0.)*.22,z));
-          light+=.089*warm*glow*(1.-smoothstep(.0,.44+max(0.,pt.x-extent.x)*.39,z));
+          float streak=lamps.w*(1.-smoothstep(.01,.13+.046*abs(x),z));
+          light=cold*lamps.x*beam*(.098*(1.-smoothstep(.0,.51+max(x,0.)*.22,z))+.073*streak);
+          light+=warm*rear*glow*(.122*(1.-smoothstep(.0,.44+max(0.,pt.x-extent.x)*.39,z))+.095*streak);
+        }else if(kind>2.5){
+          float wave=6.283185*(pt.x*2.63-motion.z+side*.18);
+          float eddy=sin(wave+.94*sin(wave+pt.y*5.3));
+          float edge=abs(pt.y+.14*eddy);
+          float density=(1.-smoothstep(.025,.88,edge))*(1.-smoothstep(.03,1.,pt.x));
+          density*=smoothstep(0.,.081,pt.x)*(.78+.22*eddy);
+          cover=.31*lamps.w*smoothstep(.13,1.,motion.y)*density;
+          light=cover*(mix(vec3(.82,.86,.93),vec3(.21,.25,.32),min(lamps.x,1.))+
+                        warm*rear*.49*(1.-smoothstep(.15,.7,pt.x)));
+        }else if(kind>1.5){
+          float density=(1.-smoothstep(0.,.99,abs(pt.y)))*(1.-smoothstep(.03,.99,pt.x));
+          light=cold*(.061*lamps.x*motion.w*density*smoothstep(0.,.12,pt.x));
         }else{
           float r=length(pt);
           float core=exp(-169.*r*r);
           float flare=.31*exp(-5.7*r)+.065*exp(-42.*abs(pt.y)-2.*abs(pt.x));
-          light=(kind>0.?cold:warm*.6)*(2.76*core+flare)*(1.-smoothstep(.63,1.,r));
+          vec3 tint=kind>0.?cold*lamps.x:warm*rear;
+          tint+=step(.1,-side*lamps.z)*vec3(.99,.28,.008);
+          light=tint*(2.76*core+flare*(1.+.47*motion.w))*(1.-smoothstep(.63,1.,r));
         }
-        gl_FragColor=vec4(light*strength,cover)*energy*fade;
+        gl_FragColor=vec4(light,cover)*energy*fade;
       }
     `,
   })
   return new T.Mesh(g, m)
 }
 
-function unpack(bytes: Uint8Array) {
+function unpack(bytes: Uint8Array, software: boolean) {
   const data = inflateSync(bytes)
   let p = data.indexOf(10) + 1
   const header: Header = JSON.parse(new TextDecoder().decode(data.subarray(0, p)))
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength)
   if (
     header.version !== 1 ||
+    header.cars.length !== 4 ||
     header.cars.reduce((total, c) => total + c.count * 12 + c.indexCount * 2, p) !== data.length
   )
     throw Error('Invalid traffic asset')
-  return header.cars.map((car) => {
+  return header.cars.map((car, i) => {
     const g = geometry(car, header.roles, view, p)
     p += car.count * 12 + car.indexCount * 2
-    const actor = shell(car, g),
-      fx = optics(car)
-    actor.body.add(fx)
+
+    const actor = software ? softwareTraffic(car, g) : webglTraffic(car, g)
     actor.body.name = car.id
-    return { ...actor, fx, car }
+    return { ...actor, driver: new TrafficDriver(car, i) }
   })
 }
 
-// Constant road speed needs arc length, while tiles are addressed by X.
-class Route {
-  readonly arc = new Float64Array(circuit + 1)
-  constructor(readonly id: string) {
-    for (let i = 1; i <= circuit; i++) this.arc[i] = this.arc[i - 1] + Math.hypot(1, slope(id, i - 0.5))
-  }
-  station(distance: number) {
-    const m = T.MathUtils.euclideanModulo(distance, this.arc[circuit])
-    let lo = 0,
-      hi = circuit
-    while (hi - lo > 1) {
-      const mid = (lo + hi) >> 1
-      if (this.arc[mid] <= m) lo = mid
-      else hi = mid
-    }
-    return lo + (m - this.arc[lo]) / (this.arc[hi] - this.arc[lo])
-  }
-}
-
-const smooth = T.MathUtils.smoothstep
 // Distance from the camera and its sight line to the actor's oriented box.
 // Never allow an oncoming car to cut between the lens and the edited wrap.
 function framing(bounds: Triple, eye: T.Vector3, x: number, z: number, yaw: number) {
   const [length, height, width] = bounds
+  if (x * x + z * z > (eye.length() + length + width + 2) ** 2) return 1
   const c = Math.cos(yaw),
     s = Math.sin(yaw)
   let gap = Infinity
@@ -312,96 +371,136 @@ function framing(bounds: Triple, eye: T.Vector3, x: number, z: number, yaw: numb
   return smooth(gap, 0.68, 1.88)
 }
 
-// Spacing is periodic over all eight blocks. Mild speed variation gives each
-// car a distinct rhythm without overtakes or tailgating across a tile seam.
-const stations = [43, 142, 256, 338]
+// A single non-shadowing source follows the nearest passing lamp. Keeping
+// its count fixed avoids rebuilding PBR programs mid-corner. The measured
+// lamp centres, not screen coordinates, also feed the CPU lighting pass.
+function illuminate(light: T.PointLight, d: TrafficDriver, gain: number) {
+  const c = Math.cos(d.yaw),
+    s = Math.sin(d.yaw)
+  const ahead = d.z * s - d.x * c
+  const front = ahead > 0
+  const lamp = front ? d.car.front : d.car.rear
+  const side = d.z * c + d.x * s > 0 ? 1 : -1
+  const x = lamp[0] + (front ? -1.18 : 0.63)
+  const z = side * (lamp[2] + 0.12)
+  const px = d.x - c * x - s * z
+  const pz = d.z + s * x - c * z
+  const r2 = px * px + pz * pz
+  const radius = front ? 15 : 9
+  const strength = front ? 11.8 * gain : 2.1 * gain + 4.7 * d.brake
+  light.position.set(px, lamp[1] + 0.075, pz)
+  if (front) light.color.setRGB(0.69, 0.854, 1)
+  else light.color.setRGB(1, 0.032, 0.014)
+  light.distance = radius
+  light.intensity =
+    strength *
+    d.clearance *
+    smooth(Math.abs(ahead), 0.02, front ? 3.43 : 3.2) *
+    (1 - smooth(r2, (radius - 2) ** 2, (radius + 2) ** 2))
+}
+
 export class Traffic {
-  private root = new T.Group()
+  private readonly root = new T.Group()
+  private readonly sweep = new T.PointLight(0xffffff, 0, 15, 2)
+  private readonly software: boolean
   private actors: ReturnType<typeof unpack> = []
-  private path?: Route
+  private path?: TrafficRoute
   private loading?: Promise<void>
-  private request = new AbortController()
+  private readonly request = new AbortController()
   constructor(
-    scene: T.Scene,
-    private invalidate: () => void,
+    scene?: T.Scene,
+    private invalidate = () => {},
   ) {
+    this.software = !scene
     this.root.name = 'Oncoming traffic'
     this.root.visible = false
-    scene.add(this.root)
+    this.sweep.name = 'Passing lamps'
+    this.sweep.layers.enable(subjectLayer)
+    scene?.add(this.root, this.sweep)
   }
   get ready() {
     return this.loading || Promise.resolve()
   }
+  // Software uploads its world geometry once. Start the small optional fleet
+  // request alongside the district, then mount it before renderer.load().
+  preload(p: Pick<RoadOptions, 'route' | 'traffic'>) {
+    if (p.traffic && supportsTraffic(p.route) && !this.request.signal.aborted)
+      return (this.loading ??= this.load())
+  }
+  mount(district: T.Group, p: Pick<RoadOptions, 'route' | 'traffic'>) {
+    if (
+      !this.software ||
+      !this.actors.length ||
+      !p.traffic ||
+      !supportsTraffic(p.route) ||
+      this.root.parent === district
+    )
+      return false
+    district.add(this.root, this.sweep)
+    return true
+  }
   private async load() {
     const signal = this.request.signal
     try {
-      const response = await fetch(import.meta.env.BASE_URL + 'roads/traffic/fleet.deflate', { signal })
+      const base = import.meta.env?.BASE_URL ?? './'
+      const response = await fetch(base + 'roads/traffic/fleet.deflate', { signal })
       if (!response.ok) throw Error('Traffic ' + response.status)
       const bytes = new Uint8Array(await response.arrayBuffer())
       if (signal.aborted) return
-      this.actors = unpack(bytes)
+      this.actors = unpack(bytes, this.software)
       for (const a of this.actors) this.root.add(a.body)
       this.invalidate()
     } catch (error) {
       if (!signal.aborted) console.warn('对向车流资源暂不可用', error)
     }
   }
-  step(d: Dynamics, p: RoadOptions, eye: T.PerspectiveCamera, enabled: boolean, exporting = false) {
+  step(d: Dynamics, p: RoadOptions, eye: T.PerspectiveCamera, enabled: boolean, _exporting = false) {
     const route = d.route
+    this.sweep.intensity = 0
     this.root.visible = enabled && supportsTraffic(route) && !this.request.signal.aborted
     if (!this.root.visible) return
     this.loading ??= this.load()
     if (!this.actors.length) return
-    if (this.path?.id !== route) this.path = new Route(route)
+    if (this.path?.id !== route) this.path = new TrafficRoute(route)
     const angle = d.heading,
       c = Math.cos(angle),
       s = Math.sin(angle)
-    this.root.rotation.y = -angle
-    const rural = naturalRoads.has(route)
-    const far = rural ? 124 : 105
-    const light = p.time === 'night' ? 1 : p.time === 'dawn' ? 0.58 : p.weather === 'rain' ? 0.42 : 0.19
-    for (const [i, a] of this.actors.entries()) {
-      const { body, car, fx } = a
-      const roll = d.time * (rural ? 16.6 : 11.2) + 3.7 * (Math.sin(0.14 * d.time + i) - Math.sin(i))
-      const station = this.path.station(stations[i] - roll)
-      const dx = T.MathUtils.euclideanModulo(d.s - station + circuit * 0.5, circuit) - circuit * 0.5
-      const distance = Math.abs(dx)
-      body.visible = false
-      if (distance >= far || (exporting && distance < 18)) continue
-      const lane = i % 2 ? 4.58 : 1.59
-      const dz = centre(route, station) + lane - d.offset
-      const yaw = Math.atan(slope(route, station))
-      const side =
-        Math.abs(lane - d.lateral) * Math.cos(yaw) -
-        d.halfWidth -
-        car.bounds[2] -
-        Math.abs(Math.sin(d.yaw)) * (d.wheelbase * 0.6 + 0.75)
-      const clearance = Math.max(smooth(side, 0.18, 0.98), smooth(distance, 7, 18))
-      const sight = framing(car.bounds, eye.position, c * dx - s * dz, s * dx + c * dz, yaw - angle)
+    // The software district already carries -heading. WebGL mounts at scene root.
+    this.root.rotation.y = this.software ? 0 : -angle
+    const far = this.software && p.quality === 'low' ? 73 : this.path.speed > 15 ? 124 : 105
+    const weather: string = p.weather
+    const haze = weather === 'fog' ? 1 : weather === 'rain' ? 0.89 : weather === 'cloud' ? 0.21 : 0
+    const wet = Math.max(p.wetness, weather === 'rain' ? 0.67 : 0)
+    const light =
+      (p.time === 'night' ? 1 : p.time === 'dawn' ? 0.62 : 0.16 + 0.42 * haze) * Math.sqrt(p.intensity)
+    for (const a of this.actors) {
+      const driver = a.driver.update(d, this.path, p.mode === 'cruise')
+      const { x, z, yaw, clearance, car } = driver
+      const distance = Math.abs(x)
+      a.body.visible = false
+      if (distance >= far || !clearance) continue
+      // The car's reflection can still receive light from a vehicle hidden
+      // solely to prevent the orbiting camera passing through its cabin.
+      if (distance < 22) illuminate(this.sweep, driver, light)
+      const sight = framing(car.bounds, eye.position, c * x - s * z, s * x + c * z, yaw - angle)
       const alpha = clearance * sight * (1 - smooth(distance, far - 31, far))
-      if (alpha < 0.012) continue
-      body.visible = true
-      body.position.set(dx, 0, dz)
-      body.rotation.y = Math.PI + yaw
-      body.castShadow = alpha > 0.96 && distance < 32
-      body.material.opacity = fx.material.uniforms.fade.value = alpha > 0.985 ? 1 : alpha
-      a.lamps.value = fx.material.uniforms.strength.value = light
-      for (let h = 0; h < 4; h++) {
-        const radians = roll / car.hubs[h][3]
-        a.pivots[h + 1].z = Math.cos(radians)
-        a.pivots[h + 1].w = Math.sin(radians)
-      }
+      if (alpha < (this.software ? 0.42 : 0.012)) continue
+      a.body.visible = true
+      a.body.position.set(x, 0, z)
+      a.body.rotation.y = Math.PI + yaw
+      a.update(driver, light, wet, haze, alpha > 0.985 ? 1 : alpha)
+    }
+    if (!this.software && this.sweep.intensity > 0) {
+      const { x, z } = this.sweep.position
+      this.sweep.position.set(x * c - z * s, this.sweep.position.y, x * s + z * c)
     }
   }
   dispose() {
     this.request.abort()
     this.root.removeFromParent()
-    for (const { body, fx } of this.actors) {
-      body.geometry.dispose()
-      body.material.dispose()
-      fx.geometry.dispose()
-      fx.material.dispose()
-    }
+    this.sweep.removeFromParent()
+    this.sweep.dispose()
+    for (const a of this.actors) a.dispose()
     this.root.clear()
     this.actors = []
   }

@@ -24,7 +24,7 @@ class Lane {
 }
 
 async function moduleFile(name: string) {
-  const response = await fetch('./roads/cpu/' + name + '.wasm')
+  const response = await fetch('./roads/cpu/v2/' + name + '.wasm')
   if (!response.ok) throw Error('无法读取软件渲染器')
   return WebAssembly.compile(await response.arrayBuffer())
 }

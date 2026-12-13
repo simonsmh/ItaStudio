@@ -23,10 +23,10 @@ import { setPaintEffect } from './paintEffect'
 import { pigmentFunctions, pigmentLayer } from './paintShader'
 
 export const uvProjection = `
-  vec3 q = bodyPos/carLength;
+  vec3 q = (panelInverse * vec4(bodyPos, 1.)).xyz/carLength;
   float u = q.x + .5;
   float az = abs(q.z);
-  vec3 n = normalize(bodyNormal);
+  vec3 n = normalize(mat3(panelInverse) * bodyNormal);
   vec4 ink = vec4(0.);
   if(region>1.5 && region<2.5) { /* mirrors use solid paint */ }
   else if((region>.5&&region<1.5) || (region<.5 && u < .355 && q.y > .100 && n.y>.52 && az<.199)){
@@ -135,6 +135,7 @@ function installFinish(
       )
     shader.fragmentShader =
       varying +
+      'uniform mat4 panelInverse;\n' +
       (body
         ? `
           const float pane = 0.;
@@ -217,6 +218,7 @@ export function normalizeCar(o: T.Group, car: Car) {
 }
 export class Vehicle {
   readonly group: T.Group
+  readonly panelInverse = new T.Matrix4()
   wheelRig?: WheelRig
   wheelRevision = 0
   wheelFinishRevision = 0
@@ -282,6 +284,7 @@ export class Vehicle {
     this.setPaintQuality('adaptive')
     this.params = {
       carLength: { value: car.length },
+      panelInverse: { value: this.panelInverse },
       wet: { value: 0 },
       panelWater: this.water,
       runoff: { value: new T.Vector4() },

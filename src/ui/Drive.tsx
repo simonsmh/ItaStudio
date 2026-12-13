@@ -34,7 +34,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { graphics, qualities, qualityNames } from '../studio/graphics'
-import { drive, angles, angleLabel, type DriveState } from '../studio/drive'
+import { drive, availableAngles, angleLabel, type DriveState } from '../studio/drive'
 import { carById } from '../data/library'
 import { sceneInfo } from '../data/scenes'
 import { PhotoQuality } from './PhotoQuality'
@@ -44,7 +44,7 @@ import { saveBlob } from '../studio/files'
 import { clamp, finishes, finishNames } from '../studio/types'
 import { TestDrive } from '../engine/roads/testDrive'
 import { CpuDrive } from '../engine/roads/cpuDrive'
-import { supportsTraffic } from '../engine/roads/traffic'
+import { supportsTraffic } from '../engine/roads/trafficMotion'
 import { CarFront } from 'lucide-react'
 import { speedKmh } from '../engine/roads/simulation'
 import { useStudio, openPanel } from './session'
@@ -257,6 +257,21 @@ function Settings({
             : tr(qualityText[p.quality])}
         </p>
       </div>
+      {supportsTraffic(p.route) && p.mode === 'cruise' && (
+        <>
+          <Head>{tr('巡航车道')}</Head>
+          <Segments
+            value={p.lane ?? 'hold'}
+            label="巡航车道"
+            items={[
+              ['inner', '内侧车道'],
+              ['hold', '保持当前位置'],
+              ['outer', '外侧车道'],
+            ]}
+            onChange={(lane) => drive.change({ lane })}
+          />
+        </>
+      )}
       <Head>{tr('路试摄影')}</Head>
       <Segments
         value={longSide}
@@ -299,7 +314,7 @@ function Settings({
         clear={p.clarity}
         onChange={(patch) => drive.change(patch)}
       />
-      {supportsTraffic(p.route) && drive.telemetry.renderer === 'webgl' && (
+      {supportsTraffic(p.route) && (
         <Toggle
           label="对向车流"
           icon={CarFront}
@@ -383,8 +398,10 @@ export default function Drive() {
     openPanel('scene')
   }
   const swapDrawer = (type: Drawer) => open(drawer === type ? null : type)
-  const cycle = () =>
-    drive.change({ camera: angles[(angles.indexOf(drive.state.camera) + 1) % angles.length] })
+  const cycle = () => {
+    const allowed: readonly DriveState['camera'][] = availableAngles(drive.state.route)
+    drive.change({ camera: allowed[(allowed.indexOf(drive.state.camera) + 1) % allowed.length] })
+  }
   const shot = async () => {
     const engine = render.current
     if (shootingHandle.current || !engine || p.status !== 'ready') return
@@ -459,6 +476,8 @@ export default function Drive() {
     project,
     p.route,
     p.studio,
+    p.lens,
+    p.grade,
     p.time,
     p.weather,
     p.wetness,
@@ -466,6 +485,7 @@ export default function Drive() {
     p.intensity,
     p.exposure,
     p.mode,
+    p.lane,
     p.camera,
     p.speed,
     p.paused,
@@ -493,7 +513,7 @@ export default function Drive() {
         else drive.stop()
         return
       }
-      if (e.target instanceof HTMLInputElement) return
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return
       const k = aliases[e.key.toLowerCase()] || e.key.toLowerCase()
       if (keys.includes(k)) {
         e.preventDefault()
@@ -604,7 +624,7 @@ export default function Drive() {
         <>
           <div
             className="rd-splash"
-            style={{ backgroundImage: 'url(./roads/previews/' + p.route + '.webp?v=140)' }}
+            style={{ backgroundImage: 'url(./roads/previews/' + p.route + '.webp?v=200)' }}
           />
           <div className="rd-busy" role="status">
             <Spinner />
@@ -633,7 +653,7 @@ export default function Drive() {
                 aria-expanded={drawer === 'location'}
               >
                 <MapPin />
-                {tr(sceneInfo(p.route).name)}
+                <span>{tr(sceneInfo(p.route).name)}</span>
                 <ChevronDown />
               </button>
               {p.paused && p.status === 'ready' && (
@@ -650,6 +670,7 @@ export default function Drive() {
             </div>
             <div className="rd-pocket rd-icons">
               <IconButton
+                className="rd-lights-button"
                 icon={Lightbulb}
                 label="切换车灯"
                 aria-pressed={p.lights}
@@ -662,6 +683,7 @@ export default function Drive() {
                 onClick={() => swapDrawer('settings')}
               />
               <IconButton
+                className="rd-help-button"
                 icon={CircleHelp}
                 label="驾驶帮助"
                 aria-expanded={drawer === 'help'}
@@ -705,7 +727,7 @@ export default function Drive() {
                         open(null)
                       }}
                     >
-                      <img src={'./roads/previews/' + s.id + '.webp?v=140'} alt="" />
+                      <img src={'./roads/previews/' + s.id + '.webp?v=200'} alt="" />
                       <span>{tr(s.name)}</span>
                       {s.id === p.route && <Mark />}
                     </button>
@@ -770,22 +792,47 @@ export default function Drive() {
                 <i />
               </>
             )}
-            {angles
-              .filter((a) => !studio || !['chase', 'hood'].includes(a))
-              .map((camera) => (
-                <button
-                  key={camera}
-                  aria-pressed={p.camera === camera}
-                  onClick={() => {
-                    if (p.camera === camera) resetLens()
-                    else drive.change({ camera })
-                  }}
-                >
-                  {tr(angleLabel[camera])}
-                </button>
-              ))}
+            {availableAngles(p.route).map((camera, i) => (
+              <button
+                key={camera}
+                className={i < 3 ? 'rd-primary-angle' : 'rd-alt-angle'}
+                aria-pressed={p.camera === camera}
+                onClick={() => {
+                  if (p.camera === camera) resetLens()
+                  else drive.change({ camera })
+                }}
+              >
+                {tr(angleLabel[camera])}
+              </button>
+            ))}
+            <label
+              className="rd-angle-picker"
+              data-active={availableAngles(p.route)
+                .slice(3)
+                .some((a) => a === p.camera)}
+            >
+              <Aperture size={16} aria-hidden />
+              <span>{tr(angleLabel[p.camera])}</span>
+              <ChevronDown size={14} aria-hidden />
+              <select
+                value={p.camera}
+                aria-label={tr('选择机位')}
+                onChange={(e) => drive.change({ camera: e.currentTarget.value as DriveState['camera'] })}
+              >
+                {availableAngles(p.route).map((a) => (
+                  <option key={a} value={a}>
+                    {tr(angleLabel[a])}
+                  </option>
+                ))}
+              </select>
+            </label>
             <i />
-            <IconButton icon={RotateCcw} label="复位路试镜头" onClick={resetLens} />
+            <IconButton
+              className="rd-reset-button"
+              icon={RotateCcw}
+              label="复位路试镜头"
+              onClick={resetLens}
+            />
           </div>
           {!studio && <Steering action={action} />}
           {!studio && (

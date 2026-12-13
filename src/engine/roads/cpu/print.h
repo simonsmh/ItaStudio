@@ -68,6 +68,21 @@ static inline vec3 tonemap(vec3 c){
 typedef struct {vec3 p,n; vec2 uv; float region;} Surface;
 static LOCAL float *f,invLength;
 static Map maps[512];
+// Column-major rigid world-to-panel transform. A zeroed state is neutral
+// for independent CPU passes which do not have a vehicle suspension.
+static inline vec3 panelLocal(vec3 p,float w){
+ const float *m=f+1090;
+ if(m[15]==0.f)return p;
+ return V3(m[0],m[1],m[2])*p.x+V3(m[4],m[5],m[6])*p.y+
+        V3(m[8],m[9],m[10])*p.z+V3(m[12],m[13],m[14])*w;
+}
+// Transform a local clearcoat slope back to a world-space direction.
+static inline vec3 panelWorldDirection(vec3 p){
+ const float *m=f+1090;
+ if(m[15]==0.f)return p;
+ return V3(m[0],m[4],m[8])*p.x+V3(m[1],m[5],m[9])*p.y+
+        V3(m[2],m[6],m[10])*p.z;
+}
 // Projection must remain identical to projectPoint in surfaces.ts.
 static inline int faceUV(Surface s,vec2 *out){
  vec3 q=s.p*invLength,n=s.n;
@@ -99,6 +114,7 @@ typedef struct {
 } InkProjection;
 static LOCAL InkProjection projectedInk;
 static inline vec3 paint(Surface s,vec3 base,int capture){
+ s.p=panelLocal(s.p,1.f);s.n=panelLocal(s.n,0.f);
  float strength=s.p.z>=0.f?f[32]:f[1037];
  if(strength>0&&(s.uv.x!=0.f||s.uv.y!=0.f)){
    int other=f[1035]!=0.f && ((f[1035]>0.f)!=(s.p.z>=0.f));

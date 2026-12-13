@@ -1,3 +1,5 @@
+import { buildCruise } from './cruise'
+import { capsules, quayside, worldFinancialCenter } from './pudong'
 import * as T from 'three'
 import { Block, type P } from './geometry'
 import { type DistrictStyle } from './style'
@@ -17,7 +19,9 @@ function pearl(b: Block, x: number) {
     masonry: m,
     style: { night },
   } = b
-  const led = night ? 1.27 : 0.072
+  const detailed = b.style.id === 'city'
+  const led = night ? (detailed ? 2.04 : 1.27) : 0.072
+  if (detailed) capsules(b)
   function column(x: number, z: number, a: number, h: number, r: number, color: number, power = 0, n = 12) {
     m.rod([x, a, z], [x, a + h, z], r, r, color, power, n)
   }
@@ -44,7 +48,15 @@ function pearl(b: Block, x: number) {
         [0, y + Math.sin(t) * r, 0],
         r * Math.cos(a),
         r * Math.cos(t),
-        glass ? 0x4669b7 : k % 2 === 0 ? 0x932c72 : 0xbb3c84,
+        glass
+          ? 0x4669b7
+          : detailed
+            ? k % 2 === 0
+              ? 0xdc206a
+              : 0xb32b8c
+            : k % 2 === 0
+              ? 0x932c72
+              : 0xbb3c84,
         glass ? 0.35 : led * 0.69,
         24,
       )
@@ -72,7 +84,7 @@ function pearl(b: Block, x: number) {
       }
     }
     for (const k of [-1, 1]) {
-      column(0, 0, y + r * 0.187 * k, 0.063, r * 1.007, blue, led, 24)
+      column(0, 0, y + r * 0.187 * k, 0.063, r * 1.007, detailed ? 0xffe0d1 : blue, led, 24)
       column(0, 0, y + r * 0.066 * k, 0.042, r * 1.013, 0x9cc9ff, led * 0.97, 24)
     }
     for (let i = 0; i < 18; i++) {
@@ -93,18 +105,32 @@ function steppedTower(b: Block, x: number) {
     style: { night },
   } = b
   b.at(x, -1, 66)
+  const detail = b.style.id === 'city',
+    scale = detail ? 0.813 : 1
   for (let i = 0; i < 9; i++) {
     const w = 5.33 - i * 0.52
-    const y = i === 0 ? 0 : 11 + (i - 1) * 1.62,
-      h = i === 0 ? 11 : 1.62
+    const y = (i === 0 ? 0 : 11 + (i - 1) * 1.62) * scale,
+      h = (i === 0 ? 11 : 1.62) * scale
     curtainWall(b, w, y, h, w * 0.5, w, true, 0xffe3ba, 0.138)
-    m.box(0, y + h, 0, w + 0.21, 0.148, w + 0.21, warm, night ? 1.1 : 0.048)
+    m.box(0, y + h, 0, w + 0.21, 0.148, w + 0.21, warm, night ? (detail ? 1.889 : 1.1) : 0.048)
     for (const s of [-1, 1]) {
+      if (detail) {
+        const a = w * 0.5 + 0.074
+        m.end(s * a, y + h * 0.5, 0, s * 0.113, h, warm, night ? 1.368 : 0.1)
+        for (const z of [-1, 1])
+          m.rod([s * a, y, z * a], [s * a, y + h, z * a], 0.077, 0.073, 0xffffdf, night ? 1.467 : 0.21, 4)
+        m.end(s * a, y + h * 0.817, 0, s * w, 0.061, ivory, night ? 1.199 : 0.15)
+        if (s === 1) m.front(0, y + h * 0.817, a, w, 0.061, ivory, night ? 1.199 : 0.15)
+      }
       m.box(s * w * 0.428, y + h * 0.5, 0, 0.1, h, w + 0.26, ivory, 0.13)
       m.front(s * w * 0.428, y + h * 0.5, w * 0.5 + 0.139, 0.058, h, warm, night ? 0.819 : 0.03)
     }
   }
-  m.rod([0, 24, 0], [0, 26.7, 0], 0.18, 0.035, ivory, 0.54)
+  m.rod([0, 24 * scale, 0], [0, 26.7 * scale, 0], 0.18, 0.035, ivory, detail && night ? 1.369 : 0.54)
+  if (detail) {
+    m.rod([0, 19.45, 0], [0, 20.74, 0], 0.641, 0.221, 0xfbbd5c, night ? 1.26 : 0.186, 8)
+    m.box(0, 26.7 * scale, 0, 0.139, 0.139, 0.139, 0xff2d21, night ? 2.853 : 0.272)
+  }
 }
 // Loft successive horizontal rings with a changing angle. The skin and
 // its vertical ribs follow the same twist instead of using a painted helix.
@@ -114,6 +140,7 @@ function twistingTower(b: Block, x: number) {
     style: { night },
   } = b
   b.at(x, -1, 69)
+  const detail = b.style.id === 'city'
   function section(y: number, j: number): P {
     const a = (j * Math.PI) / 9 + y * 0.061
     const radius = (4.28 - y * 0.076) * (1 + 0.169 * Math.sin(a * 3 - y * 0.183))
@@ -130,9 +157,24 @@ function twistingTower(b: Block, x: number) {
         d = section(h, j)
       const uv: UV = [u + j * du, v + floor * dv, u + (j + 1) * du, v + (floor + 1) * dv]
       m.quad(a, section(y, j + 1), section(h, j + 1), d, 0xc6e1ff, night ? 0.94 : 0.14, uv)
-      if (j % 3 === 0) m.rod(a, d, 0.057, 0.058, blue, night ? 0.69 : 0.06, 4)
+      if (j % 3 === 0) m.rod(a, d, 0.057, 0.058, blue, night ? (detail ? 1.148 : 0.69) : 0.06, 4)
+      if (detail && j % 6 === 2) {
+        m.rod(a, d, 0.116, 0.113, 0x52baff, night ? 2.25 : 0.107, 4)
+        m.rod(section(y, j + 1), section(h, j + 1), 0.062, 0.059, 0xf4ffff, night ? 1.59 : 0.193, 4)
+      }
+      if (detail && floor === 11) {
+        const edge = section(h, j + 1)
+        const roof = (i: number): P => {
+          const [x, , z] = section(h, i)
+          return [x * 0.968, h + 0.656 + 0.418 * Math.cos((i * Math.PI) / 9), z * 0.968]
+        }
+        m.quad(d, edge, roof(j + 1), roof(j), 0x566b8f, 0.37)
+        m.rod(roof(j), roof(j + 1), 0.109, 0.109, 0x94f7ff, night ? 2.273 : 0.227, 4)
+        m.quad(roof(j), roof(j + 1), [0, h + 0.481, 0], [0, h + 0.481, 0], metal, 0.17)
+        if (j % 2 === 0) m.rod(d, roof(j), 0.067, 0.057, 0xb3deed, night ? 1.5 : 0.1, 4)
+      }
       if (floor === 11 || floor % 2 === 1)
-        m.rod(d, section(h, j + 1), 0.042, 0.042, blue, night ? 0.81 : 0.066, 4)
+        m.rod(d, section(h, j + 1), 0.042, 0.042, blue, night ? (detail ? 1.368 : 0.81) : 0.066, 4)
     }
   }
 }
@@ -163,7 +205,8 @@ function skyline(b: Block) {
     style: { night },
   } = b
   const tones = [0xb6dbff, 0xffd7a4, 0x91bafa, 0xb9c8f8, 0xf7c3a0, 0xa6d9ed]
-  const led = night ? 0.9 : 0.08
+  const detail = b.style.id === 'city'
+  const led = night ? (detail ? 1.337 : 0.9) : 0.08
   const beacon = night ? 1.7 : 0.1
   let lastSpire = -Infinity
   for (let i = -23; i <= 23; i++) {
@@ -203,6 +246,21 @@ function skyline(b: Block) {
       m.box(0, eave, -d * 0.5, w + 0.083, 0.173, d + 0.16, metal, 0.11)
       m.front(0, eave + 0.061, 0.093, w, 0.08, tint, led * 0.68)
       curtainWall(b, w - 2 * inset, eave, h - eave, -inset, d - 2 * inset, true, glass, scale)
+    }
+    if (detail) {
+      // Continue the strip around the return seen from the promenade.
+      const side = x < -34 ? 1 : -1
+      const xx = side * (w * 0.5 + 0.044)
+      m.end(xx, eave, -d * 0.5, side * d, 0.098, tint, led * 0.944)
+      if (i % 4 !== 0) {
+        m.end(xx, eave * 0.505, -0.087, side * 0.131, eave * 0.967, tint, led * 0.867)
+        m.front(side * w * 0.484, eave * 0.505, 0.065, 0.099, eave * 0.967, tint, led * 0.828)
+      }
+      if (kind === 2 || kind === 5) {
+        const color = i % 2 === 0 ? 0x2e9bfc : 0xff9b54
+        m.end(xx, eave * 0.887, -d * 0.5, side * d, 0.43, color, led * 0.888)
+        m.front(0, eave * 0.887, 0.128, w, 0.43, color, led * 0.72)
+      }
     }
     const width = w - 2 * inset
     m.box(0, h, -d * 0.5, width + 0.03, 0.111, d - 2 * inset + 0.1, metal, 0.11)
@@ -260,9 +318,12 @@ function skyline(b: Block) {
     for (let l = -3; l <= 3; l++) m.front(l, 0.21, 0.047, 0.06, 0.21, warm, night ? 1.37 : 0.18)
   }
   pearl(b, 32.7)
-  steppedTower(b, 49.5)
-  twistingTower(b, 62.2)
-  financeTower(b, 55.79)
+  steppedTower(b, detail ? 46.84 : 49.5)
+  twistingTower(b, detail ? 69.3 : 62.2)
+  if (detail) {
+    worldFinancialCenter(b, 56.6)
+    quayside(b)
+  } else financeTower(b, 55.79)
 }
 
 export function promenade(b: Block) {
@@ -329,13 +390,32 @@ function vessel(b: Block) {
   m.box(0.83, 2.35, 0, 0.088, 0.07, 0.074, 0xff3c18, 1.59)
 }
 
-function surface(night: boolean) {
+const riverGlints = `
+        // A Kelvin-like pair of widening bow crests in the vessel's frame.
+        // Fade at a pixel footprint to keep the fine ripples off the horizon.
+        vec2 q=p-vec2(trafficX,-16.21);
+        float layer = max(0.,q.x-4.);
+        float wake = 1. - smoothstep(.0, .53 + layer*.047, abs(abs(q.y)-1.28-layer*.26));
+        wake *= smoothstep(-8.,3.,q.x) * (1.-smoothstep(7.,24.,q.x));
+        float crossWave = sin(q.x*5.23+q.y*13.4+1.83*wave+time*6.4);
+        float soft=1.-smoothstep(.064,.259,fwidth(q.y));
+        float shine = soft*(.21+.79*max(0.,crossWave));
+        tone+=vec3(.214,.406,.592)*wake*shine*(1.-.53*dark);
+        // Short, broken streaks reflect the hull lighting. The entire cabin
+        // and skyline mirrors are real meshes seen through this water plane.
+        float trail = smoothstep(0.,4.,-q.y)*(1.-smoothstep(4.,13.,-q.y));
+        float line = exp(-.014*q.x*q.x)*trail*shine;
+        tone+=mix(vec3(.026,.119,.189),vec3(.32,.14,.024),.5+.5*wave)*line*dark;
+        tone+=vec3(.017,.031,.051)*max(0.,.6-.16*wave)*dark;
+`
+
+function surface(night: boolean, cruise: boolean) {
   // A projected reflection of the actual mesh lies below the river plane.
   // Two crossing wave trains break up the light on the translucent surface.
   return new T.ShaderMaterial({
     depthWrite: false,
     transparent: true,
-    uniforms: { time: { value: 0 }, dark: { value: night ? 1 : 0 } },
+    uniforms: { time: { value: 0 }, trafficX: { value: 0 }, dark: { value: night ? 1 : 0 } },
     vertexShader: `
       varying vec2 vWater;
       void main(){
@@ -346,6 +426,7 @@ function surface(night: boolean) {
       varying vec2 vWater;
       uniform float time;
       uniform float dark;
+      uniform float trafficX;
       void main(){
         vec2 p=vWater;
         float wave=sin(3.*p.y+0.7*p.x+time);
@@ -355,6 +436,7 @@ function surface(night: boolean) {
         float crest=pow(max(0.,wave*.521+.19*fine),5.);
         vec3 tone=mix(vec3(.111,.209,.251),vec3(.006,.011,.033),dark);
         tone+=vec3(.31,.46,.66)*crest*(1.-.76*dark);
+        ${cruise ? riverGlints : ''}
         gl_FragColor=vec4(tone,clamp(.73+.25*wave+.21*crest+.158*fine,.28,.996));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -375,7 +457,9 @@ export function buildRiver(style: DistrictStyle, seed: number, material: T.Mater
   mirror.position.y = waterLevel * 2
   mirror.name = 'River · reflected skyline'
   land.group.add(mirror)
-  const water = surface(style.night)
+  const cruise = style.id === 'city' ? buildCruise(style, seed, material, waterLevel) : null
+  if (cruise) land.group.add(cruise.group)
+  const water = surface(style.night, !!cruise)
   const plane = new T.Mesh(new T.PlaneGeometry(454, 84.46), water)
   plane.name = 'Huangpu · water'
   plane.rotation.x = -Math.PI * 0.5
@@ -387,10 +471,11 @@ export function buildRiver(style: DistrictStyle, seed: number, material: T.Mater
   land.group.add(boat.group)
   function update(seconds: number) {
     water.uniforms.time.value = seconds
+    if (cruise) water.uniforms.trafficX.value = cruise.update(seconds)
     boat.group.position.set(
-      35 - (((seconds * 3.4 + 101) % 268) - 101),
+      cruise ? ((seconds * 2.677 + 140) % 368) - 184 : 35 - (((seconds * 3.4 + 101) % 268) - 101),
       waterLevel + 0.029 * Math.sin(seconds * 1.1),
-      -37,
+      cruise ? -57 : -37,
     )
     boat.group.rotation.x = 0.013 * Math.sin(seconds * 1.3)
   }

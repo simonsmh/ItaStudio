@@ -9,6 +9,8 @@ import { protectedAt } from '../studio/zones'
 import { onBody, layerPoint, prepareGuide, loadGuide } from './guides'
 import { indexVehicle } from './picking'
 import * as T from 'three'
+import { focusDistance } from './roads/optics'
+import { effectiveFocal, focalPixels, opticalBlur } from './roads/exposure'
 import { Vehicle, disposeObject, loader, projectPoint } from './surfaces'
 import { loadPrintAssets, Prints } from './print'
 import {
@@ -87,6 +89,7 @@ export class Stage {
   private frame = 0
   private finishTimer = 0
   private dirtyCamera = true
+  private lensDistance = 0
   private pending = false
   private capturing = false
   private disposed = false
@@ -253,6 +256,9 @@ export class Stage {
     const width = this.canvas.width,
       height = this.canvas.height
     const { quality, clarity, road } = this.requested
+    const scene = this.proj?.scene
+    const depth = this.car ? focusDistance(this.camera, this.car.car) : 0
+    const focal = effectiveFocal(this.camera)
     return {
       quality,
       effectiveQuality: this.preferences.quality,
@@ -271,7 +277,21 @@ export class Stage {
       capped: this.capped,
       draft: this.interactive,
       printWidth: Math.max(...Object.values(this.prints.textures).map((texture) => texture.image.width)),
-      backgroundBlur: clarity ? 0 : this.proj?.scene.backgroundBlur,
+      backgroundBlur: clarity
+        ? 0
+        : scene && depth
+          ? opticalBlur(scene.backgroundBlur ?? 0.32, scene.lens, depth, focal)
+          : scene?.backgroundBlur,
+      ...(scene && depth
+        ? {
+            lens: {
+              ...scene.lens,
+              effectiveFocalLength: +focal.toFixed(2),
+              focusMetres: +depth.toFixed(3),
+            },
+            grade: scene.grade,
+          }
+        : {}),
     }
   }
   private contextLost = (e: Event) => {
@@ -396,7 +416,8 @@ export class Stage {
         if (
           parked &&
           (p.scene.roadPosition !== this.proj?.scene.roadPosition ||
-            p.scene.roadLane !== this.proj?.scene.roadLane)
+            p.scene.roadLane !== this.proj?.scene.roadLane ||
+            p.scene.lens?.focalLength !== this.proj?.scene.lens?.focalLength)
         )
           this.dirtyCamera = true
         this.carRequest = undefined
@@ -477,13 +498,44 @@ export class Stage {
       bottom = exporting ? 0 : this.bottom
     const w = Math.max(width * 0.38, width - left - right),
       h = Math.max(height * 0.26, height - top - bottom)
-    const dist = L * 1.49
+    const focal = this.proj?.scene.lens?.focalLength
+    const gateW = w * (exporting ? 0.883 : 0.982)
+    const gateH = h * (exporting ? 0.72 : bottom > height * 0.3 && top > 0 ? 0.81 : 0.685)
+    const requested = focal ? focalPixels(w, h, focal) : 0
+    let dist = L * 1.49
     const eye = new T.Vector3(
       -Math.sin(angle) * Math.cos(pitch),
       Math.sin(pitch),
       Math.cos(angle) * Math.cos(pitch),
     )
     this.target.set(0, Math.min(0.155 * L, car.height * 0.52), 0)
+    // A longer lens is paired with a real dolly move. Bound the distance
+    // from the support points of the actual shell, including asymmetrical
+    // bumpers and mirrors. The district can shorten the boom near a wall.
+    if (requested) {
+      if (this.dirtyCamera || exporting || !this.lensDistance) {
+        cam.position.copy(this.target).add(eye)
+        cam.lookAt(this.target)
+        cam.updateMatrixWorld()
+        const sample = new T.Vector3()
+        let back = 0
+        for (const point of this.car.points) {
+          sample.copy(point).applyMatrix4(cam.matrixWorldInverse)
+          back = Math.max(
+            back,
+            1 +
+              sample.z +
+              Math.max(
+                0.38,
+                (2 * requested * Math.abs(sample.x)) / gateW,
+                (2 * requested * Math.abs(sample.y)) / gateH,
+              ),
+          )
+        }
+        this.lensDistance = back
+      }
+      dist = this.lensDistance
+    }
     cam.far = this.proj?.scene.scene === 'studio' ? 48 : 880
     cam.position
       .copy(eye)
@@ -508,16 +560,14 @@ export class Stage {
         if (y < ly) ly = y
         if (y > hy) hy = y
       }
-      const f = Math.min(
-        (w * (exporting ? 0.883 : 0.982)) / (hx - lx),
-        (h * (exporting ? 0.72 : bottom > height * 0.3 && top > 0 ? 0.81 : 0.685)) / (hy - ly),
-      )
+      const f = Math.min(gateW / (hx - lx), gateH / (hy - ly), requested || Infinity)
       const fov = (2 * Math.atan(height / (2 * f)) * 180) / Math.PI
       this.fitted = { fov, shiftX: (hx + lx) * f * 0.5, shiftY: (hy + ly) * f * 0.5 }
       this.dirtyCamera = exporting
     }
     const { fov, shiftX, shiftY } = this.fitted
     cam.fov = fov
+    cam.userData.itaFilmGate = Math.max(w, h) / height
     cam.zoom = zoom
     cam.updateProjectionMatrix()
     const offsetX = (left - right) * 0.5 + panX * w - shiftX * zoom

@@ -1,8 +1,10 @@
 import * as T from 'three'
 import { subjectLayer } from './optics'
+import { ceilingLimits } from './roadShots'
 import type { Atmosphere } from './atmosphere'
 import {
   blocks,
+  enclosed,
   centre,
   circuit,
   type Dynamics,
@@ -51,6 +53,15 @@ function bend(route: string, index: number, tile: Tile) {
 }
 export class District {
   private tiles: Tile[] = []
+  private ceilings: T.Object3D[] = []
+  private openCeiling = false
+  cutawayAt(height: number) {
+    if (!this.ceilings.length) return
+    const open = height >= (ceilingLimits[this.env.route] ?? Infinity)
+    if (open === this.openCeiling) return
+    this.openCeiling = open
+    for (const part of this.ceilings) part.visible = !open
+  }
   readonly root = new T.Group()
   private scenery = new T.Group()
   private model?: Model
@@ -73,9 +84,11 @@ export class District {
     const nature = naturalRoads.has(route)
     const model: Model = studio
       ? (await import('./studio')).createStudio(night)
-      : nature
-        ? (await import('./scenery')).createScenery(route, night)
-        : (await import('./city')).createCity(route, night)
+      : enclosed(route)
+        ? (await import('./venues')).createVenue(route, night)
+        : nature
+          ? (await import('./scenery')).createScenery(route, night)
+          : (await import('./city')).createCity(route, night)
     if (this.disposed) {
       model.ready?.catch(() => {})
       model.dispose()
@@ -87,6 +100,10 @@ export class District {
     for (let i = 0; i < (studio ? 1 : blocks); i++) {
       const tile = model.tile(i)
       if (nature) bend(route, i, tile)
+      if (enclosed(route))
+        tile.group.traverse((obj) => {
+          if (obj.userData.venueCeiling === true) this.ceilings.push(obj)
+        })
       this.tiles.push(tile)
       this.scenery.add(tile.group)
       for (const source of tile.lights) this.lights.push({ source, weight: 0, x: 0 })
@@ -156,6 +173,7 @@ export class District {
     this.disposed = true
     this.model?.dispose()
     this.tiles.length = 0
+    this.ceilings.length = 0
     this.lights.length = 0
     this.street.length = 0
     this.root.removeFromParent()

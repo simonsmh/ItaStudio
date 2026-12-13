@@ -1,8 +1,9 @@
 import * as T from 'three'
+import { passAtlas } from './passSigns'
 import { Batch, random, type Random } from './geometry'
 import type { SceneryLight } from '../scenery'
 
-export type District = 'alps' | 'beach' | 'coast' | 'hills'
+export type District = 'alps' | 'beach' | 'coast' | 'hills' | 'pass'
 export const assetPath = './roads/scenery/'
 
 // A 48 m tile switches ends 192 m from the vehicle. Merge its silhouette
@@ -46,6 +47,7 @@ function fadeDistant(material: T.Material, floor: number) {
 
 function signAtlas(id: District) {
   if (typeof document === 'undefined') return new T.Texture()
+  if (id === 'pass') return passAtlas()
   const canvas = document.createElement('canvas')
   canvas.width = 1024
   canvas.height = 512
@@ -225,6 +227,55 @@ export function materials(id: District, night: boolean) {
     `,
     )
   }
+  const detail = painted()
+  if (id === 'coast') {
+    // Untextured details reserve negative U for a motion phase, V for the
+    // distance from a pinned edge or wing root. No additional pass or upload.
+    detail.customProgramCacheKey = () => 'scenery-marine-motion'
+    detail.onBeforeCompile = (shader) => {
+      shader.uniforms.maritimeClock = clock
+      shader.uniforms.maritimeGust = wind
+      shader.vertexShader =
+        'uniform float maritimeClock, maritimeGust;\n' +
+        shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          `
+        #include <begin_vertex>
+        float t=maritimeClock;
+        if(uv.x< -32.) {
+          float phase=uv.x+t*4.91+2.18*uv.y;
+          transformed.yz+=uv.y*(.66+maritimeGust)*vec2(.098*sin(phase), .165*sin(phase*.76));
+        } else if(uv.x<0.) {
+          float orbit=.403*t+uv.x;
+          float flap=sin(8.3*t+uv.x)*(.63+.34*cos(orbit*2.1));
+          transformed.xz+=vec2(3.72*cos(orbit),2.26*sin(orbit));
+          transformed.y+=.53*sin(orbit*1.74)+uv.y*.177*sin(orbit)+abs(uv.y)*.28*flap;
+        }
+      `,
+        )
+    }
+  }
+  const lamps = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, toneMapped: false })
+  if (id === 'coast' && night) {
+    lamps.customProgramCacheKey = () => 'scenery-beacon'
+    lamps.onBeforeCompile = (shader) => {
+      shader.uniforms.flashClock = clock
+      shader.vertexShader =
+        'uniform float flashClock;\n' +
+        shader.vertexShader.replace(
+          '#include <color_vertex>',
+          `
+        #include <color_vertex>
+        #ifdef USE_COLOR
+          if(position.y>8.9 && position.z< -35.) {
+            float pulse=pow(max(0.,cos(flashClock*1.32)),18.);
+            vColor.rgb*=.116+.88*pulse;
+          }
+        #endif
+      `,
+        )
+    }
+  }
   const signs = signAtlas(id)
   maps.set('signs', signs)
   const collection = {
@@ -235,7 +286,7 @@ export function materials(id: District, night: boolean) {
     bark: painted(id === 'beach' ? 'palm' : 'pine'),
     pavement: painted('concrete'),
     leaves,
-    detail: painted(),
+    detail,
     rail: new T.MeshStandardMaterial({
       vertexColors: true,
       roughness: 0.45,
@@ -243,7 +294,7 @@ export function materials(id: District, night: boolean) {
       side: T.DoubleSide,
     }),
     signs: new T.MeshLambertMaterial({ map: signs, vertexColors: true, side: T.DoubleSide }),
-    lamps: new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, toneMapped: false }),
+    lamps,
   }
   for (const [name, material] of Object.entries(collection)) {
     material.name = 'scenery-' + name
@@ -276,6 +327,7 @@ export class Segment {
   readonly grids: { steps: number[]; heights: Float32Array }[] = []
   readonly buildings: [number, number][] = []
   readonly overlook: boolean
+  readonly tidalRocks: [number, number, number, number][] = []
   waterFeature?: [number, number, number, number]
   readonly turf = new Batch()
   readonly stone = new Batch()
@@ -301,6 +353,10 @@ export class Segment {
       if (index !== 3 && index !== 7) this.buildings.push([-6, 24])
       if (index % 2 === 0) this.buildings.push([13, 29])
     }
+    if (this.id === 'pass') {
+      if (index === 1 || index === 5) this.buildings.push([-14, -25], [3, -31], [16, -22])
+      if (index === 3 || index === 7) this.buildings.push([-5, -42], [9, -39])
+    }
     this.rnd = random(seed + Math.imul(index + 1, 147653))
     this.group.name = 'landscape-' + style.id + '-' + index
   }
@@ -310,6 +366,16 @@ export class Segment {
   }
 
   occupied(x: number, z: number, margin = 0) {
+    if (this.id === 'pass') {
+      if (z > 0 && z < 10.45 + margin) return true
+      if (z < 0) {
+        if (this.index === 0 && Math.abs(x - 8) < 4.2 + margin && z > -25 - margin) return true
+        if (this.index === 2 && Math.abs(x + 4) < 12.5 + margin && z > -15 - margin) return true
+        if (this.index === 4 && Math.abs(x) < 16.5 + margin && z > -24 - margin) return true
+      }
+    }
+    if (this.id === 'coast' && this.index === 2 && Math.abs(x) < 3.9 + margin && z < 0 && z > -24 - margin)
+      return true
     if (this.overlook && Math.abs(x) < 4.2 + margin && Math.abs(z + 9.58) < 3.36 + margin) return true
     return this.buildings.some(
       ([cx, cz]) => Math.abs(x - cx) < 5.45 + margin && Math.abs(z - cz) < 5.95 + margin,

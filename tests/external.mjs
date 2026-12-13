@@ -116,6 +116,12 @@ try {
     downloadRequested: false,
   })
   assert.equal((await call('drive', { action: 'status' })).active, false)
+  const optics = { focalLength: 85, aperture: 2.8, shutter: 125 }
+  const film = { look: 'amber', strength: 0.68, temperature: 5700, grain: 0.15 }
+  const setting = await call('set_scene', { lens: optics, grade: film })
+  assert.partialDeepStrictEqual(setting, { lens: optics, grade: film })
+  const reset = await call('set_scene', { lens: {}, grade: {} })
+  assert.deepEqual(reset, p.scene)
   assert.equal(p.mainAsset, 'lily')
   assert.equal(p.carId, 'model3')
   const prefs = await call('set_rendering', { quality: 'low', clarity: true })

@@ -1,5 +1,7 @@
 import * as T from 'three'
 import { subjectLayer } from './optics'
+import { shutterFloats } from './shutter'
+import { compositeShutter, shutterShader } from './shutterShader'
 
 // RGB stores pre-multiplied scene radiance. A is the fraction of the
 // infinity blur radius, linear in inverse eye depth. Reduce each 2×2 block
@@ -70,6 +72,8 @@ export class BackgroundLens {
   private readonly camera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   private readonly extract: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>
   private readonly disc: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>
+  private readonly sweep: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>
+  private readonly composite: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>
   private readonly saved = new Map<T.Layers, number>()
   // A gesture changes a projected image, not the lights or the depth of
   // the street. Keep the existing colour *and* depth occluders, including
@@ -103,6 +107,8 @@ export class BackgroundLens {
     if (!this.plate) return
     this.plate.dispose()
     this.plate = this.plateKey = undefined
+    this.sweep.material.uniforms.image.value = this.target.texture
+    this.sweep.material.uniforms.visibility.value = this.target.depthTexture
     this.extract.material.uniforms.frame.value = this.target.texture
     this.extract.material.uniforms.visibility.value = this.target.depthTexture
     this.restore.material.uniforms.image.value = null
@@ -145,6 +151,36 @@ export class BackgroundLens {
         depthWrite: false,
       }),
     )
+    const vertexShader = 'void main(){gl_Position=vec4(position.xy,0.,1.);}'
+    this.sweep = new T.Mesh(
+      this.geometry,
+      new T.ShaderMaterial({
+        uniforms: {
+          image: { value: target.texture },
+          visibility: { value: target.depthTexture },
+          shutter: { value: new Float32Array(shutterFloats) },
+          optics: { value: new T.Vector4() },
+          invRange: { value: new T.Vector2() },
+        },
+        vertexShader,
+        fragmentShader: shutterShader,
+        depthTest: false,
+        depthWrite: false,
+      }),
+    )
+    this.composite = new T.Mesh(
+      this.geometry,
+      new T.ShaderMaterial({
+        uniforms: { field: { value: this.field.texture } },
+        vertexShader,
+        fragmentShader: compositeShutter,
+        transparent: true,
+        premultipliedAlpha: true,
+        depthTest: false,
+        depthWrite: false,
+      }),
+    )
+    this.sweep.frustumCulled = this.composite.frustumCulled = false
     this.extract.frustumCulled = this.disc.frustumCulled = false
   }
 
@@ -163,6 +199,7 @@ export class BackgroundLens {
     radius: number,
     economical: boolean,
     gesture?: object,
+    shutter?: Float32Array,
   ) {
     const { near, far } = eye
     const { width, height, texture } = this.target
@@ -170,8 +207,8 @@ export class BackgroundLens {
     if (gesture && !this.plate) {
       this.plate = new T.WebGLRenderTarget(width, height, {
         type: texture.type,
-        minFilter: T.NearestFilter,
-        magFilter: T.NearestFilter,
+        minFilter: T.LinearFilter,
+        magFilter: T.LinearFilter,
         depthTexture: new T.DepthTexture(width, height, T.UnsignedIntType),
         generateMipmaps: false,
       })
@@ -184,7 +221,7 @@ export class BackgroundLens {
       height === backgroundTarget.height &&
       this.plateView.equals(eye.matrixWorldInverse) &&
       this.plateFrame.equals(eye.projectionMatrix)
-    if (!cached && radius > 0) this.field.setSize(Math.ceil(width / 2), Math.ceil(height / 2))
+    if (!cached && (radius > 0 || shutter)) this.field.setSize(Math.ceil(width / 2), Math.ceil(height / 2))
     this.extract.material.uniforms.coc.value.set(1 - focus / far, focus * (1 / near - 1 / far))
     const u = this.disc.material.uniforms
     u.plane.value = 1 - (2 * near * (far - focus)) / (focus * (far - near))
@@ -217,6 +254,25 @@ export class BackgroundLens {
           renderer.autoClear = false
           renderer.render(this.disc, this.camera)
         }
+        if (shutter) {
+          // Defocus has already been integrated. Reuse its half-rate target
+          // for the exposure integral instead of keeping another HDR frame.
+          const m = eye.projectionMatrix.elements
+          const v = this.sweep.material.uniforms
+          v.image.value = backgroundTarget.texture
+          v.visibility.value = backgroundTarget.depthTexture
+          v.shutter.value.set(shutter)
+          v.optics.value.set(1 / m[0], 1 / m[5], m[8], m[9])
+          v.invRange.value.set(1 / far, 1 / near - 1 / far)
+          renderer.setRenderTarget(this.field)
+          // Allocate the mip chain first in case a later frame needs bokeh.
+          // This integral is reconstructed only at LOD 0.
+          this.field.texture.generateMipmaps = false
+          renderer.render(this.sweep, this.camera)
+          renderer.setRenderTarget(backgroundTarget)
+          renderer.autoClear = false
+          renderer.render(this.composite, this.camera)
+        }
         if (this.plate) {
           this.plateKey = gesture
           this.plateFrame.copy(eye.projectionMatrix)
@@ -235,6 +291,7 @@ export class BackgroundLens {
       texture.generateMipmaps = mipmaps
       renderer.render(scene, eye)
     } finally {
+      this.field.texture.generateMipmaps = true
       for (const [mask, value] of this.saved) mask.mask = value
       this.saved.clear()
       eye.layers.mask = layers
@@ -254,6 +311,8 @@ export class BackgroundLens {
     this.restore.material.dispose()
     this.extract.material.dispose()
     this.disc.material.dispose()
+    this.sweep.material.dispose()
+    this.composite.material.dispose()
     this.geometry.dispose()
   }
 }

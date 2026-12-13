@@ -10,6 +10,9 @@ export interface Scene {
   env: number
   wetness: number
 }
+export function dryVenue(id: string) {
+  return id === 'studio' || id === 'garage' || id === 'showroom'
+}
 export const scenes: Scene[] = [
   {
     id: 'neon',
@@ -50,6 +53,16 @@ export const scenes: Scene[] = [
     color: '#f5faff',
     env: 0.9,
     wetness: 0.08,
+  },
+  {
+    id: 'pass',
+    name: '秋枫山道',
+    time: 'day',
+    weather: 'sun',
+    key: [-4.4, 3.6, 1.62],
+    color: '#ffe4c0',
+    env: 0.91,
+    wetness: 0,
   },
   {
     id: 'hills',
@@ -122,6 +135,36 @@ export const scenes: Scene[] = [
     wetness: 0.06,
   },
   {
+    id: 'garage',
+    name: '地下车库',
+    time: 'night',
+    weather: 'cloud',
+    key: [-2, 6, 1],
+    color: '#cfe3ef',
+    env: 0.6,
+    wetness: 0,
+  },
+  {
+    id: 'showroom',
+    name: '汽车展厅',
+    time: 'day',
+    weather: 'cloud',
+    key: [2, 6, 1],
+    color: '#f9efdf',
+    env: 0.84,
+    wetness: 0,
+  },
+  {
+    id: 'pits',
+    name: '赛道维修区',
+    time: 'day',
+    weather: 'sun',
+    key: [-2.12, 4.1, 2.2],
+    color: '#fff4ec',
+    env: 0.84,
+    wetness: 0.04,
+  },
+  {
     id: 'alps',
     name: '阿尔卑斯',
     time: 'day',
@@ -145,7 +188,7 @@ export function newScene(id: string) {
     scene: id,
     time: s.time === 'studio' ? 'day' : s.time,
     roadPosition: 0,
-    roadLane: studio ? 0 : -1.59,
+    roadLane: dryVenue(id) ? 0 : -1.59,
     backgroundBlur: studio ? 0.24 : 0.32,
     weather: s.weather,
     wetness: s.wetness,

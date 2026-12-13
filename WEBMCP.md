@@ -214,6 +214,10 @@ console.log(report.filename, report.width, report.height, report.bytes, report.m
 
 先通过 `itasha_list_library` 的 `kind: "scenes"` 获取内置三维场景。`drive: true` 表示可以驾驶，`studio: true` 表示静止摄影棚。新工程默认在日间摄影棚，地面干燥，车灯关闭。在这里调用 `{"action":"start"}` 会直接进入霓虹街区巡航。要留在棚内观察，显式指定 `{"action":"start","route":"studio"}`。从道路开始路试时，省略 `route` 会沿用当前道路、停车点和光照。
 
+可试 `pass`（秋枫山道）、`garage`（地下车库）、`showroom`（汽车展厅）和 `pits`（赛道维修区）。室内场景保持干地。机位可选 `quarter / chase / side / hood / high / orbit / wheel / trackside`。其中 `wheel` 为轮侧跟拍，`trackside` 为路边定点。摄影棚不支持跟车、引擎盖与路边定点。
+
+`itasha_set_scene` 和 `itasha_drive` 共用摄影参数。例子为 `{"lens":{"focalLength":50,"aperture":2.8,"shutter":60},"grade":{"look":"tungsten","strength":0.7,"temperature":5200,"tint":0.05,"shoulder":0.25,"vignette":0.18,"grain":0.1}}`。用于路试时加上 `action`。焦距 18–135 mm，光圈 ƒ/1.2–22，快门取曝光秒数的分母 15–2000，运动效果只在路试生效。胶片可选 `neutral / chrome / tungsten / amber / pastel / noir`，色温 2500–10000 K，色调 −1 至 1，其余控制取 0 至 1。省略的子项保持原值，用 `{"grade":{},"lens":{}}` 重置。预览与照片启用调色，车衣和贴图不受影响。通过 `itasha_inspect_view` 的 `graphics.lens.effectiveFocalLength` 和 `focusMetres` 查看编辑镜头实际等效焦距和焦平面距离。
+
 通过 `itasha_get_design` 的 `drive` 读取状态。第一次加载道路与切换夜景时，请等 `status` 变为 `ready`。路试中 `fps` 为画面帧率。`frameMs` 为帧耗时（毫秒），`width` 和 `height` 为渲染宽高（像素），`frameScale` 为渲染缩放比例。`reflectionFps` 与 `probeFps` 分别指地面反射和环境探针每秒的更新次数。部分设备或渲染器会省略尚无采样值的字段。
 
 以下 JSON 分别作为 `itasha_drive` 的参数，在当前工程上执行。第三条后读取 `roadPosition`、`lateralMetres` 和 `speedKmh`。最后一条会把停车点、时段、天气、光照和试漆作为一次可撤销编辑写回工程。试漆用 `finish` 指定 `gloss`、`satin` 或 `matte`，选 `project` 恢复原漆面。如果只想观察，最后一步改成 `{"action":"stop"}`。
@@ -227,7 +231,7 @@ console.log(report.filename, report.width, report.height, report.bytes, report.m
 ]
 ```
 
-手动接管用 `{"action":"set","input":{"steer":0.25,"throttle":0.4,"durationMs":500}}`。正方向左转，负方向右转。单次输入持续 50–3000 毫秒，发送零值可提前释放。巡航用 `{"action":"set","mode":"cruise","paused":false,"speed":80}`。方向盘与路况属于虚拟预览。
+手动接管用 `{"action":"set","input":{"steer":0.25,"throttle":0.4,"durationMs":500}}`。正方向左转，负方向右转。单次输入持续 50–3000 毫秒，发送零值可提前释放。巡航用 `{"action":"set","mode":"cruise","paused":false,"speed":80}`。当 `trafficAvailable` 为真时，可用 `{"action":"set","mode":"cruise","lane":"outer","traffic":true}` 变到外侧车道。`inner` 切回内侧，`hold` 保持当前位置。手动操作会取消变道，方向盘与路况属于虚拟预览。
 
 也可直接在设计模式调用 `itasha_set_scene`，传 `{"scene":"coast","time":"dawn","roadPosition":48,"roadLane":-1.59,"backgroundBlur":0.3}`。切换场景会先应用该场景的默认值，再应用本次指定的参数。设计和路试共用三维场景，`setting` 可省略，保留兼容值 `"model"`。路试直达链接使用 `?drive=neon&camera=quarter&speed=55`，只读内置路线和取景参数，不会导入文件或自动改稿。
 
@@ -261,7 +265,7 @@ console.log(report.filename, report.width, report.height, report.bytes, report.m
 | `itasha_get_design` | 读取工程 | 车型、轮毂、左右 UV 底图与强度、建议车衣模板、画质、当前面、图层 ID、相机及路试遥测 |
 | `itasha_list_library` | 搜索素材、场景、车型 | `kind` 取 `assets / scenes / cars / kits / presets / colorways / all`。支持 `query`、`group`、`assetType`，素材分页将 `nextOffset` 传给 `offset`，`limit` 为 1–100 |
 | `itasha_apply_preset` | 应用方案 | 传 `id` 和 `target`，选择 `wrap` 套用涂装或 `design` 打开整车方案。可传 `colorway` 改用立绘 ID 及对应配色 |
-| `itasha_drive` | 三维路试 | `action` 取 `start / set / status / park / stop`，可选路线、机位、时段、天气、车灯、车流与驾驶输入 |
+| `itasha_drive` | 三维路试 | `action` 取 `start / set / status / park / stop`，可选路线、机位、时段、天气、车灯、车流、巡航车道、镜头、调色与驾驶输入 |
 | `itasha_get_surface` | 查可贴范围 | 必传 `face`，可给 `x, y, width, ratio`。提供人物 `assetId` 可取得建议贴图参数和眼部焦点 |
 | `itasha_check_layout` | 校对 | 可指定 `face`、`checkText` 与 `minimumPpi`，查看覆盖率、门缝、文字遮挡和有效 PPI |
 | `itasha_recommend_paint` | 取色 | 给 `assetId` 或使用主图，可用 `source` 指定十六进制色。各返回三套对比色和相近色 |
@@ -291,7 +295,7 @@ console.log(report.filename, report.width, report.height, report.bytes, report.m
 | `itasha_set_rendering` | 设备画质 | `quality` 为 `low / adaptive / high / ultra`，`road` 还可选 `follow`。`clarity` 开启全景清晰，`persist` 控制本机保存，`monitor` 开关会话性能采样 |
 | `itasha_export_photo` | 预检或下载摄影图 | `action` 为 `check / download`，`samples` 为 1、4 或 8。长边 320–15360 像素，JPEG 上限 8192。画幅可选 `16:9 / 3:2 / 1:1 / 4:5 / 9:16` |
 | `itasha_export_tesla_wrap` | 合成车衣 | 必填 `format` 为 `check / png / usb`，另可传 `name`、`templateId` 和已导入的 `baseAssetId` |
-| `itasha_set_scene` | 环境 | `scene` 为内置三维场景 ID，`weather` 取 `sun / cloud / rain`。支持 `time`、`roadPosition`、`roadLane`、曝光、环境光、积水、灯和景深。摄影棚保持室内干地 |
+| `itasha_set_scene` | 环境 | `scene` 为内置三维场景 ID，`weather` 取 `sun / cloud / rain`。支持 `time`、`roadPosition`、`roadLane`、曝光、环境光、积水、灯、景深、`lens` 和 `grade`。室内保持干地 |
 | `itasha_set_camera` | 视角及预览 | 传预设 `view` 或方位、仰角和缩放。`preview:true` 隐藏工具 |
 | `itasha_focus_layer` | 放大图层 | `id`，默认对焦人物，`subject:false` 查看整层 |
 | `itasha_history` | 撤销或重做 | `action` 取 `undo / redo`，与手工编辑共用历史 |

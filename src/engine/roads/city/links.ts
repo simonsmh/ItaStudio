@@ -1,6 +1,6 @@
 import type * as T from 'three'
 import { Block, type P } from './geometry'
-import { concrete, grille, room, trim } from './atlas'
+import { concrete, grille, carriageWindow, districtPanel, trim } from './atlas'
 
 const iron = 0x353e47,
   girder = 0x457070,
@@ -55,7 +55,100 @@ function railDeck(b: Block) {
 }
 const metallic = 0x4f5b6d
 
-function trainCar(t: Block, cx: number, accent: number) {
+/** Narrow flanged viaduct with cross ribs visible at the stop line. The
+ * upper deck is 6.23 m high. Contact shoe and catenary meet at 10.03 m. */
+function eastExit(b: Block) {
+  const m = b.at(metroX, -1, 0)
+  const l = b.style.night ? 1.63 : 0.38
+  for (const s of [-1, 1]) {
+    for (const u of [-1, 1]) {
+      m.rod([s * 0.62, 4.11, u * 7.408], [s * 1.842, 4.805, u * 7.408], 0.204, 0.27, 0x687381, 0.1, 4)
+      m.box(s * 1.783, 5.467, u * 3.22, 0.237, 0.234, 6.604, 0x35464c)
+      m.end(s * 2.931, 5.879, u * 5.121, s * 2.31, 0.115, 0xffcc67, l * 0.65)
+      m.end(s * 2.937, 5.642, u * 5.121, s * 2.32, 0.04, white, l * 0.22)
+    }
+    m.box(s * 2.932, 5.762, 0, 0.134, 1.131, 4.25, iron)
+    m.end(s * 3.009, 5.762, 0, s * 4.096, 1.012, 0xffffff, l * 0.78, districtPanel('platform'))
+    m.end(s * 3.011, 6.294, 0, s * 4.229, 0.051, 0xa7e764, l)
+    b.glow(s * 3.024, 5.945, -1.432, 1.363, 0x8bea91, 0.095)
+    const z = s * 16.1
+    for (const k of [-1, 1]) {
+      // Recessed platforms on both approaches; no piers on the running line.
+      m.box(k * 3.456, 6.716, z, 1.295, 0.999, 8.677, 0x636c70, 0.061)
+      m.box(k * 3.395, 9.838, z, 2.12, 0.193, 8.778, metallic)
+      m.box(k * 2.57, 9.685, z, 0.078, 0.094, 8.437, white, l * 0.83)
+      m.box(k * 2.738, 7.173, z, 0.092, 0.12, 8.61, 0xe8a93b, l * 0.42)
+      for (const n of [-1, 1]) m.box(k * 3.795, 8.444, z + n * 3.089, 0.146, 2.72, 0.161, trimLight, 0.157)
+      m.front(
+        k * 3.384,
+        8.847,
+        z - s * 4.365,
+        -1.317 * s,
+        0.405,
+        0xffffff,
+        l * 0.687,
+        districtPanel('platform'),
+      )
+    }
+  }
+  for (let i = -3; i <= 3; i++) {
+    m.box(0, 5.472, i * 1.741, 5.504, 0.109, 0.133, 0x253540)
+    m.box(0, 5.421, i * 1.741, 5.54, 0.051, 0.181, 0x51626d)
+  }
+  // Sagged messenger with very thin vertical droppers over the contact wire.
+  for (let j = -3; j <= 2; j++) {
+    const x = j * 3.67
+    m.rod(
+      [0, 10.181 + x * x * 0.0037, x],
+      [0, 10.181 + (x + 3.67) ** 2 * 0.0037, x + 3.67],
+      0.022,
+      0.022,
+      iron,
+      0,
+      3,
+    )
+    if (j !== -3) m.rod([0, 10.039, x], [0, 10.181 + x * x * 0.0037, x], 0.012, 0.012, iron, 0, 3)
+  }
+}
+const trimLight = 0xb8c2cb
+
+function cab(t: Block, s: number, heading: boolean, accent: number) {
+  const m = t.masonry
+  // Silver end cap, continuous black mask, amber LED destination, wipers.
+  m.box(s * 5.56, 1.74, 0, 0.22, 2.377, 2.81, 0xd2d8db, 0.267)
+  m.box(s * 5.627, 1.996, 0, 0.18, 1.873, 2.726, 0x142235, 0.167)
+  m.end(s * 5.738, 2.067, 0, s * 2.5, 1.056, 0x42627e, 0.246)
+  m.end(s * 5.745, 2.067, 0, s * 0.082, 1.074, iron, 0.137)
+  m.end(s * 5.742, 1.252, 0, s * 2.725, 0.189, accent, 0.346)
+  m.end(s * 5.686, 0.671, 0, s * 2.685, 0.189, iron)
+  m.box(s * 5.75, 0.521, 0, 0.334, 0.267, 0.532, iron)
+  m.end(
+    s * 5.749,
+    2.771,
+    0,
+    s * 1.163,
+    0.291,
+    0xffffff,
+    t.style.night ? 1.81 : 0.594,
+    districtPanel(t.index === 2 ? 'cab' : 'rapid'),
+  )
+  const beam = heading ? 0xfafbea : 0xff331a
+  const l = t.style.night ? (heading ? 4.2 : 2.6) : 0.87
+  for (const q of [-1, 1]) {
+    const z = q * 0.998
+    m.rod([5.76 * s, 1.546, z], [5.76 * s, 2.035, z - q * 0.526], 0.019, 0.016, iron, 0, 3)
+    m.end(s * 5.747, 1.444, z, s * 0.431, 0.191, 0x080d19)
+    m.end(s * 5.759, 1.444, z, s * 0.36, 0.118, beam, l)
+    m.end(s * 5.752, 2.778, z, s * 0.164, 0.064, beam, l * 0.67)
+    // Repeaters wrap round the corner, so rail lights remain visible when
+    // the nose itself is hidden by the handrail from the lower carriageway.
+    m.front(s * 5.406, 1.444, q * 1.493, q * 0.18, 0.108, beam, l * 0.788)
+    t.glow(s * 5.804, 1.444, z, heading ? 1.195 : 0.665, beam, heading ? 0.24 : 0.14)
+    t.glow(s * 5.449, 1.444, q * 1.531, 0.595, beam, 0.092)
+  }
+}
+
+function trainCar(t: Block, cx: number, accent: number, heading: number) {
   const m = t.at(cx, -1, 0)
   m.box(0, 1.777, 0, 10.916, 2.574, 2.92, chrome, 0.167)
   m.box(0, 3.116, 0, 10.757, 0.18, 2.55, 0x939ea3, 0.126)
@@ -78,31 +171,55 @@ function trainCar(t: Block, cx: number, accent: number) {
         (isDoor ? 0.83 : 1.146) * s,
         0.901,
         0xedf6f1,
-        0.984,
-        room(i % 4 === 2 ? 3 : 0),
+        t.style.night ? (isDoor ? 0.76 : 1.22) : 0.384,
+        carriageWindow(isDoor ? 1 : ([2, 0, 1, 3, 0, 2, 1, 3][i] + (cx > 0 ? 1 : cx < 0 ? 3 : 0)) % 4),
       )
-      if (isDoor) m.front(x, 1.595, z + s * 0.037, 0.033 * s, 2.083, iron, 0.105)
+      if (isDoor) {
+        m.front(x, 1.595, z + s * 0.037, 0.033 * s, 2.083, iron, 0.105)
+        m.front(x, 2.563, z + s * 0.042, s * 0.252, 0.047, 0xf7b548, t.style.night ? 1.804 : 0.288)
+        m.front(x, 0.77, z + s * 0.046, s * 1.32, 0.079, accent, 0.309)
+      } else if (i === 2)
+        m.front(
+          x,
+          2.723,
+          z + s * 0.042,
+          s * 0.855,
+          0.249,
+          0xffffff,
+          t.style.night ? 1.88 : 0.56,
+          districtPanel(t.index === 2 ? 'cab' : 'rapid'),
+        )
     }
-    m.end(5.538 * s, 2.222, 0, s * 2.193, 0.867, 0x36456a, 0.49)
     m.rod([3.59 * s, 0.24, -1.168], [3.59 * s, 0.24, 1.168], 0.23, 0.23, iron, 0.125, 8)
-    for (const q of [-1, 1])
-      m.end(s * 5.536, 0.99, 0.912 * q, s * 0.22, 0.126, s === 1 ? 0xe62813 : white, 2.36)
+    m.front(0, 0.665, z + s * 0.016, s * 10.826, 0.077, iron, 0.175)
+    if (cx === 0) {
+      m.box(5.597 * s, 1.745, 0, 0.284, 2.244, 2.313, iron, 0.073)
+      m.rod([3.176, 3.217, 0.322 * s], [4.253, 3.47, 0.322 * s], 0.036, 0.041, iron, 0.058, 4)
+      m.rod([4.253, 3.47, 0.322 * s], [3.287, 3.641, 0.322 * s], 0.038, 0.031, iron, 0.058, 4)
+    } else if (Math.sign(cx) === s) cab(t, s, s === heading, accent)
   }
+  if (cx === 0) m.box(3.287, 3.637, 0, 0.124, 0.044, 1.842, iron)
 }
 
-export function elevatedRail(b: Block, material: T.Material) {
+export function elevatedRail(b: Block, material: T.Material, halo?: T.Material) {
   railDeck(b)
+  eastExit(b)
   const t = new Block(b.style, b.index, 184)
   const accent = b.index === 2 ? 0x197f88 : 0x2b8cb8
-  for (let j = -1; j <= 1; j++) trainCar(t, j * 11.223, accent)
+  const sign = b.index === 2 ? 1 : -1
+  // Positive local X points down the negative Z track after rotating the set.
+  for (let j = -1; j <= 1; j++) trainCar(t, j * 11.223, accent, -sign)
+  const source = { x: metroX, y: 7.806, z: 0, color: 0xffefce, power: b.style.night ? 48 : 5, radius: 13 }
+  b.lights.push(source)
+  if (halo) t.halos.mesh(t.group, halo, 'Light falloff')
   t.masonry.mesh(t.group, material, 'Elevated electric train', true, true)
   t.group.rotation.y = Math.PI * 0.5
   b.group.add(t.group)
-  const sign = b.index === 2 ? 1 : -1
   // The wrap occurs behind the blocks, 45 m beyond the crossing.
   function update(seconds: number) {
-    const elapsed = seconds + (sign === 1 ? 1.84 : 7.57)
+    const elapsed = seconds + (sign === 1 ? 0.86 : 6.97)
     t.group.position.set(metroX, 6.362, sign * (((elapsed * 12.5) % 126) - 63))
+    source.z = t.group.position.z + sign * 17.462
   }
   update(0)
   return update

@@ -85,7 +85,7 @@ EXPORT("resolve") void resolve(u32 *pixels){
     // Keep the view through the car window separate from its sharply focused
     // reflection. A resolved barycentric coordinate can hold a 24-bit RGB
     // value exactly, so this costs no extra image-sized allocation.
-    if(window)trans[i].wb=(float)(encode(tonemap(lit*(visibility*vignette*exposure)))&0xffffffu);
+    if(window)trans[i].wb=(float)(encode(gradeMap(lit*(visibility*vignette*exposure)))&0xffffffu);
     lit=mixv(lit,tinted,blend);
     // An almost transparent billboard or sheet of storefront glass does
     // not change the focus distance of the skyline seen through it.
@@ -97,7 +97,7 @@ EXPORT("resolve") void resolve(u32 *pixels){
     rainMask[y*W+x]=(RainMask)min(32767.f,max(overlay.iz,iz)*16384.f)|(groundVisible?GROUND:0);
    }
    vec3 radiance=lit*(vignette*exposure);
-   pixels[i]=encode(tonemap(radiance));
+   pixels[i]=encode(gradeMap(radiance));
    if(recording){
     cacheInk(y*W+x,radiance,visibility*vignette*exposure,pixels[i]);
     recording=0;
@@ -108,7 +108,7 @@ EXPORT("resolve") void resolve(u32 *pixels){
    for(int x=1;x<W-1;x+=2)if(!row[x]){
     u32 a=row[x-1],b=row[x+1];
     row[x]=(a&b)+(((a^b)&0xfefefefeu)>>1);
-    if(rain&&!studio){
+    if((rain&&!studio)||f[1113]>0.f){
      int i=(y-firstRow)*W+x;
      opaque[i].part=opaque[i-1].part;
      opaque[i].iz=(opaque[i-1].iz+opaque[i+1].iz)*.5f;
@@ -129,7 +129,7 @@ static inline u32 addRGB(u32 a,vec3 b){
 static void halos(u32 *pixels){
  for(int i=0;i<partCount;i++){
   Part *p=parts+i;
-  if(!p->visible||!(p->flags&HALO))continue;
+  if(!p->visible||!(p->flags&HALO)||(f[1107]&&(p->flags&CEILING)))continue;
   setup(p);
   for(int j=0;j<p->fullCount;j++){
    Cluster *chunk=p->full+j;
@@ -259,11 +259,16 @@ static void headlamps(u32 *pixels){
   }
  }
 }
+#include "shutter.h"
 EXPORT("film") void film(u32 *pixels,u32 *tmp){
  if(night)halos(pixels);
  if(f[71]>.01f)defocus(pixels,tmp);
+ if(f[1113]>0.f)exposeStreet(pixels,tmp);
  if(f[30])headlamps(pixels);
  if(rain&&!studio&&!rainMask)weather(pixels);
+ // Finish this stripe after the light sprites, glass, weather and focus.
+ // Remove subpixel jitter only for grain and falloff, not for the lens.
+ if(GRADE[18]>0.f)developStripe(pixels);
 }
 static inline int luma8(u32 c){
  return ((int)(c&255)*3+(int)((c>>8)&255)*6+(int)((c>>16)&255))/10;

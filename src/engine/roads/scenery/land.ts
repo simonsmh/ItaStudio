@@ -3,9 +3,14 @@ import { ease, limit, period, turn } from './geometry'
 import type { District, Segment } from './materials'
 
 const sin = Math.sin
+const loopDistance = (d: number) => Math.abs(d - 384 * Math.round(d / 384))
 
 // The primary terrain and every detail on it use this same continuous function.
 // All longitudinal frequencies are integer multiples of 1 / 384 metres.
+export function revetmentHeight(x: number) {
+  return 3.23 + 0.94 * sin(3 * x * period + 0.82) + 0.49 * sin(5 * x * period - 1.3)
+}
+
 export function ground(id: District, globalX: number, z: number) {
   const r = Math.abs(z)
   const a = globalX * period
@@ -15,6 +20,32 @@ export function ground(id: District, globalX: number, z: number) {
   const wave = sin(4 * a + z * 0.07) + 0.48 * sin(9 * a - z * 0.22) + 0.17 * sin(24 * a + z * 0.4)
   const grain = sin(69 * a + z * 0.54) * sin(43 * a - z * 0.31) + 0.57 * sin(92 * a + 0.8 * z)
   let y = -0.025 + shoulder * (0.043 * grain - 0.07)
+  if (id === 'pass') {
+    // The outer elevation bands have a wider sample spacing. Filter their
+    // detail before sampling to avoid false knife-edge summits on the valley rim.
+    const wide = sin(3 * a + 0.029 * z) + 0.51 * sin(6 * a - 0.056 * z) + 0.14 * sin(14 * a + 0.094 * z)
+    const lo = 1 - ease(18, 64, r)
+    const canopy = wide * (1 - lo) + wave * lo
+    if (z > 0) {
+      // Graded road cut, rising above a battered concrete retaining wall.
+      return (
+        y +
+        revetmentHeight(globalX) * ease(8.35, 10.35, r) +
+        ease(10.3, 32, r) * (7.3 + canopy * 2.75 + 0.54 * grain * lo) +
+        ease(18, 91, r) * (14 + 6.2 * canopy + 1.2 * grain * lo) -
+        ease(87, 114, r) * 17
+      )
+    }
+    // Level forecourts blend into the valley in both dimensions.
+    const pad = Math.max(
+      ease(11, 5, loopDistance(globalX - 8)) * ease(31, 25, r),
+      ease(18, 13, loopDistance(globalX + 100)) * ease(20, 15, r),
+      ease(22, 17, loopDistance(globalX + 192)) * ease(30, 24, r),
+    )
+    const ravine = ease(8, 53, r) * (-9.7 + canopy * 1.9 + 0.43 * grain * lo)
+    const shoulderHill = ease(46, 93, r) * (14.5 + canopy * 5.47 + grain * 0.35)
+    return -0.035 + (1 - pad) * (y + ravine + shoulderHill - ease(87, 114, r) * 14)
+  }
   if (id === 'beach') {
     if (z < 0) {
       const dune = ease(10, 14, r) * ease(19, 13, r)
@@ -71,14 +102,17 @@ function profile(id: District, side: number) {
 export function surface(seg: Segment, x: number, z: number) {
   const grid = seg.grids[z > 0 ? 1 : 0]
   const r = Math.abs(z)
-  if (!grid || x < -24 || x >= 24 || r < grid.steps[0] || r > grid.steps[grid.steps.length - 1]) {
+  if (!grid || x < -24 || x > 24 || r < grid.steps[0] || r > grid.steps[grid.steps.length - 1]) {
     return ground(seg.id, seg.global(x), z)
   }
   const { steps, heights } = grid
   let j = 0
   while (steps[j + 1] < r) j++
-  const i = Math.floor(x) + 24 + 49 * j
-  const u = x - Math.floor(x),
+  // At the right seam sample the last triangle with u=1. Falling back to
+  // the analytic height there gives a different answer between profile rows.
+  const column = Math.min(23, Math.floor(x))
+  const i = column + 24 + 49 * j
+  const u = x - column,
     v = (r - steps[j]) / (steps[j + 1] - steps[j])
   if (u + v <= 1) return heights[i] * (1 - u - v) + heights[i + 1] * u + heights[i + 49] * v
   return heights[i + 50] * (u + v - 1) + heights[i + 1] * (1 - v) + heights[i + 49] * (1 - u)
@@ -129,6 +163,15 @@ function slopes(seg: Segment, side: number) {
           paint.setHex(coast ? 0xdee3e3 : 0xeba983)
           light *= (coast ? 1.75 : 1.44) * (0.68 + 0.57 * steep)
           scale = 6
+        } else if (id === 'pass') {
+          const valley = ease(12, 47, r)
+          paint.setRGB(
+            0.78 + 0.43 * wave - 0.76 * valley,
+            0.84 + 0.26 * wave + 0.22 * valley,
+            0.87 + 0.33 * wave + 0.81 * valley,
+          )
+          light *= 0.88 + 0.32 * wave
+          scale = 6.5
         } else if (alps) {
           paint.setRGB(0.52 + 0.45 * wave, 1.12 + wave * 0.3, 1.19 + 0.61 * wave)
           scale = 8
@@ -183,6 +226,10 @@ export function outcrop(
   const { rnd, stone, id } = seg
   const coast = id === 'coast'
   const desert = id === 'hills'
+  if (coast && z < -9 && -z < 31 && base + height > -3.27 && rx > 0.32) {
+    const exposed = 0.45 + 0.55 * ease(-3.26, -3.08 + height * 0.57, base + height)
+    seg.tidalRocks.push([x, -z, rx * exposed, rz * exposed])
+  }
   const color = desert ? 0xf1aa80 : coast ? 0xcfddde : 0xacc7ee
   const light = rnd(0.81, 1.42) * (coast ? 1.86 : desert ? 1.36 : 1.46)
   const sx = rnd(-0.24, 0.24),
@@ -207,7 +254,16 @@ export function outcrop(
         height *
           (f + radius * (0.066 * sin(3 * a + phase + f) + 0.056 * sin(7 * a - f * 3) + sx * sin(a) * 0.3))
       if (j === 0) py = Math.min(py, surface(seg, px, pz) - 0.19)
-      const n = stone.vertex(px, py, pz, (i / sides) * uvScale, py / 3.2, color, light * (0.55 + 0.47 * f))
+      const damp = coast && z < 0 ? 0.47 + 0.53 * ease(-3.1, -2.28, py + 0.1 * sin(a * 4)) : 1
+      const n = stone.vertex(
+        px,
+        py,
+        pz,
+        (i / sides) * uvScale,
+        py / 3.2,
+        color,
+        damp * light * (0.55 + 0.47 * f),
+      )
       if (i > 0 && j > 0) stone.quad(n - sides - 2, n - 1, n, n - sides - 1)
     }
   }

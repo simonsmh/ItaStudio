@@ -33,11 +33,47 @@ function lamp(seg: Segment, x: number, side: number) {
   })
 }
 
+function gap(seg: Segment): [number, number] | undefined {
+  if (seg.overlook || (seg.id === 'coast' && seg.index === 2)) return [-4, 4]
+  if (seg.id === 'pass') {
+    if (seg.index === 0) return [4, 12]
+    if (seg.index === 2) return [-16, 8]
+    if (seg.index === 4) return [-16, 16]
+  }
+}
+
 // Pressed W-section steel, lapped seams, posts and discrete reflective tabs.
 function barrier(seg: Segment, side: number) {
   const { rail, detail, lamps } = seg
   const z = 7.29 * side
-  const finish = seg.id === 'hills' ? 0xa5866a : 0xc2c6cb
+  const finish = seg.id === 'pass' ? 0xf3f2e6 : seg.id === 'hills' ? 0xa5866a : 0xc2c6cb
+  // Returned end treatments and black/yellow approach reflectors on either
+  // side of each break in the rail. Gaps stay aligned with their forecourts.
+  const opening = gap(seg)
+  if (opening && seg.id !== 'hills') {
+    for (const [j, x] of opening.entries()) {
+      const dir = j === 0 ? 1 : -1
+      const end = x + dir * 0.262
+      rail.box(x, 0.36, z - 0.066, 0.136, 0.949, 0.201, 0x878c88)
+      rail.box(x, 0.632, z - 0.026, 0.162, 0.379, 0.187, 0xabb1b0)
+      rail.face(
+        [x, 0.46, z + 0.056],
+        [x, 0.811, z + 0.056],
+        [end, 0.811, z - 0.124],
+        [end, 0.46, z - 0.124],
+        finish,
+      )
+      rail.face(
+        [end, 0.46, z - 0.124],
+        [end, 0.811, z - 0.124],
+        [end, 0.811, z - 0.286],
+        [end, 0.46, z - 0.286],
+        finish,
+      )
+      detail.box(x, 0.882, z - 0.066, 0.143, 0.148, 0.197, 0x373734)
+      lamps.box(x, 0.882, z - 0.066, 0.159, 0.095, 0.142, 0xffcb57)
+    }
+  }
   const profile = [
     [0.46, 0.03],
     [0.49, -0.045],
@@ -49,7 +85,8 @@ function barrier(seg: Segment, side: number) {
     [0.81, 0.03],
   ]
   for (let x = -24; x < 24; x += 4) {
-    if (seg.overlook && x >= -4 && x < 4) continue
+    if (opening && x >= opening[0] && x < opening[1]) continue
+    if (seg.id === 'coast' && (seg.index === 3 || seg.index === 6)) continue
     for (let i = 1; i < profile.length; i++) {
       const [y0, a] = profile[i - 1],
         [y1, b] = profile[i]
@@ -166,6 +203,7 @@ export function verge(seg: Segment) {
     }
   }
   lamp(seg, -13, index % 2 === 0 ? 1 : -1)
+  if (id === 'pass') return
   if (beach) lamp(seg, 11, index % 2 === 0 ? -1 : 1)
   if (index === 0) sign(seg, -18, -1, 'route')
   if (index === 2 || index === 6) sign(seg, 12, -1, 'speed')

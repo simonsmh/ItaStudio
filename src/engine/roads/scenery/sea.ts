@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { surface } from './land'
+import { ease } from './geometry'
 import { loopFade, type Palette, type Segment } from './materials'
 
 // A displaced near surface moves with the route; a second, lower shelf closes
@@ -9,6 +11,7 @@ export function ocean(style: Palette, horizon: T.Group) {
   const depth = warm ? -1.18 : -3.08
   const material = new T.ShaderMaterial({
     name: 'wind-sea',
+    defines: warm ? { BEACON: 0 } : { COASTAL_REEF: 1, BEACON: +style.night },
     side: T.DoubleSide,
     uniforms: {
       uClock: style.clock,
@@ -24,6 +27,10 @@ export function ocean(style: Palette, horizon: T.Group) {
     vertexShader: `
       uniform float uClock,uCloud;
       attribute vec4 feature;
+      #ifdef COASTAL_REEF
+        attribute vec2 shoal;
+        varying vec2 vShoal;
+      #endif
       ${loopFade}
       varying vec4 vAsset;
       varying vec3 vIncident;
@@ -39,6 +46,14 @@ export function ocean(style: Palette, horizon: T.Group) {
                    + .038*sin(41.*s-uv.y*1.84-t*1.73)
                    + .026*sin(27.*s+uv.y*2.63+t*2.3);
         vLift = wave*(.79+.69*uCloud)*(1.-smoothstep(48.,98.,uv.y));
+        #ifdef COASTAL_REEF
+          // Wave shoaling and a short impulse against the submerged rock skirt.
+          float pulse=.5+.5*sin(1.63*uv.y+.7*sin(s*9.)+1.98*t);
+          float shoaling=1.-smoothstep(.35,2.8,shoal.x);
+          float runup=1.-smoothstep(.18,1.68,abs(shoal.y));
+          vLift+=((pulse*pulse-.35)*.173*shoaling+runup*.27*pow(pulse,3.))*(.88+.74*uCloud);
+          vShoal=shoal+vec2(vLift,0.);
+        #endif
         p.y += vLift;
         if(feature.w>=0.) p.y -= .46*loopFade(p);
         vAsset = feature;
@@ -50,6 +65,9 @@ export function ocean(style: Palette, horizon: T.Group) {
       }`,
     fragmentShader: `
       uniform float uClock,uEdge,uCloud;
+      #ifdef COASTAL_REEF
+        varying vec2 vShoal;
+      #endif
       uniform vec3 uSky,uLight,uLightColor,uFill,uShoal;
       uniform sampler2D uWave;
       varying vec4 vAsset;
@@ -81,6 +99,28 @@ export function ocean(style: Palette, horizon: T.Group) {
         float surf = (1.-smoothstep(-1.,6.,fromEdge)) * (.46+.62*breakWave)
                    + (1.-smoothstep(0.,20.,fromEdge))*smoothstep(.83,1.,breakWave)*.54;
         float foam = smoothstep(.8,1.15,surf*.62+c.b*.65+a.b*.4+vLift);
+        #ifdef COASTAL_REEF
+          // Resolve a separate incoming crest and receding veil. The measured
+          // bottom and exposed boulders drive both: whitewater follows each
+          // cove and pier, even behind the lighthouse, instead of a straight stripe.
+          float reef=vShoal.y+dot(slope,vec2(.31,.46));
+          float shallow=vShoal.x+.37*(a.b-b.b);
+          float shoreDistance=min(shallow,reef);
+          float lace=c.b*.53+b.b*.32+a.b*.39+dot(slope,vec2(-.12,.18));
+          float breaker=.5+.5*sin(1.63*vWave.y+.7*sin(vWave.x*.14726216)+1.98*time+1.7*a.r);
+          float shoaling=1.-smoothstep(.09,2.51,shoreDistance);
+          float pressure=(1.-smoothstep(.09,.94,abs(reef)))*(.44+breaker*.95);
+          float rim=1.-smoothstep(.05,.78,abs(shoreDistance-.08));
+          float eddy=.5+.5*sin(4.7*reef-3.46*time+4.7*b.g);
+          float bubbles=lace+.51*shoaling+.29*breaker+.21*eddy*shoaling;
+          float wet=smoothstep(.77,1.13,bubbles)*shoaling;
+          float splash=pressure*smoothstep(.44,.83,lace+.52*breaker);
+          float wisps=smoothstep(.52,.92,lace)*shoaling*(.28+.38*eddy);
+          float distant=smoothstep(12.,26.,fromEdge);
+          foam=mix(foam*.53+wet*.54+splash*.61+rim*.31+wisps,foam,distant);
+          color=mix(color,color*vec3(.68,1.23,1.11),shoaling*.76);
+          color*=.57+.43*smoothstep(-.19,.92,reef);
+        #endif
         // Analytic reflection silhouettes and wave run-up local to the island
         // or hull. This avoids rendering a third scene for the sea every frame.
         if(vAsset.w>.5) {
@@ -104,9 +144,21 @@ export function ocean(style: Palette, horizon: T.Group) {
             if(island && p.y<3.)silhouette=uFill*.61;
             if(island && ((p.y>6.7 && p.y<8.37) || p.y>13.6))silhouette=vec3(.4,.081,.037);
             color = mix(color,silhouette,strength*.77*fresnel);
+            #if BEACON
+              if(island) {
+                float pulse=pow(max(0.,cos(time*1.32)),18.);
+                float reflected=(1.-smoothstep(.26,2.04,abs(p.x)))*
+                  (1.-smoothstep(.46,2.68,abs(p.y-9.87)));
+                color+=vec3(1.,.63,.28)*reflected*(.11+1.75*pulse)*(.38+.62*c.b);
+              }
+            #endif
           }
         }
-        color = mix(color,uSky*1.18,min(1.,foam));
+        vec3 aerated=uSky*1.18;
+        #if BEACON
+          aerated=max(aerated,vec3(.047,.089,.144));
+        #endif
+        color = mix(color,aerated,min(1.,foam));
         color = mix(color,uSky,.74*smoothstep(60.,520.,distanceM));
         gl_FragColor = vec4(color,1.);
         #include <tonemapping_fragment>
@@ -118,6 +170,7 @@ export function ocean(style: Palette, horizon: T.Group) {
   far.rotateX(-Math.PI / 2)
   far.translate(0, depth - 0.18, -378)
   const uv = far.getAttribute('uv')
+  if (!warm) far.setAttribute('shoal', new T.BufferAttribute(new Float32Array(uv.count * 2).fill(8), 2))
   far.setAttribute('feature', new T.BufferAttribute(new Float32Array(uv.count * 4).fill(-1), 4))
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) - 0.5) * 1440, 18 + 720 * uv.getY(i))
   horizon.add(new T.Mesh(far, material))
@@ -141,12 +194,36 @@ export function ocean(style: Palette, horizon: T.Group) {
     const position = grid.getAttribute('position')
     const uv = grid.getAttribute('uv')
     const features = new Float32Array(position.count * 4)
+    const shoal = warm ? null : new Float32Array(position.count * 2)
+    const nearRocks = seg.tidalRocks.filter(([, r]) => r < 34)
     for (let i = 0; i < position.count; i++) {
       const x = position.getX(i)
       const r = profile[profile.length - 1 - Math.floor(i / 49)]
       position.setXYZ(i, x, depth, -r)
       uv.setXY(i, seg.global(x), r)
+      if (shoal) {
+        let reef = 5
+        if (r < 34)
+          for (const [cx, cz, rx, rz] of nearRocks) {
+            if (Math.abs(x - cx) > rx + 5 || Math.abs(r - cz) > rz + 5) continue
+            const radial = Math.sqrt(((x - cx) / rx) ** 2 + ((r - cz) / rz) ** 2)
+            reef = Math.min(reef, (radial - 0.93) * Math.min(rx, rz))
+          }
+        // Clip local boulder influence at either tile edge. Bathymetry is
+        // continuous across tiles, including the closure of the whole circuit.
+        shoal[2 * i] = r <= 28.5 ? depth - surface(seg, x, -r) : 8
+        shoal[2 * i + 1] = reef + (5 - reef) * ease(22.57, 24, Math.abs(x))
+      }
       if (seg.waterFeature) features.set(seg.waterFeature, i * 4)
+    }
+    if (shoal) {
+      grid.setAttribute('shoal', new T.BufferAttribute(shoal, 2))
+      // The CPU renderer has a spare per-vertex region channel. Collapse
+      // bathymetry to one scalar so its inner loop needs no extra noise calls.
+      const exposure = new Float32Array(position.count)
+      for (let i = 0; i < position.count; i++)
+        exposure[i] = 1 - ease(0.05, 2.4, Math.min(shoal[2 * i], shoal[2 * i + 1]))
+      grid.setAttribute('_region', new T.BufferAttribute(exposure, 1))
     }
     grid.setAttribute('feature', new T.BufferAttribute(features, 4))
     grid.computeVertexNormals()

@@ -1,3 +1,4 @@
+import { paintDistrict, panels, type Panel } from './signworks'
 import * as T from 'three'
 import { randomSource, type DistrictStyle, type Sign } from './style'
 
@@ -9,6 +10,16 @@ export type UV = readonly [number, number, number, number]
 function region(x: number, y: number, w: number, h: number, inset = 3): UV {
   return [(x + inset) / W, 1 - (y + h - inset) / H, (x + w - inset) / W, 1 - (y + inset) / H]
 }
+export function districtPanel(name: Panel): UV {
+  const [x, y, w, h] = panels[name]
+  return region(x, y, w, h, 3)
+}
+function quarterWindow(id: 'cabin' | 'train', index: number): UV {
+  const [x, y, w, h] = panels[id]
+  return region(x + (index % 2) * w * 0.5, y + Math.floor(index / 2) * h * 0.5, w * 0.5, h * 0.5, 2)
+}
+export const cabinWindow = (index: number) => quarterWindow('cabin', index)
+export const carriageWindow = (index: number) => quarterWindow('train', index)
 export const fascia = (i: number) => region((i % 3) * 512, Math.floor(i / 3) * 128, 512, 128)
 export const blade = (i: number) => region(1536 + (i % 12) * 128, Math.floor(i / 12) * 512, 128, 512)
 export const product = (i: number) =>
@@ -420,6 +431,7 @@ export function createAtlas(style: DistrictStyle) {
     maps.forEach((map, i) => {
       if (map) c.drawImage(map, i === 2 ? 0 : 1536 * i, i === 2 ? 2304 : 1280)
     })
+    paintDistrict(c, style)
     texture.needsUpdate = true
   })
   return {

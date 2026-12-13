@@ -14,7 +14,7 @@ const width = 96,
   height = 64,
   size = width * height
 const wasm = (name: string) =>
-  new WebAssembly.Module(readFileSync(new URL('../public/roads/cpu/' + name + '.wasm', import.meta.url)))
+  new WebAssembly.Module(readFileSync(new URL('../public/roads/cpu/v2/' + name + '.wasm', import.meta.url)))
 
 function fixture(parallel = false) {
   const binary = wasm(parallel ? 'parallel' : 'drive')

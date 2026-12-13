@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { studioStyles } from '../engine/roads/studioRig'
 import { priorPortrait, restorePortraits } from '../data/portraits'
-import { newScene, scenes } from '../data/scenes'
+import { filmLooks } from '../engine/roads/grading'
+import { dryVenue, newScene, scenes } from '../data/scenes'
 import { weathers, type CameraState, type Environment, type Project } from './types'
 
 // Both project files and IndexedDB used the same version 1 location shape.
@@ -16,6 +17,20 @@ export const rigSchema = z.strictObject({
   fill: proportion.optional(),
   floor: proportion.optional(),
 })
+export const lensSchema = z.strictObject({
+  focalLength: z.number().min(18).max(135).optional(),
+  aperture: z.number().min(1.2).max(22).optional(),
+  shutter: z.number().min(15).max(2000).optional(),
+})
+export const gradeSchema = z.strictObject({
+  look: z.enum(filmLooks).optional(),
+  strength: proportion.optional(),
+  temperature: z.number().min(2500).max(10000).optional(),
+  tint: z.number().min(-1).max(1).optional(),
+  shoulder: proportion.optional(),
+  vignette: proportion.optional(),
+  grain: proportion.optional(),
+})
 export const savedLocation = z.object({
   scene: z.object({
     scene: id,
@@ -25,6 +40,8 @@ export const savedLocation = z.object({
     roadLane: z.number().min(-5.6).max(5.6).optional(),
     backgroundBlur: proportion.optional(),
     studio: rigSchema.optional(),
+    lens: lensSchema.optional(),
+    grade: gradeSchema.optional(),
     weather: z.enum(weathers),
     exposure: z.number().min(-2).max(2),
     wetness: proportion,
@@ -41,9 +58,9 @@ export function restoreScene({ scene, worlds }: SavedLocation): Environment {
     return newScene('studio')
   }
   const defaults = newScene(scene.scene)
-  if (scene.setting === 'model') return { ...scene, setting: 'model' }
+  if (scene.setting === 'model' && !dryVenue(scene.scene)) return { ...scene, setting: 'model' }
   const result = { ...defaults, ...scene, setting: 'model' as const }
-  if (result.scene === 'studio') {
+  if (dryVenue(result.scene)) {
     result.weather = 'cloud'
     result.wetness = 0
   }

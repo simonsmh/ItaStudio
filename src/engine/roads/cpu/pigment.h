@@ -58,9 +58,11 @@ static vec3 finishPigment(vec3 base,vec3 p,vec3 n,vec3 view,vec3 *slope){
  if(kind==5){
   float coarse=1.f-smooth(.25f,1.12f,pixel*78.f);
   if(coarse<=0.f)return base;
+  p=panelLocal(p,1.f);
   vec3 wave=pigmentField(p*78.f).xyz*(.72f*coarse);
   float fine=1.f-smooth(.24f,.98f,pixel*232.f);
   if(f[1049]>.5f&&fine>0.f)wave+=pigmentField(p*232.f).xyz*fine;
+  wave=panelWorldDirection(wave);
   *slope=(wave-n*dot(n,wave))*(.008f+.016f*gloss);
   return base*(1.f+.032f*dot(wave,r));
  }
@@ -70,6 +72,7 @@ static vec3 finishPigment(vec3 base,vec3 p,vec3 n,vec3 view,vec3 *slope){
   float fade=1.f-smooth(.41f,1.19f,footprint);
   float pattern=0.f;
   if(fade>0.f){
+   n=panelLocal(n,0.f);p=panelLocal(p,1.f);r=panelLocal(r,0.f);
    vec3 w=n*n;
    w*=w;w*=w;w/=w.x+w.y+w.z;
    if(w.x>.01f)pattern+=w.x*pigmentTwill(p.zy,r.zy,footprint);
@@ -98,6 +101,7 @@ static vec3 finishPigment(vec3 base,vec3 p,vec3 n,vec3 view,vec3 *slope){
  base+=(.016f+light*(.13f+.085f*gloss))*load;
  float visible=1.f-smooth(.23f,1.06f,pixel*248.f);
  if(visible>0.f){
+  p=panelLocal(p,1.f);r=panelLocal(r,0.f);
   vec4 grain=pigmentField(p*248.f);
   float fine=1.f-smooth(.16f,1.25f,pixel*1104.f);
   if(f[1049]>.5f&&fine>0.f){

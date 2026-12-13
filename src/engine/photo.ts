@@ -24,7 +24,12 @@ interface PhotoRequest {
   signal?: AbortSignal
   progress?: PhotoProgress
   validate?: () => void
-  draw: (camera: PerspectiveCamera, tile: Tile, fullCamera: PerspectiveCamera) => void | Promise<void>
+  draw: (
+    camera: PerspectiveCamera,
+    tile: Tile,
+    fullCamera: PerspectiveCamera,
+    sample: number,
+  ) => void | Promise<void>
 }
 
 export function photoDimensions(canvas: HTMLCanvasElement, longSide: number) {
@@ -186,11 +191,11 @@ export async function renderPhoto(request: PhotoRequest): Promise<Blob> {
         bleed,
       }
       sum.fill(0, 0, w * h * 3)
-      for (const offset of offsets) {
+      for (const [sample, offset] of offsets.entries()) {
         if (done) await yieldUI()
         check()
         renderer?.clear()
-        await request.draw(photoCamera(full, tile, offset), tile, full)
+        await request.draw(photoCamera(full, tile, offset), tile, full, sample)
         check()
         if (gl) {
           await waitGpu(gl, check)

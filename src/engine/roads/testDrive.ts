@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { freezeExposure, wheelDistance } from './shutter'
 import { carById } from '../../data/library'
 import { vehicleUVMode } from '../../data/sourceUV'
 import { drive, type RoadOptions } from '../../studio/drive'
@@ -8,6 +9,7 @@ import { loadPrintAssets, Prints } from '../print'
 import { loader, Vehicle, disposeObject } from '../surfaces'
 import { rigWheels, type WheelRig } from '../wheels'
 import { RoadLighting, isSlowGPU } from './lighting'
+import { Chassis } from './chassis'
 import { Lens } from './lens'
 import { Dynamics } from './simulation'
 import { District } from './world'
@@ -38,6 +40,7 @@ export class TestDrive {
   private env?: RoadOptions
   private dynamics = new Dynamics('neon')
   readonly lens = new Lens()
+  private readonly chassis = new Chassis()
   private lowPower = false
   private budget = new FrameBudget()
   private timer: GpuClock
@@ -161,7 +164,8 @@ export class TestDrive {
         const { car } = this.vehicle
         const axles = (axleData as Record<string, { front: number[]; rear: number[] }>)[car.id]
         this.dynamics.wheelbase = axles ? axles.rear[0] - axles.front[0] : car.length * 0.612
-        this.dynamics.halfWidth = car.width * 0.49
+        this.dynamics.halfWidth = car.width * 0.5
+        this.dynamics.resetLoads()
       }
       if (fresh) {
         this.district?.dispose()
@@ -183,7 +187,8 @@ export class TestDrive {
         this.lens.reset()
         this.last = 0
       }
-      if (env.mode === 'cruise' && old?.mode !== env.mode) this.dynamics.targetLane = this.dynamics.lateral
+      if (env.mode === 'cruise' && (old?.mode !== env.mode || old?.lane !== env.lane))
+        this.dynamics.selectLane(env.lane)
       if (old?.paused !== env.paused || old?.quality !== env.quality || rebuild || auto !== this.auto) {
         this.last = 0
         this.budget.reset(rebuild || old?.quality !== env.quality || auto !== this.auto)
@@ -279,6 +284,7 @@ export class TestDrive {
       d = this.dynamics
     if (!exporting && !p.paused && !drive.state.paused) d.step(dt, drive.keys, p.mode, p.speed)
     this.wheels?.update(d.roll, d.steer)
+    this.chassis.update(v.group, v.panelInverse, d.ride)
     this.district!.step(d, p)
     v.tail.emissiveIntensity = d.brake ? 5.45 : p.lights ? 1.68 : 0.084
     this.lens.update(d, p, v.car, dt, aspect)
@@ -398,7 +404,7 @@ export class TestDrive {
         // Hold the simulation, rain clock, camera transition and traffic fixed
         // for the whole exposure, including any asynchronous GPU readbacks.
         this.prepareFrame(0, true, width / height)
-        const env = { ...this.env, paused: true }
+        const env = freezeExposure(this.env)
         if (env.traffic) {
           // A just-enabled fleet can finish loading mid-exposure. Position
           // every new mesh before the first sample, using the frozen clock.
@@ -423,7 +429,8 @@ export class TestDrive {
           signal,
           progress,
           validate,
-          draw: (eye, tile, fullCamera) => {
+          draw: (eye, tile, fullCamera, sample) => {
+            this.wheels?.update(wheelDistance(env, this.dynamics, samples, sample), this.dynamics.steer)
             this.lighting.draw(this.dynamics, env, eye, {
               dirty: this.dirty,
               exporting: true,
@@ -451,6 +458,7 @@ export class TestDrive {
       return blob
     } finally {
       this.exporting = false
+      if (!this.stopped) this.wheels?.update(this.dynamics.roll, this.dynamics.steer)
       if (!this.stopped) this.prints.update(this.project, false, this.printEdge(this.env))
       this.last = 0
       this.budget.reset()

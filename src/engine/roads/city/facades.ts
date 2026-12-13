@@ -1,3 +1,4 @@
+import { upstairs, marquees } from './tokyo'
 import {
   brick,
   concrete,
@@ -193,7 +194,9 @@ export function facade(b: Block, w: number, base: number, variant: number) {
   const face = useBrick ? 0xfff4ed : glass ? finish : classical ? 0xfff1d8 : 0xe4e9ff
   const trimTone = classical ? 0xebddc4 : glass ? metal : slate
   const sheet = useBrick ? brick : classical ? limestone : concrete
-  m.box(0, base + h * 0.5, -depth * 0.5 - 0.42, w, h, depth, finish)
+  const retail = b.style.id === 'neon' && variant % 4 !== 3
+  const inset = retail ? 1.82 : 0
+  m.box(0, base + h * 0.5, -(depth + inset) * 0.5 - 0.42, w, h, depth - inset, finish)
   // Leaving a recess between the piers lets a shadow travel over the
   // glazing as the lighting direction and viewing position change.
   const cols = Math.max(3, Math.round(w / (classical ? 2.4 : 2.65)))
@@ -209,7 +212,7 @@ export function facade(b: Block, w: number, base: number, variant: number) {
       m.front(
         (f - 0.5) * w * 0.5,
         y + floor * 0.5,
-        -0.354,
+        -0.354 - (j === 0 ? inset : 0),
         w * 0.5,
         floor,
         face,
@@ -223,7 +226,16 @@ export function facade(b: Block, w: number, base: number, variant: number) {
       const index = lit ? Math.floor(r() * 12) : 12 + Math.floor(r() * 4)
       const emission = 0.56 + r() * 0.48
       const intensity = night ? (lit ? emission : 0.08) : 0.17
-      m.front(x, cy, -0.298, ww, hh, lit ? 0xe1e6fe : 0x727da4, intensity, room(index))
+      m.front(
+        x,
+        cy,
+        -0.298 - (j === 0 ? inset : 0),
+        ww,
+        hh,
+        lit ? 0xe1e6fe : 0x727da4,
+        intensity,
+        room(index),
+      )
       b.panes.front(x, cy, -0.227, ww, hh, 0x5a86a2)
       const jamb = classical ? 0.147 : 0.072
       for (const sign of [-1, 1]) {
@@ -249,14 +261,26 @@ export function facade(b: Block, w: number, base: number, variant: number) {
         night ? 0xffb778 : 0xffdc91,
         night ? 0.79 : 0.048,
       )
-    if (!garage && !glass && j === 0 && r() < 0.63) balcony(b, w - 0.16, y + 0.22, classical)
+    if (j === 0 && retail) upstairs(b, w, y, variant, cols)
+    if (j === 0 && b.style.id === 'neon') marquees(b, w, y, variant)
+    if (!garage && !glass && j === 0 && r() < 0.63 && !retail) balcony(b, w - 0.16, y + 0.22, classical)
     if (neon && !glass && j === 1 && variant % 2 === 0) equipment(b, w * 0.33, y + 0.12)
-    if (j === 0 && neon && variant % 4 === 0) {
+    if (j === 0 && neon && variant % 4 === 0 && !(retail && variant === 8)) {
       // A close foreground screen of timber fins across the upper dining room.
-      const count = Math.round(w / 0.228)
+      const count = Math.round(w / (retail ? 0.322 : 0.228))
       for (let k = 1; k < count; k++) {
         const x = -w / 2 + (k * w) / count
-        m.box(x, y + floor / 2, 0.016, 0.064, floor - 0.14, 0.19, 0x774730, 0.137, false)
+        m.box(
+          x,
+          y + floor / 2,
+          0.016,
+          retail ? 0.043 : 0.064,
+          floor - 0.14,
+          retail ? 0.112 : 0.19,
+          0x774730,
+          0.137,
+          false,
+        )
       }
     }
   }

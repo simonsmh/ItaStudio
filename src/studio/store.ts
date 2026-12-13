@@ -13,7 +13,8 @@ import { titleInk } from '../engine/print'
 import { get, set } from 'idb-keyval'
 import { assetById, cars, heroes, gameLabels, carById, supportsSkin } from '../data/library'
 import { checkSourceUV } from './uvTools'
-import { newScene } from '../data/scenes'
+import { dryVenue, newScene } from '../data/scenes'
+import { updatePhotography } from '../engine/roads/exposure'
 import { resolveStudio } from '../engine/roads/studioRig'
 import { projectKey, readAutosave } from './sceneMigration'
 import {
@@ -467,7 +468,8 @@ export class Studio {
       )
     } else if (!('studio' in patch) && scene.studio) result.studio = scene.studio
     else if (patch.studio === undefined) delete result.studio
-    if (result.scene === 'studio') {
+    updatePhotography(result, scene, patch)
+    if (dryVenue(result.scene)) {
       result.weather = 'cloud'
       result.wetness = 0
     } else if (patch.time && patch.lights === undefined) {

@@ -1,10 +1,18 @@
 import { graphics, validQuality, type Quality } from './graphics'
 import { resolveStudio, type StudioRig } from '../engine/roads/studioRig'
-import { newScene, scenes } from '../data/scenes'
+import { updatePhotography, type CameraSettings } from '../engine/roads/exposure'
+import { dryVenue, newScene, scenes } from '../data/scenes'
+import { supportsTraffic } from '../engine/roads/trafficMotion'
 import { type Environment, type Project, type Weather, type Finish, clamp, weathers } from './types'
-import { coastKeys, circuit, type DriveMode, type DriveKeys } from '../engine/roads/simulation'
+import {
+  coastKeys,
+  circuit,
+  type CruiseLane,
+  type DriveMode,
+  type DriveKeys,
+} from '../engine/roads/simulation'
 
-export const angles = ['quarter', 'chase', 'side', 'hood', 'high', 'orbit'] as const
+export const angles = ['quarter', 'chase', 'side', 'hood', 'high', 'orbit', 'wheel', 'trackside'] as const
 export const angleLabel = {
   quarter: '前侧',
   chase: '跟车',
@@ -12,15 +20,23 @@ export const angleLabel = {
   hood: '引擎盖',
   high: '航拍',
   orbit: '环绕',
+  wheel: '轮侧跟拍',
+  trackside: '路边定点',
+}
+export function availableAngles(route: string) {
+  return route === 'studio'
+    ? angles.filter((a) => a !== 'chase' && a !== 'hood' && a !== 'trackside')
+    : angles
 }
 export const daylight = ['day', 'dawn', 'night'] as const
 export type Time = (typeof daylight)[number]
 export type Angle = (typeof angles)[number]
-export type RoadOptions = {
+export type RoadOptions = CameraSettings & {
   studio?: Partial<StudioRig>
   route: string
   camera: Angle
   mode: DriveMode
+  lane?: CruiseLane
   speed: number
   paused: boolean
   time: Time
@@ -62,6 +78,7 @@ const defaults = (route = 'neon'): RoadOptions => ({
   ...routeDefaults(route),
   paused: false,
   mode: 'cruise',
+  lane: 'hold',
   speed: 50,
   camera: 'quarter',
   quality: 'adaptive',
@@ -73,11 +90,13 @@ export function parkedOptions(s: Environment): RoadOptions {
   return {
     ...init,
     studio: s.studio,
+    ...(s.grade && { grade: s.grade }),
+    ...(s.lens && { lens: s.lens }),
     paused: true,
     traffic: false,
     time: s.time ?? init.time,
-    weather: s.weather,
-    wetness: s.wetness,
+    weather: dryVenue(s.scene) ? 'cloud' : s.weather,
+    wetness: dryVenue(s.scene) ? 0 : s.wetness,
     lights: s.lights,
     exposure: s.exposure,
     intensity: s.intensity,
@@ -154,7 +173,14 @@ export class DriveSession {
     const init =
       route === scene.scene ? { ...parkedOptions(scene), paused: false, traffic: true } : defaults(route)
     const next = this.calculate(
-      { ...init, studio: scene.studio, quality: graphics.forRoad(), clarity: graphics.snapshot().clarity },
+      {
+        ...init,
+        studio: scene.studio,
+        grade: scene.grade,
+        lens: scene.lens,
+        quality: graphics.forRoad(),
+        clarity: graphics.snapshot().clarity,
+      },
       options,
     )
     this.keys = coastKeys()
@@ -190,6 +216,8 @@ export class DriveSession {
       roadPosition: roadPosition(this.telemetry.position ?? 0),
       roadLane: clamp(this.telemetry.lane, -5.5, 5.5),
       ...(p.studio && { studio: p.studio }),
+      lens: p.lens,
+      grade: p.grade,
       backgroundBlur: p.backgroundBlur,
     }
   }
@@ -199,26 +227,32 @@ export class DriveSession {
     const settings = { ...old, ...(changed ? routeDefaults(route) : {}) }
     if (changed && old.route === 'studio') settings.paused = false
     const next = { ...settings, ...patch }
+    updatePhotography(next, old, patch)
     if (patch.studio)
       next.studio = resolveStudio(patch.studio.preset ? patch.studio : { ...old.studio, ...patch.studio })
     if (patch.weather && patch.wetness === undefined) {
       if (patch.weather === 'rain') next.wetness = Math.max(next.wetness, 0.82)
       else if (patch.weather !== old.weather) next.wetness = patch.weather === 'sun' ? 0.02 : 0.14
     }
-    if (route === 'studio') {
+    if (dryVenue(route)) {
       next.weather = 'cloud'
-      next.paused = true
       next.wetness = 0
-      if (next.camera === 'hood' || next.camera === 'chase') next.camera = 'quarter'
+    }
+    if (route === 'studio') {
+      next.paused = true
+      if (!availableAngles(route).some((id) => id === next.camera)) next.camera = 'quarter'
     } else if (patch.time && patch.lights === undefined) {
       next.lights = patch.time !== 'day'
     }
+    if (next.mode !== 'cruise' || !supportsTraffic(route)) next.lane = 'hold'
     next.speed = clamp(next.speed, 10, 150)
     next.wetness = clamp(next.wetness)
     next.backgroundBlur = clamp(next.backgroundBlur)
     next.exposure = clamp(next.exposure, -2, 2)
     next.intensity = clamp(next.intensity, 0.1, 2)
-    return next
+    // send() also accepts small status patches. Explicitly clear optional fields
+    // here so a reset or a fresh trip cannot inherit the last trip's film.
+    return { ...next, lens: next.lens, grade: next.grade }
   }
   change = (patch: Partial<RoadOptions>) => {
     if (!this.state.active) throw new Error('请先开启三维路试')
@@ -230,7 +264,7 @@ export class DriveSession {
   }
   summary() {
     const t = this.telemetry
-    const trafficAvailable = t.renderer === 'webgl' && !['studio', 'shop'].includes(this.state.route)
+    const trafficAvailable = supportsTraffic(this.state.route)
     return this.state.active
       ? {
           ...this.state,

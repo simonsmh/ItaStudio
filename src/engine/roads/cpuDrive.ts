@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { freezeExposure, wheelDistance } from './shutter'
 import { carById } from '../../data/library'
 import { vehicleUVMode } from '../../data/sourceUV'
 import axleData from '../../data/axles.json'
@@ -10,8 +11,10 @@ import { rigWheels, type WheelRig } from '../wheels'
 import { Atmosphere, noiseField } from './atmosphere'
 import { CpuRenderer } from './cpu/renderer'
 import { batchPixels, driveSide, maxAdaptiveSide, printWidth } from './cpu/quality'
+import { Chassis } from './chassis'
 import { Lens } from './lens'
 import { Dynamics } from './simulation'
+import { Traffic } from './traffic'
 import { District } from './world'
 import type { DrivePhotoOptions } from '../photo'
 
@@ -26,12 +29,14 @@ function context(canvas: HTMLCanvasElement) {
 // rasterization, lighting and film passes run in a WebAssembly software device.
 export class CpuDrive {
   readonly lens = new Lens()
+  private readonly chassis = new Chassis()
   private readonly ctx: CanvasRenderingContext2D
   private staging?: CanvasRenderingContext2D
   private readonly noise = noiseField()
   private readonly sky = new Atmosphere(new T.Scene(), this.noise, false)
   private readonly prints = new Prints(2048, 1, true)
   private readonly dynamics = new Dynamics('neon')
+  private readonly traffic = new Traffic()
   private readonly resizeObserver: ResizeObserver
   private preparing?: Promise<CpuRenderer>
   private renderer?: CpuRenderer
@@ -100,6 +105,7 @@ export class CpuDrive {
         (this.preparing ??= CpuRenderer.create()),
         pending,
         next?.ready,
+        this.traffic.preload(env),
         this.project === p ? null : loadPrintAssets(p),
         document.fonts.ready,
         this.active,
@@ -119,7 +125,8 @@ export class CpuDrive {
         const car = result.vehicle.car
         const data = (axleData as Record<string, { front: number[]; rear: number[] }>)[car.id]
         this.dynamics.wheelbase = data ? data.rear[0] - data.front[0] : car.length * 0.612
-        this.dynamics.halfWidth = car.width * 0.49
+        this.dynamics.halfWidth = car.width * 0.5
+        this.dynamics.resetLoads()
       }
       if (next) {
         this.district?.dispose()
@@ -138,7 +145,8 @@ export class CpuDrive {
         this.dynamics.yaw = this.dynamics.steer = 0
         this.lens.reset()
       }
-      if (env.mode === 'cruise' && old?.mode !== env.mode) this.dynamics.targetLane = this.dynamics.lateral
+      if (env.mode === 'cruise' && (old?.mode !== env.mode || old?.lane !== env.lane))
+        this.dynamics.selectLane(env.lane)
       this.dynamics.lateral = clamp(this.dynamics.lateral, -this.dynamics.limit, this.dynamics.limit)
       if (this.project !== p || old?.quality !== env.quality)
         this.prints.update(p, false, printWidth(env.quality))
@@ -157,7 +165,8 @@ export class CpuDrive {
         },
         null,
       )
-      if (next || result || !this.renderer) renderer.load(this.district!, this.vehicle!)
+      const mounted = this.traffic.mount(this.district!.root, env)
+      if (next || result || !this.renderer || mounted) renderer.load(this.district!, this.vehicle!)
       this.renderer = renderer
       this.env = env
       this.project = p
@@ -217,11 +226,13 @@ export class CpuDrive {
       })
     }
     this.wheels?.update(d.roll, d.steer)
+    this.chassis.update(car.group, car.panelInverse, d.ride)
     world.step(d, env)
     car.tail.emissiveIntensity = d.brake ? 5.45 : env.lights ? 1.68 : 0.084
+    this.lens.update(d, env, car.car, dt, aspect)
+    this.traffic.step(d, env, this.lens.eye, env.traffic, exporting)
     world.root.updateMatrixWorld(true)
     car.group.updateMatrixWorld(true)
-    this.lens.update(d, env, car.car, dt, aspect)
     return { world, car, project: this.project!, sky: this.sky, dynamics: d, env }
   }
   private async render(dt: number, ctx: CanvasRenderingContext2D, exporting = false) {
@@ -375,7 +386,7 @@ export class CpuDrive {
         validate()
         const { width, height } = photoDimensions(this.canvas, longSide)
         const frame = this.prepareFrame(0, true, width / height)
-        const env = { ...frame.env, paused: true }
+        const env = freezeExposure(frame.env)
         const ctx = context(target)
         let first = true
         return await renderPhoto({
@@ -388,7 +399,9 @@ export class CpuDrive {
           signal,
           progress,
           validate,
-          draw: async (camera) => {
+          draw: async (camera, _tile, _fullCamera, sample) => {
+            this.wheels?.update(wheelDistance(env, frame.dynamics, samples, sample), frame.dynamics.steer)
+            frame.car.group.updateMatrixWorld(true)
             await this.renderer!.render(ctx, { ...frame, env, camera }, this.prints, true, first)
             first = false
           },
@@ -407,6 +420,7 @@ export class CpuDrive {
       return blob
     } finally {
       target.width = target.height = 1
+      if (!this.stopped) this.wheels?.update(this.dynamics.roll, this.dynamics.steer)
       if (!this.stopped) this.prints.update(this.project, false, printWidth(this.env.quality))
       this.last = this.sampleTime = 0
       this.invalidate()
@@ -419,6 +433,7 @@ export class CpuDrive {
     cancelAnimationFrame(this.frame)
     this.resizeObserver.disconnect()
     document.removeEventListener('visibilitychange', this.visibility)
+    this.traffic.dispose()
     this.district?.dispose()
     this.wheels?.dispose()
     this.vehicle?.dispose()

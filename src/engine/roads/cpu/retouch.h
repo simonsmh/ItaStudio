@@ -49,6 +49,7 @@ static inline int renderInk(u32 *target,int faces,u32 *present,int *dirty,int wi
   int face=p->indexFace>>28;
   if(!(faces&(1<<face)))continue;
   if(region&&!within(p,region))continue;
+  int index=p->indexFace&0x0fffffffu;
   u32 next=p->post;
   if(!region||within(p,region+1)||within(p,region+2)){
    Map t=maps[face];
@@ -58,10 +59,9 @@ static inline int renderInk(u32 *target,int faces,u32 *present,int *dirty,int wi
     vec3 ink=linear(texel(t,p->u,p->v,&alpha));
     c+=(xyz(p->gain)*ink-xyz(p->loss))*alpha;
    }
-   u32 edited=encode(tonemap(c));
-   if(edited!=p->original)next=edited;
+   u32 edited=encode(gradeMap(c));
+   if(edited!=p->original)next=GRADE[18]>0.f?positiveResponse(edited,index%W,index/W):edited;
   }
-  int index=p->indexFace&0x0fffffffu;
   u32 old=target[index];
   if(next==old)continue;
   target[index]=next;

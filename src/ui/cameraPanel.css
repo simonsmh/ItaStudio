@@ -1,0 +1,212 @@
+.camera-panel {
+  margin: 0.8rem 0 0.16rem;
+  min-width: 0;
+  border: 1px solid #b694e138;
+  border-radius: 0.69rem;
+  background: #cfaaff08;
+  font-size: 0.9rem;
+}
+.camera-panel > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  cursor: pointer;
+  padding: 0.74rem 0.62rem;
+  line-height: 1.24;
+}
+.camera-panel > summary::-webkit-details-marker {
+  display: none;
+}
+.camera-panel > summary small {
+  margin-left: auto;
+  color: #dcbfff;
+  text-align: right;
+  font-size: 0.79rem;
+  max-width: 46%;
+}
+.camera-panel > summary > svg {
+  color: #d6b2ff;
+  flex: none;
+}
+.camera-panel[open] > summary > svg:last-child {
+  transform: rotate(180deg);
+}
+.camera-panel > summary:hover {
+  color: #eacfff;
+}
+.camera-panel > summary:focus-visible,
+.camera-panel button:focus-visible {
+  outline: 2px solid #bc90ff;
+  outline-offset: 1px;
+}
+.camera-content {
+  border-top: 1px solid #ffffff1a;
+  padding: 0.3rem 0.63rem 0.65rem;
+  min-width: 0;
+}
+.camera-content header {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  color: var(--text, #f1ebff);
+  line-height: 1.34;
+}
+.camera-content header svg {
+  color: #d5b6ff;
+}
+.camera-content header button {
+  margin-left: auto;
+}
+.camera-content header + div {
+  margin-top: 0.35rem;
+}
+.camera-content .camera-dial {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.65rem 0 0.89rem;
+}
+.camera-dial > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.84rem;
+}
+.camera-dial > div:first-child small {
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.camera-dial b {
+  font-variant-numeric: tabular-nums;
+  color: #d7b6ff;
+  font-weight: 550;
+}
+.camera-dial > [role='group'] {
+  display: grid;
+  grid-template-columns: 1.24fr repeat(5, minmax(0, 1fr));
+  gap: 0.15rem;
+  border-radius: 0.49rem;
+  background: #06060d77;
+  padding: 0.19rem;
+}
+.camera-dial > [role='group'] button {
+  height: 2.03rem;
+  min-width: 0;
+  padding: 0 0.1rem;
+  border-radius: 0.36rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  color: #dcd5e6;
+}
+.camera-dial > [role='group'] button:first-child {
+  font-size: 0.74rem;
+}
+.camera-dial > [role='group'] button:hover {
+  background: #ffffff14;
+}
+.camera-dial > [role='group'] button[aria-pressed='true'] {
+  color: #f5eaff;
+  background: #9e5ef95e;
+  box-shadow: inset 0 0 0 1px #c599ff52;
+}
+.camera-content .film-proofs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.32rem;
+  margin-bottom: 0.72rem;
+}
+.camera-content .film-proofs button {
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  padding: 0.15rem 0.15rem 0.27rem;
+  flex-direction: column;
+  gap: 0.25rem;
+  background: #ffffff07;
+  font-size: 0.773rem;
+  color: #ddd6e9;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-radius: 0.5rem;
+  border: 1px solid var(--edge);
+}
+.film-proofs span {
+  flex: 1;
+  display: grid;
+  align-items: center;
+}
+.camera-content .film-proofs canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 26/15;
+  display: block;
+  border-radius: 0.38rem;
+}
+.camera-content .film-proofs button[aria-pressed='true'] {
+  border-color: #c092ff;
+  box-shadow: 0 0 0 1px #cc8aff3a;
+  color: #ecd8ff;
+  background: #ae6df42b;
+}
+.camera-content .film-proofs button:hover {
+  border-color: #dab6ffad;
+}
+.camera-content .film-proofs i {
+  position: absolute;
+  right: 0.36rem;
+  top: 0.36rem;
+  padding: 0.13rem;
+  display: grid;
+  color: #fff;
+  background: #9756f4;
+  border: 1px solid #ffffff5e;
+  border-radius: 50%;
+}
+.lighting-block .camera-content .slider-row {
+  grid-template-columns: 3.7rem minmax(0, 1fr) 4.25rem;
+  gap: 0.44rem;
+  min-height: 2.12rem;
+  font-size: 0.82rem;
+  line-height: 1.22;
+}
+.lighting-block .camera-dial .slider-row {
+  grid-template-columns: minmax(0, 1fr) 4.25rem;
+}
+.camera-dial .slider-row > span:first-child {
+  display: none;
+}
+.camera-content .slider-row > span:first-child {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.camera-content .number-box input {
+  font-size: 0.8rem;
+}
+.camera-content .number-box {
+  padding: 0.19rem 0.3rem;
+  gap: 0.11rem;
+  min-width: 0;
+}
+.camera-content .number-box span {
+  font-size: 0.7rem;
+}
+.lighting-block .camera-content p {
+  font-size: 0.79rem;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 0.35rem 0;
+}
+.camera-content p + header {
+  border-top: 1px solid var(--edge);
+  margin-top: 0.92rem;
+  padding-top: 0.48rem;
+}
+@media (pointer: coarse) {
+  .camera-dial > [role='group'] button {
+    height: 2.49rem;
+  }
+}

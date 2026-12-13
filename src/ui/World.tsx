@@ -86,7 +86,12 @@ export function ScenePanel() {
             size={17}
             label="重置当前场景参数"
             onClick={() =>
-              studio.environment({ ...newScene(s.scene), ...(indoor ? { studio: undefined } : {}) })
+              studio.environment({
+                ...newScene(s.scene),
+                lens: undefined,
+                grade: undefined,
+                ...(indoor ? { studio: undefined } : {}),
+              })
             }
           />
         </div>
@@ -145,7 +150,7 @@ export function ScenePanel() {
               aria-pressed={s.scene === l.id}
               onClick={() => choose(l.id)}
             >
-              <img src={'./roads/previews/' + l.id + '.webp?v=140'} alt="" decoding="async" />
+              <img src={'./roads/previews/' + l.id + '.webp?v=200'} alt="" decoding="async" />
               <span className="tile-name">
                 <strong>{tr(l.name)}</strong>
               </span>

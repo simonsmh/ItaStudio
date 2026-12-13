@@ -139,7 +139,8 @@ export class Atmosphere {
     const cover = rain ? 0.9 : weather === 'cloud' ? 0.57 : 0.15
     const studio = route === 'studio'
     const u = this.u
-    this.dome.visible = !studio
+    const hall = route === 'garage' || route === 'showroom'
+    this.dome.visible = !studio && !hall
     this.fog.color.set(
       studio ? 0x777585 : night ? 0x151631 : dusk ? 0xffd0a5 : nature ? 0xc7ddec : 0xa4bacf,
     )
@@ -187,6 +188,28 @@ export class Atmosphere {
       this.rim.color.setHex(rig.rim.color)
       this.rim.intensity = rig.rimLight * p.intensity
       this.scene.environmentIntensity = rig.environment * p.intensity
+    }
+    if (hall) {
+      // Use a broad artificial key above the lane. No sunlight, cloud
+      // texture or outdoor fog should appear through the fixtures.
+      const display = route === 'showroom'
+      this.baseSun.set(-0.17, 1, 0.21).normalize()
+      this.baseRim.set(0.3, 0.86, -0.63).normalize()
+      const tone = dusk ? 0xffdbb0 : night ? 0xbbd6fa : 0xf6f8ff
+      this.fill.color.setHex(tone)
+      this.fill.groundColor.setHex(display ? 0xc4b7ae : 0x6c7685)
+      this.fill.intensity = (display ? 1.56 : 1.29) * p.intensity
+      this.sun.color.setHex(tone)
+      this.sun.intensity = (display ? 0.86 : 0.55) * p.intensity
+      this.rim.color.setHex(display ? 0xfde7cc : 0x96cfff)
+      this.rim.intensity = (display ? 0.61 : 0.46) * p.intensity
+      this.fog.density = display ? 0.009 : 0.014
+      this.fog.color.setHex(display ? (night ? 0x243047 : 0xb2b3b0) : night ? 0x101922 : 0x526173)
+      u.horizon.value.copy(this.fog.color)
+      u.highSky.value.copy(this.fog.color)
+      u.keyLight.value.setScalar(0)
+      this.scene.background = this.fog.color
+      this.scene.environmentIntensity = (display ? 0.3 : 0.14) * p.intensity
     }
     const span = studio ? 4.75 : 17
     const shadow = this.sun.shadow

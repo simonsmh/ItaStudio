@@ -106,9 +106,8 @@ export const filmUniforms = /* glsl */ `
   uniform float polish;
   uniform float lightPower;
 
-  // World space is vehicle-local in both the garage and the moving district:
-  // the scenery moves, the car stays in metres at the origin. Blend projected
-  // slopes in 3D to avoid UV seams at the shoulders and windscreen pillars.
+  // Blend projected slopes in the rest-pose panel coordinates so the beads
+  // and runoff stay attached at the shoulders and windscreen pillars.
   vec3 waterSlope(vec3 p, vec3 N) {
     float footprint = length(fwidth(p)) * .64;
     if (footprint > .010 || N.y < -.55) return vec3(0.);
@@ -177,16 +176,19 @@ export const filmNormal = /* glsl */ `
   vec3 filmN = panelN;
   float ripple = 0.;
   if (wet > .001) {
-    vec3 slope = waterSlope(bodyPos, panelN);
+    vec3 beadPos = (panelInverse * vec4(bodyPos, 1.)).xyz;
+    mat3 beadFrame = mat3(panelInverse);
+    vec3 beadNormal = beadFrame * panelN;
+    vec3 slope = waterSlope(beadPos, beadNormal) * beadFrame;
     #ifdef WINDOW_GLASS
       // A shallow, slowly draining sheet under the individual beads bends
       // long reflections across the panes. A coarse mip removes pinpoints.
-      bool sidePane = abs(panelN.z) > .6;
-      vec2 glassUV = sidePane ? bodyPos.xy : vec2(bodyPos.z, bodyPos.y - .45 * abs(bodyPos.x));
+      bool sidePane = abs(beadNormal.z) > .6;
+      vec2 glassUV = sidePane ? beadPos.xy : vec2(beadPos.z, beadPos.y - .45 * abs(beadPos.x));
       vec2 sheet = textureLod(panelWater, glassUV * vec2(.49, .205) + vec2(.07, runoff.w), 2.6).ba
                  - vec2(128. / 255.);
       vec3 film = sidePane ? vec3(sheet, 0.) : vec3(0., sheet.yx);
-      panelN = normalize(panelN + film * (.044 * wet));
+      panelN = normalize(panelN + (film * beadFrame) * (.044 * wet));
     #endif
     ripple = min(1., length(slope) * 7.);
     filmN = normalize(panelN + slope);

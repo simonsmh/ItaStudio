@@ -40,8 +40,8 @@ test('every old built-in environment resolves to a modeled scene, preserving lig
         ...newScene(id),
         exposure: scene.exposure,
         intensity: scene.intensity,
-        weather: id === 'studio' ? 'cloud' : 'rain',
-        wetness: id === 'studio' ? 0 : 0.84,
+        weather: ['studio', 'garage', 'showroom'].includes(id) ? 'cloud' : 'rain',
+        wetness: ['studio', 'garage', 'showroom'].includes(id) ? 0 : 0.84,
         lights: true,
       })
     }

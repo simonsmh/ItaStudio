@@ -75,6 +75,8 @@ npm run test:webgl
 | 拖动预览局部上传和恢复、输入延迟与历史 | `npm run test:webgl -- ink manipulation` |
 | 天空转向、反射着色器、透明玻璃与车身边缘 | `npm run test:webgl -- optics` |
 | 原车 UV 分侧替换、混合模板、强度、重开工程和 Tesla 图片往返 | `npm run test:browser -- bodyuv uvreuse sourceuv uvbake teslauv teslatrims` 和 `npm run test:webgl -- bodyuv uvreuse uvbake teslauv` |
+| 室内外场景、变道、摄影与车衣颜色隔离 | `npm run test:browser -- venues filmcamera shutter` 和 `npm run test:webgl -- venues filmcamera shutter` |
+| 快慢快门、8 次分时轮辐采样 | `WHEEL_SAMPLES=8 npm run test:browser -- shutter` |
 | 同机位的远景细节与车门字样 | `npm run test:browser -- lens` 和 `npm run test:webgl -- lens` |
 | 画质、测速、轮毂和雨天 | `npm run test:webgl -- graphics benchmark benchauto rims weather` |
 
@@ -124,4 +126,4 @@ npx tsx tools/vehicle-check.ts model3
 ZIG=/path/to/zig bash tools/road-cpu.sh
 ```
 
-将 `public/roads/cpu/drive.wasm` 和 `public/roads/cpu/parallel.wasm` 与源文件一并提交。`npm run notices` 根据素材目录和依赖锁文件重新生成来源清单、第三方声明及 WebMCP 参考。`npm run build` 会自动执行这一步。
+将 `public/roads/cpu/v2/drive.wasm` 和 `public/roads/cpu/v2/parallel.wasm` 与源文件一并提交。`npm run notices` 根据素材目录和依赖锁文件重新生成来源清单、第三方声明及 WebMCP 参考。`npm run build` 会自动执行这一步。

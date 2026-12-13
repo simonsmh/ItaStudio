@@ -9,7 +9,6 @@
 typedef float vec4 __attribute__((ext_vector_type(4)));
 #define V4(a,b,c,d) (vec4){a,b,c,d}
 #define xyz(a) V3((a)[0],(a)[1],(a)[2])
-#include "retouch.h"
 #define dot4(a,b) (dot((a),(b))+(a).w*(b).w)
 #define CLUSTER_SIZE 64
 #define NEAR .047f
@@ -17,7 +16,7 @@ typedef float vec4 __attribute__((ext_vector_type(4)));
 enum {
  CAR=1, BODY=2, GLASS=4, LAMP=8, UNLIT=16, TRANSLUCENT=32, DOUBLE=64, BACK=128,
  TILE=256, HALO=512, SEA=1024, RIDGE=2048, CUTOUT=4096, ARCH=8192, SKYLINE=16384, WHEEL=32768,
- RIVER=65536, PROBE_ONLY=131072
+ RIVER=65536, PROBE_ONLY=131072, CEILING=262144
 };
 typedef struct {
  float x,y,z,nx,ny,nz,u,v,r,g,b,level;
@@ -45,6 +44,8 @@ static LOCAL int W,H,firstRow,lastRow,mode,high,detail;
 // Film coordinates include the subpixel offset of a high-resolution exposure.
 // Rasters, including the reflected camera, still use local memory strides.
 static LOCAL float filmW,filmH,filmX,filmY;
+#include "grading.h"
+#include "retouch.h"
 static LOCAL Part *parts;
 static LOCAL int partCount;
 static LOCAL Hit *opaque,*trans;
@@ -311,6 +312,7 @@ static void projectScene(int bodyOnly){
    if(bodyOnly!=fixed)continue;
   }
   if(!p->visible||p->flags&HALO)continue;
+  if(!mode&&f[1107]&&(p->flags&CEILING))continue;
   // Studio softboxes light the body without appearing in the wide lens,
   // polished floor or shadow pass. Only modes 2 through 6 fill the probe.
   if((p->flags&PROBE_ONLY)&&(mode<2||mode==7))continue;

@@ -30,7 +30,14 @@ assert.equal(version.version, manifest.version)
 const html = (await read('./')).toString()
 const entry = html.match(/<script[^>]+src="\.?\/(assets\/[^"]+\.js)"/)?.[1]
 assert.ok(entry, 'No production module in index.html')
-const stored = ['webmcp-tools.json', 'roads/cpu/drive.wasm', 'roads/cpu/parallel.wasm']
+const stored = [
+  'webmcp-tools.json',
+  'roads/cpu/v2/drive.wasm',
+  'roads/cpu/v2/parallel.wasm',
+  ...['pass', 'garage', 'showroom', 'pits', 'coast', 'neon', 'city'].map(
+    (scene) => 'roads/previews/' + scene + '.webp',
+  ),
+]
 const [script, ...files] = await Promise.all([entry, ...stored].map(read))
 assert.equal(digest(script), version.sha256, 'The delivered JavaScript does not match the published digest')
 console.log(entry, version.sha256)

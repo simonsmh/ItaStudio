@@ -8,7 +8,12 @@ import type { Prints } from '../../print'
 import { isMultiSample, photoSource, writePhotoLens } from '../../photoFrame'
 import type { Vehicle } from '../../surfaces'
 import type { Atmosphere } from '../atmosphere'
+import { writeGrade } from '../grading'
+import { shutterOffset, writeShutter } from '../shutter'
 import { aperturePixels, focusDistance } from '../optics'
+import { opticalBlur, effectiveFocal } from '../exposure'
+import { ceilingLimits } from '../roadShots'
+import { surfaceId } from '../venueFloor'
 import { centre, circuit, naturalRoads, type Dynamics } from '../simulation'
 import { studioFloor, studioKey } from '../studioRig'
 import type { District } from '../world'
@@ -19,6 +24,7 @@ import {
   batchPixels,
   batchRowsFor,
   frameFloats,
+  gradeOffset,
   lightingBudget,
   mapLimit,
   memoryLimit,
@@ -42,6 +48,16 @@ const hitBytes = 20
 // Bound lens drift at the actual car, including the compensation from the
 // tracking eye aiming at the same point as its suspension moves vertically.
 function projected(f: Float32Array, x: number, y: number, z: number) {
+  // The cache key must follow the sprung shell as well as the lens.
+  // Transform a rest-pose corner by the inverse of the rigid panel frame.
+  if (f[1105]) {
+    const u = x - f[1102],
+      v = y - f[1103],
+      w = z - f[1104]
+    x = f[1090] * u + f[1091] * v + f[1092] * w
+    y = f[1094] * u + f[1095] * v + f[1096] * w
+    z = f[1098] * u + f[1099] * v + f[1100] * w
+  }
   const dx = x - f[0],
     dy = y - f[1],
     dz = z - f[2]
@@ -68,7 +84,7 @@ export class CpuRenderer {
   private images = ''
   private frameBase = 0
   private readonly frameState = new Float32Array(frameFloats)
-  private readonly retainedView = new Float32Array(14)
+  private readonly retainedView = new Float32Array(frameFloats)
   private retainedKey = ''
   private lightingKey = ''
   private photoLens?: T.PerspectiveCamera
@@ -233,7 +249,7 @@ export class CpuRenderer {
         60 + 3 * i,
       )
     }
-    f[66] = +(env.route === 'alps')
+    f[66] = env.route === 'pass' ? 2 : +(env.route === 'alps')
     const quality = env.quality
     // The low two bits control mesh and material detail. A separate clarity
     // bit bypasses midpoint reconstruction without changing the selected LOD.
@@ -259,6 +275,9 @@ export class CpuRenderer {
     f[1035] = skinChannel(skin)
     f[1036] = nativeUVSide(skin)
     f[1037] = skinOpacityOn(skin, 'right')
+    car.panelInverse.toArray(f, 1090)
+    f[1106] = surfaceId(env.route)
+    f[1107] = +(m[13] >= (ceilingLimits[env.route] ?? Infinity))
     f.set(car.pigment, 1046)
     f[1049] = quality === 'low' ? 0 : quality === 'adaptive' ? 1 : 2
     if (studio) {
@@ -270,6 +289,7 @@ export class CpuRenderer {
       sky.rim.position.clone().normalize().toArray(f, 1064)
       write(1067, sky.rim.color, sky.rim.intensity)
     }
+    writeGrade(f, env.grade, gradeOffset)
     writePhotoLens(f, camera)
     f[521] = env.lights ? Math.min(64, world.lamps.length) : 0
     for (let i = 0; i < f[521]; i++) {
@@ -306,6 +326,7 @@ export class CpuRenderer {
       if (reuse) return true
     }
     this.retainedView.set(f.subarray(0, 14))
+    this.retainedView.set(f.subarray(1090, 1106), 1090)
     this.retainedKey = key
     return false
   }
@@ -357,7 +378,14 @@ export class CpuRenderer {
     if (world.syncWheels()) this.resetGeometry(true)
     this.layers(prints)
     world.sync()
-    const blur = env.clarity ? 0 : (env.backgroundBlur ?? 0.32)
+    const blur = env.clarity
+      ? 0
+      : opticalBlur(
+          env.backgroundBlur ?? 0.32,
+          env.lens,
+          focusDistance(frame.camera, frame.car.car),
+          effectiveFocal(frame.camera),
+        )
     // Keep the expensive disc bounded on moving software frames. The larger
     // source prefilter needs a two-pixel margin in addition to the AA row.
     const movingLens = !this.editing && (env.quality === 'high' || env.quality === 'ultra')
@@ -368,7 +396,18 @@ export class CpuRenderer {
       blur,
     )
     const aperture = sharp ? Math.min(16, radius) : movingLens ? Math.min(2, radius) : 0
-    const pad = aperture ? 3 + Math.ceil(aperture) : 1
+    const margin = aperture ? 4 + Math.ceil(aperture) : 1
+    const motion = writeShutter(
+      this.frameState,
+      shutterOffset,
+      env,
+      frame.dynamics,
+      frame.camera,
+      view?.enabled ? Math.max(view.fullWidth, view.fullHeight) : Math.max(w, h),
+      !sharp && !movingLens,
+      margin,
+    )
+    const pad = margin + motion
     this.parameters(frame, world, aperture)
     memory.next = this.frameBase
     const budget = lightingBudget(env.quality, sharp, memoryLimit() - this.frameBase)
@@ -377,7 +416,10 @@ export class CpuRenderer {
     const updateAll = refresh || edge !== this.edge || sharp
     this.edge = edge
     this.probe = memory.allocate(5 * edge * edge * vec3Bytes)
-    const wet = env.route === 'studio' ? this.frameState[1056] > 0 : env.wetness > 0.115
+    const wet =
+      env.route === 'studio'
+        ? this.frameState[1056] > 0
+        : env.wetness > 0.115 || env.route === 'garage' || env.route === 'showroom'
     // A cropped exposure samples the same complete reflection and the same
     // illumination in every tile, including wet normal displacements at seams.
     const photo = photoSource(frame.camera)
@@ -389,7 +431,12 @@ export class CpuRenderer {
     const rw = wet ? Math.max(4, Math.round(frameWidth * scale)) : 0,
       rh = wet ? Math.max(4, Math.round(frameHeight * scale)) : 0
     const mirror = memory.allocate(rw * rh * vec3Bytes)
-    const sun = env.route !== 'studio' && env.time !== 'night' && env.weather !== 'rain'
+    const sun =
+      env.route !== 'studio' &&
+      env.route !== 'showroom' &&
+      env.route !== 'garage' &&
+      env.time !== 'night' &&
+      env.weather !== 'rain'
     const shadowSize = sun ? budget.shadow : 0
     const shadow = memory.allocate(shadowSize * shadowSize * 4)
     const count = this.device.count
@@ -462,7 +509,7 @@ export class CpuRenderer {
     const shadowLane = wet ? 0 : count - 1
     const work = batches.map((_, i) => ({
       pixels: memory.allocate(w * rows * 4),
-      temp: memory.allocate(w * (aperture ? Math.max(3, rows) : 3) * 4),
+      temp: memory.allocate(w * (aperture || motion ? Math.max(3, rows) : 3) * 4),
       depth: memory.allocate(
         Math.max(
           2 * rows * w,

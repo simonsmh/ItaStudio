@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { turn } from './geometry'
+import { ease, turn } from './geometry'
 import { assetPath, type Palette } from './materials'
 
 // Rows contain progressively more distant elevation surveys, in centimetres.
@@ -9,6 +9,51 @@ const rows = 62
 const sectors = 16
 const arc = columns / sectors
 
+// 124 KiB immutable survey. Reuse it when the user switches sky or time of day.
+let caldera: Int16Array | undefined
+
+// A continuous volcanic caldera with fluted gullies behind two lower forested
+// ranges. Same centimetre grid, culling sectors and CPU path as the surveys.
+function volcanicRange() {
+  if (caldera) return caldera
+  const { sin, cos } = Math
+  const heights = new Int16Array(columns * rows)
+  for (let j = 0; j < rows; j++) {
+    const r = 206 + 524 * (j / (rows - 1)) ** 1.23
+    for (let i = 0; i < columns; i++) {
+      const a = (turn * i) / columns
+      const x = -r * cos(a) + 553,
+        z = r * sin(a) + 233
+      const phi = Math.atan2(z, x)
+      const distance = Math.hypot(x, z)
+      const fluting =
+        sin(16 * phi + 0.016 * distance) * 3.1 +
+        sin(37 * phi) * 1.9 +
+        sin(79 * phi - 0.014 * distance) * 1.1
+      const cone =
+        159 * Math.max(0, 1 - Math.max(0, distance - 19) / 318) ** 1.53 +
+        fluting * ease(9, 46, distance) -
+        ease(21, 11, distance) * 6
+      const deep = 24 + 12 * sin(5 * a - 0.015 * r) + 8 * sin(11 * a + 0.024 * r)
+      const furrows =
+        7 * sin(23 * a + 0.053 * r) +
+        3.7 * sin(43 * a - 0.044 * r) +
+        2 * sin(92 * a + 0.061 * r) +
+        1.7 * sin(163 * a - 0.31 * r) +
+        sin(266 * a + 0.29 * r)
+      const saddle = 1 - 0.67 * ease(0.7, 0.23, Math.abs(Math.atan2(sin(a + 0.393), cos(a + 0.393))))
+      const ridge =
+        Math.exp(-(((r - 288 + 31 * sin(a * 6)) / 42) ** 2)) * 0.74 +
+        Math.exp(-(((r - 428 + 44 * cos(a * 9)) / 72) ** 2)) * 1.52
+      const forests = (deep + 10) * saddle * ridge + furrows * (0.5 + ridge * 0.41)
+      const h = Math.max(forests, cone + 0.33 * furrows) * ease(206, 231, r) - ease(234, 206, r) * 27
+      heights[j * columns + i] = Math.round(h * 100)
+    }
+  }
+  caldera = heights
+  return heights
+}
+
 export function relief(style: Palette, signal: AbortSignal) {
   const group = new T.Group()
   group.name = 'distant-landforms'
@@ -16,6 +61,7 @@ export function relief(style: Palette, signal: AbortSignal) {
   const dawn = id === 'hills' || id === 'beach'
   const material = new T.MeshLambertMaterial({ side: T.DoubleSide, fog: false })
   const data = {
+    pass: [0x344737, 0x535b5e, 0x8b8881],
     alps: [0x52634a, 0x716f6d, 0xa79e8b],
     hills: [0x8e754e, 0xb26e49, 0xdb9f72],
     beach: [0x4a6448, 0x6f7158, 0x989072],
@@ -75,6 +121,10 @@ export function relief(style: Palette, signal: AbortSignal) {
         float slope = vForm.y + noise*.34;
         vec3 rock = mix(uStone,uRock,.23+vRidge*.19+g*.53);
         vec3 base = mix(rock,uTree, smoothstep(.57,.91,slope-.006*vRange.y));
+        #ifdef VOLCANIC
+          float snow = smoothstep(102.,130.,vRange.y+noise*15.+vRidge*11.);
+          base = mix(base,vec3(.97,.98,1.07),snow * smoothstep(.16,.79,slope));
+        #endif
         #ifdef SNOW_CAPS
           float ice = smoothstep(38.,64.,vRange.y+12.*noise + 6.*vRidge) * smoothstep(.44,.92,slope);
           base = mix(base, vec3(.93,.97,1.1), ice);
@@ -100,14 +150,19 @@ export function relief(style: Palette, signal: AbortSignal) {
         #include <opaque_fragment>
       `,
         )
+    if (id === 'pass') shader.defines = { ...shader.defines, VOLCANIC: 1 }
     if (id === 'alps') shader.defines = { ...shader.defines, SNOW_CAPS: 1 }
   }
 
   const load = async () => {
-    if (typeof window === 'undefined') return
-    const response = await fetch(assetPath + id + '.bin', { signal })
-    if (!response.ok) return
-    const heights = new Int16Array(await response.arrayBuffer())
+    let heights: Int16Array
+    if (id === 'pass') heights = volcanicRange()
+    else {
+      if (typeof window === 'undefined') return
+      const response = await fetch(assetPath + id + '.bin', { signal })
+      if (!response.ok) return
+      heights = new Int16Array(await response.arrayBuffer())
+    }
     if (signal.aborted || heights.length !== rows * columns) return
     const ridges = new Float32Array(heights.length)
     const coords = new Float32Array(heights.length * 3)

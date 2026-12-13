@@ -1,5 +1,5 @@
 import { type Block, type Side, type P } from './geometry'
-import { fascia, grille, product, pavers, traffic, wayfinding } from './atlas'
+import { districtPanel, fascia, grille, product, pavers, traffic, wayfinding } from './atlas'
 
 const metal = 0x42444f,
   iron = 0x2b2a35,
@@ -95,9 +95,26 @@ export function vendor(b: Block, index: number) {
     masonry: m,
     style: { night },
   } = b
-  m.box(0, 1.086, 0, 1.154, 1.919, 0.734, 0xaa2839, 0.087)
-  m.front(0, 1.42, 0.373, 1.027, 0.982, 0xffffff, night ? 1.08 : 0.29, product(2))
-  m.front(0, 1.902, 0.381, 1.043, 0.111, 0xffffff, night ? 1.13 : 0.43, fascia(index))
+  const tokyo = b.style.id === 'neon'
+  const lacquer = tokyo ? [0xc62737, 0x174ba1, 0xd8d9d9, 0xe04b25][(index + b.index) % 4] : 0xaa2839
+  m.box(0, 1.086, 0, 1.154, 1.919, 0.734, lacquer, tokyo ? 0.257 : 0.087)
+  if (tokyo) {
+    m.front(0, 1.398, 0.378, 1.027, 0.972, 0xffffff, night ? 1.51 : 0.43, districtPanel('machine'))
+    for (let j = 0; j < 3; j++) {
+      const y = 0.953 + j * 0.318
+      m.horizontal(0, y, 0.397, 1.018, 0.055, metal, 0.236)
+      m.front(0, y + 0.039, 0.411, 1.006, 0.012, 0x8beafd, night ? 1.51 : 0.32)
+    }
+    for (const s of [-1, 1]) {
+      m.end(s * 0.581, 1.464, 0, s * 0.603, 0.897, 0xffffff, night ? 0.49 : 0.28, districtPanel('poster'))
+      m.box(s * 0.298, 0.212, 0.182, 0.215, 0.167, 0.422, iron)
+    }
+    m.box(-0.14, 0.587, 0.405, 0.701, 0.039, 0.084, iron, 0.15)
+    m.front(0.328, 0.682, 0.401, 0.143, 0.036, 0xff8414, 0.838)
+    m.front(0.299, 0.61, 0.402, 0.049, 0.043, 0xfedd90, 0.93)
+    b.light(0, 1.413, 0.556, 0xa4d9ff, night ? 8 : 1, 5)
+  } else m.front(0, 1.42, 0.373, 1.027, 0.982, 0xffffff, night ? 1.08 : 0.29, product(2))
+  m.front(0, tokyo ? 1.949 : 1.902, 0.381, 1.043, 0.111, 0xffffff, night ? 1.13 : 0.43, fascia(index))
   m.box(0.33, 0.723, 0.354, 0.203, 0.332, 0.072, iron)
   m.front(0.33, 0.789, 0.396, 0.143, 0.079, 0x64ddeb, 1.7)
   m.front(-0.139, 0.463, 0.381, 0.679, 0.176, 0x181c2d)

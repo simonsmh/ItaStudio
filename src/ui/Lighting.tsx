@@ -13,7 +13,8 @@ import {
   Sun,
   Sunset,
 } from 'lucide-react'
-import { scenes } from '../data/scenes'
+import { dryVenue, scenes } from '../data/scenes'
+import { CameraPanel } from './CameraPanel'
 import type { RoadOptions } from '../studio/drive'
 import { Segments, Slider, Toggle } from './Common'
 
@@ -24,7 +25,17 @@ export const sceneChoices = [
 
 type Lighting = Pick<
   RoadOptions,
-  'time' | 'weather' | 'wetness' | 'exposure' | 'intensity' | 'backgroundBlur' | 'lights' | 'studio'
+  | 'time'
+  | 'weather'
+  | 'wetness'
+  | 'exposure'
+  | 'intensity'
+  | 'backgroundBlur'
+  | 'lights'
+  | 'studio'
+  | 'lens'
+  | 'grade'
+  | 'route'
 >
 
 const styles: Record<StudioStyle, string> = { neutral: '柔光', pearl: '高调', noir: '轮廓', split: '双色' }
@@ -154,18 +165,19 @@ export function LightControls({
   onChange: (patch: Partial<Lighting>) => void
 }) {
   const prefs = useSyncExternalStore(graphics.subscribe, graphics.snapshot)
-  const clarity = live ? clear : prefs.clarity
+  const clarity = !!(live ? clear : prefs.clarity)
+  const dry = dryVenue(value.route)
   return (
     <div className="lighting-block">
       <Segments
-        className={indoor ? 'lamp-presets' : ''}
+        className={dry ? 'lamp-presets' : ''}
         label={indoor ? '摄影棚灯光' : live ? '时段' : '三维场景时段'}
         value={value.time}
         onChange={(time) => onChange(indoor ? { time, lights: value.lights } : { time })}
-        items={indoor ? lighting() : times()}
+        items={dry ? lighting() : times()}
       />
       {indoor && <BoxLights value={value} onChange={onChange} />}
-      {!indoor && (
+      {!dry && (
         <>
           <Segments
             label={live ? '路试天气' : '天气'}
@@ -196,6 +208,8 @@ export function LightControls({
       />
       {clarity ? (
         <p className="light-clarity">{tr('全景清晰已开启，景深虚化暂停。')}</p>
+      ) : value.lens?.aperture !== undefined ? (
+        <p className="light-clarity">{tr('景深由光圈控制，ƒ/{0}', value.lens.aperture)}</p>
       ) : (
         <Slider
           label="景深虚化"
@@ -209,6 +223,7 @@ export function LightControls({
         checked={value.lights}
         onChange={(lights) => onChange({ lights })}
       />
+      <CameraPanel clarity={clarity} route={value.route} value={value} live={live} onChange={onChange} />
     </div>
   )
 }

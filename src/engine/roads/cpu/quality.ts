@@ -1,7 +1,12 @@
 import type { Quality } from '../../../studio/graphics'
+import { gradeFloats } from '../grading'
 
 // Shared per-frame float block, documented in README.md.
-export const frameFloats = 1070
+export const gradeOffset = 1070
+export const vehicleOffset = gradeOffset + gradeFloats
+// Sixteen floats for the inverse body transform, four for the venue,
+// and ten reserved for shutter projection.
+export const frameFloats = vehicleOffset + 16 + 4 + 10
 export const maxAdaptiveSide = 1120
 export const batchPixels = 1_152_000
 export const MiB = 1024 * 1024

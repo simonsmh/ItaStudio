@@ -82,7 +82,7 @@ test('Interference stops remain chromatic on black and white, stable near neutra
 function rig(parallel = false) {
   const name = parallel ? 'parallel' : 'drive'
   const module = new WebAssembly.Module(
-    readFileSync(new URL('../public/roads/cpu/' + name + '.wasm', import.meta.url)),
+    readFileSync(new URL('../public/roads/cpu/v2/' + name + '.wasm', import.meta.url)),
   )
   const imports = parallel
     ? { env: { memory: new WebAssembly.Memory({ initial: 64, maximum: 16384, shared: true }) } }

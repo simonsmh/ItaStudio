@@ -83,7 +83,9 @@ export const pigmentFunctions = /* glsl */ `
       return;
     }
 
-    vec3 light = paintBounce(r);
+    // The probe is in world space. Right multiplication undoes the
+    // orthonormal world-to-panel rotation without a full matrix inverse.
+    vec3 light = paintBounce(r * mat3(panelInverse));
     if (kind == 4.) {
       float footprint = pixel * 164.;
       float fade = 1. - smoothstep(.41, 1.19, footprint);
@@ -145,7 +147,10 @@ export const pigmentLayer = /* glsl */ `
   if (pigment.x > .5) {
     vec3 pixelX = dFdx(bodyPos), pixelY = dFdy(bodyPos);
     float pixel = sqrt(.5 * (dot(pixelX, pixelX) + dot(pixelY, pixelY)));
-    finishPigment(diffuseColor.rgb, bodyPos, normalize(bodyNormal),
-                  normalize(cameraPosition - bodyPos), pixel, microSlope);
+    vec3 pigmentPos = (panelInverse * vec4(bodyPos, 1.)).xyz;
+    mat3 toPanel = mat3(panelInverse);
+    finishPigment(diffuseColor.rgb, pigmentPos, normalize(toPanel * bodyNormal),
+                  normalize(toPanel * (cameraPosition - bodyPos)), pixel, microSlope);
+    microSlope = microSlope * toPanel;
   }
 `

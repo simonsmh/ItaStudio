@@ -285,7 +285,7 @@ function Opening() {
   const { project } = useStudio()
   const poster = studio.firstFrame
   if (studio.resumed) {
-    const src = poster?.image || './roads/previews/' + project.scene.scene + '.webp?v=140'
+    const src = poster?.image || './roads/previews/' + project.scene.scene + '.webp?v=200'
     return (
       <img className={'opening' + (poster ? '' : ' opening-muted')} draggable={false} src={src} alt="" />
     )

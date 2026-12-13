@@ -5,26 +5,28 @@ import { type Dynamics } from './simulation'
 import type { Tile } from '../tiles'
 import { isMultiSample } from '../photoFrame'
 import type { Vehicle } from '../surfaces'
+import { gradeFloats, writeGrade } from './grading'
+import { gradeShader } from './gradeShader'
 import { BackgroundLens } from './bokeh'
+import { shutterFloats, writeShutter } from './shutter'
 import { aperturePixels, focusDistance } from './optics'
+import { opticalBlur, effectiveFocal } from './exposure'
 
 // All lighting, reflections and bloom remain scene-linear up to this pass.
-// The centre of zoom blur is the perspective vanishing point of the road.
+// Motion is exposed before the subject and weather pass in BackgroundLens.
 export class Film {
   private scene = new T.Scene()
   private eye = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   private target: T.WebGLRenderTarget
   private pass: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>
-  private focus = new T.Vector3()
+  private readonly shutter = new Float32Array(shutterFloats)
   private supportsMSAA: boolean
   private lens: BackgroundLens
   private u = {
     frame: { value: null as T.Texture | null },
-    depthImage: { value: null as T.Texture | null },
-    motionPlane: { value: 0 },
-    source: { value: new T.Vector2() },
     screen: { value: new T.Vector4(0, 0, 1, 1) },
-    speed: { value: 0 },
+    gradeBlock: { value: new Float32Array(gradeFloats) },
+    gradeFrame: { value: new T.Vector4() },
     night: { value: 0 },
     bloom: { value: 0 },
     high: { value: 1 },
@@ -40,7 +42,6 @@ export class Film {
     })
     this.u.frame.value = this.target.texture
     this.target.depthTexture = new T.DepthTexture(8, 8, T.UnsignedIntType)
-    this.u.depthImage.value = this.target.depthTexture
     this.lens = new BackgroundLens(this.target)
     this.pass = new T.Mesh(
       new T.PlaneGeometry(2, 2),
@@ -51,12 +52,10 @@ export class Film {
         vertexShader: `varying vec2 coord;
         void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}`,
         fragmentShader: `
+        ${gradeShader}
         uniform sampler2D frame;
-        uniform highp sampler2D depthImage;
-        uniform float motionPlane;
-        uniform vec2 source;
         uniform vec4 screen;
-        uniform float night, speed, bloom, high, edgeMix;
+        uniform float night, bloom, high, edgeMix;
         varying vec2 coord;
         vec3 glow(float radius){
           vec3 c=textureLod(frame,coord,radius).rgb;
@@ -94,25 +93,20 @@ export class Film {
           #ifdef FILTER_EDGES
             col=smoothEdge(col);
           #endif
-          if(speed>0. && textureLod(depthImage,coord,0.).r>motionPlane){
-            float edge=smoothstep(.071,.32,radial);
-            vec2 drift=clamp((coord-source)*.019,vec2(-.012),vec2(.012))*speed*edge;
-            if(edge>.001){
-              vec3 sum=col;
-              for(int i=1;i<=4;i++)sum+=textureLod(frame,coord+drift*float(i)*.25,0.).rgb;
-              col=sum*.2;
-            }
-          }
           vec3 veil=glow(2.8)*.32+glow(4.37)*.54+glow(5.77)*.44;
           if(high>.5)veil+=glow(6.72)*.31;
           col+=veil*bloom;
           col*=1.-.45*radial;
           col*=mix(vec3(1.),vec3(1.018,1.,1.038),night);
+          if(gradeBlock[0].x>0.) col=negativeResponse(col);
           gl_FragColor=vec4(col,1.);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
-          float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))-.5;
-          gl_FragColor.rgb+=grain*.005;
+          if(gradeBlock[4].z>0.) gl_FragColor.rgb=positiveResponse(gl_FragColor.rgb);
+          else if(gradeBlock[4].w==0.) {
+            float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))-.5;
+            gl_FragColor.rgb+=grain*.005;
+          }
         }`,
       }),
     )
@@ -131,6 +125,15 @@ export class Film {
     editingDecal = false,
   ) {
     const { width, height } = renderer.domElement
+    writeGrade(this.u.gradeBlock.value, env.grade)
+    // The first pixel in a tile includes its bleed. Flip the GL origin once.
+    // Use integer tile offsets even when the projection is shifted by ±7/16 px.
+    this.u.gradeFrame.value.set(
+      tile?.x ?? 0,
+      tile ? tile.y + tile.height : height,
+      1 / (tile?.fullWidth ?? width),
+      1 / (tile?.fullHeight ?? height),
+    )
     const accumulated = isMultiSample(camera)
     const view = accumulated && camera.view ? camera.view : undefined
     if (tile)
@@ -144,10 +147,20 @@ export class Film {
     const focus = focusDistance(camera, vehicle.car)
     const blur = env.clarity
       ? 0
-      : aperturePixels(tile?.fullWidth ?? width, tile?.fullHeight ?? height, env.backgroundBlur)
-    // Motion streaks apply to the scenery beyond the entire subject.
-    const motion = focus + 0.2 * vehicle.car.length
-    this.u.motionPlane.value = (1 - camera.near / motion) / (1 - camera.near / camera.far)
+      : aperturePixels(
+          tile?.fullWidth ?? width,
+          tile?.fullHeight ?? height,
+          opticalBlur(env.backgroundBlur, env.lens, focus, effectiveFocal(camera)),
+        )
+    const motion = writeShutter(
+      this.shutter,
+      0,
+      env,
+      d,
+      camera,
+      Math.max(tile?.fullWidth ?? width, tile?.fullHeight ?? height),
+      economical || env.quality === 'low',
+    )
     // Keep multisampled depth out of the split exposure. Some GPUs resolve
     // depth to an arbitrary sample at a silhouette rather than the closest.
     // Jittered exposures already integrate both geometry and texture edges.
@@ -158,6 +171,7 @@ export class Film {
       !economical &&
       env.quality !== 'low' &&
       width * height <= 3350000 &&
+      !motion &&
       blur <= 0.1
         ? 4
         : 0
@@ -177,15 +191,12 @@ export class Film {
     this.u.bloom.value = env.route === 'studio' ? 0.022 : env.time === 'night' ? 0.136 : 0.044
     this.u.high.value = +(!economical && env.quality !== 'low')
     this.u.edgeMix.value = detailed(env.quality) && !economical ? 0.52 : 0.84
-    this.u.speed.value = env.paused || env.clarity ? 0 : Math.min(Math.abs(d.speed) / 30, 1.2)
-    this.focus.set(-180, 1, 0).project(camera)
-    this.u.source.value.set(this.focus.x * 0.5 + 0.5, this.focus.y * 0.5 + 0.5)
     renderer.setRenderTarget(this.target)
     // Keep transient storage bounded to 54 MiB (RGBA16F + depth24).
     // Only a parked, stationary drag may share the background.
     const cache = editingDecal && env.paused && !tile && !count && width * height <= 4_700_000
     if (!cache) this.lens.endGesture()
-    if (blur || cache)
+    if (blur || motion || cache)
       this.lens.render(
         renderer,
         world,
@@ -196,6 +207,7 @@ export class Film {
         blur,
         economical || env.quality === 'low',
         cache ? env : undefined,
+        motion ? this.shutter : undefined,
       )
     else renderer.render(world, camera)
     renderer.setRenderTarget(null)

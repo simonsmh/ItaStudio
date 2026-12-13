@@ -10,7 +10,7 @@ import { vectorDecal, vectorSchema } from './vector'
 import { layerEffectsSchema } from './layerEffects'
 import { fontIdSchema, readProjectFont } from './fonts'
 import { photoOptions, photoPlan } from './photography'
-import { rigSchema } from './sceneMigration'
+import { gradeSchema, lensSchema, rigSchema } from './sceneMigration'
 import { inspectArtwork } from './inspection'
 import { protectedAt, zonesOn } from './zones'
 import { assetFile, oneSource, sourceError, sourceFields } from './assetImport'
@@ -49,11 +49,24 @@ import {
 } from './types'
 import type { Studio } from './store'
 import { recommendations, sample } from './colors'
+import { cruiseLanes } from '../engine/roads/simulation'
 import { character, fitCharacter, focusBox, safeAnchor } from './layout'
 import { hitLayers, inspectLettering, loadPrintAssets, loadImage, locateLayer } from '../engine/print'
 import type { Stage } from '../engine/stage'
 const key = z.string().min(1).max(100)
 const pct = z.number().min(0).max(1)
+const captureSettings = {
+  lens: lensSchema
+    .optional()
+    .describe(
+      'Full-frame equivalent focalLength 18–135 mm, aperture f/1.2–22, shutter denominator 15–2000. Set {} for automatic framing, legacy blur and default motion.',
+    ),
+  grade: gradeSchema
+    .optional()
+    .describe(
+      'Film look, strength 0–1, temperature 2500–10000 K, tint -1–1, shoulder/vignette/grain 0–1. Use {} to reset. Does not alter exported paint textures.',
+    ),
+}
 const studioRig = rigSchema
   .optional()
   .describe(
@@ -450,7 +463,14 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
           ),
         camera: z.enum(angles).optional(),
         studio: studioRig,
+        ...captureSettings,
         mode: z.enum(['cruise', 'manual']).optional(),
+        lane: z
+          .enum(cruiseLanes)
+          .optional()
+          .describe(
+            'Cruise on traffic-capable roads. Inner and outer guide the car smoothly into a lane. Hold keeps the current lateral position. Manual control returns to hold.',
+          ),
         speed: z.number().int().min(10).max(150).optional().describe('Cruise target in km/h'),
         paused: z.boolean().optional(),
         time: z.enum(daylight).optional(),
@@ -473,9 +493,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
         traffic: z
           .boolean()
           .optional()
-          .describe(
-            'Sparse, oncoming background vehicles. Available on WebGL outside the studio and service bay.',
-          ),
+          .describe('Oncoming traffic on supported outdoor roads. Disable to reduce rendering load.'),
         backgroundBlur: pct.optional().describe('Depth dependent optical background blur.'),
         input: z
           .strictObject({
@@ -1290,11 +1308,12 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     tool(
       'set_scene',
       '设置环境',
-      'Choose a built-in 3D environment, time and lighting. Use studio for dry indoor lighting. On roads set roadPosition (metres along the loop) and roadLane (lateral metres). Switching scenes applies their defaults before explicit overrides.',
+      'Choose a built-in 3D environment, time and lighting. Studio, garage and showroom are dry indoors. On roads set roadPosition (metres along the loop) and roadLane (lateral metres). Switching scenes applies their defaults before explicit overrides.',
       z.strictObject({
         scene: key.optional(),
         setting: z.enum(['model']).optional(),
         studio: studioRig,
+        ...captureSettings,
         time: z.enum(daylight).optional(),
         roadPosition: z.number().min(0).max(384).optional(),
         roadLane: z.number().min(-5.6).max(5.6).optional(),

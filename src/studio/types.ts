@@ -1,3 +1,4 @@
+import type { CameraSettings } from '../engine/roads/exposure'
 import type { WheelCalibration } from './wheelCalibration'
 import type { ProjectFont } from './fonts'
 import type { LayerEffects } from './layerEffects'
@@ -147,7 +148,7 @@ export interface Paint {
   metal: number
   finish: Finish
 }
-export interface Environment {
+export interface Environment extends CameraSettings {
   studio?: Partial<StudioRig>
   setting: 'model'
   time?: 'day' | 'night' | 'dawn'

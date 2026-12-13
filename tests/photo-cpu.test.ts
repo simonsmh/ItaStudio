@@ -25,7 +25,7 @@ const full: Tile = {
 
 function wetStreet() {
   const binary = new WebAssembly.Module(
-    readFileSync(new URL('../public/roads/cpu/drive.wasm', import.meta.url)),
+    readFileSync(new URL('../public/roads/cpu/v2/drive.wasm', import.meta.url)),
   )
   const api = new WebAssembly.Instance(binary).exports as unknown as RasterApi
   const arena = new Arena(api)

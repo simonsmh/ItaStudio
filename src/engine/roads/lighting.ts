@@ -393,6 +393,9 @@ export class RoadLighting {
         }
       }
       this.showers.root.visible = wetFX
+      // Raise the roof only for the main optic. Paint and floor reflections
+      // have already captured the complete fixtures.
+      this.district?.cutawayAt(eye.position.y)
       this.film.render(
         r,
         this.scene,
@@ -406,6 +409,7 @@ export class RoadLighting {
         !!editingDecal && !!interactive && !exporting,
       )
     } finally {
+      this.district?.cutawayAt(-Infinity)
       this.district?.range()
       r.autoClear = clear
       r.shadowMap.enabled = shadow

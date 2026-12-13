@@ -162,7 +162,9 @@
               "side",
               "hood",
               "high",
-              "orbit"
+              "orbit",
+              "wheel",
+              "trackside"
             ]
           },
           "studio": {
@@ -201,11 +203,90 @@
             },
             "additionalProperties": false
           },
+          "lens": {
+            "description": "Full-frame equivalent focalLength 18–135 mm, aperture f/1.2–22, shutter denominator 15–2000. Set {} for automatic framing, legacy blur and default motion.",
+            "type": "object",
+            "properties": {
+              "focalLength": {
+                "type": "number",
+                "minimum": 18,
+                "maximum": 135
+              },
+              "aperture": {
+                "type": "number",
+                "minimum": 1.2,
+                "maximum": 22
+              },
+              "shutter": {
+                "type": "number",
+                "minimum": 15,
+                "maximum": 2000
+              }
+            },
+            "additionalProperties": false
+          },
+          "grade": {
+            "description": "Film look, strength 0–1, temperature 2500–10000 K, tint -1–1, shoulder/vignette/grain 0–1. Use {} to reset. Does not alter exported paint textures.",
+            "type": "object",
+            "properties": {
+              "look": {
+                "type": "string",
+                "enum": [
+                  "neutral",
+                  "chrome",
+                  "tungsten",
+                  "amber",
+                  "pastel",
+                  "noir"
+                ]
+              },
+              "strength": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "temperature": {
+                "type": "number",
+                "minimum": 2500,
+                "maximum": 10000
+              },
+              "tint": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              },
+              "shoulder": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "vignette": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "grain": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "additionalProperties": false
+          },
           "mode": {
             "type": "string",
             "enum": [
               "cruise",
               "manual"
+            ]
+          },
+          "lane": {
+            "description": "Cruise on traffic-capable roads. Inner and outer guide the car smoothly into a lane. Hold keeps the current lateral position. Manual control returns to hold.",
+            "type": "string",
+            "enum": [
+              "hold",
+              "inner",
+              "outer"
             ]
           },
           "speed": {
@@ -275,7 +356,7 @@
             ]
           },
           "traffic": {
-            "description": "Sparse, oncoming background vehicles. Available on WebGL outside the studio and service bay.",
+            "description": "Oncoming traffic on supported outdoor roads. Disable to reduce rendering load.",
             "type": "boolean"
           },
           "backgroundBlur": {
@@ -3970,7 +4051,7 @@
     {
       "name": "itasha_set_scene",
       "title": "设置环境",
-      "description": "Choose a built-in 3D environment, time and lighting. Use studio for dry indoor lighting. On roads set roadPosition (metres along the loop) and roadLane (lateral metres). Switching scenes applies their defaults before explicit overrides.",
+      "description": "Choose a built-in 3D environment, time and lighting. Studio, garage and showroom are dry indoors. On roads set roadPosition (metres along the loop) and roadLane (lateral metres). Switching scenes applies their defaults before explicit overrides.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4014,6 +4095,76 @@
                 "maximum": 1
               },
               "floor": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          "lens": {
+            "description": "Full-frame equivalent focalLength 18–135 mm, aperture f/1.2–22, shutter denominator 15–2000. Set {} for automatic framing, legacy blur and default motion.",
+            "type": "object",
+            "properties": {
+              "focalLength": {
+                "type": "number",
+                "minimum": 18,
+                "maximum": 135
+              },
+              "aperture": {
+                "type": "number",
+                "minimum": 1.2,
+                "maximum": 22
+              },
+              "shutter": {
+                "type": "number",
+                "minimum": 15,
+                "maximum": 2000
+              }
+            },
+            "additionalProperties": false
+          },
+          "grade": {
+            "description": "Film look, strength 0–1, temperature 2500–10000 K, tint -1–1, shoulder/vignette/grain 0–1. Use {} to reset. Does not alter exported paint textures.",
+            "type": "object",
+            "properties": {
+              "look": {
+                "type": "string",
+                "enum": [
+                  "neutral",
+                  "chrome",
+                  "tungsten",
+                  "amber",
+                  "pastel",
+                  "noir"
+                ]
+              },
+              "strength": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "temperature": {
+                "type": "number",
+                "minimum": 2500,
+                "maximum": 10000
+              },
+              "tint": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              },
+              "shoulder": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "vignette": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "grain": {
                 "type": "number",
                 "minimum": 0,
                 "maximum": 1

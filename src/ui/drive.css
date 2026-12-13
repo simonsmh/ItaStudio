@@ -102,6 +102,24 @@
 .rd-mode button:hover {
   background: #ffffff20;
 }
+.rd-top {
+  gap: 0.4rem;
+}
+.rd-top .rd-pocket:first-child,
+.rd-top .rd-place {
+  min-width: 0;
+}
+.rd-top .rd-icons,
+.rd-top .rd-place svg,
+.rd-top .rd-back,
+.rd-top .rd-park {
+  flex: none;
+}
+.rd-top .rd-place span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .rd-top .rd-place svg:first-child {
   color: #d9b8ff;
 }
@@ -624,7 +642,7 @@
 }
 @media (max-width: 580px) {
   .rd-top .rd-back span,
-  .rd-top .rd-icons button[aria-label='驾驶帮助'] {
+  .rd-top .rd-icons .rd-help-button {
     display: none;
   }
   .rd-top .rd-pocket {
@@ -686,8 +704,8 @@
   .road-mode {
     --gap: 7px;
   }
-  .rd-top .rd-icons button[aria-label='切换车灯'],
-  .rd-bar > button[aria-label='复位路试镜头'],
+  .rd-top .rd-icons .rd-lights-button,
+  .rd-bar > .rd-reset-button,
   .rd-bar > i:last-of-type {
     display: none;
   }
@@ -834,5 +852,79 @@
 @media (orientation: portrait) and (min-width: 570px) {
   .rd-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Keep pause, three primary angles and the complete lens menu in reach
+   on smaller displays, even with localized names. */
+.rd-angle-picker {
+  display: none;
+  position: relative;
+  min-height: 2.6rem;
+  padding: 0 0.65rem;
+  gap: 0.38rem;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 0.72rem;
+}
+.rd-angle-picker[data-active='true'] {
+  background: #b679ff3b;
+  color: #e0baff;
+  box-shadow: inset 0 0 0 1px #c07aff5a;
+}
+.rd-angle-picker:focus-within {
+  outline: 2px solid #dbb8ff;
+}
+.rd-angle-picker span {
+  white-space: nowrap;
+}
+.rd-angle-picker select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.rd-angle-picker option {
+  background: #251e32;
+  color: #fff;
+}
+@media (max-width: 1379px) {
+  .rd-bar .rd-alt-angle {
+    display: none;
+  }
+  .rd-angle-picker {
+    display: flex;
+  }
+  .rd-angle-picker[data-active='false'] span {
+    display: none;
+  }
+}
+@media (min-width: 801px) and (max-width: 1100px) and (pointer: fine) {
+  .rd-bar {
+    left: auto;
+    right: var(--gap);
+    transform: none;
+  }
+}
+@media (max-width: 580px) {
+  .rd-bar .rd-primary-angle {
+    font-size: clamp(11px, 3.2vw, 13px);
+    padding: 0 0.24rem;
+  }
+  .rd-angle-picker span {
+    display: none;
+  }
+  .rd-angle-picker {
+    padding: 0 0.42rem;
+    gap: 0.14rem;
+    flex: none;
+  }
+}
+@media (max-width: 365px) {
+  .rd-top .rd-pocket button.icon-button {
+    width: 2.4rem;
   }
 }

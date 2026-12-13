@@ -1,4 +1,4 @@
-import { turn, type Finish, type Point } from './geometry'
+import { random, turn, type Finish, type Point } from './geometry'
 import { surface as treeBase } from './land'
 import type { Segment } from './materials'
 
@@ -8,6 +8,9 @@ const sin = Math.sin,
 // Eight local botanical cutouts form branches, leaflets and clumps, not whole trees.
 // Inset the coordinates so lower mip levels don't bleed into neighboring cells.
 function leaf(seg: Segment, cell: number, p: Point, u: number, v: number, tint: Finish, shade: number) {
+  // A low branch cannot overhang the driving envelope. Taller crowns are
+  // allowed to pass over it, leaving room for wind deflection at the edge.
+  if (seg.id === 'pass' && p[1] < 3.41 && Math.abs(p[2]) < 6.82) p[2] = p[2] < 0 ? -6.82 : 6.82
   return seg.leaves.vertex(
     ...p,
     ((cell % 4) + 0.008 + u * 0.984) * 0.25,
@@ -294,7 +297,8 @@ export function grove(seg: Segment) {
   const { id, rnd, index } = seg
   for (const side of [-1, 1]) {
     meadow(seg, side)
-    if (id === 'beach') {
+    if (id === 'pass') autumn(seg, side)
+    else if (id === 'beach') {
       const count = side > 0 ? 6 : 3
       for (let j = 0; j < count; j++) {
         const x = ((j + 0.5) * 48) / count - 24 + rnd(-2.5, 2.5)
@@ -332,6 +336,116 @@ export function grove(seg: Segment) {
       }
       if (!coast)
         for (let i = 0; i < 18; i++) agave(seg, rnd(-23, 23), side * rnd(8.2, 17.5), rnd(0.35, 1.05))
+    }
+  }
+}
+
+// Low, outward reaching palmate crowns, with forked woody limbs. The same
+// branch cutout provides silhouette detail for maple and coastal canopies.
+function maple(seg: Segment, x: number, z: number, height: number, far: boolean) {
+  if (!far && z < 0 && ((seg.index === 0 && x < -8) || ((seg.index === 4 || seg.index === 7) && x > 11)))
+    z -= 5.7
+  if (seg.occupied(x, z, height * 0.26)) return
+  const { rnd, bark } = seg
+  const y = treeBase(seg, x, z) - 0.21
+  const radius = height * 0.024
+  const tilt = rnd(-0.46, 0.53)
+  const elbow: Point = [x + tilt, y + height * 0.31, z + tilt * 0.46]
+  const fork: Point = [x + tilt * 0.74, y + height * 0.51, z + tilt * 0.26]
+  const wood = 0xc1ac96
+  bark.rod([x, y, z], elbow, radius * 1.26, radius, wood, 6, 0.93, false, 0, 2)
+  bark.rod(elbow, fork, radius, radius * 0.57, wood, 6, 0.91, false)
+  seg.turf.occlude(x, z, height * 0.55, height * 0.56, 0.72)
+  const count = far ? 6 : 11,
+    gold = rnd() < 0.25
+  const tint = gold ? 0xffad39 : rnd() < 0.55 ? 0xfc4b24 : 0xe83419
+  for (let i = 0; i < count; i++) {
+    const level = i / count,
+      theta = i * 2.39996 + tilt * 7
+    const width = height * (1 - 0.74 * level * level) * rnd(0.27, 0.39)
+    const dx = width * cos(theta),
+      dz = width * sin(theta)
+    const root = i < 4 ? elbow : fork
+    const joint: Point = [root[0] + dx * 0.61, y + height * (0.44 + 0.31 * level), root[2] + dz * 0.61]
+    const bough: Point = [root[0] + dx, joint[1] + height * rnd(0.045, 0.16), root[2] + dz]
+    if (!far) {
+      bark.rod(root, joint, radius * 0.55, radius * 0.31, wood, 5, 0.87, false)
+      bark.rod(joint, bough, radius * 0.31, 0.018, wood, 4, 0.85, false)
+    } else bark.rod(root, bough, radius * 0.42, 0.028, wood, 4, 0.81, false)
+    const s = height * rnd(0.245, 0.367)
+    for (let j = 0; j < (far ? 5 : 9); j++) {
+      const a = theta + j * 2.39996
+      const reach = s * rnd(0.42, 1.13)
+      const tip: Point = [
+        bough[0] + cos(a) * reach,
+        bough[1] + s * rnd(-0.36, 0.86),
+        bough[2] + sin(a) * reach,
+      ]
+      spray(
+        seg,
+        3,
+        [bough[0], bough[1] - 0.63 * s, bough[2]],
+        tip,
+        a,
+        s * rnd(1.25, 1.93),
+        rnd(-0.38, 0.38),
+        j === 1 ? 0xf47a21 : tint,
+        rnd(1.55, 2.91) * (0.73 + 0.64 * level),
+      )
+    }
+  }
+}
+
+function autumn(seg: Segment, side: number) {
+  const { rnd, index } = seg
+  const uphill = side > 0
+  canopy(seg, side)
+  const opening = !uphill && (index === 3 || index === 6)
+  for (let j = 0; j < (uphill ? 27 : 17); j++) {
+    const x = rnd(-23, 23),
+      z = side * rnd(38, 87)
+    if (j % 6 === 1) maple(seg, x, z, rnd(7.2, 12.4), true)
+    else spruce(seg, x, z, rnd(8.5, 17.3), true)
+  }
+  if (!opening) {
+    for (let j = 0; j < (uphill ? 12 : 5); j++)
+      spruce(seg, rnd(-23, 23), side * rnd(14, 33), rnd(9.8, 17.6))
+    for (let j = 0; j < (uphill ? 6 : 5); j++) {
+      const x = (j + 0.5) * (uphill ? 8 : 9.6) - 24 + rnd(-2.1, 2.1)
+      maple(seg, x, side * rnd(uphill ? 12.75 : 10.3, uphill ? 15.2 : 13.3), rnd(6.1, 8.7), false)
+    }
+  } else {
+    maple(seg, 17, -12, 6.5, false)
+    maple(seg, -21, -16, 8, true)
+  }
+  for (let j = 0; j < 22; j++) shrub(seg, rnd(-23, 23), side * rnd(uphill ? 11.2 : 8.6, 21), rnd(0.62, 1.9))
+}
+
+// Crossed branch clusters, used only where trunks fall below the resolution of
+// the valley. Keeping these in the foliage batch avoids a distant impostor pass.
+function canopy(seg: Segment, side: number) {
+  const rnd = random(seg.index * 157 + side * 673 + 9387)
+  for (let i = 0; i < (side > 0 ? 131 : 226); i++) {
+    const x = rnd(-24, 24),
+      z = side * rnd(side < 0 ? 35 : 24, 97)
+    if (seg.occupied(x, z, 2)) continue
+    const y = treeBase(seg, x, z)
+    const pine = rnd() < 0.73
+    const h = rnd(4.3, 10.72) * (pine ? 1 : 0.76)
+    const a = rnd(0, turn)
+    const color = pine ? 0x8bafa2 : rnd() < 0.35 ? 0xe06734 : 0xf39e47
+    for (let k = 0; k < 2; k++) {
+      spray(
+        seg,
+        pine ? 1 : 3,
+        [x, y - 1.69, z],
+        [x + 0.13, y + h, z],
+        a + k * 1.57,
+        h * (pine ? 0.81 : 1.27),
+        0.016,
+        color,
+        rnd(0.84, 1.69),
+      )
     }
   }
 }
