@@ -3,7 +3,7 @@
     {
       "name": "itasha_get_design",
       "title": "读取设计",
-      "description": "Inspect the current vehicle, visible camera, paint, weather and all layer IDs. Use before editing. Returns object metadata without user file contents.",
+      "description": "Inspect the current vehicle, visible camera, paint, weather and all layer IDs. Use before editing. When pendingCarId is set, wait for the switch and read again before applying a UV. Returns object metadata without user file contents.",
       "inputSchema": {
         "type": "object",
         "properties": {},

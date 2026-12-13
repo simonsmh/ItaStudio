@@ -41,12 +41,32 @@ try {
   await shot('00-garage')
   await click('Tesla Paint Shop')
   assert.equal(await cards.count(), 12)
+  // Return the first car's guide after the second selection. The old Model 3
+  // is still highlighted while a request is pending, so match the exact card.
+  const slowURL = '**/vehicles/guides/model3-2024-base.deflate'
+  let respond
+  const slow = new Promise((resolve) => (respond = resolve))
+  await page.route(slowURL, async (route) => {
+    await slow
+    await route.continue()
+  })
+  const base = page.getByRole('button', { name: /Tesla Model 3 2024.*焕新版.*改型预览/ })
+  await base.click()
+  await base.and(page.locator('[aria-busy=true]')).waitFor()
+  assert.equal((await design()).pendingCarId, 'model3-2024-base')
+  assert.ok(await page.locator('.model-info .vehicle-uv').isDisabled())
   const sporty = page.getByRole('button', { name: /Tesla Model 3 2024.*高性能版.*改型预览/ })
   await sporty.click()
-  await page.locator('.garage-card.chosen').waitFor()
+  await sporty.and(page.locator('[aria-pressed=true]')).waitFor()
+  const late = page.waitForResponse(slowURL)
+  respond()
+  await (await late).finished()
+  await page.unroute(slowURL)
   await ready()
   await view()
   assert.equal((await design()).carId, id)
+  assert.equal((await design()).pendingCarId, null)
+  assert.ok(await page.locator('.model-info .vehicle-uv').isEnabled())
   await shot('01-model3')
   await page.setViewportSize({ width: 390, height: 844 })
   assert.ok(await page.locator('.garage').evaluate((el) => el.getBoundingClientRect().height > 115))

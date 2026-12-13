@@ -4,6 +4,7 @@ import { assetById, carById } from '../data/library'
 import { matchMotifs, type MotifKit } from '../data/motifs'
 import { loadGuide } from '../engine/guides'
 import { loadPrintAssets, titleInk } from '../engine/print'
+import { waitForShared } from './waitForShared'
 import { mix, recommendations, toHsl } from './colors'
 import { applyEdition, applyLayout, defaults, projectTemplate } from './layout'
 import type { PresetTarget } from './presets'
@@ -117,23 +118,6 @@ function tint(choice: ReturnType<typeof layout>, variant: Colorway): Project {
 
 export function makeColorway(p: Project, id: string, variant: Colorway, target: PresetTarget): Project {
   return tint(layout(select(p, id, target)), variant)
-}
-
-// Guide and image promises belong to shared caches. Cancel only this caller's
-// wait, so another preview or the live car can still use the decoded result.
-async function waitForShared<T>(job: Promise<T>, signal?: AbortSignal): Promise<T> {
-  if (!signal) return job
-  let abort: () => void
-  const stopped = new Promise<never>((_, reject) => {
-    abort = () => reject(signal.reason)
-    if (signal.aborted) abort()
-    else signal.addEventListener('abort', abort, { once: true })
-  })
-  try {
-    return await Promise.race([job, stopped])
-  } finally {
-    signal.removeEventListener('abort', abort!)
-  }
 }
 
 async function prepare(p: Project, id: string, target: PresetTarget, signal?: AbortSignal) {

@@ -20,9 +20,8 @@ import { newScene, sceneInfo } from '../data/scenes'
 import { studio } from '../studio/store'
 import { drive, parkedOptions } from '../studio/drive'
 import { circuit } from '../engine/roads/simulation'
-import { Head, IconButton, Mark, SearchBox, Slider, Select } from './Common'
+import { Head, IconButton, Mark, SearchBox, Slider, Select, Spinner } from './Common'
 import { LightControls, sceneChoices } from './Lighting'
-import { loadGuide } from '../engine/guides'
 import { compactQuery, useMedia, go, useStudio } from './session'
 
 export function ScenePanel() {
@@ -144,7 +143,7 @@ export function ScenePanel() {
 }
 
 export function VehiclePanel() {
-  const { project } = useStudio()
+  const { project, pendingVehicle } = useStudio()
   const small = useMedia(compactQuery + ', (max-height: 775px)')
   const [filter, search] = useState('')
   const [make, setMake] = useState('')
@@ -286,16 +285,18 @@ export function VehiclePanel() {
             <button
               className={'garage-card' + (c.id === car.id ? ' chosen' : '')}
               aria-pressed={c.id === car.id}
+              aria-busy={pendingVehicle?.id === c.id}
               key={c.id}
               title={[tr(c.make), tr(c.model), tr(c.series), c.derivedFrom ? tr('改型预览') : '']
                 .join(' ')
                 .trim()}
               onClick={async () => {
-                if (c.id !== car.id) {
-                  await loadGuide(c)
-                  studio.vehicle(c.id)
+                try {
+                  if (!(await studio.selectVehicle(c.id)) || c.id === car.id) return
                   go('free')
                   studio.notify('已切换至 ' + c.make + ' ' + c.model)
+                } catch (error) {
+                  studio.warn(error)
                 }
               }}
             >
@@ -314,6 +315,11 @@ export function VehiclePanel() {
                 <span className="model-preview">{tr(c.derivedFrom ? '改型预览' : '概念版')}</span>
               )}
               {c.id === car.id && <Mark />}
+              {pendingVehicle?.id === c.id && (
+                <span className="check-mark">
+                  <Spinner />
+                </span>
+              )}
             </button>
           ))}
         </section>
@@ -348,6 +354,7 @@ export function VehiclePanel() {
         <button
           type="button"
           className="subtle wide vehicle-uv"
+          disabled={!!pendingVehicle}
           onClick={() => studio.ui({ panel: 'paint', dialog: 'import', uvPreset: guideLayout })}
         >
           <Grid2X2 size={15} />

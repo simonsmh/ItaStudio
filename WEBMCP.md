@@ -233,7 +233,7 @@ console.log(report.filename, report.width, report.height, report.bytes, report.m
 | `itasha_replace_asset` | 原位换图 | `layerId, assetId`，`all:true` 同步未锁定的同源图层，保留中心和宽度 |
 | `itasha_protect_area` | 添加保护区 | `face, x, y, width, height, shape`，形状 `rect / ellipse`。传已有 `id` 可修改 |
 | `itasha_unprotect_area` | 移除手绘保护区 | 传当前车型的保护区 `id`，保留模型自带的部件隔离 |
-| `itasha_set_vehicle` | 切换三维车型 | 使用目录返回的 `id`，也可使用当前工程已导入的车模 |
+| `itasha_set_vehicle` | 切换三维车型 | 使用目录返回的 `id`，也可使用当前工程已导入的车模。连续选车时以最后一次选择为准。等 `itasha_get_design` 的 `pendingCarId` 为 `null` 并确认 `carId` 后再应用 UV |
 | `itasha_export_uv_template` | 下载 UV 模板或展开已有底图 | `layout` 取 `studio / native` 时，`size` 可选 2048、4096、8192，`wire: true` 下载网格。`tesla` 仅支持 1024 宽蒙版。`underlay:true` 把现有底图转成 `studio` 展开图 |
 | `itasha_set_uv` | 套用原车 UV 图 | 已导入的 `skin` 类 `assetId`，传 `null` 移除。可用 `side` 指定 `left / right`，用 `opacity` 指定 0–1 的强度 |
 | `itasha_set_paint` | 漆面与图案色 | `base, primary, accent, line` 为 `#RRGGBB`，`coat, metal` 为 0–1，`finish` 取 `gloss / satin / matte` |

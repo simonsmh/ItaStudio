@@ -236,6 +236,7 @@ export interface Project {
 export type SaveState = 'saving' | 'saved' | 'unsaved'
 export interface State {
   project: Project
+  pendingVehicle?: { id: string }
   selection: string | null
   face: Face
   favorites: string[]

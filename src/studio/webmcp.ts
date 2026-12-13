@@ -205,6 +205,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
       name: p.name,
       language: locale.current().language,
       carId: p.carId,
+      pendingCarId: store.state.pendingVehicle?.id ?? null,
       mainAsset: store.mainImage()?.assetId || p.hero,
       paint: p.paint,
       wheels: p.wheels ?? { style: 'stock', finish: 'satin' },
@@ -238,7 +239,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     tool(
       'get_design',
       '读取设计',
-      'Inspect the current vehicle, visible camera, paint, weather and all layer IDs. Use before editing. Returns object metadata without user file contents.',
+      'Inspect the current vehicle, visible camera, paint, weather and all layer IDs. Use before editing. When pendingCarId is set, wait for the switch and read again before applying a UV. Returns object metadata without user file contents.',
       z.strictObject({}),
       inspect,
       true,
@@ -849,11 +850,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
       'Switch the actual 3D car using an ID from itasha_list_library, keeping the current layout.',
       z.strictObject({ id: key }),
       async ({ id }, signal) => {
-        const current = store.project
-        const car = [...cars, ...current.cars].find((c) => c.id === id)
-        if (car) await loadGuide(car)
-        ensureCurrent(current, signal)
-        store.vehicle(id)
+        if (!(await store.selectVehicle(id, signal))) throw Error('设计正在更改，请重新读取后再试')
         return { carId: id }
       },
     ),

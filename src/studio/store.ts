@@ -2,6 +2,8 @@ import { assetName, t } from '../i18n'
 import { editionForHero, editionById } from '../editions'
 import { boundZone } from './zones'
 import { checkTeslaUV } from '../engine/tesla'
+import { loadGuide } from '../engine/guides'
+import { waitForShared } from './waitForShared'
 import { titleInk } from '../engine/print'
 import { get, set } from 'idb-keyval'
 import { assetById, cars, heroes, gameLabels, carById, supportsSkin } from '../data/library'
@@ -206,7 +208,7 @@ export class Studio {
     await this.saveChain
   }
   private adopt(project: Project, selection = this.data.selection) {
-    this.data = { ...this.data, project }
+    this.data = { ...this.data, project, pendingVehicle: undefined }
     const layer = project.layers.find((l) => l.id === selection)
     this.ui({
       canUndo: this.previous.length > 0,
@@ -328,6 +330,31 @@ export class Studio {
       scene: result,
       ...(finish === 'project' ? {} : { paint: { ...this.project.paint, finish } }),
     })
+  }
+  // Panel data may arrive out of order on a cold connection. Vehicle cards
+  // and WebMCP share the same request, including across panel remounts. Any
+  // intervening edit or undo clears it in adopt(), even if carId stays equal.
+  async selectVehicle(id: string, signal?: AbortSignal) {
+    signal?.throwIfAborted()
+    const car = [...cars, ...this.project.cars].find((c) => c.id === id)
+    if (!car) throw Error('车型不存在')
+    if (this.drafting) throw Error('设计正在更改，请重新读取后再试')
+    if (id === this.project.carId) {
+      if (this.data.pendingVehicle) this.ui({ pendingVehicle: undefined })
+      return true
+    }
+    const request = { id }
+    this.ui({ pendingVehicle: request })
+    try {
+      const guide = await waitForShared(loadGuide(car), signal)
+      signal?.throwIfAborted()
+      if (this.data.pendingVehicle !== request || this.drafting) return false
+      if (!guide && !car.source) throw Error('无法读取车身分区，请重试')
+      this.vehicle(id)
+      return true
+    } finally {
+      if (this.data.pendingVehicle === request) this.ui({ pendingVehicle: undefined })
+    }
   }
   vehicle(id: string) {
     if (![...cars, ...this.project.cars].some((c) => c.id === id)) throw Error('车型不存在')
