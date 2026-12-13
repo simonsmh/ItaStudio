@@ -4,7 +4,7 @@ import { Bot, ChevronRight, Copy, ExternalLink, Keyboard, MousePointer2, ShieldC
 import { cars, heroes, stickers, patterns } from '../data/library'
 import { studio } from '../studio/store'
 import { toolsFor } from '../studio/webmcp'
-import { FaceSelect, Head, IconButton } from './Common'
+import { FaceSelect, Head, IconButton, Toggle } from './Common'
 import { faceNames } from '../studio/types'
 import { copyText, openPanel, useStudio, viewport } from './session'
 
@@ -76,6 +76,20 @@ export function AgentPanel() {
             {tr(result)}
           </p>
         )}
+      </section>
+      <section>
+        <Head>{tr('设计复核')}</Head>
+        <p>{tr('Agent 可比较三套提案、检查遮挡和调整自动图层。默认仅返回评分与图层参数。')}</p>
+        <Toggle
+          label="允许 Agent 读取预览图"
+          checked={!!studio.agentPreviewAccess}
+          onChange={(value) => studio.allowAgentPreviews(value)}
+        />
+        <p>
+          {tr(
+            '开启后，已连接的 Agent 在 5 分钟内可读取包含你作品的车身渲染和分面小图。随时关闭，刷新或打开其他工程后自动失效。',
+          )}
+        </p>
       </section>
       <section>
         <Head extra={<FaceSelect face={target} onChange={setTarget} />}>{tr('让 Agent 贴图')}</Head>

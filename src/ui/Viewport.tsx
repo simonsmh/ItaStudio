@@ -203,6 +203,16 @@ export function attachGestures(canvas: HTMLCanvasElement, stage: Stage) {
 }
 function viewportInsets(canvas: HTMLCanvasElement) {
   const p = canvas.getBoundingClientRect()
+  if (studio.state.dialog === 'concepts') {
+    const slot = document.querySelector('.concept-viewport')?.getBoundingClientRect()
+    if (slot && slot.width > 0 && slot.height > 0)
+      return {
+        left: Math.max(0, slot.left - p.left),
+        top: Math.max(0, slot.top - p.top),
+        right: Math.max(0, p.right - slot.right),
+        bottom: Math.max(0, p.bottom - slot.bottom),
+      }
+  }
   const rail = document.querySelector('.rail')?.getBoundingClientRect()
   const windowNode = document.querySelector<HTMLElement>('.float-panel')
   const panel = windowNode?.getBoundingClientRect()
@@ -300,7 +310,8 @@ function Opening() {
 }
 export function Viewport({ onCamera }: { onCamera: (camera: CameraState) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const { panel, preview, project, selection, dialog, flat } = useStudio()
+  const { panel, preview, project, selection, dialog, flat, conceptPreview } = useStudio()
+  const shown = dialog === 'concepts' && conceptPreview ? conceptPreview : project
   const [state, status] = useState<'loading' | 'failed' | 'ready'>('loading')
   const [message, setMessage] = useState('')
   const [loaded, setLoaded] = useState(false)
@@ -367,8 +378,8 @@ export function Viewport({ onCamera }: { onCamera: (camera: CameraState) => void
     }
   }, [onCamera, retry])
   useLayoutEffect(() => {
-    if (viewport.stage) viewport.stage.update(project, draft)
-  }, [draft, project, retry])
+    if (viewport.stage) viewport.stage.update(shown, draft)
+  }, [draft, shown, retry])
   useLayoutEffect(() => {
     viewport.stage?.holdMotion('dialog', Boolean(dialog))
   }, [dialog, retry])

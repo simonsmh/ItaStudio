@@ -219,7 +219,12 @@ export function ColorwayDialog() {
             <Select
               value={theme}
               label="配色主题"
-              items={[['', '全部主题'], ...motifKits.map((k) => [k.id, k.name] as const)]}
+              items={[
+                ['', '全部主题'],
+                ...motifKits
+                  .filter((k) => data.some((r) => r.kit.id === k.id))
+                  .map((k) => [k.id, k.name] as const),
+              ]}
               onChange={(k) => {
                 setTheme(k)
                 choose('')

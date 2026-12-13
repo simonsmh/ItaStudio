@@ -1,0 +1,988 @@
+/* The modal is an interaction surface above the existing renderer. Suppress
+   editor chrome without unmounting the library, layer stack or flat desk. */
+.app:has(.concept-surface[open]) > .topbar,
+.app:has(.concept-surface[open]) > .workspace > :not(.viewport) {
+  display: none;
+}
+.app:has(.concept-surface[open]) .loading-hint {
+  visibility: hidden;
+}
+dialog.concept-surface {
+  --pane: linear-gradient(145deg, #211f2aee, #14131df2 60%, #1e1929ed);
+  --rim: 1px solid #f2eaff30;
+  --focus: #d8b7ff;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+}
+.concept-surface[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.concept-surface::backdrop {
+  background: transparent;
+}
+.concept-surface :where(h1, h2, h3, p, dl, dt, dd) {
+  margin: 0;
+}
+.concept-surface :where(button, [role='slider']):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.concept-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  padding: max(0.72rem, env(safe-area-inset-top)) max(1.3rem, env(safe-area-inset-right)) 0.72rem
+    max(1.3rem, env(safe-area-inset-left));
+  border-bottom: var(--rim);
+  background: #111017ee;
+  backdrop-filter: blur(24px);
+}
+.concept-name,
+.concept-actions,
+.concept-modes,
+.concept-camera,
+.concept-zoom,
+.concept-shots {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.concept-name {
+  gap: 0.9rem;
+}
+.concept-name > .icon-button {
+  width: 2.58rem;
+  height: 2.58rem;
+  border-radius: 0.8rem;
+  background: #ffffff0d;
+  border: 1px solid var(--edge);
+}
+.concept-name > .icon-button:hover {
+  background: #fff2;
+}
+.concept-name > div,
+.concept-card-caption b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.concept-name h1 {
+  font-size: 1.03rem;
+  font-weight: 630;
+  line-height: 1.35;
+}
+.concept-name span {
+  display: block;
+  margin-top: 0.12rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.concept-modes {
+  padding: 0.22rem;
+  border-radius: 0.88rem;
+  background: #08060e63;
+  border: 1px solid var(--edge);
+  gap: 0.22rem;
+}
+.concept-modes button {
+  min-height: 2.3rem;
+  padding: 0 1.23rem;
+  border-radius: 0.65rem;
+  font-size: 0.88rem;
+  font-weight: 550;
+  color: var(--muted);
+}
+.concept-modes button[aria-pressed='true'] {
+  background: linear-gradient(#3b3149, #31273f);
+  color: #f3eaff;
+  box-shadow: inset 0 0 0 1px #d2aeff40;
+}
+.concept-modes button[aria-pressed='true'] svg {
+  color: #d3a9ff;
+}
+.concept-actions {
+  justify-content: flex-end;
+  gap: 0.62rem;
+}
+.concept-actions button {
+  min-height: 2.7rem;
+  padding-inline: 1rem;
+  font-size: 0.9rem;
+  border-radius: 0.75rem;
+}
+.concept-actions .concept-compare[aria-pressed='true'] {
+  color: #ead3ff;
+  background: #9b64ff38;
+  border-color: #ca98ff99;
+}
+.concept-main {
+  --inset: clamp(0.78rem, 1.36vw, 1.44rem);
+  --deck: clamp(7.8rem, min(16vw, 18.7dvh), 12.1rem);
+  position: relative;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(19rem, 24vw, 22.6rem);
+  grid-template-rows: minmax(0, 1fr) auto var(--deck);
+  grid-template-areas: 'scene info' 'camera info' 'cards info';
+  gap: 0.88rem var(--inset);
+  padding: var(--inset) max(var(--inset), env(safe-area-inset-right))
+    max(var(--inset), env(safe-area-inset-bottom)) max(var(--inset), env(safe-area-inset-left));
+  background: linear-gradient(
+    to top,
+    #080610a8 0,
+    #09091022 var(--deck),
+    transparent calc(var(--deck) + 4rem)
+  );
+}
+.concept-viewport {
+  grid-area: scene;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+.concept-viewport:active {
+  cursor: grabbing;
+}
+.concept-label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  position: absolute;
+  top: 0.4rem;
+  left: 0;
+  padding: 0.42rem 0.9rem;
+  color: #f1e8ff;
+  background: #101018bf;
+  box-shadow: inset 0 0 0 1px #ede4ff22;
+  border-radius: 2rem;
+  font-size: 0.83rem;
+  font-weight: 520;
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+}
+.concept-label svg {
+  width: 1rem;
+  height: 1rem;
+}
+.concept-surface[data-comparing='true'][data-mode='live'] .concept-label {
+  background: #352351ee;
+  box-shadow: inset 0 0 0 1px #d498ff8f;
+}
+.concept-label.alternative {
+  left: auto;
+  right: 0.6rem;
+}
+.concept-surface[data-mode='proof'] .concept-main {
+  background: #100f17;
+}
+.concept-surface[data-mode='proof'] .concept-viewport {
+  background:
+    radial-gradient(circle, #b8a5ee23 0.75px, transparent 1px) 0 0/16px 16px,
+    radial-gradient(ellipse at 50% 50%, #292633, #191821);
+  border-radius: 1.16rem;
+  box-shadow: inset 0 0 0 1px #f2eaff20;
+}
+.concept-surface[data-mode='proof'] .concept-label {
+  left: 0.6rem;
+}
+.concept-surface[data-mode='proof'] .concept-label.alternative {
+  left: auto;
+}
+.concept-print {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-origin: 50% 50%;
+}
+.concept-original {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, #b8a5ee23 0.75px, transparent 1px) 0 0/16px 16px,
+    radial-gradient(ellipse at 50% 50%, #292633, #191821);
+}
+.concept-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2.8rem;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  cursor: ew-resize;
+}
+.concept-divider::before {
+  content: '';
+  width: 2px;
+  height: 100%;
+  background: #fff;
+  box-shadow: 0 0 3px #140b27cc;
+}
+.concept-divider i {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 2.48rem;
+  height: 2.48rem;
+  background: #faf8ff;
+  color: #392458;
+  border-radius: 50%;
+  box-shadow: 0 1px 9px #0f0b2663;
+}
+.concept-underlay {
+  position: absolute;
+  bottom: 0.5rem;
+  right: 0.65rem;
+  max-width: 90%;
+  background: #151120de;
+  border-radius: 0.45rem;
+  padding: 0.24rem 0.48rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+.concept-camera {
+  grid-area: camera;
+  justify-self: center;
+  gap: 0.64rem;
+}
+.concept-zoom,
+.concept-shots,
+.concept-select {
+  gap: 0.12rem;
+  padding: 0.23rem;
+  border-radius: 0.92rem;
+  border: var(--rim);
+  background: #15131fe8;
+  box-shadow: 0 0.18rem 1.2rem #05030e30;
+  backdrop-filter: blur(20px);
+}
+.concept-camera button {
+  height: 2.35rem;
+  padding-inline: 0.68rem;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 520;
+}
+.concept-camera .icon-button {
+  min-width: 2.26rem;
+  padding: 0;
+}
+.concept-camera button:hover,
+.concept-modes button:hover {
+  color: white;
+  background-color: #fff1;
+}
+.concept-camera button[aria-pressed='true'] {
+  background: #bf85ff38;
+  color: #e8cfff;
+}
+.concept-select {
+  display: none;
+  padding: 0;
+}
+.concept-select select {
+  height: 2.82rem;
+  border: 0;
+  min-width: 6.8rem;
+}
+.concept-cards {
+  grid-area: cards;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.88rem;
+  min-width: 0;
+}
+.concept-card,
+.concept-info {
+  border: var(--rim);
+  box-shadow:
+    inset 0 0.5px 1px #fff1,
+    0 0.4rem 2rem #07041536;
+  background: var(--pane);
+  backdrop-filter: blur(23px) saturate(116%);
+}
+.concept-card {
+  display: grid;
+  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) 0.26rem;
+  position: relative;
+  min-width: 0;
+  border-radius: 1.08rem;
+  overflow: hidden;
+  padding: 0.8rem 1rem 0.93rem;
+  gap: 0.54rem;
+}
+.concept-card:not(.placeholder):hover {
+  border-color: #dcb9ffb3;
+}
+.concept-card[aria-pressed='true'] {
+  border-color: #d8aeff;
+  box-shadow:
+    inset 0 0 0 1.25px #ad70ff,
+    0 0.35rem 1.65rem #27144055;
+  background: linear-gradient(140deg, #382449ed, #211a2cf5);
+}
+.concept-card-caption {
+  display: flex;
+  gap: 0.61rem;
+  align-items: center;
+  min-width: 0;
+  text-align: left;
+  font-size: 0.91rem;
+}
+.concept-card-caption b {
+  font-weight: 600;
+}
+.concept-card-caption i,
+.concept-card.placeholder i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-size: 0.79rem;
+  font-weight: 620;
+  font-style: normal;
+  border-radius: 0.43rem;
+  height: 1.43rem;
+  width: 1.43rem;
+  background: #fff1;
+  color: var(--muted);
+}
+.concept-card[aria-pressed='true'] .concept-card-caption i {
+  background: var(--purple);
+  color: white;
+}
+.concept-card-caption small {
+  margin-left: auto;
+  font-size: 0.89rem;
+  font-weight: 620;
+  color: #f2e9ff;
+}
+.concept-card-caption small span {
+  font-size: 0.71rem;
+  color: var(--faint);
+  font-weight: 440;
+}
+.concept-swatch {
+  display: grid;
+  grid-template-columns: 3fr 4fr 2fr 1fr;
+  border-radius: 2rem;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #fff1;
+}
+.concept-sheet {
+  display: grid;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  place-items: center;
+  color: var(--faint);
+}
+.concept-sheet canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.concept-sheet:not([data-state='ready']) canvas {
+  visibility: hidden;
+}
+.concept-card .concept-sheet canvas,
+.concept-faces .concept-sheet canvas {
+  filter: drop-shadow(0 2px 3px #110b20a0);
+}
+.concept-sheet .spin {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.concept-info {
+  grid-area: info;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 1.2rem;
+  overflow: hidden;
+}
+.concept-info.loading {
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  font-size: 0.9rem;
+  color: #e4d0ff;
+}
+.concept-info.loading > span {
+  display: flex;
+  align-items: center;
+  gap: 0.68rem;
+}
+.concept-more {
+  display: none;
+}
+.concept-report {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #9778b469 transparent;
+  padding: 1.15rem;
+}
+.concept-report section + section {
+  border-top: 1px solid var(--edge);
+  padding-top: 1.02rem;
+  margin-top: 1.05rem;
+}
+.concept-report header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+.concept-report h2 {
+  font-size: 1.18rem;
+  font-weight: 630;
+  overflow-wrap: anywhere;
+  letter-spacing: 0.01em;
+}
+.concept-report header strong {
+  font-size: 1.52rem;
+  color: var(--focus);
+  line-height: 1;
+  font-weight: 630;
+  white-space: nowrap;
+}
+.concept-report header small,
+.concept-more small {
+  color: var(--faint);
+  font-weight: 450;
+  font-size: 0.78rem;
+}
+.concept-report p {
+  color: var(--muted);
+  line-height: 1.58;
+  font-size: 0.864rem;
+  margin-top: 0.54rem;
+}
+.concept-metrics {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.38rem 0.88rem;
+  font-size: 0.84rem;
+  margin: 1rem 0;
+}
+.concept-metrics > div {
+  display: contents;
+}
+.concept-metrics dt {
+  color: var(--muted);
+}
+.concept-metrics dd {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 1.95rem;
+  gap: 0.55rem;
+  font-weight: 560;
+  text-align: right;
+}
+.concept-metrics dd span {
+  display: block;
+  background: #ffffff1c;
+  border-radius: 0.4rem;
+  height: 0.3rem;
+}
+.concept-metrics dd i {
+  display: block;
+  background: linear-gradient(90deg, #9864f0, #dbb9ff);
+  border-radius: inherit;
+  height: 100%;
+}
+.concept-advisory,
+.concept-safe {
+  display: flex;
+  align-items: center;
+  gap: 0.43rem;
+  font-size: 0.84rem;
+  font-weight: 550;
+  color: #99ddc3;
+}
+.concept-advisory {
+  color: #ffce89;
+}
+.concept-warnings {
+  border: 1px solid #ffb05429;
+  background: #f9b15c0f;
+  padding: 0.63rem 0.8rem;
+  border-radius: 0.7rem;
+}
+.concept-warnings ul {
+  margin: 0.42rem 0 0;
+  padding-left: 1.16rem;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: #e0d4c6;
+  overflow-wrap: anywhere;
+}
+.concept-warnings li + li {
+  margin-top: 0.36rem;
+}
+.concept-report h3 {
+  font-size: 0.94rem;
+  font-weight: 580;
+}
+.concept-faces {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.78rem;
+}
+.concept-faces button {
+  display: grid;
+  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  height: clamp(5.4rem, 10.9dvh, 7.6rem);
+  gap: 0.2rem;
+  padding: 0.55rem 0.67rem 0.43rem;
+  border-radius: 0.76rem;
+  color: #d6d1e1;
+  background: linear-gradient(145deg, #ffffff0d, #d3c1ff08);
+  border: 1px solid #ffffff19;
+}
+.concept-faces button:hover {
+  border-color: #cfb6ff71;
+  background-color: #be8ffc19;
+}
+.concept-faces button[aria-pressed='true'] {
+  background-color: #be8ffc1a;
+  border-color: #c390ff91;
+}
+.concept-faces button:nth-child(-n + 2) {
+  grid-column: span 2;
+}
+.concept-faces button > span:last-child {
+  font-size: 0.775rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  white-space: normal;
+  text-align: left;
+  gap: 0.3rem;
+}
+.concept-alert,
+.concept-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.72rem;
+  position: absolute;
+  bottom: calc(var(--deck) + 5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.8rem 1rem;
+  border-radius: 0.86rem;
+  border: var(--rim);
+  box-shadow: 0 0.42rem 2rem #08030f5e;
+  background: #231d2df7;
+  color: #f6dcc1;
+  font-size: 0.9rem;
+  white-space: normal;
+  width: max-content;
+  max-width: min(93%, 34rem);
+  overflow-wrap: anywhere;
+}
+.concept-alert {
+  z-index: 2;
+}
+.concept-alert button,
+.concept-alert > svg {
+  flex: none;
+}
+.concept-alert button {
+  padding-inline: 0.57rem;
+}
+.concept-message {
+  bottom: 25%;
+}
+
+@media (max-width: 1120px) {
+  .concept-camera button {
+    padding-inline: 0.48rem;
+  }
+  .concept-card-caption {
+    gap: 0.4rem;
+  }
+  .concept-card-caption small span {
+    display: none;
+  }
+  .concept-card {
+    padding: 0.68rem 0.8rem 0.8rem;
+  }
+  .concept-report {
+    padding: 1rem;
+  }
+}
+@media (max-width: 970px), (max-height: 610px) {
+  .concept-top {
+    gap: 0.55rem;
+  }
+  .concept-actions .concept-compare span {
+    display: none;
+  }
+  .concept-actions .concept-compare {
+    padding: 0;
+    width: 2.7rem;
+  }
+  .concept-modes button {
+    padding-inline: 0.86rem;
+  }
+  .concept-main {
+    --inset: 0.82rem;
+    grid-template-columns: minmax(0, 1fr) clamp(16rem, 29vw, 19rem);
+  }
+  .concept-shots {
+    display: none;
+  }
+  .concept-select {
+    display: block;
+  }
+  .concept-card {
+    padding: 0.52rem 0.57rem 0.62rem;
+    gap: 0.28rem;
+  }
+  .concept-card-caption {
+    font-size: 0.805rem;
+    gap: 0.25rem;
+  }
+  .concept-card-caption i {
+    font-size: 0.69rem;
+    width: 1.14rem;
+    height: 1.14rem;
+  }
+  .concept-card-caption small {
+    font-size: 0.74rem;
+  }
+  .concept-cards {
+    gap: 0.52rem;
+  }
+  .concept-report {
+    padding: 0.86rem;
+  }
+  .concept-report h2 {
+    font-size: 1rem;
+  }
+  .concept-report header strong {
+    font-size: 1.28rem;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait), (max-width: 610px) {
+  .concept-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.62rem 0.42rem;
+    padding: max(0.62rem, env(safe-area-inset-top)) max(0.9rem, env(safe-area-inset-right)) 0.62rem
+      max(0.9rem, env(safe-area-inset-left));
+  }
+  .concept-name {
+    gap: 0.58rem;
+  }
+  .concept-name h1 {
+    font-size: 1rem;
+  }
+  .concept-name span {
+    font-size: 0.775rem;
+  }
+  .concept-actions {
+    gap: 0.44rem;
+    grid-area: 1 / 2;
+  }
+  .concept-actions button {
+    padding-inline: 0.82rem;
+    min-height: 2.86rem;
+  }
+  .concept-actions .concept-compare {
+    width: 2.86rem;
+  }
+  .concept-modes {
+    grid-area: 2 / 1 / 3 / -1;
+    justify-self: stretch;
+  }
+  .concept-modes button {
+    flex: 1;
+    min-height: 2.45rem;
+  }
+  .concept-main {
+    --inset: 0.62rem;
+    --deck: clamp(6.7rem, 11.8dvh, 9.2rem);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'scene' 'camera' 'cards' 'info';
+    grid-template-rows: minmax(0, 1fr) auto var(--deck) auto;
+    gap: 0.62rem;
+  }
+  .concept-info {
+    border-radius: 0.95rem;
+  }
+  .concept-info.loading {
+    height: 3.66rem;
+  }
+  .concept-more {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0.72rem;
+    min-height: 3.66rem;
+    padding-inline: 0.9rem;
+    flex: none;
+  }
+  .concept-more b {
+    font-size: 1.1rem;
+    color: var(--focus);
+  }
+  .concept-more > span:last-child {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: 0.86rem;
+    color: #eee0ff;
+  }
+  .concept-report {
+    display: none;
+  }
+  .concept-surface[data-expanded='true'] .concept-main {
+    grid-template-areas: 'info' 'cards';
+    grid-template-rows: minmax(0, 1fr) var(--deck);
+    background: #14131c;
+  }
+  .concept-surface[data-expanded='true'] .concept-viewport,
+  .concept-surface[data-expanded='true'] .concept-camera {
+    display: none;
+  }
+  .concept-surface[data-expanded='true'] .concept-report {
+    display: block;
+  }
+  .concept-more[aria-expanded='true'] {
+    border-bottom: 1px solid var(--edge);
+    border-radius: 0;
+  }
+  .concept-more[aria-expanded='true'] > span:last-child svg {
+    transform: rotate(180deg);
+  }
+  .concept-report {
+    padding: 1rem;
+  }
+  .concept-report p,
+  .concept-metrics,
+  .concept-report h3 {
+    font-size: 0.92rem;
+  }
+  .concept-report h2 {
+    font-size: 1.12rem;
+  }
+  .concept-report header strong,
+  .concept-report .concept-safe {
+    display: none;
+  }
+  .concept-faces {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .concept-faces button {
+    height: 6.05rem;
+    padding: 0.5rem;
+  }
+  .concept-card {
+    border-radius: 0.84rem;
+  }
+  .concept-card-caption {
+    justify-content: center;
+    font-size: 0.86rem;
+  }
+  .concept-card-caption i,
+  .concept-card-caption small {
+    display: none;
+  }
+  .concept-card-caption b {
+    white-space: normal;
+    line-height: 1.15;
+    text-align: center;
+    overflow-wrap: anywhere;
+    max-height: 2.3em;
+  }
+  .concept-card[aria-pressed='true'] b {
+    color: #efdfff;
+  }
+  .concept-label {
+    top: 0;
+  }
+  .concept-surface[data-mode='proof'] .concept-label {
+    top: 0.42rem;
+  }
+  .concept-alert {
+    bottom: calc(var(--deck) + 8rem);
+  }
+}
+@media (max-width: 359px) {
+  .concept-actions .concept-apply svg,
+  .concept-more small {
+    display: none;
+  }
+  .concept-more {
+    padding-inline: 0.58rem;
+    gap: 0.42rem;
+  }
+  .concept-more .concept-advisory,
+  .concept-more .concept-safe {
+    font-size: 0.76rem;
+  }
+  .concept-card-caption {
+    font-size: 0.77rem;
+  }
+  .concept-card {
+    padding-inline: 0.38rem;
+  }
+  .concept-card-caption b {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.1;
+  }
+}
+@media (max-height: 545px) {
+  .concept-top {
+    padding-block: 0.36rem;
+    gap: 0.36rem;
+  }
+  .concept-name span,
+  .concept-actions .concept-apply svg {
+    display: none;
+  }
+  .concept-actions button {
+    font-size: 0.825rem;
+  }
+  .concept-modes button {
+    padding-inline: 0.66rem;
+    min-height: 2rem;
+  }
+  .concept-main {
+    --deck: clamp(4.65rem, 17dvh, 6rem);
+    --inset: 0.46rem;
+    gap: 0.43rem;
+  }
+  .concept-camera .icon-button {
+    height: 2rem;
+  }
+  .concept-select select {
+    height: 2.34rem;
+    min-height: 2rem;
+  }
+  .concept-card-caption i,
+  .concept-card-caption small {
+    display: none;
+  }
+  .concept-card-caption {
+    justify-content: center;
+  }
+  .concept-card {
+    padding: 0.33rem 0.52rem 0.44rem;
+  }
+  .concept-info.loading,
+  .concept-more {
+    height: 2.72rem;
+    min-height: 2.72rem;
+  }
+  .concept-label {
+    font-size: 0.74rem;
+    padding: 0.3rem 0.5rem;
+  }
+}
+@media (max-height: 545px) and (max-width: 610px) {
+  .concept-top {
+    grid-template-columns: auto 1fr auto;
+    padding-inline: 0.57rem;
+  }
+  .concept-name > div,
+  .concept-actions .concept-compare span {
+    display: none;
+  }
+  .concept-modes {
+    grid-area: 1 / 2;
+  }
+  .concept-modes button {
+    font-size: 0.78rem;
+    padding-inline: 0.36rem;
+  }
+  .concept-modes svg {
+    display: none;
+  }
+  .concept-actions {
+    grid-area: 1 / 3;
+  }
+  .concept-actions button {
+    padding-inline: 0.47rem;
+  }
+}
+.concept-warnings button.concept-risk {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.78rem;
+  margin: 0.08rem 0.06rem 0.08rem 0.26rem;
+  padding: 0.2rem 0.25rem 0.2rem 0.45rem;
+  min-height: 1.6rem;
+  color: #ffe2aa;
+  background: #ffc27814;
+  border-radius: 0.45rem;
+  border: 1px solid #ffcc8b3d;
+}
+.concept-warnings button.concept-risk:hover {
+  background: #ffc6832b;
+}
+.concept-pin {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  width: 1.98rem;
+  height: 1.98rem;
+  transform: translate(-50%, -50%);
+  border: 2px solid #ffb758;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #371417aa,
+    0 0 1rem #ec841e70,
+    inset 0 0 0 1px #371417aa;
+}
+.concept-pin:after {
+  content: '';
+  position: absolute;
+  width: 0.24rem;
+  height: 0.24rem;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #ffc675;
+  box-shadow: 0 0 0 1px #3e1628;
+}

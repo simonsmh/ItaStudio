@@ -1,3 +1,4 @@
+import { drawAtelier } from './atelier'
 import type { Paint } from '../../studio/types'
 import { brush, type Design } from './ink'
 import { nocturne, sakura, plume, brocade } from './woven'
@@ -27,6 +28,7 @@ const designs: Record<string, Design> = {
 }
 
 export function drawMotif(c: CanvasRenderingContext2D, id: string, p: Paint, w: number, h: number) {
+  if (id.startsWith('ita-at-') || id.startsWith('ita-wrap-at-')) return drawAtelier(c, id, p, w, h)
   const key = id.slice(4)
   if (!Object.hasOwn(designs, key)) return
   c.save()

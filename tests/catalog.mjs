@@ -123,7 +123,7 @@ try {
   await click('可调色图案')
   const patterns = await call('list_library', { kind: 'assets', assetType: 'pattern', limit: 100 })
   const tail = await call('list_library', { kind: 'assets', assetType: 'pattern', offset: 100, limit: 100 })
-  assert.equal(patterns.totalAssets, 102)
+  assert.equal(patterns.totalAssets, 142)
   const illustrations = [...patterns.assets, ...tail.assets]
   assert.equal(new Set(illustrations.map((a) => a.id)).size, patterns.totalAssets)
   assert.equal(illustrations.filter((a) => a.id.startsWith('ed-')).length, 66)

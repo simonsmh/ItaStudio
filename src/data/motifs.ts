@@ -1,3 +1,4 @@
+import { atelierStickers } from './motifs/atelier/catalog'
 import catalog from './motifs/catalog.json'
 import type { Asset } from '../studio/types'
 import { toHsl } from '../studio/colors'
@@ -6,12 +7,15 @@ import { characterDirection } from './motifs/characters'
 export { extraPatterns, wrapPatterns } from './motifs/patterns'
 export { motifKits, type MotifKit } from './motifs/kits'
 
-export const extraStickers: Asset[] = catalog.map((item) => ({
-  ...item,
-  type: 'sticker',
-  image: './stickers/' + item.id + '.svg',
-  thumb: './stickers/' + item.id + '.webp',
-}))
+export const extraStickers: Asset[] = [
+  ...catalog.map((item): Asset => ({
+    ...item,
+    type: 'sticker',
+    image: './stickers/' + item.id + '.svg',
+    thumb: './stickers/' + item.id + '.webp',
+  })),
+  ...atelierStickers,
+]
 
 const gameThemes: Record<string, Theme[]> = {
   鸣潮: ['echo', 'atlas', 'tide', 'orchid', 'mint', 'nocturne', 'pulse', 'bloom', 'flame'],

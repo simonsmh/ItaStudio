@@ -1,6 +1,7 @@
 import { sourceUVProfile, vehicleUVMode } from './sourceUV'
 import { editionPatterns, featured } from '../editions'
 import { portraitCollection } from './portraits'
+import { withLandmarks } from '../studio/subject'
 import legacyMotifs from './legacy-motifs.json'
 import raw from './art.json'
 import arkArt from './ark-art.json'
@@ -36,7 +37,7 @@ const archiveMotifs: Record<string, string> = {
 type Entry = Omit<Asset, 'type' | 'image' | 'thumb'>
 const colors: Record<string, string[]> = tones
 const allArt: Entry[] = [...raw, ...seriesArt, ...arkArt]
-const artwork = portraitCollection(allArt, featured)
+const artwork = portraitCollection(allArt, featured).map(withLandmarks)
 const emblems: Entry[] = [...seriesStickers, ...arkStickers]
 export const heroes: Asset[] = artwork.map((i) => ({
   ...i,

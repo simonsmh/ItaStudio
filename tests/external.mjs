@@ -31,7 +31,7 @@ try {
   })
   await client.send('WebMCP.enable')
   assert.deepEqual([...tools.keys()].sort(), schema.map((t) => t.name).sort())
-  assert.equal(tools.size, 37)
+  assert.equal(tools.size, 43)
   log('Native discovery', browser.version(), tools.size)
   const call = async (name, input = {}) => {
     const t = tools.get('itasha_' + name)
@@ -60,6 +60,54 @@ try {
     return result.data
   }
   const p = await call('get_design')
+  {
+    assert.equal(p.agentPreview.enabled, false)
+    const reference = await call('suggest_focus', { assetId: p.mainAsset })
+    assert.ok(reference.suggested.x > 0 && reference.suggested.y > 0)
+    const batch = await call('plan_concepts', { from: 'left' })
+    assert.deepEqual(
+      batch.proposals.map((c) => c.id),
+      ['circuit', 'gallery', 'asymmetric'],
+    )
+    const proposal = batch.proposals[1]
+    const report = await call('review_composition', { proposalId: proposal.proposalId })
+    assert.equal(report.score, proposal.score)
+    assert.equal(report.sampling, 'pixels')
+    assert.deepEqual((await call('get_design')).layers, p.layers)
+    // Permission is a local user gesture. There is deliberately no WebMCP
+    // method for enabling it. Test the isolated page's control directly.
+    await page.locator('.file-name').click()
+    await page.getByRole('menuitem', { name: /WebMCP/ }).click()
+    const consent = page.getByRole('switch', { name: '允许 Agent 读取预览图' })
+    await consent.click()
+    assert.equal((await call('get_design')).agentPreview.enabled, true)
+    const proof = await call('render_preview', { proposalId: proposal.proposalId, face: 'left', size: 960 })
+    assert.equal(proof.underlayIncluded, false)
+    assert.match(proof.dataUrl, /^data:image\/png;base64,/)
+    const bits = Buffer.from(proof.dataUrl.split(',')[1], 'base64')
+    const alpha = await sharp(bits).ensureAlpha().raw().toBuffer()
+    assert.equal(alpha.length, 960 * 240 * 4)
+    assert(alpha.some((a, i) => i % 4 === 3 && a > 0))
+    assert(alpha.some((a, i) => i % 4 === 3 && a === 0))
+    writeFileSync(join(tmp, 'agent-sheet.png'), bits)
+    await call('apply_concept', { proposalId: proposal.proposalId })
+    await call('inspect_view')
+    const rendered = await call('render_preview', { size: 960 })
+    assert.equal(rendered.underlayIncluded, true)
+    assert.match(rendered.dataUrl, /^data:image\/jpeg;base64,/)
+    const screen = Buffer.from(rendered.dataUrl.split(',')[1], 'base64')
+    const meta = await sharp(screen).metadata()
+    assert.deepEqual([meta.width, meta.height], [960, 540])
+    writeFileSync(join(tmp, 'agent-render.jpg'), screen)
+    await consent.click()
+    assert.equal((await call('get_design')).agentPreview.enabled, false)
+    const review = await call('improve_composition')
+    assert.equal(review.applied, false)
+    await call('history', { action: 'undo' })
+    assert.deepEqual((await call('get_design')).layers, p.layers)
+    await page.getByRole('navigation').getByRole('button', { name: '素材', exact: true }).click()
+    log('Three uncommitted proposals, consent, rendered vehicle and masked print, review and undo passed')
+  }
   const photo = await call('export_photo', { action: 'check', longSide: 15360, aspect: '4:5', samples: 8 })
   assert.partialDeepStrictEqual(photo, {
     width: 12288,

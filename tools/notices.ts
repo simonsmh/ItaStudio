@@ -116,6 +116,8 @@ const copyright = [
       .join('、') +
     '。',
   '',
+  '银湾廿七、巷口留声、鸢尾长廊、钛翼切流、汐岬归鹤、蓝晒藏叶、落日环游、都会金阶的 40 个分面图案和 32 张独立贴纸均以项目内矢量路径绘制。源码见 src/data/motifs/atelier 和 tools/atelier.ts。',
+  '',
   '原创 SVG 装饰包括 ' +
     stickers
       .filter((x) => x.id.startsWith('ita-'))

@@ -27,13 +27,14 @@ import { useStudio, viewport } from './ui/session'
 import { home } from './engine/stage'
 import type { CameraState } from './studio/types'
 const FlatDesk = lazy(() => import('./ui/FlatDesk').then(({ FlatDesk }) => ({ default: FlatDesk })))
+const Concepts = lazy(() => import('./ui/Concepts').then(({ Concepts }) => ({ default: Concepts })))
 const Drive = lazy(() => import('./ui/Drive'))
 
 function App() {
   // Re-render existing components in place. In particular, do not unmount
   // the WebGL context or reset a user's selection when changing language.
   useSyncExternalStore(locale.subscribe, locale.current)
-  const { preview, panel, flat } = useStudio()
+  const { preview, panel, flat, dialog } = useStudio()
   const driving = useSyncExternalStore(drive.subscribe, drive.snapshot).active
   const [editorLoaded, initEditor] = useState(!driving)
   useEffect(() => {
@@ -55,8 +56,8 @@ function App() {
           className={
             'app' +
             (preview ? ' preview' : '') +
-            (panel ? ' panel-open' : '') +
-            (!preview && flat ? ' flat-open' : '')
+            (panel && dialog !== 'concepts' ? ' panel-open' : '') +
+            (!preview && flat && dialog !== 'concepts' ? ' flat-open' : '')
           }
         >
           {!preview && <Header />}
@@ -81,6 +82,11 @@ function App() {
             )}
           </main>
           <Dialogs />
+          {dialog === 'concepts' && (
+            <Suspense fallback={null}>
+              <Concepts />
+            </Suspense>
+          )}
           <Notice />
         </div>
       )}

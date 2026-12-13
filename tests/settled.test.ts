@@ -83,6 +83,30 @@ test('inspection waits for a slow camera change and the following decal frame, n
   clean()
 })
 
+test('slow presentation can finish a second frame, while a constantly advancing queue still expires', async (t) => {
+  const { stage, project, flush, paint, clean } = fixture(t)
+  const check = stage.settled(project)
+  await flush()
+  stage.frame = 2
+  paint(13_000, false)
+  await flush()
+  stage.frame = 3
+  paint(10_000, false)
+  await flush()
+  paint(4_000)
+  await check
+  clean()
+  stage.frame = 4
+  const timeout = assert.rejects(stage.settled(project), /请等待/)
+  for (let frame = 5; frame <= 9; frame++) {
+    await flush()
+    stage.frame = frame
+    paint(10_000, false)
+  }
+  await timeout
+  clean()
+})
+
 test('inspection lets the layout settle and releases callbacks on cancellation and tab hiding', async (t) => {
   const { stage, project, flush, idle, clean, doc } = fixture(t)
   stage.frame = 0

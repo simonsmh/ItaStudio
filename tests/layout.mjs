@@ -61,6 +61,7 @@ const copy = [
   '祀',
   '明日方舟：终末地',
   '智能布局',
+  '三套提案',
 ]
 const { page, shot, design, start, close, ready, urls, errors, log, tmp, download } = await launch({
   screen: { width: 1585, height: 992 },

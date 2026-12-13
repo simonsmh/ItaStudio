@@ -47,6 +47,7 @@ export type Layout = (typeof layouts)[number]
 export type Panel =
   'library' | 'layers' | 'text' | 'paint' | 'scene' | 'vehicles' | 'auto' | 'agent' | 'credits' | 'help'
 export type Dialog =
+  | 'concepts'
   | 'presets'
   | 'palette'
   | 'export'
@@ -182,6 +183,8 @@ export interface Decal {
   locked: boolean
   visible: boolean
   generated: boolean
+  /** A user's explicit change to an auto-generated layer. */
+  edited?: true
   slot?: string
   // Before adapting generated artwork to another car. User edits establish a new anchor.
   fitOrigin?: { carId: string; x: number; y: number; width: number }
@@ -265,6 +268,11 @@ export interface State {
   canRedo: boolean
   panel: Panel | null
   dialog: Dialog | null
+  conceptAsset?: string
+  conceptFace?: UVSide
+  conceptPreview?: Project
+  /** Opt-in for rendered previews. Session memory only, never serialized. */
+  agentPreviewGrant?: { until: number }
   uvTarget?: UVSide
   uvPreset?: UVLayout
   uvExisting?: string

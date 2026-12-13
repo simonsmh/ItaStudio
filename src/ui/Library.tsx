@@ -1,6 +1,16 @@
 import { t as tr, display } from '../i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, Heart, ImagePlus, SearchX, SlidersHorizontal, Sparkles, Trash2, X } from 'lucide-react'
+import {
+  PanelsTopLeft,
+  Check,
+  Heart,
+  ImagePlus,
+  SearchX,
+  SlidersHorizontal,
+  Sparkles,
+  Trash2,
+  X,
+} from 'lucide-react'
 import { assetName, locale } from '../i18n'
 import { editionForHero, editionById, editionPatterns } from '../editions'
 import { heroes, patterns, stickers, assetById, gameLabels } from '../data/library'
@@ -13,6 +23,7 @@ import { type Asset, type State, type Settings, type Scheme, type Layout } from 
 import { Head, IconButton, Mark, PatternArt, SearchBox, Segments, Select, Spinner, Toggle } from './Common'
 import { viewport, activeHero, autoLayout, openPanel, run, safe, useOutside, useStudio } from './session'
 import { FocusPicker } from './FocusPicker'
+import { CompositionReview } from './CompositionReview'
 import { dropAsset } from './Viewport'
 import { DropGuide } from './dropGuide'
 
@@ -473,10 +484,27 @@ export function Library() {
             </div>
           ))}
       </div>
-      <div className="split primary">
+      <div className="split primary library-arrange">
         <button disabled={busy} onClick={start}>
           {busy ? <Spinner /> : <Sparkles />}
           {tr('智能布局')}
+        </button>
+        <button
+          type="button"
+          className="arrange-ideas"
+          title={tr('整车提案')}
+          aria-label={tr('整车提案')}
+          disabled={busy}
+          onClick={() =>
+            studio.ui({
+              dialog: 'concepts',
+              conceptAsset: activeHero().id,
+              conceptFace: studio.state.face === 'right' ? 'right' : 'left',
+            })
+          }
+        >
+          <PanelsTopLeft size={17} />
+          {tr('三套提案')}
         </button>
         <IconButton label="智能布局设置" icon={SlidersHorizontal} onClick={() => openPanel('auto')} />
       </div>
@@ -513,6 +541,7 @@ export function AutoPanel() {
   return (
     <>
       <div className="sections">
+        <CompositionReview />
         <section>
           <Head
             extra={
@@ -664,20 +693,31 @@ export function AutoPanel() {
           {!settings.mirror && tr('另一侧的图层保持原样。')}
         </p>
       </div>
-      <button
-        className="primary panel-action"
-        disabled={busy}
-        onClick={() => {
-          wait(true)
-          void run(async () => {
-            await autoLayout(settings, a, side)
-            openPanel('library')
-          }).finally(() => wait(false))
-        }}
-      >
-        {busy ? <Spinner /> : <Sparkles />}
-        {tr('应用布局')}
-      </button>
+      <div className="arrange-actions">
+        <button
+          type="button"
+          className="subtle panel-action"
+          disabled={busy}
+          onClick={() => studio.ui({ dialog: 'concepts', conceptAsset: a.id, conceptFace: side })}
+        >
+          <PanelsTopLeft size={17} />
+          {tr('整车提案')}
+        </button>
+        <button
+          className="primary panel-action"
+          disabled={busy}
+          onClick={() => {
+            wait(true)
+            void run(async () => {
+              await autoLayout(settings, a, side)
+              openPanel('library')
+            }).finally(() => wait(false))
+          }}
+        >
+          {busy ? <Spinner /> : <Sparkles />}
+          {tr('应用布局')}
+        </button>
+      </div>
     </>
   )
 }

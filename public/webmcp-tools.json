@@ -392,6 +392,162 @@
       }
     },
     {
+      "name": "itasha_plan_concepts",
+      "title": "生成整车提案",
+      "description": "Compare circuit, gallery and asymmetric wraps for the current car. Optional assetId must be a character or uploaded image. The default uses the selected portrait, then the current main art. Read-only. Returns scores, paint, warnings and temporary proposal IDs. No images are sent. Use apply_concept with a returned proposalId before editing the project.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "from": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_apply_concept",
+      "title": "应用整车提案",
+      "description": "Apply one proposal returned by the latest plan_concepts for this unchanged project. Keeps locked, grouped, hand-adjusted and manually added layers. One undo step. Never guesses a new plan when the ID is stale.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "proposalId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "proposalId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_review_composition",
+      "title": "检查整车构图",
+      "description": "Review the current design, or one uncommitted proposal, on six measured faces. Scores are 0–100 estimates for unlit artwork. Read the sampling mode and warnings. Each issue has a layerId and a normalized point on that face. Never edits the project or returns pixels.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "proposalId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_improve_composition",
+      "title": "优化自动图层",
+      "description": "Estimate small position, size or contrast corrections to unlocked generated artwork. Preserves groups, manually edited and imported layers. Defaults to a dry run. Pass apply=true to accept an improvement as one undoable edit. Returns before/after scores and the changed layer IDs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "apply": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_suggest_focus",
+      "title": "建议人物焦点",
+      "description": "Read the stored focus and visible landmarks for a character, or estimate a subject region on the local thumbnail of an uploaded image. Coordinates are relative to the unflipped image. Only metadata is returned. Never changes the project. To accept a suggestion, call set_focus with assetId and focus: {x, y, width}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "assetId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_render_preview",
+      "title": "读取车身预览图",
+      "description": "Only after the user enables preview sharing in the Agent panel for five minutes. Returns a small dataUrl of the current vehicle only, never UI, original files or downloads. Omit face for a 16:9 JPEG from the 3D camera. With face, returns a masked flat PNG (base paint and decals without imported UV underlay) and optionally a proposalId for an uncommitted plan. No tool can grant access.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "face": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right",
+              "hood",
+              "front",
+              "rear",
+              "roof"
+            ]
+          },
+          "proposalId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "size": {
+            "default": 960,
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 480
+              },
+              {
+                "type": "number",
+                "const": 960
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
       "name": "itasha_check_layout",
       "title": "校对图层与投影",
       "description": "Check image placement and text for possible panel clipping, door gaps and trim across the face or lettering. Use focusCenter, eyeRisk (0–1 on calibrated portraits) and obstruction with get_surface. Returns estimated projected dimensions in mm, effective PPI and focus coverage. Pass minimumPpi to flag small sources and checkText to sample lettering contrast against the unlit background (median ratio, fraction below 3:1, excluding outlines) and coverage of actual glyphs by later layers (coveredFraction from 0 to 1, obscured when over 13%). These estimates are not a cutting template.",

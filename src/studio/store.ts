@@ -62,7 +62,7 @@ import {
 
 export type Poster = { image: string; aspect: number }
 export type Change = Partial<Project>
-type HistoryEntry = Pick<State, 'project' | 'selection' | 'multi' | 'face'>
+type HistoryEntry = Pick<State, 'project' | 'selection' | 'multi' | 'face'> & { session: symbol }
 type Placement = SurfacePoint & Partial<Pick<Decal, 'width' | 'rotation' | 'opacity' | 'flipX' | 'flipY'>>
 const baseState = (): State => ({
   project: projectTemplate(),
@@ -103,6 +103,23 @@ export class Studio {
   private serial = 0
   private storageKey: string | undefined = projectKey
   private saveChain = Promise.resolve()
+  private session = Symbol()
+  private editCount = 0
+  get revision() {
+    return this.editCount
+  }
+  private grantTimer?: number
+  allowAgentPreviews(enabled: boolean) {
+    if (this.grantTimer !== undefined) window.clearTimeout(this.grantTimer)
+    this.grantTimer = undefined
+    this.ui({ agentPreviewGrant: enabled ? { until: Date.now() + 300_000 } : undefined })
+    if (enabled && typeof window !== 'undefined')
+      this.grantTimer = window.setTimeout(() => this.allowAgentPreviews(false), 300_000)
+  }
+  get agentPreviewAccess() {
+    const grant = this.data.agentPreviewGrant
+    return grant && Date.now() < grant.until ? grant : undefined
+  }
   get state() {
     return this.data
   }
@@ -150,6 +167,11 @@ export class Studio {
       // suddenly switch a continuous drag back to the centre of the image.
       patch.focusPivot =
         layer && layer.kind === 'image' ? { id: layer.id, enabled: !!this.focusAnchor(layer) } : undefined
+    }
+    if ('dialog' in patch && patch.dialog !== 'concepts') {
+      patch.conceptAsset = undefined
+      patch.conceptFace = undefined
+      patch.conceptPreview = undefined
     }
     if ('dialog' in patch && patch.dialog !== 'import') {
       patch.uvTarget = undefined
@@ -234,9 +256,13 @@ export class Studio {
   }
   private checkpoint(): HistoryEntry {
     const { project, selection, multi, face } = this.data
-    return { project, selection, multi, face }
+    return { project, selection, multi, face, session: this.session }
   }
   private restore(entry: HistoryEntry) {
+    // An undo across Open / New must not reveal the previous drawing
+    // to a client granted preview access in a different document.
+    if (this.session !== entry.session && this.data.agentPreviewGrant) this.allowAgentPreviews(false)
+    this.session = entry.session
     this.adopt(entry.project, entry.selection, entry.multi ?? [], entry.face)
   }
   private adopt(
@@ -245,6 +271,7 @@ export class Studio {
     multi = selection === this.data.selection ? this.data.multi : undefined,
     face = this.data.face,
   ) {
+    this.editCount++
     this.data = { ...this.data, project, pendingVehicle: undefined }
     let layer = project.layers.find((l) => l.id === selection)
     let retained: string[] | undefined
@@ -309,7 +336,9 @@ export class Studio {
   }
   replace(p: Project) {
     this.finish()
+    if (this.data.agentPreviewGrant) this.allowAgentPreviews(false)
     this.record(this.checkpoint())
+    this.session = Symbol()
     this.ui({
       tab: 'characters',
       face: 'left',
@@ -371,6 +400,23 @@ export class Studio {
       layers.some((l, i) => l !== this.project.layers[i])
     ) {
       const index = selected.indexOf(this.data.selection!)
+      // Keep authoring decisions when a new concept replaces generated layers.
+      // Lock toggles, deletion, and making a copy do not edit the original.
+      if (!['lock', 'unlock', 'delete', 'duplicate'].includes(command.action)) {
+        const active = new Set(ids)
+        const before = new Map(this.project.layers.map((l, i) => [l.id, { layer: l, index: i }]))
+        for (const [i, l] of layers.entries()) {
+          const prior = before.get(l.id)
+          if (
+            l.generated &&
+            !l.edited &&
+            active.has(l.id) &&
+            prior &&
+            (prior.layer !== l || prior.index !== i)
+          )
+            layers[i] = { ...l, edited: true }
+        }
+      }
       this.change({ layers }, ids[index] ?? ids.at(-1) ?? null, ids)
     }
     const active = new Set(ids)
@@ -526,6 +572,11 @@ export class Studio {
       patch.name ??= patch.text || '文字'
     }
     const l = { ...old, ...patch }
+    if (
+      old.generated &&
+      (Object.keys(patch) as (keyof Decal)[]).some((k) => k !== 'locked' && old[k] !== l[k])
+    )
+      l.edited = true
     if (l.fontId && !this.project.fonts?.some((f) => f.id === l.fontId))
       throw Error('工程字体数据无效，请重新导入字体')
     if (
@@ -684,6 +735,7 @@ export class Studio {
         name: asset.name,
         ratio: asset.width / asset.height,
       }
+      if (l.generated) next.edited = true
       if (Math.abs(next.ratio - l.ratio) > 0.01) delete next.fitOrigin
       updated.push(next)
       return next

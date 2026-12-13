@@ -23,12 +23,28 @@ npm run dev
 | 图层、撤销、工程状态与 Agent 操作 | [store.ts](../src/studio/store.ts)、[webmcp.ts](../src/studio/webmcp.ts) |
 | 平面画板与批量编辑 | [FlatDesk.tsx](../src/ui/FlatDesk.tsx)、[batch.ts](../src/studio/batch.ts)、[continuation.ts](../src/studio/continuation.ts) |
 | 矢量、文字、蒙版和混合 | [vector.ts](../src/studio/vector.ts)、[lettering.ts](../src/engine/lettering.ts)、[layerCompositor.ts](../src/engine/layerCompositor.ts) |
+| 整车提案、构图评分与预览 | [concepts.ts](../src/studio/concepts.ts)、[composition.ts](../src/studio/composition.ts)、[agentDesign.ts](../src/studio/agentDesign.ts) |
 | 智能布局、配色和精选涂装 | [layout.ts](../src/studio/layout.ts)、[src/editions](../src/editions/) |
 | 相机、漆面材质和贴图投影 | [stage.ts](../src/engine/stage.ts)、[surfaces.ts](../src/engine/surfaces.ts)、[projection.ts](../src/engine/projection.ts) |
 | 路试、光照、天气和后期 | [src/engine/roads](../src/engine/roads/)、[软件渲染器说明](../src/engine/roads/cpu/README.md) |
 | 车型、立绘、装饰和翻译 | [src/data](../src/data/)、[src/i18n](../src/i18n/) |
 
 界面和 WebMCP 工具共用同一套编辑操作。增加命令时，在编辑器状态层实现修改、校验和撤销，再从两处调用。调整贴图坐标时，同时检查拾取、WebGL 和软件渲染三个路径，尤其是左右侧文字和接缝。
+
+## 图案与焦点数据
+
+[八套装饰主题](../src/data/motifs/atelier/)使用手绘路径，分为侧面、机盖、前杠、后杠和顶盖五种比例。`npx tsx tools/atelier.ts` 重新生成独立贴纸的 SVG、WebP 和尺寸表。修改后请对照 [atelier.test.ts](../tests/atelier.test.ts) 检查边界、透明度和素材编号。
+
+[landmarks.json](../src/data/landmarks.json) 记录内置图像可见边界和人工校核的眼位，坐标单位为原图长宽的万分之一。导入图片的焦点建议使用本机缩略图的透明范围和局部对比。估算不可靠时可以只建议轮廓区域或不提供建议。用户点击确认才会变更工程。
+
+[对比度排序参数](../src/data/focal-contrast.json)随源码提供，构建和使用不需要 Python。以下可选步骤在开发机按作品和角色分组，用内置立绘逐一提取局部样本，留出约五分之一的角色组。只读取素材目录，无需上传图片。复算需已拉取原图，使用 NumPy 2.3.5 与 scikit-learn 1.8.0。
+
+```sh
+npx tsx tools/focus/features.ts
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 tools/focus/fit.py
+```
+
+结果写入 `scratch/focus/focal-contrast.json`，不会覆盖站点文件。不同底层数学库或素材版本可能改变拟合结果。更新参数前请验证透明立绘、纯色图、无脸图和导入图片的手工校正流程。
 
 ## 测试
 
@@ -49,6 +65,7 @@ npm run test:webgl
 | 所有内置车型、角色、三种版式和左右两侧的组合 | `npm run test:matrix` |
 | 画板、批量变换、矢量节点、工程字体与跨面续贴 | `npm run test:browser -- flatdesk multilayer vector lettering continuation` 和 `npm run test:webgl -- flatdesk` |
 | 蒙版、透明像素、混合与 16K 分块描边 | `UHD=1 npm run test:browser -- layereffects` |
+| 提案试穿、风险定位、手动调焦和撤销 | `npm run test:browser -- concepts composition subject` 和 `npm run test:webgl -- concepts composition` |
 | 语言、精选方案、图层焦点 | `npm run test:browser -- language editions pivot` |
 | 路试、停靠、场景直达链接、车型搜索 | `npm run test:browser -- drive parked roadlink catalog` |
 | 实际标签页中的 [WebMCP](../WEBMCP.md) 工具发现与执行 | `npm run test:browser -- external examples` |

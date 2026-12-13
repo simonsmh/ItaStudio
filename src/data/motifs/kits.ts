@@ -1,3 +1,5 @@
+import { atelierKits } from './atelier/catalog'
+
 export type MotifKit = {
   id: string
   name: string
@@ -153,4 +155,7 @@ export const themes = {
   maple: kit('晚枫归岚', 'brocade', ['maple', 'ginkgo', 'cloud', 'koi'], ['#b22e1c', '#ef8222', '#ffeeb6']),
 } satisfies Record<string, Omit<MotifKit, 'id'>>
 export type Theme = keyof typeof themes
-export const motifKits: MotifKit[] = Object.entries(themes).map(([id, theme]) => ({ id, ...theme }))
+export const motifKits: MotifKit[] = [
+  ...Object.entries(themes).map(([id, theme]) => ({ id, ...theme })),
+  ...atelierKits,
+]

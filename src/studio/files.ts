@@ -80,6 +80,7 @@ const decal = z.object({
   visible: z.boolean(),
   locked: z.boolean(),
   generated: z.boolean(),
+  edited: z.literal(true).optional(),
   slot: z.string().max(32).optional(),
   fitOrigin: z
     .object({
@@ -301,7 +302,7 @@ export function saveProject(p: Project) {
   const file = { ...p, camera: studio.cameraProvider?.() }
   saveBlob(new Blob([JSON.stringify(file)], { type: 'application/json' }), p.name + '.ita')
 }
-function readData(blob: Blob, signal?: AbortSignal): Promise<string> {
+export function readData(blob: Blob, signal?: AbortSignal): Promise<string> {
   signal?.throwIfAborted()
   return new Promise((resolve, reject) => {
     const reader = new FileReader()

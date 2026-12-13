@@ -1,4 +1,5 @@
 import { checkSourceUV, sourceUVInfo } from './uvTools'
+import { designTools } from './agentDesign'
 import { assetName, locale, t } from '../i18n'
 import { editionById, editionForHero, readablePatterns } from '../editions'
 import { trimOpenings } from '../engine/openings'
@@ -183,7 +184,7 @@ export interface ToolDefinition {
   annotations: { readOnlyHint: boolean; untrustedContentHint: boolean }
   execute: (args: unknown, options?: { signal?: AbortSignal }) => Promise<unknown>
 }
-function tool<S extends z.ZodObject>(
+export function tool<S extends z.ZodObject>(
   name: string,
   title: string,
   description: string,
@@ -234,6 +235,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     return {
       name: p.name,
       language: locale.current().language,
+      agentPreview: { enabled: !!store.agentPreviewAccess, expiresAt: store.agentPreviewAccess?.until },
       carId: p.carId,
       pendingCarId: store.state.pendingVehicle?.id ?? null,
       mainAsset: store.mainImage()?.assetId || p.hero,
@@ -638,6 +640,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
       },
       true,
     ),
+    ...designTools(tool, store, stage),
     tool(
       'check_layout',
       '校对图层与投影',

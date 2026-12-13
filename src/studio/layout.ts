@@ -19,6 +19,13 @@ import {
   type SurfacePoint,
 } from './types'
 import { recommendations } from './colors'
+import {
+  atelierAccents,
+  atelierCandidates,
+  atelierPanel,
+  numberPlate,
+  readableAtelier,
+} from '../data/motifs/atelier/catalog'
 import { matchMotifs, motifKits } from '../data/motifs'
 
 // Old projects keep the exact Lily preset until their owner chooses a new kit.
@@ -119,7 +126,11 @@ export function transfer(layer: Decal, face: Face, mirror = true, readable = tru
     x: mirror ? 1 - layer.x : layer.x,
     rotation: mirror ? -layer.rotation : layer.rotation,
     flipX:
-      mirror && !(readable && (layer.kind === 'text' || readablePatterns.has(layer.assetId)))
+      mirror &&
+      !(
+        readable &&
+        (layer.kind === 'text' || readableAtelier.has(layer.assetId) || readablePatterns.has(layer.assetId))
+      )
         ? !layer.flipX
         : layer.flipX,
   }
@@ -492,10 +503,10 @@ export function refitVehicle(p: Project, carId: string, force = false) {
   const origin = (l: Decal) =>
     l.fitOrigin ? { ...l, x: l.fitOrigin.x, y: l.fitOrigin.y, width: l.fitOrigin.width } : l
   const home = (l: Decal) => l.fitOrigin?.carId ?? p.carId
-  const movable = (l: Decal) => l.generated && !l.locked
+  const movable = (l: Decal) => l.generated && !l.locked && !l.edited && !l.group
   const groups = new Map<string, Decal[]>()
   const anchors = new Map<string, Decal>()
-  if (p.settings.edition) {
+  if (p.settings.edition || p.layers.some((l) => l.generated && l.slot?.startsWith('concept-'))) {
     for (const item of p.layers) {
       if (!movable(item) || !/^(main|title|signature)-/.test(item.slot ?? '')) continue
       const slot = item.slot!.split('-')[0]
@@ -508,7 +519,7 @@ export function refitVehicle(p: Project, carId: string, force = false) {
       groups.set(anchor.id, group)
     }
   }
-  const fixed = p.layers.filter((l) => l.visible && (l.locked || !l.generated) && l.kind !== 'pattern')
+  const fixed = p.layers.filter((l) => l.visible && !movable(l) && l.kind !== 'pattern')
   const layers = p.layers.map((l) => {
     if (!movable(l) || anchors.has(l.id)) return l
     if (!isSide(l.face)) {
@@ -625,6 +636,7 @@ export function createLayout(
   }
   const side = isSide(face)
   const start: Face = side ? 'left' : face
+  const panel = atelierPanel(kit?.id, start)
   const manual = [...existing].reverse().find((l) => l.assetId === asset.id && l.face === face && l.visible)
   const anchor = manual && (manual.face === start ? manual : transfer(manual, start))
   const obstacles = existing
@@ -643,7 +655,10 @@ export function createLayout(
     fitCharacter(asset, character(asset, mode, start), carId, avoid ? obstacles : [], zones, sideMode)
   const keyArea = focusBox(asset, hero)
   if (decoration && mode !== 'clean') {
-    add(motif(kit?.pattern ?? (mode === 'sprint' ? 'shards' : 'ribbon'), start, 0.5, 0.5, 1), 'background')
+    add(
+      motif(panel ?? kit?.pattern ?? (mode === 'sprint' ? 'shards' : 'ribbon'), start, 0.5, 0.5, 1),
+      'background',
+    )
   }
   add(hero, 'main')
   if (decoration) {
@@ -689,11 +704,12 @@ export function createLayout(
         [0.268, 0.247, 0.066, 18],
       ]
       const occupied = [...obstacles, line, keyArea]
-      for (const [index, [x, y, w, r]] of choices.entries()) {
-        if (index === 3 && mode === 'sprint') continue
+      const accents = atelierAccents(kit?.id, start)
+      for (const [index, [x, y, w, r]] of accents ?? choices.entries()) {
+        if (!accents && index === 3 && mode === 'sprint') continue
         const element = kit?.stickers[index] ?? flair
         const emblem = assetById(element)
-        const mark = element === asset.motif
+        const mark = element === asset.motif || element === numberPlate
         const size = emblem
           ? Math.min(
               w * Math.min(1.26, Math.sqrt(emblem.width / emblem.height)),
@@ -713,13 +729,28 @@ export function createLayout(
             [0.048, 0.112],
             [-0.048, 0.11],
           ]
+          // A missing stripe on the rim matters less than a gap across a digit.
+          const numberRisk =
+            element === numberPlate
+              ? (d: Decal) => {
+                  const core = { ...d, width: d.width * 0.69, ratio: 1.42 }
+                  const bounds = layerBounds(core)
+                  return coverage(g, core) < 0.9999 ||
+                    seamScore(g, bounds) > 0.01 ||
+                    blocksFocus(g, bounds, false)
+                    ? 8
+                    : 0
+                }
+              : undefined
           l = bestCandidate(
             g,
             l,
             occupied,
-            offsets.map(([dx, dy]) => ({ ...l, x: x + dx, y: y + dy })),
+            accents ? atelierCandidates(l) : offsets.map(([dx, dy]) => ({ ...l, x: x + dx, y: y + dy })),
+            undefined,
+            numberRisk,
           )
-          if (coverage(g, l) < 0.47) continue
+          if (coverage(g, l) < (accents ? 0.9 : 0.47) || numberRisk?.(l)) continue
         }
         if (avoid && occupied.some((d) => collision(l, d) > 0.0005)) continue
         if (!kit && index === 2 && avoid && asset.id === 'lily') continue
@@ -727,7 +758,13 @@ export function createLayout(
         occupied.push(l)
       }
       if (!kit && mode === 'sprint') add(motif('bolt', start, 0.793, 0.49, 0.303, -25), 'bolt')
-      if (side) {
+      if (side && panel) {
+        // Each print is authored for the actual panel aspect and can be
+        // moved, hidden or locked independently after automatic placement.
+        for (const surface of ['hood', 'roof', 'front', 'rear'] as const) {
+          add(motif(atelierPanel(kit?.id, surface)!, surface, 0.5, 0.5, 1), 'atelier-' + surface)
+        }
+      } else if (side) {
         add(motif('crown', 'hood', 0.5, 0.52, 0.87), 'crest')
         const crest = kit?.stickers[1] ?? flair
         const badge = assetById(crest)!

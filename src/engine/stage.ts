@@ -913,7 +913,8 @@ export class Stage {
   async settled(project: Project, signal?: AbortSignal) {
     signal?.throwIfAborted()
     const painting = () => !!(this.frame || this.tween || (this.dragging && this.rendered !== project))
-    let until = 0
+    let until = 0,
+      hardStop = 0
     while (!this.disposed && !this.capturing && !this.previewLayer) {
       const job = this.ready
       await job
@@ -921,12 +922,22 @@ export class Stage {
       if (this.disposed || this.capturing || this.previewLayer || document.hidden) break
       // Always allow a layout turn for React and ResizeObserver. Start the
       // time budget after the vehicle and the first set of images are ready.
-      if (!until) until = performance.now() + 15_000
+      if (!until) {
+        until = performance.now() + 15_000
+        hardStop = until + 30_000
+      }
+      const frame = this.frame,
+        tween = this.tween
       const remaining = until - performance.now()
       if (remaining <= 0) break
       await this.waitForFrame(painting(), remaining, signal)
       signal?.throwIfAborted()
       if (job === this.ready && (this.proj !== project || !painting())) break
+      // A slow GPU can still be making progress (a queued camera frame
+      // followed by a full paint). Only extend on a *new* frame or job,
+      // never on timer ticks or unrelated framepaint notifications.
+      if (job !== this.ready || frame !== this.frame || tween !== this.tween)
+        until = Math.min(hardStop, performance.now() + 15_000)
     }
     if (
       this.disposed ||

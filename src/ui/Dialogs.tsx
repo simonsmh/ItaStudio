@@ -25,7 +25,7 @@ import {
   opposite,
   faces,
   printRatios,
-  type Dialog,
+  type Dialog as EditorDialog,
   type Face,
   type Asset,
   type UVLayout,
@@ -75,6 +75,7 @@ const ColorwayDialog = lazy(() =>
   import('./Colorways').then((m) => ({ default: m.ColorwayDialog })).catch(unavailable),
 )
 
+type Dialog = Exclude<EditorDialog, 'concepts'>
 const titles: Record<Dialog, string> = {
   presets: '整车方案库',
   palette: '角色配色册',
@@ -945,5 +946,5 @@ function Surface({ kind }: { kind: Dialog }) {
 }
 export function Dialogs() {
   const { dialog } = useStudio()
-  return dialog ? <Surface key={dialog} kind={dialog} /> : null
+  return dialog && dialog !== 'concepts' ? <Surface key={dialog} kind={dialog} /> : null
 }

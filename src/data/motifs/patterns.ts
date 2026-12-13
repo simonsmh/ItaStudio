@@ -1,3 +1,4 @@
+import { atelierPanels, atelierWraps } from './atelier/catalog'
 import type { Asset } from '../../studio/types'
 
 function pattern(id: string, name: string, game: string, ratio = 4): Asset {
@@ -15,7 +16,7 @@ function pattern(id: string, name: string, game: string, ratio = 4): Asset {
 
 // A wrap covers the entire 4:1 panel. Strips also work independently on a
 // hood, bumper or fender, and remain editable after the kit is applied.
-export const wrapPatterns = [
+const originalWraps = [
   pattern('wrap-nocturne', '月下百合', '整侧'),
   pattern('wrap-gt', '排位赛', '整侧'),
   pattern('wrap-tide', '汐见', '整侧'),
@@ -33,8 +34,9 @@ export const wrapPatterns = [
   pattern('wrap-fury', '燎原', '整侧'),
   pattern('wrap-club', '重低音', '整侧'),
 ]
+export const wrapPatterns = [...originalWraps, ...atelierWraps]
 export const extraPatterns = [
-  ...wrapPatterns,
+  ...originalWraps,
   pattern('garland', '花吹雪', '花卉', 3.5),
   pattern('audio', '相位', '音浪'),
   pattern('hexane', '碳链', '科技', 3),
@@ -47,4 +49,6 @@ export const extraPatterns = [
   pattern('ellipse', '双星环', '光效', 2.5),
   pattern('afterburn', '尾焰', '速度线'),
   pattern('strada', '赛道三色', '赛车'),
+  ...atelierWraps,
+  ...atelierPanels,
 ]

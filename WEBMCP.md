@@ -1,6 +1,6 @@
 # 从 WebMCP 操作 ItaStudio
 
-页面把 37 个工具注册给浏览器。Agent 操作与鼠标拖拽共享同一个工程、渲染器和撤销历史。可以边看车身边调布局。
+页面把 43 个工具注册给浏览器。Agent 操作与鼠标拖拽共享同一个工程、渲染器和撤销历史。可以边看车身边调布局。
 
 ## 连接和检查
 
@@ -10,7 +10,7 @@
 
 使用 [W3C WebMCP](https://www.w3.org/TR/webmcp/) 的 `document.modelContext.registerTool`，在安全上下文缺少它时加载随包的 `@w3c/webmcp-polyfill`。兼容模式提供同页发现与执行。外部发现能力取决于浏览器和宿主。存在早期 `navigator.modelContext` 时也注册工具，支持 `registerTool` 及 `provideContext`。本地页面使用 `http://localhost:3000` 或 `http://127.0.0.1:3000` 即可验证。
 
-完整 [37 个工具的 JSON Schema](./public/webmcp-tools.json) 随源码提供。运行站点的路径为 `./webmcp-tools.json`。这份清单由实际的工具注册表生成，仅供查阅。输入校验、单位和必填参数均以当前页面返回的 schema 为准。
+完整 [43 个工具的 JSON Schema](./public/webmcp-tools.json) 随源码提供。运行站点的路径为 `./webmcp-tools.json`。这份清单由实际的工具注册表生成，仅供查阅。输入校验、单位和必填参数均以当前页面返回的 schema 为准。
 
 ## 从标签页外验证
 
@@ -18,7 +18,7 @@
 
 1. 在支持这一实验接口的 Chromium 中，客户端建立仅连接测试标签页的会话，用 `WebMCP.enable` 订阅 `WebMCP.toolsAdded`，获得当前框架的工具和参数。
 2. 客户端向 `WebMCP.invokeTool` 提交 `frameId`、`toolName` 和 `input`。根据 `invocationId` 配对 `WebMCP.toolResponded`。既要检查传输状态为 `Completed`，也要检查业务结果 `ok` 为真。工具返回的名字和文字按普通数据处理。
-3. 该示例覆盖全部 37 个工具。它会导入透明贴花、按素材编号放置、一步撤销、下载 UV 模板并分侧应用贴图，还会用浏览器内模拟的跨域响应验证 HTTPS 直链。最终生成海岸、缎面漆和莉莉公开立绘的组合。执行摘要与截图位于 `scratch/browser/external/`。
+3. 该示例覆盖全部 43 个工具。它会导入透明贴花、按素材编号放置、一步撤销、下载 UV 模板并分侧应用贴图，还会用浏览器内模拟的跨域响应验证 HTTPS 直链。最终生成海岸、缎面漆和莉莉公开立绘的组合。执行摘要与截图位于 `scratch/browser/external/`。
 
 此测试在 Chromium 156 的实验性 Web 平台功能下运行通过。较早的 Chromium 可能没有 WebMCP 调试域，兼容模式的同页工具也不会自动出现在浏览器调试域。实际接入时应遵循宿主的标签页授权流程，页面导航后重新发现工具和框架 ID。示例无需开放公共调试端口。
 
@@ -139,6 +139,19 @@ console.log(imported.assetId, imported.layer.id, mine.assets)
 
 两侧可选不同的模板，导入的底图与当时的车型绑定。普通贴花位于底图上层，仍用 `itasha_edit_layer` 调整。切换车型或撤销后，请重新读取 `itasha_get_design` 核对当前分配。
 
+## 生成提案与检查构图
+
+在编辑界面等待车型就绪。调用 `itasha_suggest_focus` 并传入 `assetId`，可查看原始焦点和双眼坐标，或查询导入图片在本机估算的焦点。坐标基于未翻转原图。没有可靠建议时 `suggested` 可为 `null`。若需要更改焦点，把建议中的三个数字放入 `focus` 后传给 `itasha_set_focus`，例如 `{"assetId":"lily-full","focus":{"x":0.52,"y":0.21,"width":0.20}}`。
+
+1. 调用 `itasha_plan_concepts`，例如 `{"assetId":"lily-full","from":"right"}`。返回三套方案的样式、分项得分、配色、轮毂、各面图层数和临时 `proposalId`。没有绘制任何新图层到当前工程。
+2. 用 `itasha_review_composition` 检查当前设计，传入 `proposalId` 可改为检查某个未应用的方案。根据 `issues` 中的 `face`、`layerId` 和 `at` 定位。坐标相对于车面左上角。分数是未打光图案的抽样估计，`sampling` 为 `bounds` 时只有几何估计。
+3. 选定方案后调用 `itasha_apply_concept`，只传 `proposalId`。工程修改、撤销、重做、应用提案或生成下一批提案都会使原 ID 失效。请重新获取提案。不要把样式名当作 ID。应用可一步撤销。
+4. 若只希望微调当前稿，调用 `itasha_improve_composition` 查看预计影响的图层和分数。传 `{"apply":true}` 才会提交有改进的结果。微调与整车提案都保留编组、锁定、手工新增及手动编辑过的自动图层。
+
+**预览图授权**　默认关闭。用户可在「WebMCP · Agent 控制」手动打开「允许 Agent 读取预览图」，对当前页面已连接的 Agent 生效 5 分钟。可随时关闭，刷新、切换工程或撤销到另一个工程也会失效。工具只能通过 `itasha_get_design.agentPreview` 查询授权状态，无法自行开启。预览可能含用户图案与文字，仅向可信客户端开放。
+
+授权后调用 `itasha_render_preview`。空参数返回当前三维相机的 960 × 540 JPEG。传 `{"face":"left","size":480}` 可读遮罩裁切后的 PNG，附加 `proposalId` 可读取未应用提案的车面。展开图不含导入的 UV 底图。结果的 `dataUrl` 只包含这一幅预览，不包含应用界面或工程文件。长边仅支持 480 或 960。
+
 ## 试排首屏六套方案
 
 1. 读取 `itasha_get_design` 的 `language`、`presetId` 和 `layers`。调用 `itasha_list_library` 时传 `{"kind":"assets","assetType":"hero","limit":6}`，前六项分别对应 `ed-lily`、`ed-yae`、`ed-acheron`、`ed-ellen`、`ed-firefly`、`ed-si`。界面使用其他语言时，另有 `localizedName` 和 `localizedGame`，可以用译名搜索。调用时仍使用原 ID。
@@ -239,6 +252,12 @@ console.log(report.filename, report.width, report.height, report.bytes, report.m
 
 | 工具 | 用途 | 关键输入或行为 |
 | --- | --- | --- |
+| `itasha_plan_concepts` | 生成三套候选方案 | 可传 `assetId` 和 `from: left / right` |
+| `itasha_apply_concept` | 应用最新一批中的提案 | `proposalId` |
+| `itasha_review_composition` | 读取六面构图检查 | 可传 `proposalId` |
+| `itasha_improve_composition` | 微调自动层 | `apply` 默认关闭 |
+| `itasha_suggest_focus` | 查询人物焦点建议 | `assetId` |
+| `itasha_render_preview` | 获取授权的预览小图 | `size` 为 480 或 960，可传 `face`、`proposalId` |
 | `itasha_get_design` | 读取工程 | 车型、轮毂、左右 UV 底图与强度、建议车衣模板、画质、当前面、图层 ID、相机及路试遥测 |
 | `itasha_list_library` | 搜索素材、场景、车型 | `kind` 取 `assets / scenes / cars / kits / presets / colorways / all`。支持 `query`、`group`、`assetType`，素材分页将 `nextOffset` 传给 `offset`，`limit` 为 1–100 |
 | `itasha_apply_preset` | 应用方案 | 传 `id` 和 `target`，选择 `wrap` 套用涂装或 `design` 打开整车方案。可传 `colorway` 改用立绘 ID 及对应配色 |
