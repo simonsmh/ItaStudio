@@ -80,7 +80,37 @@ try {
     width: 0.32,
   })
   await waitForView()
-  await layout()
+  const rearHandles = await layout()
+  const centerPoint = await handles
+    .locator('polygon')
+    .first()
+    .evaluate((element) => {
+      const box = element.getBoundingClientRect()
+      const c = document.querySelector('.render-canvas').getBoundingClientRect()
+      return {
+        x: (box.left + box.width / 2 - c.left) / c.width,
+        y: (box.top + box.height / 2 - c.top) / c.height,
+      }
+    })
+  const { hit } = await call('inspect_view', { point: centerPoint })
+  assert.equal(hit?.face, rear.face)
+  assert.ok(
+    Math.abs(hit.x - rear.x) < 0.04 && Math.abs(hit.y - rear.y) < 0.04,
+    JSON.stringify({ hit, rear }),
+  )
+  const toast = await page
+    .locator('.toast')
+    .evaluateAll((nodes) => nodes[0]?.getBoundingClientRect().toJSON())
+  if (toast)
+    for (const { x, y, w } of Object.values(rearHandles)) {
+      assert.ok(
+        x + w / 2 < toast.left ||
+          x - w / 2 > toast.right ||
+          y + w / 2 < toast.top ||
+          y - w / 2 > toast.bottom,
+        'Status obscures a handle',
+      )
+    }
   await shot('02-rear')
   await click('复制图层', handles)
   const copy = await current()

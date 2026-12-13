@@ -489,6 +489,9 @@ export class Stage {
   }
   // A transform gesture produces a transient render only. The store and its
   // subscribers receive one final change on pointerup, with a single undo.
+  get interactive() {
+    return this.dragging || !!this.previewLayer
+  }
   get transient() {
     return this.previewLayer
   }
@@ -630,35 +633,46 @@ export class Stage {
     this.setCamera({ panX, panY, zoom })
     return this.cameraState
   }
+  // The next RAF alone does not guarantee that a pending edit has reached
+  // the canvas. In particular, a slow WebGL queue can take multiple seconds
+  // before presenting the first rear view. Wait on the renderer itself.
+  private waitForFrame(painting: boolean, remaining: number, signal?: AbortSignal) {
+    return new Promise<void>((resolve) => {
+      let raf = 0
+      const done = () => {
+        clearTimeout(timer)
+        if (raf) cancelAnimationFrame(raf)
+        this.canvas.removeEventListener('framepaint', done)
+        document.removeEventListener('visibilitychange', done)
+        signal?.removeEventListener('abort', done)
+        resolve()
+      }
+      // A cancelled tween or superseded project may never emit framepaint.
+      const timer = window.setTimeout(done, Math.min(1000, remaining))
+      if (painting) this.canvas.addEventListener('framepaint', done)
+      else raf = requestAnimationFrame(done)
+      document.addEventListener('visibilitychange', done)
+      signal?.addEventListener('abort', done)
+    })
+  }
   async settled(project: Project, signal?: AbortSignal) {
     signal?.throwIfAborted()
-    let job
+    const painting = () => !!(this.frame || this.tween || (this.dragging && this.rendered !== project))
     let until = 0
-    do {
-      job = this.ready
+    while (!this.disposed && !this.capturing && !this.previewLayer) {
+      const job = this.ready
       await job
       signal?.throwIfAborted()
-      // ResizeObserver may schedule another fit after the first frame. Let
-      // the projection and hit buffer settle together before reporting a hit.
-      if (!until) until = performance.now() + 2600
-      if (!document.hidden)
-        await new Promise<void>((resolve) => {
-          const timer = window.setTimeout(resolve, 800)
-          requestAnimationFrame(() => {
-            clearTimeout(timer)
-            resolve()
-          })
-        })
+      if (this.disposed || this.capturing || this.previewLayer || document.hidden) break
+      // Always allow a layout turn for React and ResizeObserver. Start the
+      // time budget after the vehicle and the first set of images are ready.
+      if (!until) until = performance.now() + 15_000
+      const remaining = until - performance.now()
+      if (remaining <= 0) break
+      await this.waitForFrame(painting(), remaining, signal)
       signal?.throwIfAborted()
-    } while (
-      !this.disposed &&
-      (job !== this.ready ||
-        (!document.hidden &&
-          !this.capturing &&
-          this.proj === project &&
-          performance.now() < until &&
-          (this.frame || this.tween || (this.dragging && this.rendered !== project))))
-    )
+      if (job === this.ready && (this.proj !== project || !painting())) break
+    }
     if (
       this.disposed ||
       this.capturing ||
@@ -767,10 +781,7 @@ export class Stage {
       this.dirtyCamera = true
       if (!this.disposed && this.proj && this.parked) {
         this.car.update(this.proj)
-        this.render()
-        this.rendered = this.proj
-        this.canvas.dispatchEvent(new Event('framepaint'))
-        this.visibility()
+        this.restoreFrame()
       }
     }
   }
@@ -869,12 +880,17 @@ export class Stage {
     } finally {
       this.capturing = false
       this.dirtyCamera = true
-      if (!this.disposed) {
-        this.render()
-        this.canvas.dispatchEvent(new Event('framepaint'))
-        this.visibility()
-      }
+      if (!this.disposed) this.restoreFrame()
     }
+  }
+  private restoreFrame() {
+    // Export cancels draft refinement. The restored editor frame is the
+    // authoritative frame for hit tests, autosave and stationary weather.
+    this.dragging = false
+    this.render()
+    this.rendered = this.proj
+    this.canvas.dispatchEvent(new Event('framepaint'))
+    this.visibility()
   }
   dispose() {
     this.disposed = true

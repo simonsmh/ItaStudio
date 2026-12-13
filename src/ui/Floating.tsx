@@ -88,6 +88,7 @@ function Window({ panel, compact }: { panel: Panel; compact: boolean }) {
     const node = el.current
     const area = node.parentElement
     settleWindow(node, positions.get(panel))
+    if (positions.has(panel)) fit()
     return () => {
       area?.style.removeProperty('--dock-on-right')
     }

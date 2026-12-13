@@ -355,8 +355,9 @@ export function Viewport({ onCamera }: { onCamera: (camera: CameraState) => void
     viewport.stage?.holdMotion('dialog', Boolean(dialog))
   }, [dialog, retry])
   useLayoutEffect(() => {
-    const handle = window.requestAnimationFrame(() => canvas.current?.dispatchEvent(new Event('fitcamera')))
-    return () => window.cancelAnimationFrame(handle)
+    // Measure the committed panel before the first render with its new
+    // camera. An extra RAF here can leave a stale hit projection for a frame.
+    canvas.current?.dispatchEvent(new Event('fitcamera'))
   }, [panel, preview, selection, retry])
   useEffect(() => {
     if (state !== 'loading') {

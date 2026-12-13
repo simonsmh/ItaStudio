@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Copy, RotateCw, Maximize2, Trash2 } from 'lucide-react'
 import { Vector3 } from 'three'
 import { carById } from '../data/library'
@@ -42,7 +43,7 @@ function bounds(layer: Decal, fixedOrder?: number[]): Quad | null {
 function angle(x: number) {
   return ((((x + 540) % 360) + 360) % 360) - 180
 }
-function GripFrame({ layer }: { layer: Decal }) {
+function GripFrame({ layer, notice }: { layer: Decal; notice?: number }) {
   const [quad, set] = useState<Quad | null>(null)
   const [value, tip] = useState('')
   const shape = useRef<SVGSVGElement>(null)
@@ -66,9 +67,39 @@ function GripFrame({ layer }: { layer: Decal }) {
     }
     const canvas = viewport.stage?.canvas
     refresh()
-    canvas?.addEventListener('framepaint', refresh)
-    return () => canvas?.removeEventListener('framepaint', refresh)
+    const onPaint = () => {
+      // Moving previews stay batched. On a settled camera frame the handles
+      // must move with the canvas, even when a GPU stalls the following RAF.
+      if (viewport.stage?.interactive) refresh()
+      else flushSync(refresh)
+    }
+    canvas?.addEventListener('framepaint', onPaint)
+    return () => canvas?.removeEventListener('framepaint', onPaint)
   }, [layer])
+  useLayoutEffect(() => {
+    if (notice === undefined || !quad || !shape.current || viewport.stage?.interactive) return
+    const toast = document.querySelector<HTMLElement>('.app .toast')
+    if (!toast) return
+    // A status message should yield to the handles, never move them. Offset
+    // from the untransformed toast box so repeated paints cannot accumulate.
+    const { left, top } = shape.current.getBoundingClientRect()
+    const half = toast.offsetWidth / 2
+    const nearby = quad.handles
+      .filter((p) => Math.abs(p.x + left - toast.offsetLeft) < half + 26)
+      .map((p) => p.y + top)
+    const origin = toast.offsetTop
+    const height = toast.offsetHeight
+    const lower = origin > window.innerHeight / 2
+    let y = origin
+    for (const cy of nearby.sort((a, b) => (lower ? b - a : a - b))) {
+      if (cy > y - 26 && cy < y + height + 26) y = lower ? cy - 26 - height : cy + 26
+    }
+    if (y === origin) return
+    toast.style.translate = '0 ' + Math.round(y - origin) + 'px'
+    return () => {
+      toast.style.translate = ''
+    }
+  }, [notice, quad])
   const end = (cancel = false) => {
     const a = action.current
     if (!a) return
@@ -241,7 +272,7 @@ function GripFrame({ layer }: { layer: Decal }) {
   )
 }
 export function Gizmo() {
-  const { preview, selection, dialog, panel } = useStudio()
+  const { preview, selection, dialog, panel, notice } = useStudio()
   const layer = studio.selected
   if (
     preview ||
@@ -253,5 +284,5 @@ export function Gizmo() {
     ['scene', 'paint', 'vehicles'].includes(panel || '')
   )
     return null
-  return <GripFrame key={layer.id} layer={layer} />
+  return <GripFrame key={layer.id} layer={layer} notice={notice?.serial} />
 }
