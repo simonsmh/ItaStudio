@@ -61,7 +61,8 @@ export function ocean(style: Palette, horizon: T.Group) {
         float time = uClock;
         vec3 eye = cameraPosition - vPos;
         float distanceM = length(eye);
-        vec3 V = normalize(eye);
+        // Wave normals and the sun glint are in shore coordinates.
+        vec3 V = normalize(vIncident * vec3(-1.,1.,1.));
         vec3 a = texture2D(uWave,vWave*vec2(.03125,.049) + vec2(.005,.038)*time).rgb;
         vec3 b = texture2D(uWave,vWave*vec2(.08333333,.083) + vec2(-.016,.054)*time).rgb;
         vec3 c = texture2D(uWave,vWave*vec2(.25,.32) + vec2(.027,.097)*time).rgb;

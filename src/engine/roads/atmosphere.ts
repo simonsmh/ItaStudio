@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { type RoadOptions } from '../../studio/drive'
 import { naturalRoads } from './simulation'
+import { subjectLayer } from './optics'
 
 // A small, repeatable, spatial noise field drives clouds, puddles and rain.
 // Sampling a filtered mip chain also avoids shimmering at the horizon.
@@ -77,6 +78,8 @@ export class Atmosphere {
     highSky: { value: new T.Color() },
     horizon: { value: new T.Color() },
     keyLight: { value: new T.Color() },
+    // The dome is authored in the road frame. Only the lighting vectors
+    // need transforming into the vehicle frame for shading and shadows.
     sunPos: { value: new T.Vector3() },
     seconds: { value: 0 },
     night: { value: 0 },
@@ -90,7 +93,9 @@ export class Atmosphere {
       vertexShader: `varying vec3 vDir;
         void main(){
           vDir=position;
-          vec4 clip = projectionMatrix * vec4(mat3(viewMatrix)*position,1.);
+          // Match the district's yaw, while discarding camera translation.
+          vec3 ray = mat3(modelMatrix) * position;
+          vec4 clip = projectionMatrix * vec4(mat3(viewMatrix)*ray,1.);
           gl_Position=clip.xyww;
         }`,
       fragmentShader: skyShader,
@@ -99,7 +104,9 @@ export class Atmosphere {
       side: T.BackSide,
     }),
   )
-  private baseSun = new T.Vector3()
+  private baseSun = this.u.sunPos.value
+  private baseRim = new T.Vector3()
+  readonly sunDirection = new T.Vector3()
   private up = new T.Vector3(0, 1, 0)
   constructor(
     private scene: T.Scene,
@@ -117,7 +124,8 @@ export class Atmosphere {
     shadow.bias = -0.00015
     shadow.radius = 1.55
     this.sun.castShadow = true
-    this.rim.position.set(1.2, 2.2, -4)
+    shadow.camera.layers.enable(subjectLayer)
+    for (const light of [this.sun, this.fill, this.rim]) light.layers.enable(subjectLayer)
     scene.add(this.dome, this.fill, this.sun, this.rim)
     scene.fog = this.fog
   }
@@ -161,7 +169,7 @@ export class Atmosphere {
     this.sun.color.set(night ? 0xb2caff : dusk ? 0xffbb74 : 0xffefc9)
     this.sun.intensity =
       (studio ? 1.54 : night ? 0.83 : (dusk ? 2.18 : 2.55) * (1 - cover * 0.75)) * p.intensity
-    this.rim.position.set(1.4, 1.8, night ? 4.2 : -4)
+    this.baseRim.set(1.4, 1.8, night ? 4.2 : -4)
     this.rim.color.set(night ? 0xffd8fc : 0xcee4ff)
     this.rim.intensity = (night ? 0.79 : 0.32) * p.intensity
     this.scene.environmentIntensity = (night ? 0.16 : 0.32) * p.intensity
@@ -175,7 +183,7 @@ export class Atmosphere {
       this.sun.intensity = (night ? 0.6 : 1.17) * p.intensity
       this.sun.color.set(night ? 0xbfceff : dusk ? 0xffcea3 : 0xffffff)
       this.rim.color.set(night ? 0x98adff : dusk ? 0xffecd5 : 0xe9edff)
-      this.rim.position.set(1.3, 3.1, -3.5)
+      this.baseRim.set(1.3, 3.1, -3.5)
       this.rim.intensity = (night ? 0.77 : 0.39) * p.intensity
       this.scene.environmentIntensity = (night ? 0.28 : 0.41) * p.intensity
     }
@@ -188,8 +196,10 @@ export class Atmosphere {
     this.turn(0, 0)
   }
   turn(heading: number, t: number) {
-    const direction = this.u.sunPos.value.copy(this.baseSun).applyAxisAngle(this.up, -heading)
-    this.sun.position.copy(direction).multiplyScalar(43)
+    this.dome.rotation.y = -heading
+    this.sunDirection.copy(this.baseSun).applyAxisAngle(this.up, -heading)
+    this.sun.position.copy(this.sunDirection).multiplyScalar(43)
+    this.rim.position.copy(this.baseRim).applyAxisAngle(this.up, -heading)
     this.u.seconds.value = t
   }
   dispose() {

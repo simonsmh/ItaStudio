@@ -6,6 +6,7 @@ import { faces, type Project } from '../../../studio/types'
 import type { Prints } from '../../print'
 import type { Vehicle } from '../../surfaces'
 import type { Atmosphere } from '../atmosphere'
+import { aperturePixels, focusDistance } from '../optics'
 import { centre, circuit, naturalRoads, type Dynamics } from '../simulation'
 import type { District } from '../world'
 import { type Arena, SceneBuffer } from './mesh'
@@ -55,7 +56,7 @@ export class CpuRenderer {
   private lastRoute = ''
   private images = ''
   private frameBase = 0
-  private readonly frameState = new Float32Array(522 + 64 * 8)
+  private readonly frameState = new Float32Array(522 + 64 * 8 + 1)
   private readonly retainedView = new Float32Array(14)
   private retainedKey = ''
   private lightingKey = ''
@@ -195,7 +196,7 @@ export class CpuRenderer {
       f[index + 1] = c.g * intensity
       f[index + 2] = c.b * intensity
     }
-    sky.u.sunPos.value.toArray(f, 33)
+    sky.sunDirection.toArray(f, 33)
     write(36, sky.sun.color, sky.sun.intensity)
     write(39, sky.fill.color, sky.fill.intensity)
     write(42, sky.fill.groundColor, sky.fill.intensity)
@@ -239,6 +240,7 @@ export class CpuRenderer {
     f[69] = projection[8]
     f[70] = projection[9]
     f[71] = aperture
+    f[1034] = focusDistance(camera, car.car)
     f[521] = env.lights ? Math.min(64, world.lamps.length) : 0
     for (let i = 0; i < f[521]; i++) {
       const lamp = world.lamps[i]
@@ -326,8 +328,17 @@ export class CpuRenderer {
     this.layers(prints)
     world.sync()
     const blur = env.clarity ? 0 : (env.backgroundBlur ?? 0.32)
-    const aperture = sharp ? Math.min(14, Math.max(w, h) * 0.0048 * Math.max(0, Math.min(blur, 1))) : 0
-    const pad = 1 + Math.ceil(aperture)
+    // Keep the expensive disc bounded on moving software frames. The larger
+    // source prefilter needs a two-pixel margin in addition to the AA row.
+    const movingLens = !this.editing && (env.quality === 'high' || env.quality === 'ultra')
+    const view = frame.camera.view
+    const radius = aperturePixels(
+      view?.enabled ? view.fullWidth : w,
+      view?.enabled ? view.fullHeight : h,
+      blur,
+    )
+    const aperture = sharp ? Math.min(16, radius) : movingLens ? Math.min(2, radius) : 0
+    const pad = aperture ? 3 + Math.ceil(aperture) : 1
     this.parameters(frame, world, aperture)
     memory.next = this.frameBase
     const budget = lightingBudget(env.quality, sharp, memoryLimit() - this.frameBase)

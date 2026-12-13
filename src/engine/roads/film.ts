@@ -3,6 +3,9 @@ import { detailed } from '../../studio/graphics'
 import { type RoadOptions } from '../../studio/drive'
 import { type Dynamics } from './simulation'
 import type { Tile } from '../tiles'
+import type { Vehicle } from '../surfaces'
+import { BackgroundLens } from './bokeh'
+import { aperturePixels, focusDistance } from './optics'
 
 // All lighting, reflections and bloom remain scene-linear up to this pass.
 // The centre of zoom blur is the perspective vanishing point of the road.
@@ -13,10 +16,11 @@ export class Film {
   private pass: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>
   private focus = new T.Vector3()
   private supportsMSAA: boolean
+  private lens: BackgroundLens
   private u = {
     frame: { value: null as T.Texture | null },
     depthImage: { value: null as T.Texture | null },
-    lensData: { value: new T.Vector4() },
+    motionPlane: { value: 0 },
     source: { value: new T.Vector2() },
     screen: { value: new T.Vector4(0, 0, 1, 1) },
     speed: { value: 0 },
@@ -36,6 +40,7 @@ export class Film {
     this.u.frame.value = this.target.texture
     this.target.depthTexture = new T.DepthTexture(8, 8, T.UnsignedIntType)
     this.u.depthImage.value = this.target.depthTexture
+    this.lens = new BackgroundLens(this.target)
     this.pass = new T.Mesh(
       new T.PlaneGeometry(2, 2),
       new T.ShaderMaterial({
@@ -47,7 +52,7 @@ export class Film {
         fragmentShader: `
         uniform sampler2D frame;
         uniform highp sampler2D depthImage;
-        uniform vec4 lensData;
+        uniform float motionPlane;
         uniform vec2 source;
         uniform vec4 screen;
         uniform float night, speed, bloom, high, edgeMix;
@@ -81,39 +86,6 @@ export class Film {
           float y=roadLuma(b);
           return mix(center,y<lo||y>hi?a:b,edgeMix);
         }
-        // Keep the entire body and close ground plane sharp. Depth is from the
-        // actual visibility pass, including trees, lamps and moving traffic.
-        // Use the visibility depth at the centre of a real framebuffer
-        // pixel. Linear depth filtering can put an imaginary surface a few
-        // metres behind an otherwise sharp windscreen.
-        float metresAt(vec2 uv){
-          ivec2 dims=textureSize(depthImage,0);
-          float z=texelFetch(depthImage,clamp(ivec2(uv*vec2(dims)),ivec2(0),dims-1),0).r;
-          return (lensData.x*lensData.y)/(lensData.y-z*(lensData.y-lensData.x));
-        }
-        float defocus(vec2 uv){
-          // Circle of confusion is linear in reciprocal depth. Ease the
-          // in-focus region and reach a stable radius for the skyline.
-          float coc=1.-lensData.z/max(.01,metresAt(uv));
-          return lensData.w*smoothstep(.0,.78,coc);
-        }
-        vec3 aperture(float size, vec3 center){
-          float level=max(.0,log2(max(1.,size))-.65);
-          vec2 r=size*.57/vec2(textureSize(frame,0));
-          vec3 b=vec3(0.);
-          float total=0.;
-          for(int j=0;j<8;j++){
-            float a=float(j)*.78539816+.31;
-            vec2 dir=vec2(cos(a),sin(a))*r;
-            // Reject samples on the in-focus car, including a margin for
-            // the mip footprint. Only gather light on the background side.
-            float w=smoothstep(.05,.69,defocus(coord+dir*1.45)/size);
-            b+=w*textureLod(frame,coord+dir,level).rgb;
-            total+=w;
-          }
-          float level0=level*smoothstep(5.,8.,total);
-          return (b+2.*(level0>.0?textureLod(frame,coord,level0).rgb:center))/(total+2.);
-        }
         void main(){
           vec2 rel=screen.xy+coord*screen.zw-.5;
           float radial=dot(rel,rel);
@@ -121,11 +93,7 @@ export class Film {
           #ifdef FILTER_EDGES
             col=smoothEdge(col);
           #endif
-          if(lensData.w>.1){
-            float blur=defocus(coord);
-            if(blur>.35)col=mix(col,aperture(blur,col),smoothstep(.35,1.4,blur));
-          }
-          if(speed>0.){
+          if(speed>0. && textureLod(depthImage,coord,0.).r>motionPlane){
             float edge=smoothstep(.071,.32,radial);
             vec2 drift=clamp((coord-source)*.019,vec2(-.012),vec2(.012))*speed*edge;
             if(edge>.001){
@@ -155,7 +123,8 @@ export class Film {
     camera: T.PerspectiveCamera,
     env: RoadOptions,
     d: Dynamics,
-    carLength: number,
+    vehicle: Vehicle,
+    weather: T.Object3D,
     tile?: Tile,
     economical = false,
   ) {
@@ -168,13 +137,15 @@ export class Film {
         tile.height / tile.fullHeight,
       )
     else this.u.screen.value.set(0, 0, 1, 1)
-    const eye = camera.position
-    const focus = Math.hypot(eye.x, eye.y - 0.72, eye.z) + carLength * 0.56
-    const blur = env.clarity ? 0 : Math.min(34, (tile?.fullHeight ?? height) * 0.011 * env.backgroundBlur)
-    this.u.lensData.value.set(camera.near, camera.far, focus, blur)
-    // A resolved multisample depth attachment represents an implementation-
-    // selected sample. Use per-pixel depth and directional AA for the lens
-    // pass. Also avoid the 4x HDR allocation on large capture buffers.
+    const focus = focusDistance(camera, vehicle.car)
+    const blur = env.clarity
+      ? 0
+      : aperturePixels(tile?.fullWidth ?? width, tile?.fullHeight ?? height, env.backgroundBlur)
+    // Motion streaks apply to the scenery beyond the entire subject.
+    const motion = focus + 0.2 * vehicle.car.length
+    this.u.motionPlane.value = (1 - camera.near / motion) / (1 - camera.near / camera.far)
+    // Keep multisampled depth out of the split exposure. Some GPUs resolve
+    // depth to an arbitrary sample at a silhouette rather than the closest.
     const count =
       this.supportsMSAA && !economical && env.quality !== 'low' && width * height <= 3350000 && blur <= 0.1
         ? 4
@@ -198,15 +169,28 @@ export class Film {
     this.focus.set(-180, 1, 0).project(camera)
     this.u.source.value.set(this.focus.x * 0.5 + 0.5, this.focus.y * 0.5 + 0.5)
     renderer.setRenderTarget(this.target)
-    renderer.render(world, camera)
+    if (blur)
+      this.lens.render(
+        renderer,
+        world,
+        camera,
+        vehicle.group,
+        weather,
+        focus,
+        blur,
+        economical || env.quality === 'low',
+      )
+    else renderer.render(world, camera)
     renderer.setRenderTarget(null)
     renderer.render(this.scene, this.eye)
   }
   releaseTarget() {
+    this.lens.releaseTarget()
     this.target.dispose()
   }
   dispose() {
-    this.releaseTarget()
+    this.target.dispose()
+    this.lens.dispose()
     this.pass.material.dispose()
     this.pass.geometry.dispose()
   }

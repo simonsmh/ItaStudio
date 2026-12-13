@@ -61,7 +61,7 @@ EXPORT("resolve") void resolve(u32 *pixels){
      recording=1;projectedInk.valid=0;
     }
     if(iz>0.f)lit=shade(nearest,ray,view);
-    else lit=sky(-view,mode==0);
+    else lit=sky(-view,mode==0||high);
    }
    if(mode){
     probe[y*W+x]=lit;
@@ -80,7 +80,7 @@ EXPORT("resolve") void resolve(u32 *pixels){
     if(overlay.part->flags&GLASS)blend=max(.77f,blend);
     if(f[30]&&nearest.part&&(nearest.part->flags&LAMP))blend*=.22f;
     visibility=1.f-blend;
-    int window=high&&f[71]>.01f&&(overlay.part->flags&GLASS)&&blend<.995f&&
+    int window=f[71]>.01f&&(overlay.part->flags&GLASS)&&blend<.995f&&
                !(opaque[i].part&&(opaque[i].part->flags&CAR));
     // Keep the view through the car window separate from its sharply focused
     // reflection. A resolved barycentric coordinate can hold a 24-bit RGB
@@ -89,7 +89,7 @@ EXPORT("resolve") void resolve(u32 *pixels){
     lit=mixv(lit,tinted,blend);
     // An almost transparent billboard or sheet of storefront glass does
     // not change the focus distance of the skyline seen through it.
-    if(high&&!window&&((overlay.part->flags&(GLASS|RIVER))||blend>=.995f||
+    if((high||f[71]>.01f)&&!window&&((overlay.part->flags&(GLASS|RIVER))||blend>=.995f||
        ((overlay.part->flags&CAR)&&blend>=.45f)))opaque[i]=overlay;
    }
    if(rainMask){
@@ -157,57 +157,77 @@ static void halos(u32 *pixels){
   }
  }
 }
-// The lens focuses just behind the furthest physical corner of the car.
-// Background samples never include foreground pixels, preserving silhouettes
-// and lettering. TS supplies overlapping strips wider than the aperture.
+// Same reciprocal-depth focus as the WebGL lens. Keep glass transmission
+// separate and reject other layers before filtering. A small prefilter for
+// large circles lets us integrate a disc with bounded work per pixel.
+static inline u32 backdrop(u32 *pixels,int i){
+ return opaque[i].wb<0.f?(u32)trans[i].wb:pixels[i];
+}
+static inline int sameLayer(float a,float b){
+ return a*b>0.f;
+}
 static void defocus(u32 *pixels,u32 *tmp){
- const float aperture=f[71];
- const float midpoint=-dot(eye,forward)+.5f*f[28]*forward.y;
- const float extent=.5f*(absf(forward.x)*f[26]+absf(forward.y)*f[28]+absf(forward.z)*f[27]);
- const float focus=max(3.3f,midpoint+extent);
- const float cutoff=1.f/(focus+1.6f);
+ const float aperture=f[71],focus=f[1034];
  const int rows=lastRow-firstRow;
  for(int i=0;i<W*rows;i++){
-  Hit *h=opaque+i;
-  if(h->iz>=cutoff||(h->part&&(h->part->flags&CAR)))h->wb=0.f;
-  else {
-   h->wb=aperture*smooth(focus+1.6f,focus+5.3f,1.f/max(h->iz,.0001f));
-   Hit *pane=trans+i;
-   if(pane->iz>h->iz&&(pane->part->flags&GLASS))h->wb=-h->wb;
-   else if(pane->iz>h->iz){
+  Hit *h=opaque+i,*pane=trans+i;
+  float r=aperture*sat(1.f-focus*h->iz);
+  if((h->part&&(h->part->flags&CAR))||r<=.35f){h->wb=0.f;continue;}
+  if(pane->iz>h->iz){
+   if(pane->part->flags&GLASS)r=-r;
+   else {
     float coverage=smooth(.20f,.99f,pane->part->opacity);
-    float foreground=aperture*smooth(focus+1.6f,focus+5.3f,1.f/pane->iz);
-    h->wb+=(foreground-h->wb)*coverage;
+    float front=aperture*sat(1.f-focus*pane->iz);
+    r+=(front-r)*coverage;
    }
   }
+  h->wb=r;
  }
- for(int pass=0;pass<2;pass++){
-  u32 *src=pass?tmp:pixels,*dst=pass?pixels:tmp;
-  const int stride=pass?W:1;
-  for(int y=0;y<rows;y++)for(int x=0;x<W;x++){
-   int i=y*W+x;
-   float radius=absf(opaque[i].wb);
-   int window=opaque[i].wb<0.f;
-   if(radius<.055f){dst[i]=src[i];continue;}
-   int reach=(int)__builtin_ceilf(radius);
-   int start=pass?max(-reach,-y):max(-reach,-x);
-   int end=pass?min(reach,rows-1-y):min(reach,W-1-x);
-   vec3 sum=GRAY(0.f);
-   float total=0.f,falloff=.68f/power2(radius+.85f);
-   for(int k=start;k<=end;k++){
-    const int j=i+k*stride;
-    if(opaque[j].wb==0.f||(opaque[j].wb<0.f)!=window)continue;
-    float weight=(1.f-k*k*falloff)*sat(radius+1.f-absf((float)k));
-    vec3 color=rgb(window&&!pass?(u32)trans[j].wb:src[j]);
-    sum+=color*color*weight;total+=weight;
+ for(int y=0;y<rows;y++)for(int x=0;x<W;x++){
+  int i=y*W+x;
+  float r=opaque[i].wb;
+  if(r==0.f)continue;
+  tmp[i]=backdrop(pixels,i);
+  if(absf(r)<=4.f)continue;
+  int span=absf(r)>10.f?2:1;
+  vec3 sum=GRAY(0.f);
+  float count=0.f;
+  for(int dy=max(-span,-y);dy<=min(span,rows-1-y);dy++)
+   for(int dx=max(-span,-x);dx<=min(span,W-1-x);dx++){
+    int j=i+dy*W+dx;
+    if(!sameLayer(r,opaque[j].wb))continue;
+    vec3 c=rgb(backdrop(pixels,j));
+    sum+=c*c;count+=1.f;
    }
-   vec3 color=sum*(1.f/total);
-   if(window&&pass){
-    vec3 sharp=rgb(dst[i]),through=rgb((u32)trans[i].wb);
-    color+=sharp*sharp-through*through;
+  tmp[i]=encode(convert(sum*(1.f/count)));
+ }
+ for(int y=0;y<rows;y++)for(int x=0;x<W;x++){
+  int i=y*W+x;
+  float r=opaque[i].wb,rad=absf(r);
+  if(rad<=.35f)continue;
+  int pitch=1+(int)(rad*.2499f);
+  int steps=(int)((rad+.55f*pitch)/pitch);
+  float inv=1.f/(rad+.6f*pitch);
+  vec3 sum=GRAY(0.f);
+  float total=0.f;
+  for(int ky=-steps;ky<=steps;ky++){
+   int dy=ky*pitch;
+   if(y+dy<0||y+dy>=rows)continue;
+   for(int kx=-steps;kx<=steps;kx++){
+    int dx=kx*pitch;
+    float rr=(float)(dx*dx+dy*dy)*inv*inv;
+    if(rr>=1.f||x+dx<0||x+dx>=W)continue;
+    int j=i+dy*W+dx;
+    float sample=opaque[j].wb;
+    if(!sameLayer(r,sample))continue;
+    float weight=sat((1.f-rr)*2.45f)*sat(1.6f-absf(r-sample)/(rad+.5f));
+    vec3 c=rgb(tmp[j]);
+    sum+=c*c*weight;total+=weight;
    }
-   dst[i]=encode(convert(color));
   }
+  vec3 sharp=rgb(pixels[i]),base=rgb(backdrop(pixels,i));
+  vec3 delta=sum*(1.f/total)-base*base;
+  pixels[i]=encode(convert(sharp*sharp+delta*smooth(.35f,1.75f,rad)));
  }
 }
 // The Model 3 lamp kit positions its sprites on the actual trim curves.
@@ -241,7 +261,7 @@ static void headlamps(u32 *pixels){
 }
 EXPORT("film") void film(u32 *pixels,u32 *tmp){
  if(night)halos(pixels);
- if(high&&f[71]>.01f)defocus(pixels,tmp);
+ if(f[71]>.01f)defocus(pixels,tmp);
  if(f[30])headlamps(pixels);
  if(rain&&!studio&&!rainMask)weather(pixels);
 }

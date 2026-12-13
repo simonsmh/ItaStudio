@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { subjectLayer } from './optics'
 import type { Atmosphere } from './atmosphere'
 import {
   blocks,
@@ -93,6 +94,7 @@ export class District {
     if (this.lights.length) {
       for (let i = 0; i < Math.min(this.lightBudget, this.lights.length); i++) {
         const light = new T.PointLight(0xffffff, 0, 12, 2)
+        light.layers.enable(subjectLayer)
         this.street.push(light)
         this.scenery.add(light)
       }

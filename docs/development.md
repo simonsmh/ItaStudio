@@ -49,6 +49,7 @@ npm run test:webgl
 | 路试、停靠、场景直达链接、车型搜索 | `npm run test:browser -- drive parked roadlink catalog` |
 | 实际标签页中的 [WebMCP](../WEBMCP.md) 工具发现与执行 | `npm run test:browser -- external examples` |
 | Tesla 车衣分区、PNG 合成、ZIP 和车型校样 | `node tests/tesla-render.mjs` 和 `npm run test:browser -- tesla atlases` |
+| 天空转向、反射着色器、透明玻璃与车身边缘 | `npm run test:webgl -- optics` |
 | 同机位的远景细节与车门字样 | `npm run test:browser -- lens` 和 `npm run test:webgl -- lens` |
 | 画质、测速、轮毂和雨天 | `npm run test:webgl -- graphics benchmark benchauto rims weather` |
 

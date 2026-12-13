@@ -121,6 +121,8 @@ macOS 可用 Command 代替 Ctrl。
 
 画布按视口比例分配像素。移动设备、软件渲染和行驶中的预算更低，超出设备能力时也会限制尺寸。拖动中暂用较低分辨率，松手后恢复。路试可单独选档或跟随设计画质。高质量和极致以细节优先，帧率取决于设备。开启「全景清晰」暂时关闭景深与行驶模糊，拍照时同样生效，关闭后恢复工程原来的景深值。
 
+调整「景深虚化」时，镜头根据当前视角和车身尺寸确定对焦距离。WebGL 先为远景生成散景，再绘制车身、玻璃和雨丝。透过车窗可以看到失焦的街景，玻璃自身的反光和车身文字保持清晰。对比车贴接缝时可以打开「全景清晰」。
+
 ## 路试
 
 [霓虹街区雨夜巡航](https://itastudio.simonsmh.workers.dev/?drive=neon&camera=quarter&speed=55&time=night&weather=rain) · [海岸公路跟车](https://itastudio.simonsmh.workers.dev/?drive=coast&camera=chase&speed=85&time=dawn&weather=sun)

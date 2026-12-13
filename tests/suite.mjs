@@ -7,6 +7,8 @@ if (!process.env.URL && !existsSync('dist/index.html')) throw Error('请先执�
 const webgl = process.argv.includes('--webgl')
 const suite = webgl
   ? [
+      'optics',
+      'lens',
       'graphics',
       'benchmark',
       'rims',
@@ -20,6 +22,7 @@ const suite = webgl
     ]
   : [
       'layout',
+      'lens',
       'language',
       'graphics',
       'rims',

@@ -42,6 +42,7 @@ export class RoadLighting {
   private cycle = new ProbeCycle()
   private poses = Array.from({ length: 6 }, () => ({ roll: 0, offset: 0, heading: 0 }))
   private lightMap?: T.WebGLRenderTarget
+  private lightMapHeading = 0
   private film: Film
   private noise = noiseField()
   private showers = new Showers(this.noise)
@@ -199,8 +200,11 @@ export class RoadLighting {
   ) {
     const r = this.renderer,
       v = this.car!
-    const heading = d.heading,
+    const heading = p.route === 'studio' ? 0 : d.heading,
       offset = d.offset
+    // The cached diffuse probe was captured in a vehicle-relative frame.
+    // Rotate it with the district even on frames without a new capture.
+    if (this.lightMap) this.scene.environmentRotation.y = this.lightMapHeading - heading
     const roll = Math.abs(this.lastProbe - d.roll)
     const fresh = !Number.isFinite(this.lastProbe) || roll > 6 || exporting || (p.paused && roll > 0.001)
     if (
@@ -279,6 +283,8 @@ export class RoadLighting {
         try {
           this.lightMap = pmrem.fromCubemap(this.probe.texture)
           this.scene.environment = this.lightMap.texture
+          this.lightMapHeading = heading
+          this.scene.environmentRotation.y = 0
         } finally {
           pmrem.dispose()
         }
@@ -392,7 +398,8 @@ export class RoadLighting {
         eye,
         p,
         d,
-        this.car!.car.length,
+        this.car!,
+        this.showers.root,
         tile,
         low || !!interactive || scale < 0.91,
       )

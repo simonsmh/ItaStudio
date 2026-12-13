@@ -16,7 +16,10 @@ static inline vec3 sky(vec3 d,int clouds){
               +smooth(.99984f,.99994f,angle)*19.f)*(1.f-.9f*cover);
  if(clouds&&d.y>.008f){
   float scale=5.2f/(d.y+.07f);
-  float x=d.x*scale+clockTime*.031f,z=d.z*scale-clockTime*.009f;
+  // Undo the vehicle yaw before projecting the world-space cloud layer.
+  // Sunlight above already uses the transformed light direction.
+  float x=(d.x*f[22]+d.z*f[23])*scale+clockTime*.032f;
+  float z=(d.z*f[22]-d.x*f[23])*scale-clockTime*.009f;
   float layer=noise(x,z)*.57f+noise(x*2.08f,z*2.08f)*.29f+noise(x*4.71f,z*4.71f)*.14f;
   float density=smooth(.61f-.46f*cover,.85f-.41f*cover,layer)*smooth(.012f,.21f,d.y);
   vec3 shade=night?V3(.011f,.018f,.051f):f[59]?V3(.49f,.28f,.32f):V3(.46f,.54f,.66f);

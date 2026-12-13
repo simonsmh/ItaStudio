@@ -936,7 +936,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-three 0.183.2 | MIT
+three 0.187.0 | MIT
 https://www.npmjs.com/package/three
 
 The MIT License
