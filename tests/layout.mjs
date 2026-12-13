@@ -9,12 +9,17 @@ const sizes = [
   [1280, 720],
   [1152, 844],
   [1024, 768],
+  [948, 680],
+  [900, 570],
   [880, 664],
   [800, 600],
+  [741, 640],
+  [560, 360],
   [700, 424],
   [800, 420],
   [390, 844],
   [360, 640],
+  [320, 640],
   [450, 900],
   [760, 1024],
   [1920, 1080],
@@ -125,7 +130,13 @@ try {
         const { x, y, width: w, height: h } = rect(e)
         bounds[q] = [x, y, w, h].map(Math.round)
       }
+      const title = document.createRange()
+      title.selectNodeContents(document.querySelector('.panel-head h2'))
+      const panel = rect(document.querySelector('.float-panel'))
+      const controls = Array.from(document.querySelectorAll('.panel-head button'), rect)
       return {
+        titleLines: title.getClientRects().length,
+        controlsFit: controls.every((b) => b.width > 0 && b.left >= panel.left && b.right <= panel.right),
         width: innerWidth,
         height: innerHeight,
         scroll: [document.documentElement.scrollWidth, document.documentElement.scrollHeight],
@@ -143,6 +154,8 @@ try {
       await page.locator('.file-name').click()
       await download(() => page.getByRole('menuitem', { name: '下载工程' }).click(), 'lily.ita')
     }
+    assert.equal(measurement.titleLines, 1, 'Library heading wrapped at ' + width)
+    assert.ok(measurement.controlsFit, 'Library controls outside panel at ' + width)
     assert.deepEqual(measurement.scroll, [width, height])
     for (const [q, [x, y, w, h]] of Object.entries(measurement.bounds)) {
       assert.ok(
