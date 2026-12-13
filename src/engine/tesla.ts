@@ -19,7 +19,12 @@ export const teslaTemplates: readonly { id: string; name: string; carId?: string
 
 // Link only models with their own matching template. The historic S and X
 // meshes remain usable as export suggestions, never as a claimed UV match.
-export const supportsTeslaUV = (carId: string) => teslaTemplates.some((t) => t.id === carId)
+// Several distinct meshes can use the same official Paint Shop layout.
+// Always keep the project car ID for calibration, caching and saved skins.
+export function paintShopId(carId: string) {
+  return carId === 'model3-highland' ? 'model3-2024-base' : carId === 'models-plaid' ? 'models-2021' : carId
+}
+export const supportsTeslaUV = (carId: string) => teslaTemplates.some((t) => t.id === paintShopId(carId))
 export const teslaHeight = (id: string) => (id === 'cybertruck' ? 768 : 1024)
 export function checkTeslaUV(id: string, width: number, height: number) {
   if (!supportsTeslaUV(id)) throw Error('当前车型没有匹配的 Tesla Paint Shop 模板')
@@ -30,7 +35,7 @@ export function checkTeslaUV(id: string, width: number, height: number) {
 }
 
 export function defaultTeslaTemplate(carId: string): string {
-  return teslaTemplates.find((t) => t.carId === carId || t.id === carId)?.id ?? 'model3'
+  return teslaTemplates.find((t) => t.carId === carId || t.id === paintShopId(carId))?.id ?? 'model3'
 }
 
 export type ProjectedUnderlay = Pick<ImageData, 'width' | 'height' | 'data'>

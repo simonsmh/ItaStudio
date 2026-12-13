@@ -3,6 +3,8 @@ import { AlertCircle, Download } from 'lucide-react'
 import { t as tr } from '../i18n'
 import { teslaHeight } from '../engine/tesla'
 import { carById, layoutsFor } from '../data/library'
+import { sourceUVProfile } from '../data/sourceUV'
+import { uvMargin } from '../engine/uvPadding'
 import { saveBlob } from '../studio/files'
 import { uvNames, type UVLayout } from '../studio/types'
 import { useStudio, viewport } from './session'
@@ -22,6 +24,7 @@ export function UVPanel({ layout, select, start, busy, progress }: Props) {
   const [preview, show] = useState('')
   const layouts = layoutsFor(car)
   const tesla = layout === 'tesla'
+  const source = sourceUVProfile(car)
   const [selectedSize, resize] = useState('4096')
   const side = tesla ? '1024' : selectedSize
   const [selectedStyle, change] = useState(uvBake ? 'underlay' : 'mask')
@@ -64,6 +67,20 @@ export function UVPanel({ layout, select, start, busy, progress }: Props) {
       signal.throwIfAborted()
       saveBlob(blob, `ItaStudio-${car.id}-${layout}-${style}-${side}.png`)
     }, true)
+  const hint = () => {
+    if (underlay)
+      return tr('左右底图与强度会写入同一张透明 PNG，不含贴花。编辑后按整车导入，强度设为 100%。')
+    if (tesla) return tr('按 Tesla 模板原尺寸绘制。三维预览为近似投影，导出同款车衣时沿用原图。')
+    if (layout === 'source')
+      return tr(
+        '保留原车图块的形状，分开左右车门并校正朝向。请按「源 UV 重排」导入，缺少原始坐标的部位会留空。',
+      )
+    if (layout === 'native')
+      return source
+        ? tr('保留模型原始坐标，部分图案可能重复或翻转。需要两侧文字正读时，请选「源 UV 重排」。')
+        : tr('模型自带的坐标可能重叠。选择「仅左半车」或「仅右半车」可独立替换一侧。')
+    return tr('按车身几何重新展开。上三排依次是左侧、右侧和车顶，底排是前后杠。')
+  }
   return (
     <div className="uv-panel">
       <Head
@@ -132,13 +149,8 @@ export function UVPanel({ layout, select, start, busy, progress }: Props) {
         </div>
       </div>
       <p className="hint">
-        {underlay
-          ? tr('左右底图与强度会写入同一张透明 PNG，不含贴花。编辑后按整车导入，强度设为 100%。')
-          : layout === 'studio'
-            ? tr('从上到下为左侧、右侧和车顶，底部是前后杠。按原尺寸绘制后在下方导入。')
-            : tesla
-              ? tr('按 Tesla 模板原尺寸绘制。三维预览为近似投影，导出同款车衣时沿用原图。')
-              : tr('模型自带的坐标可能重叠。选择「仅左半车」或「仅右半车」可独立替换一侧。')}
+        {hint()}
+        {!tesla && style === 'mask' && <> {tr('蒙版含 {0} 像素出血。', String(uvMargin(Number(side))))}</>}
       </p>
     </div>
   )

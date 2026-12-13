@@ -130,8 +130,8 @@ console.log(imported.assetId, imported.layer.id, mine.assets)
 
 ## 独立编辑左右车身
 
-1. 调用 `itasha_get_design`。`uv.layouts` 列出当前车型支持的底图类型。`uv.left` 和 `uv.right` 分别给出两侧的 `assetId`、`layout` 和 `opacity`。没有贴图的一侧返回 `null`。选车前可查 `itasha_list_library` 返回的 `cars[].uvLayouts`。
-2. 用 `itasha_export_uv_template` 下载空白模板。`{"layout":"studio","size":4096}` 把左右侧、顶部和两个保险杠分成五个区域，两侧都能正向排字。`native` 沿用车模的原始 UV。两者都支持 2048、4096、8192 像素和 `wire:true` 网格。`tesla` 下载对应车款的 Paint Shop 蒙版，宽度固定为 1024，不支持网格。
+1. 调用 `itasha_get_design`。`uv.layouts` 列出当前车型支持的底图类型。`uv.left` 和 `uv.right` 分别给出两侧的 `assetId`、`layout` 和 `opacity`。没有贴图的一侧返回 `null`。选车前可查 `itasha_list_library` 返回的 `cars[].uvLayouts`。例如 `{"kind":"cars","uvLayout":"source","grade":"A"}` 只列出支持源 UV 重排的 A 级模型。省略 grade 可查看全部准备度。选车后查看 `readiness`、`wheelCapabilities` 和 `uvLayouts`。
+2. 用 `itasha_export_uv_template` 下载空白模板。`{"layout":"studio","size":4096}` 把左右侧、顶部和两个保险杠分成五个区域，两侧都能正向排字。`native` 沿用车模的原始 UV。`source` 重排已验证的原始图块，拆开两侧并校正朝向，可在同一张图上分别排字。支持该模板的车型会返回 `sourceUV` 及其版本号。三者都支持 2048、4096、8192 像素和 `wire:true` 网格。`tesla` 下载对应车款的 Paint Shop 蒙版，宽度固定为 1024，不支持网格。
 3. 给 `itasha_import_asset` 加上 `uvLayout` 和图片来源。`{"uvLayout":"native","uvSide":"left","dataUrl":"data:image/png;base64,…"}` 只换左半车，即使原车模板左右门共用同一区域，右半车也会保留原图和强度。`uvLayout` 必须与绘图模板一致，不能和 `place` 同用。省略 `uvSide` 时应用到整车。
 4. 复用旧图时，给 `itasha_set_uv` 传 `{"assetId":"已导入的贴图编号","side":"right","opacity":0.8}`。`side` 指定半车，分界线沿车身纵向中心穿过车顶和前后杠。替换单侧时，省略 `opacity` 会沿用该侧强度。`{"assetId":null,"side":"right"}` 仅移除右侧。省略 `side` 会对整车生效。
 
@@ -182,6 +182,8 @@ await call('set_rendering', {quality: 'ultra', clarity: true, road: 'adaptive'})
 console.log((await call('inspect_view')).graphics)
 ```
 
+`model3-highland` 和 `models-plaid` 各有独立车模 ID，分别对应 `model3-2024-base` 和 `models-2021` 官方车衣模板。请保留原有 `carId`。
+
 `teslaTemplate` 是当前车辆建议的[模板 ID](./public/tesla/NOTICE.md)。非 Tesla 车型可能沿用旧款 Model 3 默认值，需按实际车辆确认年款与版本。例如下方使用 2017–2023 Model 3，先合成验证，核对文件名、尺寸和大小后再按需请求下载。
 
 ```js
@@ -193,7 +195,7 @@ console.log(report.filename, report.width, report.height, report.bytes, report.m
 // await call('export_tesla_wrap', {...wrap, format: 'usb'})
 ```
 
-同款车导出会合成左右两侧的 `tesla`、`studio` 或 `native` 底图，沿用各自的强度。`tesla` 直接取原图像素，`studio` 按车身区域重投影，`native` 先从当前车模转成独立展开图。跨款导出会跳过工程底图。若要另指定本次导出的底图，可用 `itasha_import_asset` 把匹配同款展开模板的 PNG 加进素材库，同时省略 `place` 和 `uvLayout`，再把返回的 `assetId` 传给 `baseAssetId`。底图只参与这次合成，图层与车漆保持原样。工具只返回文件信息，`downloadRequested` 表示已请求浏览器下载。车机展开图对位近似，轮毂和环境反射不写入文件。要核对左右侧或打包多张图片，可打开[旧款 Model 3 预览](https://itastudio.simonsmh.workers.dev/?wrap=model3)。链接不会自动下载。查看细节可用[极致画质与全景清晰](https://itastudio.simonsmh.workers.dev/?quality=ultra&clarity=1)。
+同款车导出会合成左右两侧的 `tesla`、`studio`、`source` 或 `native` 底图，沿用各自的强度。`tesla` 直接取原图像素，`studio` 按车身区域重投影，`native` 先从当前车模转成独立展开图。跨款导出会跳过工程底图。若要另指定本次导出的底图，可用 `itasha_import_asset` 把匹配同款展开模板的 PNG 加进素材库，同时省略 `place` 和 `uvLayout`，再把返回的 `assetId` 传给 `baseAssetId`。底图只参与这次合成，图层与车漆保持原样。工具只返回文件信息，`downloadRequested` 表示已请求浏览器下载。车机展开图对位近似，轮毂和环境反射不写入文件。要核对左右侧或打包多张图片，可打开[旧款 Model 3 预览](https://itastudio.simonsmh.workers.dev/?wrap=model3)。链接不会自动下载。查看细节可用[极致画质与全景清晰](https://itastudio.simonsmh.workers.dev/?quality=ultra&clarity=1)。
 
 ## 在场景中巡航并停车
 
@@ -263,7 +265,7 @@ console.log(report.filename, report.width, report.height, report.bytes, report.m
 | `itasha_protect_area` | 添加保护区 | `face, x, y, width, height, shape`，形状 `rect / ellipse`。传已有 `id` 可修改 |
 | `itasha_unprotect_area` | 移除手绘保护区 | 传当前车型的保护区 `id`，保留模型自带的部件隔离 |
 | `itasha_set_vehicle` | 切换三维车型 | 使用目录返回的 `id`，也可使用当前工程已导入的车模。连续选车时以最后一次选择为准。等 `itasha_get_design` 的 `pendingCarId` 为 `null` 并确认 `carId` 后再应用 UV |
-| `itasha_export_uv_template` | 下载 UV 模板或展开已有底图 | `layout` 取 `studio / native` 时，`size` 可选 2048、4096、8192，`wire: true` 下载网格。`tesla` 仅支持 1024 宽蒙版。`underlay:true` 把现有底图转成 `studio` 展开图 |
+| `itasha_export_uv_template` | 下载 UV 模板或展开已有底图 | `layout` 取 `studio / native / source` 时，`size` 可选 2048、4096、8192，`wire: true` 下载网格。`tesla` 仅支持 1024 宽蒙版。`underlay:true` 把现有底图转成 `studio` 展开图 |
 | `itasha_set_uv` | 套用原车 UV 图 | 已导入的 `skin` 类 `assetId`，传 `null` 移除。可用 `side` 指定 `left / right`，用 `opacity` 指定 0–1 的强度 |
 | `itasha_set_paint` | 漆面与图案色 | `base, primary, accent, line` 为 `#RRGGBB`，`coat, metal` 为 0–1，`finish` 取 `gloss / satin / matte`，`paintEffect` 取 `none / metallic / pearl / chameleon / carbon / orangePeel` |
 | `itasha_set_wheels` | 四轮联动 | `style` 取 `stock / five / split / mesh / aero / rally`，`finish` 取 `satin / polished / matte`。`color` 为 `#RRGGBB` 或 `null`。`focus:true` 查看前轮，`reset:true` 恢复原厂 |

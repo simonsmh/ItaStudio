@@ -19,6 +19,8 @@ const names: Record<string, string> = {
   ford: '福特',
   gmc: '通用',
   geely: '吉利',
+  genesis: '捷尼赛思',
+  haval: '哈弗',
   honda: '本田',
   hongqi: '红旗',
   hyundai: '现代',
@@ -71,6 +73,22 @@ const models: Record<string, string> = {
   taycan: '太坎',
   ae86: '藤原豆腐店',
   model3: '老款 旧款 毛豆三',
+  'model3-highland': '新款 焕新 焕新版 毛豆三 Model 3 Highland 标准版 高级版 长续航 2024 2025 2026',
+  'models-plaid': 'Model S Plaid 2021 2022 2023 2024',
+  'haval-dog': '大狗 二代 大狗二代 Dargo II Big Dog',
+  'su7-ultra': '速七 苏七 极致版 纽北 纽博格林 原型车 Nürburgring Nurburgring',
+  'e63-wagon': '旅行车 瓦罐 E63 AMG S213',
+  'e-w212': 'E级 奔驰E',
+  'range-sport': '揽胜运动版 揽运',
+  'kona-ev': '昂希诺 科纳',
+  'legacy-bl': '力狮',
+  'm3-g80': 'M3 雷霆版',
+  'porsche-918': '蛙王 918 Spyder',
+  roush: '野马 劳什',
+  celica: '赛利卡 塞利卡 世利加',
+  cayman: '卡曼',
+  huracan: '小牛 飓风 Huracan',
+  g70: '捷恩斯',
   modely: '毛豆歪 老款 旧款',
   'model3-2024-base': '新款 焕新 焕新版 毛豆三 Model 3 Highland 标准版 高级版 长续航 RWD LR 2025 2026',
   'model3-2024-performance': '新款 焕新 焕新版 毛豆三 Model 3 Highland Model3P M3P Performance 2025 2026',
@@ -115,7 +133,8 @@ const models: Record<string, string> = {
 }
 export const compact = (text: string) =>
   text
-    .normalize('NFKC')
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
     .toLowerCase()
     .replace(/[\s·_—./-]+/g, '')
 export const brandName = (brand: string) => names[compact(brand)] || brand

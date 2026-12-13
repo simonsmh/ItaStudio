@@ -1,0 +1,308 @@
+/* Keep the vehicle visible while switching between the catalogue and the
+   evidence sheet. Both views occupy the same floating panel on phones. */
+.float-panel > .fleet-browser,
+.fleet-browser .fleet-list {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+.fleet-list > .sections.garage {
+  margin-inline: 0;
+  padding-inline: 0;
+}
+.fleet-browser .garage-search.compact {
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr) auto;
+  gap: 0.38rem;
+}
+.fleet-list .select-box select {
+  padding-right: 1.5rem;
+}
+.fleet-list .select-box > svg {
+  right: 0.38rem;
+}
+.fleet-browser .brand-menu {
+  gap: 0.4rem;
+}
+.fleet-tools {
+  display: flex;
+  min-width: 0;
+  gap: 0.37rem;
+  align-items: center;
+}
+.fleet-list .brand-menu .fleet-tools .select-box {
+  flex: none;
+  width: 5.55rem;
+}
+.fleet-list .brand-menu .fleet-tools select {
+  padding-left: 0.48rem;
+  font-size: 0.82rem;
+}
+.fleet-tools > button,
+.fleet-list .fleet-expand {
+  flex: none;
+  min-width: 2.34rem;
+  min-height: 2.44rem;
+  border: 1px solid var(--edge);
+  background: #e0d2ff0e;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.fleet-tools > button:hover,
+.fleet-tools > button[aria-pressed='true'],
+.fleet-list .fleet-expand:is([aria-expanded='true'], [data-active='true']) {
+  background: #bd81ff24;
+  border-color: #bb80ff66;
+  color: #d9b5ff;
+}
+.fleet-tools > button[aria-pressed='true'] svg {
+  stroke-width: 2.4;
+}
+.fleet-list > .fleet-tools {
+  margin-bottom: 0.55rem;
+}
+.fleet-list > .fleet-tools .select-box {
+  flex: 1 1 auto;
+}
+.fleet-list > .fleet-tools button {
+  gap: 0.34rem;
+  padding-inline: 0.5rem;
+}
+.fleet-list .uv-filter button {
+  flex: 1 1 auto;
+  gap: 0.24rem;
+}
+.fleet-list .uv-filter:has(button:nth-child(4)) button {
+  padding-inline: 0.1rem;
+  font-size: 0.75rem;
+}
+.fleet-list .uv-filter:has(button:nth-child(4)) button:not(.on) small {
+  display: none;
+}
+.fleet-tile {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+.fleet-tile .garage-card {
+  width: 100%;
+  min-width: 0;
+  padding-top: 0.84rem;
+}
+.fleet-tile .garage-card .check-mark {
+  top: auto;
+  right: 0.32rem;
+  bottom: 3.05rem;
+}
+.fleet-grade {
+  --ink: #c0bacd;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.32rem;
+  height: 1.32rem;
+  border-radius: 0.38rem;
+  background: #15151de0;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px #ffffff29;
+  font-size: 0.79rem;
+  line-height: 1;
+  font-weight: 710;
+}
+.fleet-grade[data-grade='S'] {
+  --ink: #ffe1a6;
+}
+.fleet-grade[data-grade='A'] {
+  --ink: #92e6d1;
+}
+.fleet-grade[data-grade='B'] {
+  --ink: #d6c4ff;
+}
+.fleet-tile .garage-card .fleet-grade {
+  position: absolute;
+  top: 0.35rem;
+  left: 0.4rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  font-size: 0.74rem;
+}
+.fleet-tile .garage-card .model-preview {
+  left: 1.86rem;
+  top: 0.49rem;
+  max-width: calc(100% - 3.67rem);
+  color: #e5d4ff;
+  text-shadow: 0 1px 3px #160f29;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fleet-save {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 2.15rem;
+  height: 2.06rem;
+  border-radius: 0.75rem;
+  color: #e8e4f0b0;
+  filter: drop-shadow(0 1px 2px #12101b);
+}
+.fleet-save:hover,
+.fleet-save[aria-pressed='true'] {
+  color: #ffa9c6;
+}
+.fleet-list .empty {
+  flex: 1 0 auto;
+  padding-block: 0.85rem;
+}
+.fleet-browser .fleet-info:has(details) {
+  display: block;
+  min-width: 0;
+  margin-top: 0.56rem;
+  padding-top: 0.3rem;
+}
+.fleet-browser .fleet-info.compact:has(details:not([open])) {
+  display: flex;
+}
+.fleet-info .fleet-sheet summary {
+  gap: 0.4rem;
+  color: #e1d6f0;
+}
+.fleet-info .fleet-sheet summary:hover {
+  color: #fff;
+}
+.fleet-info .fleet-active {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fleet-info .fleet-sheet summary svg {
+  margin-left: auto;
+}
+.fleet-info .fleet-sheet:not([open]) .fleet-back,
+.fleet-info .fleet-sheet[open] :is(.fleet-active),
+.fleet-info .fleet-sheet[open] + .fleet-brief,
+.fleet-browser:has(.fleet-sheet[open]) > .fleet-list {
+  display: none;
+}
+.fleet-info .fleet-brief {
+  margin-bottom: 0.6rem;
+  line-height: 1.35;
+}
+.fleet-info .fleet-brief p {
+  margin-top: 0;
+}
+.fleet-info .fleet-brief small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.fleet-info .fleet-credit a,
+.fleet-info .fleet-report a {
+  color: #ddbdff;
+  overflow-wrap: anywhere;
+}
+.fleet-browser .fleet-info:has(.fleet-sheet[open]) {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #a18abb70 transparent;
+  overscroll-behavior: contain;
+  user-select: text;
+}
+.fleet-info .fleet-sheet[open] summary {
+  position: sticky;
+  top: -0.3rem;
+  z-index: 1;
+  background: #191720;
+}
+.fleet-info .fleet-sheet[open] + .vehicle-uv {
+  width: 100%;
+}
+.fleet-report {
+  padding: 0.5rem 0.1rem 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.fleet-report section + section {
+  border-top: 1px solid var(--edge);
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+}
+.fleet-report h4 {
+  margin: 0 0 0.4rem;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.fleet-report small {
+  color: var(--muted);
+  font-weight: 450;
+  font-size: 0.79rem;
+}
+.fleet-info .fleet-report p {
+  line-height: 1.5;
+  margin: 0.4rem 0 0;
+  font-size: 0.81rem;
+  overflow-wrap: anywhere;
+}
+.fleet-report .fleet-note {
+  display: flex;
+  align-items: center;
+  gap: 0.48rem;
+  font-size: 0.86rem;
+  font-weight: 620;
+  margin-top: 0.7rem;
+}
+.fleet-report table,
+.fleet-report dl {
+  width: 100%;
+  text-align: right;
+  margin: 0;
+  border-spacing: 0;
+  font-size: 0.82rem;
+}
+.fleet-report th,
+.fleet-report td,
+.fleet-report dl > div {
+  padding: 0.3rem 0.35rem;
+}
+.fleet-report th,
+.fleet-report dt {
+  color: var(--muted);
+  font-weight: 440;
+}
+.fleet-report th:first-child,
+.fleet-report dt {
+  text-align: left;
+}
+.fleet-report td {
+  font-weight: 540;
+}
+.fleet-report tbody tr:nth-child(odd),
+.fleet-report dl:not(.fleet-coverage) > div:nth-child(odd),
+.fleet-report .fleet-coverage {
+  background: #fff1ff0b;
+  border-radius: 0.3rem;
+}
+.fleet-report dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.28rem;
+}
+.fleet-report dd {
+  margin: 0;
+}
+.fleet-report .fleet-coverage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.fleet-report .fleet-coverage + p {
+  margin-bottom: 0.6rem;
+}
+.fleet-info .fleet-report .fleet-warning {
+  color: #ffcf92;
+}

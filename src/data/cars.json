@@ -1612,5 +1612,432 @@
       "source": "https://sketchfab.com/3d-models/tesla-model-x-f7058c61cfb04f2c8ab2ead42401b29a",
       "title": "Tesla Model X"
     }
+  },
+  {
+    "id": "model3-highland",
+    "make": "Tesla",
+    "model": "Model 3",
+    "series": "2024 · Highland",
+    "length": 4.72,
+    "height": 1.444,
+    "width": 2.088,
+    "triangles": 162160,
+    "nativeUV": false,
+    "credit": {
+      "author": "tonielpro520 (https://sketchfab.com/tonielpro520) / Solomon Alemu, CabinWise (https://solomonalemu.com/cabinwise/)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/2024-tesla-model-3-interior-61ddcbdbd3854c239e0c95bf60b00022",
+      "title": "2024 Tesla Model 3 + Interior"
+    }
+  },
+  {
+    "id": "models-plaid",
+    "make": "Tesla",
+    "model": "Model S Plaid",
+    "series": "2021",
+    "length": 5.021,
+    "height": 1.446,
+    "width": 2.189,
+    "triangles": 220562,
+    "nativeUV": false,
+    "credit": {
+      "author": "ValentunW (https://sketchfab.com/Lals)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/tesla-model-s-plaid-9de8855fae324e6cbbb83c9b5288c961",
+      "title": "Tesla Model S Plaid"
+    }
+  },
+  {
+    "id": "zeekr-7x",
+    "make": "Zeekr",
+    "model": "7X",
+    "series": "2025",
+    "length": 4.825,
+    "height": 1.674,
+    "width": 2.133,
+    "triangles": 486487,
+    "nativeUV": true,
+    "credit": {
+      "author": "ItsDiyor (https://sketchfab.com/ItsDiyor)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/zeekr-7x-2025-665a30d4c74048e4aec4749411844062",
+      "title": "Zeekr 7X 2025"
+    }
+  },
+  {
+    "id": "zeekr-x",
+    "make": "Zeekr",
+    "model": "X",
+    "series": "2025",
+    "length": 4.45,
+    "height": 1.567,
+    "width": 2.051,
+    "triangles": 90139,
+    "nativeUV": false,
+    "credit": {
+      "author": "ItsDiyor (https://sketchfab.com/ItsDiyor)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/zeekr-x-2025-3be1c6c3848e4148995b9b7cc22cd480",
+      "title": "Zeekr X 2025"
+    }
+  },
+  {
+    "id": "haval-dog",
+    "make": "Haval",
+    "model": "二代大狗",
+    "series": "2024",
+    "length": 4.705,
+    "height": 1.739,
+    "width": 2.261,
+    "triangles": 108627,
+    "nativeUV": false,
+    "credit": {
+      "author": "ItsDiyor (https://sketchfab.com/ItsDiyor)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/haval-ii-big-dog-2024-e147e86ccad6405dbb3b1a6ed67889cf",
+      "title": "Haval II Big Dog 2024"
+    }
+  },
+  {
+    "id": "su7-ultra",
+    "make": "Xiaomi",
+    "model": "SU7 Ultra",
+    "series": "2024 · Nürburgring Prototype",
+    "length": 5.26,
+    "height": 1.376,
+    "width": 2.132,
+    "triangles": 439918,
+    "nativeUV": false,
+    "credit": {
+      "author": "MattDoesBlender (https://sketchfab.com/MattDoesBlender)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/xiaomi-su7-ultra-nurburgring-df6d8c7af9764d31a4ecef61925c13bb",
+      "title": "Xiaomi Su7 Ultra Nurburgring"
+    }
+  },
+  {
+    "id": "celica",
+    "make": "Toyota",
+    "model": "Celica GT-Four",
+    "series": "ST205",
+    "length": 4.42,
+    "height": 1.272,
+    "width": 1.857,
+    "triangles": 186307,
+    "nativeUV": true,
+    "credit": {
+      "author": "Rtag63 (https://sketchfab.com/Rtag63) / 3dmodels.cars (https://sketchfab.com/3dcarsmodels)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/toyota-celica-st205-gt4-af4fec1626f047339857d98b4f0f7273",
+      "title": "Toyota Celica ST205 GT4"
+    }
+  },
+  {
+    "id": "e63-wagon",
+    "make": "Mercedes-Benz",
+    "model": "AMG E 63 S",
+    "series": "2018 · S213",
+    "length": 5.005,
+    "height": 1.497,
+    "width": 2.048,
+    "triangles": 376971,
+    "nativeUV": true,
+    "credit": {
+      "author": "SINNIK (https://sketchfab.com/sinnik)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/2018-mercedes-benz-e63-amg-s-wagon-da7dc289aeee4c8590762a1218b1bc6d",
+      "title": "2018 Mercedes Benz E63 AMG S Wagon"
+    }
+  },
+  {
+    "id": "eqe",
+    "make": "Mercedes-Benz",
+    "model": "AMG EQE",
+    "series": "V295",
+    "length": 4.964,
+    "height": 1.533,
+    "width": 2.194,
+    "triangles": 1099820,
+    "nativeUV": false,
+    "credit": {
+      "author": "Casacade Models (https://sketchfab.com/CasacadeOperations)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/mercedes-benz-eqe-amg-1f1dfa0adfc943039d3870a5b958f069",
+      "title": "Mercedes Benz EQE AMG"
+    }
+  },
+  {
+    "id": "e-w212",
+    "make": "Mercedes-Benz",
+    "model": "E-Class",
+    "series": "W212",
+    "length": 4.868,
+    "height": 1.448,
+    "width": 2.145,
+    "triangles": 362853,
+    "nativeUV": true,
+    "credit": {
+      "author": "Peter_D (https://sketchfab.com/better_peter)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/mercedes-e-class-w212-119c5e10733142b197aa53b86f6aeb04",
+      "title": "Mercedes E Class W212"
+    }
+  },
+  {
+    "id": "cayman",
+    "make": "Porsche",
+    "model": "Cayman S",
+    "series": "987",
+    "length": 4.372,
+    "height": 1.293,
+    "width": 1.939,
+    "triangles": 609243,
+    "nativeUV": false,
+    "credit": {
+      "author": "David_Holiday (https://sketchfab.com/David_Holiday)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/porsche-cayman-s-37406df07eba477e898806606ccfeb5e",
+      "title": "Porsche Cayman S"
+    }
+  },
+  {
+    "id": "s90",
+    "make": "Volvo",
+    "model": "S90 Recharge",
+    "series": "T8",
+    "length": 4.963,
+    "height": 1.423,
+    "width": 1.996,
+    "triangles": 379768,
+    "nativeUV": false,
+    "credit": {
+      "title": "Volvo S90 Recharge",
+      "author": "lazercar (https://sketchfab.com/lazercar)",
+      "source": "https://sketchfab.com/3d-models/volvo-s90-recharge-free-9462b07c10244fd4a28d86846dc9e3a9",
+      "license": "CC-BY-4.0",
+      "note": "Optimised for Wrappi; badges and plates removed."
+    }
+  },
+  {
+    "id": "range-sport",
+    "make": "Land Rover",
+    "model": "Range Rover Sport",
+    "series": "2023 · L461",
+    "length": 4.946,
+    "height": 1.809,
+    "width": 2.212,
+    "triangles": 256364,
+    "nativeUV": false,
+    "credit": {
+      "title": "2023 Land Rover Range Rover Sport",
+      "author": "tonielpro520 (https://sketchfab.com/tonielpro520)",
+      "source": "https://sketchfab.com/3d-models/2023-land-rover-range-rover-sport-7d8bd24688b54c31a05d7b1a1f850145",
+      "license": "CC-BY-4.0",
+      "note": "Optimised for Wrappi; badges and plates removed."
+    }
+  },
+  {
+    "id": "kona-ev",
+    "make": "Hyundai",
+    "model": "Kona Electric",
+    "series": "2019 · OS",
+    "length": 4.18,
+    "height": 1.591,
+    "width": 2.08,
+    "triangles": 248120,
+    "nativeUV": false,
+    "credit": {
+      "author": "RADMATTER12 (https://sketchfab.com/RADMATTER12)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/2019-hyundai-kona-20896e8928d943dabcaaf67dbb53c9da",
+      "title": "2019 Hyundai Kona"
+    }
+  },
+  {
+    "id": "g70",
+    "make": "Genesis",
+    "model": "G70",
+    "series": "IK",
+    "length": 4.685,
+    "height": 1.365,
+    "width": 2.087,
+    "triangles": 910363,
+    "nativeUV": false,
+    "credit": {
+      "author": "Lucas.Karlsmoen (https://sketchfab.com/Lucas.Karlsmoen)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/genesis-g70-ded2c8428fb9499ebd2bfc69c5592b02",
+      "title": "Genesis G70"
+    }
+  },
+  {
+    "id": "a7",
+    "make": "Audi",
+    "model": "A7 Sportback",
+    "series": "2018 · 55 TFSI",
+    "length": 4.969,
+    "height": 1.439,
+    "width": 2.115,
+    "triangles": 900419,
+    "nativeUV": false,
+    "credit": {
+      "author": "daelus (https://sketchfab.com/chrisaelus) / Chrisaelus (https://sketchfab.com/chrisaelus)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/audi-a7-sportback-2018-55-tfsi-8a045bc6d5744992828026d7ff78c735",
+      "title": "Audi A7 Sportback 2018 55 TFSI"
+    }
+  },
+  {
+    "id": "db11",
+    "make": "Aston Martin",
+    "model": "DB11",
+    "series": "2017 · V12",
+    "length": 4.75,
+    "height": 1.226,
+    "width": 2.151,
+    "triangles": 296071,
+    "nativeUV": false,
+    "credit": {
+      "author": "Hari (https://sketchfab.com/Hari31) / Hari Prasath R (https://sketchfab.com/Haris3D)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/2017-aston-martin-db11-52l-twin-turbo-v12-936854ba7dde46f09a47d355d433808c",
+      "title": "2017 Aston Martin DB11 [5.2L Twin-Turbo V12]"
+    }
+  },
+  {
+    "id": "mclaren-p1",
+    "make": "McLaren",
+    "model": "P1",
+    "series": "2013",
+    "length": 4.588,
+    "height": 1.179,
+    "width": 2.142,
+    "triangles": 231449,
+    "nativeUV": true,
+    "credit": {
+      "author": "hartwelkisaka (https://sketchfab.com/hartwelkisaka)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/mclaren-p1-e791b5aee5c6497c83994f4e5f1db84b",
+      "title": "McLaren P1"
+    }
+  },
+  {
+    "id": "mclaren-720s",
+    "make": "McLaren",
+    "model": "720S",
+    "series": "2017",
+    "length": 4.544,
+    "height": 1.234,
+    "width": 2.152,
+    "triangles": 676098,
+    "nativeUV": false,
+    "credit": {
+      "author": "Andrew Deltoro (https://sketchfab.com/AndrewDeltoro)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/mclaren-720s-ac20678eb5fc451a98de7ae6b42e66c7",
+      "title": "Mclaren 720s"
+    }
+  },
+  {
+    "id": "180sx",
+    "make": "Nissan",
+    "model": "180SX",
+    "series": "1994 · RPS13",
+    "length": 4.54,
+    "height": 1.157,
+    "width": 1.955,
+    "triangles": 426233,
+    "nativeUV": false,
+    "credit": {
+      "author": "autoNgraphic (https://sketchfab.com/autoNgraphic)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/nissan-180sx-v1-b37cea6e8a864a2aa602934ddb0e6ff0",
+      "title": "Nissan 180sx v1"
+    }
+  },
+  {
+    "id": "legacy-bl",
+    "make": "Subaru",
+    "model": "Legacy 2.5 GT",
+    "series": "BL",
+    "length": 4.699,
+    "height": 1.333,
+    "width": 2.044,
+    "triangles": 93604,
+    "nativeUV": false,
+    "credit": {
+      "author": "caydomonster2 (https://sketchfab.com/caydomonster2)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/subaru-legacy-25-gt-af6ca49f8e244b78a1c26781d4e82a5d",
+      "title": "Subaru legacy 2.5 GT"
+    }
+  },
+  {
+    "id": "huracan",
+    "make": "Lamborghini",
+    "model": "Huracán",
+    "series": "LP 610-4",
+    "length": 4.459,
+    "height": 1.194,
+    "width": 2.217,
+    "triangles": 725335,
+    "nativeUV": true,
+    "credit": {
+      "author": "AshotHovsepyan (https://sketchfab.com/20arch05)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/lamborghini-huracan-3d-model-01d282a83a864974b8798b833e6fedc1",
+      "title": "Lamborghini Huracan 3D Model"
+    }
+  },
+  {
+    "id": "roush",
+    "make": "Ford",
+    "model": "Mustang ROUSH",
+    "series": "2019 · Stage 3",
+    "length": 4.789,
+    "height": 1.364,
+    "width": 2.067,
+    "triangles": 222371,
+    "nativeUV": false,
+    "credit": {
+      "author": "monsefzz (https://sketchfab.com/monsefzz) / _the.render.box_ (https://sketchfab.com/_the.render.box_)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/ford-mustang-roush-2019-stage-3-c3be292e50774be98bac9de749579d80",
+      "title": "Ford Mustang ROUSH 2019 - Stage 3"
+    }
+  },
+  {
+    "id": "m3-g80",
+    "make": "BMW",
+    "model": "M3 Competition",
+    "series": "2021 · G80",
+    "length": 4.794,
+    "height": 1.45,
+    "width": 2.083,
+    "triangles": 415327,
+    "nativeUV": false,
+    "credit": {
+      "author": "DisneyCars (https://sketchfab.com/supercarmodels)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/2021-bmw-m3-competition-g80-a9027a26b7ee4da4b564d939b6c27559",
+      "title": "2021 BMW M3 Competition (G80)"
+    }
+  },
+  {
+    "id": "porsche-918",
+    "make": "Porsche",
+    "model": "918 Spyder",
+    "series": "2015",
+    "length": 4.643,
+    "height": 1.18,
+    "width": 2.055,
+    "triangles": 259671,
+    "nativeUV": false,
+    "credit": {
+      "author": "vecarz (https://sketchfab.com/heynic) / DisneyCars (https://sketchfab.com/3d-models/2015-porsche-918-spyder-e98b813802aa4658a54953ca8fa0d604)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/porsche-918-spyder-2015-wwwvecarzcom-9fb9a088d0704a06ba69a8a6de100f10",
+      "title": "Porsche 918 Spyder 2015 | www.vecarz.com"
+    }
   }
 ]

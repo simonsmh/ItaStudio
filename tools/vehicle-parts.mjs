@@ -75,6 +75,137 @@ export async function restoreParts(doc, id) {
           ]),
         )
       }
+      if (id === 'zeekr-7x' && material.startsWith('standard__12__'))
+        splitMaterial(doc, mesh, p, (x, y) => (x > 1.5 ? 'rear' : y > 1 ? 'chrome' : 'light'))
+      if (id === 'model3-highland' && material.startsWith('standard__18__'))
+        splitMaterial(doc, mesh, p, (x) => (x > 1.6 ? 'rear' : ''))
+      if (id === 'eqe' && material.startsWith('glass__5__'))
+        splitMaterial(doc, mesh, p, (x) => (x < -1.69 ? 'lens' : ''))
+      if (id === 'e-w212' && material.startsWith('standard__5__'))
+        splitMaterial(doc, mesh, p, (x) => (x < -1.7 ? 'light' : x > 1.7 ? 'rear' : 'chrome'))
+      if (id === 'su7-ultra' && material.startsWith('glass__18__'))
+        splitMaterial(doc, mesh, p, (x, y) => (Math.abs(x) > 1.82 && y < 0.95 ? 'lens' : ''))
+      if (id === 'haval-dog' && material.startsWith('lens__6__'))
+        splitMaterial(doc, mesh, p, (x) => (x > 1.6 ? 'rear' : ''))
+      if (id === 'range-sport' && material.startsWith('glass__20__'))
+        splitMaterial(doc, mesh, p, (x, y) => (Math.abs(x) > 1.73 && y < 1.24 ? 'lens' : ''))
+      // Mirrored right-side instances retain the original face order.
+      if (id === 'su7-ultra' && /^(rubber|rim|chrome)__/.test(material)) matchWinding(p)
+      if (id === 'e-w212' && material.startsWith('glass__2__'))
+        splitMaterial(doc, mesh, p, (x, y) => (x < -1.7 && y < 1 ? 'lens' : ''))
+      if (id === 'range-sport' && material.startsWith('trim__12__')) {
+        // The L461's black roof merges the surround and spoiler with the
+        // seals and crosspiece. Keep the panoramic centre completely clear.
+        const surround = [],
+          trim = []
+        for (const { min, max, tri } of connectedParts(p).values()) {
+          const target = min[1] > 1.59 && max[0] - min[0] > 0.1 ? surround : trim
+          for (const i of tri) target.push(i)
+        }
+        if (!surround.length || !trim.length) throw Error('Missing L461 roof surround')
+        applyGroups(
+          doc,
+          mesh,
+          p,
+          new Map([
+            ['paint', surround],
+            ['', trim],
+          ]),
+        )
+      }
+      if (id === 'su7-ultra' && material.startsWith('paint__19__')) {
+        // Keep the upright wing endplates and the four flush handles out
+        // of the wrap. Group entire CAD islands, never cut through a panel.
+        const trim = [],
+          body = []
+        for (const { min, max, tri } of connectedParts(p).values()) {
+          const wing = min[0] > 2.2 && min[1] > 1
+          const handle = min[1] > 0.72 && max[1] < 0.8 && Math.abs(min[2]) > 0.9
+          const target = wing || handle ? trim : body
+          for (const i of tri) target.push(i)
+        }
+        if (!trim.length || !body.length) throw Error('Missing SU7 exterior details')
+        applyGroups(
+          doc,
+          mesh,
+          p,
+          new Map([
+            ['trim', trim],
+            ['', body],
+          ]),
+        )
+      }
+
+      if (id === 'db11' && material.startsWith('glass__30__'))
+        splitMaterial(doc, mesh, p, (x, y) => (Math.abs(x) > 1.74 && y < 0.93 ? 'lens' : ''))
+      if (id === 'mclaren-p1' && material.startsWith('standard__29__'))
+        splitMaterial(doc, mesh, p, (x) => (x < -1.5 ? 'light' : x > 1.5 ? 'rear' : ''))
+      if (id === 'huracan' && material.startsWith('glass__1__'))
+        splitMaterial(doc, mesh, p, (x) => (Math.abs(x) > 1.62 ? 'lens' : ''))
+      if (id === 'roush' && material.startsWith('glass__6__'))
+        splitMaterial(doc, mesh, p, (x) => (Math.abs(x) > 1.78 ? 'lens' : ''))
+      if (id === 'legacy-bl') matchWinding(p)
+      if (id === 'legacy-bl' && material.startsWith('glass__11__'))
+        splitMaterial(doc, mesh, p, (x) => (x < -1.8 ? 'lens' : ''))
+      if (id === 'legacy-bl' && material.startsWith('chrome__10__'))
+        splitMaterial(doc, mesh, p, (x) => (x < -1.8 ? 'light' : ''))
+      if (id === 'huracan' && material.startsWith('trim__8__')) {
+        const trim = [],
+          rims = []
+        for (const { min, max, tri } of connectedParts(p).values()) {
+          const target =
+            min[1] > 0.05 && max[1] < 0.72 && Math.abs(min[2]) > 0.88 && max[0] - min[0] > 0.5 ? rims : trim
+          for (const i of tri) target.push(i)
+        }
+        if (!rims.length) throw Error('Missing Huracán rims')
+        applyGroups(
+          doc,
+          mesh,
+          p,
+          new Map([
+            ['rim', rims],
+            ['', trim],
+          ]),
+        )
+      }
+      if (id === 'mclaren-720s' && material.startsWith('trim__0__')) {
+        const trim = [],
+          roof = []
+        for (const { min, max, tri } of connectedParts(p).values()) {
+          const target = max[1] > 1.15 ? roof : trim
+          for (const i of tri) target.push(i)
+        }
+        if (!roof.length) throw Error('Missing 720S canopy')
+        applyGroups(
+          doc,
+          mesh,
+          p,
+          new Map([
+            ['paint', roof],
+            ['', trim],
+          ]),
+        )
+      }
+      if (id === 'db11' && material.startsWith('standard__4__'))
+        splitMaterial(doc, mesh, p, (x, y, z) => (x > 1.8 && y > 0.7 && Math.abs(z) > 0.52 ? 'rear' : ''))
+      if (id === 'roush' && material.startsWith('rubber__18__')) {
+        // Only Wheel2A is used. It contains complete wheels, including a
+        // roughly 20-inch spoke face inside the sidewall of each tyre.
+        splitMaterial(doc, mesh, p, (x, y) => {
+          const cx = x < 0 ? -1.416 : 1.282
+          return Math.hypot(x - cx, y - 0.35) < 0.268 ? 'rim' : ''
+        })
+      }
+      if (id === 'porsche-918' && material.startsWith('glass__22__'))
+        splitMaterial(doc, mesh, p, (x) => (x < -1.52 ? 'lens' : ''))
+
+      if (id === 'm3-g80' && material.startsWith('trim__70__')) {
+        // This source combines the rear light shells and body trim.
+        splitMaterial(doc, mesh, p, (x, y, z) =>
+          x > 1.86 && y > 0.785 && y < 0.945 && Math.abs(z) > 0.28 ? 'red' : '',
+        )
+      }
+
       if (id === 'xingchen') splitWuling(doc, mesh, p, Number(material.split('__')[1]))
       if (id === 'passat' && [5, 7, 9, 10].includes(Number(material.split('__')[1])))
         mirrorPassatWheels(mesh, p)

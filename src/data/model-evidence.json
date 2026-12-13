@@ -1,0 +1,2762 @@
+{
+  "model3": {
+    "triangles": 737161,
+    "paintTriangles": 149676,
+    "paintAreaM2": 13.905,
+    "glassTriangles": 13696,
+    "uvRatio": 0.99984,
+    "dimensionsMm": [
+      4694,
+      2115,
+      1403
+    ],
+    "wheelbaseMm": 2865,
+    "contactErrorMm": 0.02,
+    "coverage": [
+      0.46169,
+      0.4617,
+      0.43061,
+      0.18118,
+      0.45634,
+      0.07077
+    ],
+    "maxMismatch": 0.003
+  },
+  "taycan": {
+    "triangles": 369603,
+    "paintTriangles": 59263,
+    "paintAreaM2": 18.614,
+    "glassTriangles": 6384,
+    "uvRatio": 0.43028,
+    "dimensionsMm": [
+      4963,
+      2145,
+      1413
+    ],
+    "wheelbaseMm": 2891,
+    "contactErrorMm": 0.03,
+    "coverage": [
+      0.39059,
+      0.39059,
+      0.73452,
+      0.06258,
+      0.21489,
+      0.52863
+    ],
+    "maxMismatch": 0.00281
+  },
+  "supra": {
+    "triangles": 270745,
+    "paintTriangles": 50888,
+    "paintAreaM2": 16.68,
+    "glassTriangles": 956,
+    "uvRatio": 0.95719,
+    "dimensionsMm": [
+      4380,
+      2001,
+      1241
+    ],
+    "wheelbaseMm": 2255,
+    "contactErrorMm": 4.42,
+    "coverage": [
+      0.33143,
+      0.33143,
+      0.27949,
+      0.09564,
+      0.14699,
+      0.34932
+    ],
+    "maxMismatch": 0.00188
+  },
+  "rx7": {
+    "triangles": 361450,
+    "paintTriangles": 104096,
+    "paintAreaM2": 14.176,
+    "glassTriangles": 14352,
+    "uvRatio": 0.27736,
+    "dimensionsMm": [
+      4285,
+      2027,
+      1265
+    ],
+    "wheelbaseMm": 2416,
+    "contactErrorMm": 4.29,
+    "coverage": [
+      0.39267,
+      0.39264,
+      0.87684,
+      0.1442,
+      0.30621,
+      0.34003
+    ],
+    "maxMismatch": 0.00301
+  },
+  "evo": {
+    "triangles": 325729,
+    "paintTriangles": 82502,
+    "paintAreaM2": 14.772,
+    "glassTriangles": 6040,
+    "uvRatio": 0.99827,
+    "dimensionsMm": [
+      4490,
+      1982,
+      1517
+    ],
+    "wheelbaseMm": 2644,
+    "contactErrorMm": 0.01,
+    "coverage": [
+      0.47329,
+      0.47328,
+      0.65762,
+      0.12834,
+      0.46832,
+      0.52959
+    ],
+    "maxMismatch": 0.0029
+  },
+  "amg": {
+    "triangles": 114667,
+    "paintTriangles": 2048,
+    "paintAreaM2": 10.718,
+    "glassTriangles": 224,
+    "uvRatio": 0.00058,
+    "dimensionsMm": [
+      4550,
+      2023,
+      1303
+    ],
+    "wheelbaseMm": 2642,
+    "contactErrorMm": 0.03,
+    "coverage": [
+      0.3942,
+      0.3942,
+      0.80569,
+      0.06175,
+      0.33276,
+      0.10415
+    ],
+    "maxMismatch": 0.00312
+  },
+  "nsx": {
+    "triangles": 100362,
+    "paintTriangles": 18774,
+    "paintAreaM2": 12.633,
+    "glassTriangles": 698,
+    "uvRatio": 0.00763,
+    "dimensionsMm": [
+      4430,
+      1962,
+      1165
+    ],
+    "wheelbaseMm": 2540,
+    "contactErrorMm": 0.02,
+    "coverage": [
+      0.40344,
+      0.4034,
+      0.71549,
+      0.10631,
+      0.28345,
+      0.25631
+    ],
+    "maxMismatch": 0.0036
+  },
+  "r8": {
+    "triangles": 792026,
+    "paintTriangles": 139696,
+    "paintAreaM2": 13.968,
+    "glassTriangles": 6912,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4430,
+      2048,
+      1244
+    ],
+    "wheelbaseMm": 2647,
+    "contactErrorMm": 0.24,
+    "coverage": [
+      0.34982,
+      0.34982,
+      0.65287,
+      0.07735,
+      0.37827,
+      0.4738
+    ],
+    "maxMismatch": 0.00404
+  },
+  "turbo": {
+    "triangles": 197545,
+    "paintTriangles": 44092,
+    "paintAreaM2": 9.827,
+    "glassTriangles": 3294,
+    "uvRatio": 0.99522,
+    "dimensionsMm": [
+      4290,
+      1907,
+      1644
+    ],
+    "wheelbaseMm": 2271,
+    "contactErrorMm": 0.13,
+    "coverage": [
+      0.34279,
+      0.34258,
+      0.80343,
+      0.07894,
+      0.11562,
+      0.36226
+    ],
+    "maxMismatch": 0.00394
+  },
+  "m4": {
+    "triangles": 275391,
+    "paintTriangles": 34062,
+    "paintAreaM2": 15.382,
+    "glassTriangles": 1548,
+    "uvRatio": 0.99591,
+    "dimensionsMm": [
+      4794,
+      2086,
+      1429
+    ],
+    "wheelbaseMm": 2858,
+    "contactErrorMm": 3.06,
+    "coverage": [
+      0.39733,
+      0.39731,
+      0.7886,
+      0.10612,
+      0.33679,
+      0.10175
+    ],
+    "maxMismatch": 0.00268
+  },
+  "hongqi-h9": {
+    "triangles": 127473,
+    "paintTriangles": 15690,
+    "paintAreaM2": 13.788,
+    "glassTriangles": 1208,
+    "uvRatio": 0.99646,
+    "dimensionsMm": [
+      5137,
+      2150,
+      1397
+    ],
+    "wheelbaseMm": 3066,
+    "contactErrorMm": 9.16,
+    "coverage": [
+      0.44086,
+      0.44013,
+      0.67024,
+      0.10216,
+      0.31377,
+      0.31683
+    ],
+    "maxMismatch": 0.00357
+  },
+  "civic": {
+    "triangles": 594854,
+    "paintTriangles": 233664,
+    "paintAreaM2": 11.511,
+    "glassTriangles": 14720,
+    "uvRatio": 0.99988,
+    "dimensionsMm": [
+      4557,
+      2029,
+      1421
+    ],
+    "wheelbaseMm": 2661,
+    "contactErrorMm": 0.03,
+    "coverage": [
+      0.38124,
+      0.38125,
+      0.63456,
+      0.05232,
+      0.35214,
+      0.62325
+    ],
+    "maxMismatch": 0.00378
+  },
+  "urus": {
+    "triangles": 216365,
+    "paintTriangles": 25793,
+    "paintAreaM2": 16.114,
+    "glassTriangles": 1384,
+    "uvRatio": 0.99986,
+    "dimensionsMm": [
+      5112,
+      2259,
+      1623
+    ],
+    "wheelbaseMm": 3015,
+    "contactErrorMm": 3.8,
+    "coverage": [
+      0.35082,
+      0.35075,
+      0.714,
+      0.03874,
+      0.31589,
+      0.72112
+    ],
+    "maxMismatch": 0.00382
+  },
+  "explorer": {
+    "triangles": 281953,
+    "paintTriangles": 41718,
+    "paintAreaM2": 13.565,
+    "glassTriangles": 9172,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      5050,
+      2267,
+      1795
+    ],
+    "wheelbaseMm": 3001,
+    "contactErrorMm": 0.05,
+    "coverage": [
+      0.33601,
+      0.33605,
+      0.60802,
+      0.0875,
+      0.24326,
+      0.4382
+    ],
+    "maxMismatch": 0.01164
+  },
+  "su7": {
+    "triangles": 92410,
+    "paintTriangles": 22178,
+    "paintAreaM2": 14.203,
+    "glassTriangles": 1036,
+    "uvRatio": 1,
+    "dimensionsMm": [
+      4997,
+      2240,
+      1437
+    ],
+    "wheelbaseMm": 3004,
+    "contactErrorMm": 0.05,
+    "coverage": [
+      0.38616,
+      0.38617,
+      0.71143,
+      0.10425,
+      0.28833,
+      0.08038
+    ],
+    "maxMismatch": 0.00341
+  },
+  "models": {
+    "triangles": 128701,
+    "paintTriangles": 26636,
+    "paintAreaM2": 34.379,
+    "glassTriangles": 2000,
+    "uvRatio": 0.29263,
+    "dimensionsMm": [
+      4979,
+      2208,
+      1482
+    ],
+    "wheelbaseMm": 2947,
+    "contactErrorMm": 0.07,
+    "coverage": [
+      0.44479,
+      0.44458,
+      0.68593,
+      0.11898,
+      0.40512,
+      0.11212
+    ],
+    "maxMismatch": 0.00281
+  },
+  "modely": {
+    "triangles": 1028295,
+    "paintTriangles": 203448,
+    "paintAreaM2": 10.209,
+    "glassTriangles": 13314,
+    "uvRatio": 1,
+    "dimensionsMm": [
+      4750,
+      2029,
+      1571
+    ],
+    "wheelbaseMm": 2881,
+    "contactErrorMm": 0.22,
+    "coverage": [
+      0.41407,
+      0.41411,
+      0.62132,
+      0.2104,
+      0.35557,
+      0.12161
+    ],
+    "maxMismatch": 0.00388
+  },
+  "k5": {
+    "triangles": 166620,
+    "paintTriangles": 19572,
+    "paintAreaM2": 10.856,
+    "glassTriangles": 816,
+    "uvRatio": 1,
+    "dimensionsMm": [
+      4845,
+      2095,
+      1424
+    ],
+    "wheelbaseMm": 2797,
+    "contactErrorMm": 0.03,
+    "coverage": [
+      0.45712,
+      0.4571,
+      0.61246,
+      0.12855,
+      0.3666,
+      0.07371
+    ],
+    "maxMismatch": 0.00291
+  },
+  "xpeng-p7": {
+    "triangles": 458716,
+    "paintTriangles": 59850,
+    "paintAreaM2": 16.204,
+    "glassTriangles": 5428,
+    "uvRatio": 0.80779,
+    "dimensionsMm": [
+      4880,
+      2159,
+      1437
+    ],
+    "wheelbaseMm": 2987,
+    "contactErrorMm": 4.35,
+    "coverage": [
+      0.38622,
+      0.38622,
+      0.74209,
+      0.15306,
+      0.32903,
+      0.07027
+    ],
+    "maxMismatch": 0.0026
+  },
+  "a45": {
+    "triangles": 447156,
+    "paintTriangles": 61890,
+    "paintAreaM2": 10.971,
+    "glassTriangles": 3552,
+    "uvRatio": 1,
+    "dimensionsMm": [
+      4367,
+      2039,
+      1436
+    ],
+    "wheelbaseMm": 2730,
+    "contactErrorMm": 0.01,
+    "coverage": [
+      0.4537,
+      0.45394,
+      0.73065,
+      0.09018,
+      0.39237,
+      0.30019
+    ],
+    "maxMismatch": 0.00395
+  },
+  "ae86": {
+    "triangles": 35565,
+    "paintTriangles": 9750,
+    "paintAreaM2": 10.435,
+    "glassTriangles": 366,
+    "uvRatio": 0.29519,
+    "dimensionsMm": [
+      4205,
+      1882,
+      1289
+    ],
+    "wheelbaseMm": 2398,
+    "contactErrorMm": 6.43,
+    "coverage": [
+      0.45491,
+      0.45439,
+      0.80816,
+      0.16628,
+      0.35743,
+      0.48077
+    ],
+    "maxMismatch": 0.00451
+  },
+  "supra-a80": {
+    "triangles": 59482,
+    "paintTriangles": 13300,
+    "paintAreaM2": 13.607,
+    "glassTriangles": 838,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4520,
+      1988,
+      1241
+    ],
+    "wheelbaseMm": 2562,
+    "contactErrorMm": 0,
+    "coverage": [
+      0.43352,
+      0.43353,
+      0.80524,
+      0.15716,
+      0.40929,
+      0.35704
+    ],
+    "maxMismatch": 0.00277
+  },
+  "civic-ek9": {
+    "triangles": 92642,
+    "paintTriangles": 19403,
+    "paintAreaM2": 17.407,
+    "glassTriangles": 914,
+    "uvRatio": 1,
+    "dimensionsMm": [
+      4180,
+      1959,
+      1320
+    ],
+    "wheelbaseMm": 2631,
+    "contactErrorMm": 3.77,
+    "coverage": [
+      0.49146,
+      0.48886,
+      0.75219,
+      0.15913,
+      0.57316,
+      0.63063
+    ],
+    "maxMismatch": 0.00406
+  },
+  "camaro": {
+    "triangles": 111653,
+    "paintTriangles": 18261,
+    "paintAreaM2": 17.918,
+    "glassTriangles": 260,
+    "uvRatio": 0.99837,
+    "dimensionsMm": [
+      4784,
+      2105,
+      1421
+    ],
+    "wheelbaseMm": 2826,
+    "contactErrorMm": 0.03,
+    "coverage": [
+      0.46164,
+      0.46163,
+      0.76023,
+      0.12701,
+      0.3098,
+      0.5847
+    ],
+    "maxMismatch": 0.00325
+  },
+  "mazda6": {
+    "triangles": 65317,
+    "paintTriangles": 4262,
+    "paintAreaM2": 12.246,
+    "glassTriangles": 169,
+    "uvRatio": 0.00864,
+    "dimensionsMm": [
+      4680,
+      2020,
+      1598
+    ],
+    "wheelbaseMm": 2673,
+    "contactErrorMm": 0.02,
+    "coverage": [
+      0.44952,
+      0.44936,
+      0.633,
+      0.1273,
+      0.39268,
+      0.51227
+    ],
+    "maxMismatch": 0.00434
+  },
+  "skyline-r32": {
+    "triangles": 98452,
+    "paintTriangles": 6118,
+    "paintAreaM2": 11.635,
+    "glassTriangles": 392,
+    "uvRatio": 0.95361,
+    "dimensionsMm": [
+      4545,
+      1914,
+      1288
+    ],
+    "wheelbaseMm": 2620,
+    "contactErrorMm": 0.02,
+    "coverage": [
+      0.37678,
+      0.37676,
+      0.82267,
+      0.08691,
+      0.39766,
+      0.39598
+    ],
+    "maxMismatch": 0.00388
+  },
+  "300zx": {
+    "triangles": 102624,
+    "paintTriangles": 7862,
+    "paintAreaM2": 10.573,
+    "glassTriangles": 840,
+    "uvRatio": 0.00013,
+    "dimensionsMm": [
+      4305,
+      2076,
+      1212
+    ],
+    "wheelbaseMm": 2437,
+    "contactErrorMm": 0,
+    "coverage": [
+      0.3943,
+      0.39428,
+      0.80593,
+      0.08379,
+      0.32046,
+      0.16236
+    ],
+    "maxMismatch": 0.00301
+  },
+  "sc300": {
+    "triangles": 95178,
+    "paintTriangles": 7020,
+    "paintAreaM2": 11.469,
+    "glassTriangles": 1364,
+    "uvRatio": 0.00063,
+    "dimensionsMm": [
+      4860,
+      1980,
+      1333
+    ],
+    "wheelbaseMm": 2678,
+    "contactErrorMm": 4.69,
+    "coverage": [
+      0.38742,
+      0.38715,
+      0.75002,
+      0.10837,
+      0.36209,
+      0.35286
+    ],
+    "maxMismatch": 0.00212
+  },
+  "s55": {
+    "triangles": 67818,
+    "paintTriangles": 15980,
+    "paintAreaM2": 17.758,
+    "glassTriangles": 508,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      5043,
+      1984,
+      1477
+    ],
+    "wheelbaseMm": 3041,
+    "contactErrorMm": 0.02,
+    "coverage": [
+      0.41349,
+      0.41349,
+      0.58522,
+      0.11911,
+      0.34886,
+      0.50041
+    ],
+    "maxMismatch": 0.00574
+  },
+  "mustang": {
+    "triangles": 125291,
+    "paintTriangles": 15293,
+    "paintAreaM2": 15.663,
+    "glassTriangles": 826,
+    "uvRatio": 0.88977,
+    "dimensionsMm": [
+      4788,
+      1969,
+      1420
+    ],
+    "wheelbaseMm": 2712,
+    "contactErrorMm": 2.92,
+    "coverage": [
+      0.42321,
+      0.42332,
+      0.84842,
+      0.10478,
+      0.24806,
+      0.42778
+    ],
+    "maxMismatch": 0.00413
+  },
+  "mini": {
+    "triangles": 956416,
+    "paintTriangles": 86208,
+    "paintAreaM2": 8.222,
+    "glassTriangles": 7632,
+    "uvRatio": 0.57946,
+    "dimensionsMm": [
+      3054,
+      1481,
+      1292
+    ],
+    "wheelbaseMm": 1989,
+    "contactErrorMm": 3.02,
+    "coverage": [
+      0.54398,
+      0.54398,
+      0.75595,
+      0.09355,
+      0.48697,
+      0.98775
+    ],
+    "maxMismatch": 0.00208
+  },
+  "xingchen": {
+    "triangles": 142745,
+    "paintTriangles": 23414,
+    "paintAreaM2": 12.638,
+    "glassTriangles": 1130,
+    "uvRatio": 0.80789,
+    "dimensionsMm": [
+      4594,
+      1989,
+      1741
+    ],
+    "wheelbaseMm": 2772,
+    "contactErrorMm": 0.39,
+    "coverage": [
+      0.4295,
+      0.42792,
+      0.62821,
+      0.10001,
+      0.31689,
+      0.2949
+    ],
+    "maxMismatch": 0.00309
+  },
+  "fairlady-z": {
+    "triangles": 67294,
+    "paintTriangles": 26700,
+    "paintAreaM2": 11.624,
+    "glassTriangles": 760,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4382,
+      2019,
+      1389
+    ],
+    "wheelbaseMm": 2683,
+    "contactErrorMm": 0.02,
+    "coverage": [
+      0.46122,
+      0.46081,
+      0.86288,
+      0.0607,
+      0.23074,
+      0.46558
+    ],
+    "maxMismatch": 0.00286
+  },
+  "accord": {
+    "triangles": 427762,
+    "paintTriangles": 46082,
+    "paintAreaM2": 25.54,
+    "glassTriangles": 2564,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4882,
+      2140,
+      1436
+    ],
+    "wheelbaseMm": 2820,
+    "contactErrorMm": 0.03,
+    "coverage": [
+      0.43018,
+      0.43021,
+      0.66334,
+      0.08296,
+      0.38108,
+      0.45582
+    ],
+    "maxMismatch": 0.00397
+  },
+  "impreza": {
+    "triangles": 58778,
+    "paintTriangles": 14138,
+    "paintAreaM2": 19.717,
+    "glassTriangles": 1712,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4350,
+      1845,
+      1403
+    ],
+    "wheelbaseMm": 2503,
+    "contactErrorMm": 0.06,
+    "coverage": [
+      0.47112,
+      0.47111,
+      0.73663,
+      0.15971,
+      0.42332,
+      0.44327
+    ],
+    "maxMismatch": 0.00438
+  },
+  "m3-e30": {
+    "triangles": 360217,
+    "paintTriangles": 63438,
+    "paintAreaM2": 12.515,
+    "glassTriangles": 2440,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4345,
+      1774,
+      1370
+    ],
+    "wheelbaseMm": 2570,
+    "contactErrorMm": 0.03,
+    "coverage": [
+      0.47654,
+      0.47625,
+      0.77662,
+      0.14834,
+      0.42347,
+      0.55424
+    ],
+    "maxMismatch": 0.00574
+  },
+  "m3-f80": {
+    "triangles": 901407,
+    "paintTriangles": 282360,
+    "paintAreaM2": 11.017,
+    "glassTriangles": 9598,
+    "uvRatio": 0.38043,
+    "dimensionsMm": [
+      4671,
+      2029,
+      1444
+    ],
+    "wheelbaseMm": 2805,
+    "contactErrorMm": 0.02,
+    "coverage": [
+      0.44243,
+      0.44255,
+      0.74648,
+      0.12266,
+      0.4115,
+      0.06286
+    ],
+    "maxMismatch": 0.00328
+  },
+  "i8": {
+    "triangles": 582260,
+    "paintTriangles": 59514,
+    "paintAreaM2": 11.092,
+    "glassTriangles": 2212,
+    "uvRatio": 0.97358,
+    "dimensionsMm": [
+      4689,
+      2161,
+      1284
+    ],
+    "wheelbaseMm": 2860,
+    "contactErrorMm": 0,
+    "coverage": [
+      0.3678,
+      0.36759,
+      0.48347,
+      0.07739,
+      0.20732,
+      0.11213
+    ],
+    "maxMismatch": 0.00418
+  },
+  "sylphy": {
+    "triangles": 118811,
+    "paintTriangles": 24862,
+    "paintAreaM2": 16.541,
+    "glassTriangles": 3134,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4677,
+      2023,
+      1481
+    ],
+    "wheelbaseMm": 2701,
+    "contactErrorMm": 0.68,
+    "coverage": [
+      0.47042,
+      0.47047,
+      0.53414,
+      0.10683,
+      0.37152,
+      0.44997
+    ],
+    "maxMismatch": 0.00507
+  },
+  "sentra": {
+    "triangles": 311211,
+    "paintTriangles": 73447,
+    "paintAreaM2": 20.103,
+    "glassTriangles": 2701,
+    "uvRatio": 0.52,
+    "dimensionsMm": [
+      4625,
+      2040,
+      1479
+    ],
+    "wheelbaseMm": 2677,
+    "contactErrorMm": 3.81,
+    "coverage": [
+      0.50249,
+      0.50419,
+      0.51183,
+      0.1228,
+      0.46201,
+      0.58518
+    ],
+    "maxMismatch": 0.00443
+  },
+  "skyline-r34": {
+    "triangles": 183359,
+    "paintTriangles": 54999,
+    "paintAreaM2": 12.893,
+    "glassTriangles": 908,
+    "uvRatio": 1,
+    "dimensionsMm": [
+      4600,
+      2004,
+      1400
+    ],
+    "wheelbaseMm": 2681,
+    "contactErrorMm": 5.18,
+    "coverage": [
+      0.42357,
+      0.42701,
+      0.78237,
+      0.13938,
+      0.4244,
+      0.44071
+    ],
+    "maxMismatch": 0.0033
+  },
+  "skyline-c110": {
+    "triangles": 290988,
+    "paintTriangles": 101728,
+    "paintAreaM2": 11.516,
+    "glassTriangles": 2044,
+    "uvRatio": 0.99996,
+    "dimensionsMm": [
+      4460,
+      1788,
+      1317
+    ],
+    "wheelbaseMm": 2600,
+    "contactErrorMm": 0.02,
+    "coverage": [
+      0.44604,
+      0.44605,
+      0.8244,
+      0.07582,
+      0.19957,
+      0.5693
+    ],
+    "maxMismatch": 0.0056
+  },
+  "240z": {
+    "triangles": 196634,
+    "paintTriangles": 30404,
+    "paintAreaM2": 11.061,
+    "glassTriangles": 3238,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4115,
+      1746,
+      1169
+    ],
+    "wheelbaseMm": 2323,
+    "contactErrorMm": 0.1,
+    "coverage": [
+      0.42474,
+      0.42588,
+      0.85326,
+      0.1,
+      0.18417,
+      0.42587
+    ],
+    "maxMismatch": 0.00373
+  },
+  "tt": {
+    "triangles": 741740,
+    "paintTriangles": 54440,
+    "paintAreaM2": 10.655,
+    "glassTriangles": 5476,
+    "uvRatio": 0.65427,
+    "dimensionsMm": [
+      4041,
+      1860,
+      1551
+    ],
+    "wheelbaseMm": 2434,
+    "contactErrorMm": 1.04,
+    "coverage": [
+      0.48477,
+      0.48146,
+      0.6959,
+      0.19415,
+      0.44984,
+      0.56877
+    ],
+    "maxMismatch": 0.00285
+  },
+  "swift": {
+    "triangles": 424172,
+    "paintTriangles": 43043,
+    "paintAreaM2": 10.746,
+    "glassTriangles": 972,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      3845,
+      1849,
+      1626
+    ],
+    "wheelbaseMm": 2452,
+    "contactErrorMm": 0.07,
+    "coverage": [
+      0.5115,
+      0.51137,
+      0.59407,
+      0.14642,
+      0.56867,
+      0.79683
+    ],
+    "maxMismatch": 0.0053
+  },
+  "f150": {
+    "triangles": 856238,
+    "paintTriangles": 142566,
+    "paintAreaM2": 15.876,
+    "glassTriangles": 876,
+    "uvRatio": 0.68403,
+    "dimensionsMm": [
+      5588,
+      2551,
+      1969
+    ],
+    "wheelbaseMm": 3425,
+    "contactErrorMm": 0.2,
+    "coverage": [
+      0.34498,
+      0.34519,
+      0.51074,
+      0.0378,
+      0.14089,
+      0.33983
+    ],
+    "maxMismatch": 0.00474
+  },
+  "q3": {
+    "triangles": 343432,
+    "paintTriangles": 15634,
+    "paintAreaM2": 10.191,
+    "glassTriangles": 2196,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4500,
+      2009,
+      1570
+    ],
+    "wheelbaseMm": 2654,
+    "contactErrorMm": 0.01,
+    "coverage": [
+      0.34693,
+      0.3466,
+      0.63138,
+      0.04575,
+      0.21874,
+      0.74793
+    ],
+    "maxMismatch": 0.00333
+  },
+  "cherokee": {
+    "triangles": 363057,
+    "paintTriangles": 47285,
+    "paintAreaM2": 23.47,
+    "glassTriangles": 1430,
+    "uvRatio": 0.9954,
+    "dimensionsMm": [
+      4846,
+      2142,
+      1782
+    ],
+    "wheelbaseMm": 2900,
+    "contactErrorMm": 0.63,
+    "coverage": [
+      0.50297,
+      0.50299,
+      0.62713,
+      0.15533,
+      0.32114,
+      0.68878
+    ],
+    "maxMismatch": 0.00423
+  },
+  "fortuner": {
+    "triangles": 267614,
+    "paintTriangles": 24644,
+    "paintAreaM2": 20.022,
+    "glassTriangles": 18048,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4795,
+      2125,
+      1863
+    ],
+    "wheelbaseMm": 2723,
+    "contactErrorMm": 0.32,
+    "coverage": [
+      0.3921,
+      0.39176,
+      0.59748,
+      0.06042,
+      0.29688,
+      0.01793
+    ],
+    "maxMismatch": 0.00247
+  },
+  "xc90": {
+    "triangles": 319284,
+    "paintTriangles": 15638,
+    "paintAreaM2": 17.743,
+    "glassTriangles": 1395,
+    "uvRatio": 0.69428,
+    "dimensionsMm": [
+      4807,
+      2004,
+      1811
+    ],
+    "wheelbaseMm": 2863,
+    "contactErrorMm": 2.62,
+    "coverage": [
+      0.3478,
+      0.34834,
+      0.66885,
+      0.06173,
+      0.24181,
+      0.53707
+    ],
+    "maxMismatch": 0.00487
+  },
+  "lc500": {
+    "triangles": 283740,
+    "paintTriangles": 35283,
+    "paintAreaM2": 13.155,
+    "glassTriangles": 402,
+    "uvRatio": 1,
+    "dimensionsMm": [
+      4770,
+      2050,
+      1203
+    ],
+    "wheelbaseMm": 2700,
+    "contactErrorMm": 26.13,
+    "coverage": [
+      0.38288,
+      0.383,
+      0.69765,
+      0.07151,
+      0.38168,
+      0.04163
+    ],
+    "maxMismatch": 0.00237
+  },
+  "crv": {
+    "triangles": 158258,
+    "paintTriangles": 14189,
+    "paintAreaM2": 9.869,
+    "glassTriangles": 2346,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4720,
+      1959,
+      1617
+    ],
+    "wheelbaseMm": 2611,
+    "contactErrorMm": 8.91,
+    "coverage": [
+      0.32062,
+      0.32053,
+      0.40585,
+      0.04228,
+      0.2831,
+      0.61604
+    ],
+    "maxMismatch": 0.0054
+  },
+  "q7": {
+    "triangles": 139892,
+    "paintTriangles": 7992,
+    "paintAreaM2": 14.793,
+    "glassTriangles": 422,
+    "uvRatio": 1,
+    "dimensionsMm": [
+      5089,
+      2221,
+      1746
+    ],
+    "wheelbaseMm": 3009,
+    "contactErrorMm": 0.06,
+    "coverage": [
+      0.46641,
+      0.46571,
+      0.59702,
+      0.10578,
+      0.34983,
+      0.32102
+    ],
+    "maxMismatch": 0.00733
+  },
+  "prius": {
+    "triangles": 72243,
+    "paintTriangles": 7813,
+    "paintAreaM2": 13.67,
+    "glassTriangles": 4411,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4460,
+      1758,
+      1663
+    ],
+    "wheelbaseMm": 2729,
+    "contactErrorMm": 1.74,
+    "coverage": [
+      0.51619,
+      0.5164,
+      0.48498,
+      0.21104,
+      0.4845,
+      0.63185
+    ],
+    "maxMismatch": 0.00377
+  },
+  "focus": {
+    "triangles": 89011,
+    "paintTriangles": 13946,
+    "paintAreaM2": 11.462,
+    "glassTriangles": 520,
+    "uvRatio": 1,
+    "dimensionsMm": [
+      4362,
+      1981,
+      1508
+    ],
+    "wheelbaseMm": 2654,
+    "contactErrorMm": 0.01,
+    "coverage": [
+      0.48776,
+      0.49064,
+      0.55672,
+      0.1217,
+      0.45195,
+      0.63229
+    ],
+    "maxMismatch": 0.00313
+  },
+  "yinyang": {
+    "triangles": 900389,
+    "paintTriangles": 21950,
+    "paintAreaM2": 14.1,
+    "glassTriangles": 1167,
+    "uvRatio": 0.34365,
+    "dimensionsMm": [
+      5096,
+      2292,
+      1579
+    ],
+    "wheelbaseMm": 3314,
+    "contactErrorMm": 0.02,
+    "coverage": [
+      0.27585,
+      0.27448,
+      0.52375,
+      0.18222,
+      0.37422,
+      0.04586
+    ],
+    "maxMismatch": 0.00253
+  },
+  "crown": {
+    "triangles": 484479,
+    "paintTriangles": 156768,
+    "paintAreaM2": 28.86,
+    "glassTriangles": 3904,
+    "uvRatio": 0.72665,
+    "dimensionsMm": [
+      4860,
+      2072,
+      1316
+    ],
+    "wheelbaseMm": 2717,
+    "contactErrorMm": 0.14,
+    "coverage": [
+      0.43085,
+      0.43118,
+      0.77154,
+      0.15361,
+      0.25041,
+      0.46127
+    ],
+    "maxMismatch": 0.00487
+  },
+  "cx5": {
+    "triangles": 238188,
+    "paintTriangles": 66248,
+    "paintAreaM2": 13.952,
+    "glassTriangles": 704,
+    "uvRatio": 0.93461,
+    "dimensionsMm": [
+      4540,
+      2168,
+      1637
+    ],
+    "wheelbaseMm": 2686,
+    "contactErrorMm": 0.01,
+    "coverage": [
+      0.37941,
+      0.37936,
+      0.63172,
+      0.10799,
+      0.30206,
+      0.69979
+    ],
+    "maxMismatch": 0.00416
+  },
+  "corolla": {
+    "triangles": 131208,
+    "paintTriangles": 23292,
+    "paintAreaM2": 8.236,
+    "glassTriangles": 1344,
+    "uvRatio": 0.63149,
+    "dimensionsMm": [
+      4180,
+      1792,
+      1268
+    ],
+    "wheelbaseMm": 2428,
+    "contactErrorMm": 0.03,
+    "coverage": [
+      0.36511,
+      0.3651,
+      0.77941,
+      0.04858,
+      0.2186,
+      0.54234
+    ],
+    "maxMismatch": 0.00307
+  },
+  "abarth500": {
+    "triangles": 783133,
+    "paintTriangles": 33592,
+    "paintAreaM2": 9.677,
+    "glassTriangles": 4640,
+    "uvRatio": 0.97894,
+    "dimensionsMm": [
+      3657,
+      1892,
+      1517
+    ],
+    "wheelbaseMm": 2313,
+    "contactErrorMm": 0.11,
+    "coverage": [
+      0.53896,
+      0.53896,
+      0.53737,
+      0.16187,
+      0.45416,
+      0.75291
+    ],
+    "maxMismatch": 0.00407
+  },
+  "318d": {
+    "triangles": 335774,
+    "paintTriangles": 61772,
+    "paintAreaM2": 12.448,
+    "glassTriangles": 10430,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4624,
+      1974,
+      1430
+    ],
+    "wheelbaseMm": 2808,
+    "contactErrorMm": 3.08,
+    "coverage": [
+      0.43564,
+      0.43576,
+      0.72216,
+      0.11368,
+      0.39867,
+      0.5046
+    ],
+    "maxMismatch": 0.00551
+  },
+  "gtr": {
+    "triangles": 393224,
+    "paintTriangles": 115124,
+    "paintAreaM2": 35.652,
+    "glassTriangles": 3300,
+    "uvRatio": 0.2743,
+    "dimensionsMm": [
+      4690,
+      2084,
+      1448
+    ],
+    "wheelbaseMm": 2780,
+    "contactErrorMm": 0.04,
+    "coverage": [
+      0.41436,
+      0.41426,
+      0.74043,
+      0.05351,
+      0.40952,
+      0.56348
+    ],
+    "maxMismatch": 0.0023
+  },
+  "brz": {
+    "triangles": 132126,
+    "paintTriangles": 18244,
+    "paintAreaM2": 15.9,
+    "glassTriangles": 826,
+    "uvRatio": 1,
+    "dimensionsMm": [
+      4240,
+      2030,
+      1214
+    ],
+    "wheelbaseMm": 2454,
+    "contactErrorMm": 8.33,
+    "coverage": [
+      0.41384,
+      0.41304,
+      0.74154,
+      0.17199,
+      0.38496,
+      0.41759
+    ],
+    "maxMismatch": 0.00305
+  },
+  "etron": {
+    "triangles": 41537,
+    "paintTriangles": 6214,
+    "paintAreaM2": 12.382,
+    "glassTriangles": 1204,
+    "uvRatio": 1,
+    "dimensionsMm": [
+      4901,
+      2029,
+      1638
+    ],
+    "wheelbaseMm": 2924,
+    "contactErrorMm": 0.24,
+    "coverage": [
+      0.32767,
+      0.32766,
+      0.69753,
+      0.06187,
+      0.25016,
+      0.68371
+    ],
+    "maxMismatch": 0.00375
+  },
+  "190e": {
+    "triangles": 178477,
+    "paintTriangles": 54559,
+    "paintAreaM2": 13.91,
+    "glassTriangles": 884,
+    "uvRatio": 0.99226,
+    "dimensionsMm": [
+      4550,
+      1942,
+      1540
+    ],
+    "wheelbaseMm": 2737,
+    "contactErrorMm": 0.89,
+    "coverage": [
+      0.47952,
+      0.47964,
+      0.66067,
+      0.16206,
+      0.41219,
+      0.59773
+    ],
+    "maxMismatch": 0.0055
+  },
+  "silvia": {
+    "triangles": 152108,
+    "paintTriangles": 12554,
+    "paintAreaM2": 15.078,
+    "glassTriangles": 220,
+    "uvRatio": 1,
+    "dimensionsMm": [
+      4445,
+      1954,
+      1102
+    ],
+    "wheelbaseMm": 2330,
+    "contactErrorMm": 19.42,
+    "coverage": [
+      0.30135,
+      0.30136,
+      0.64281,
+      0.09962,
+      0.21793,
+      0.31891
+    ],
+    "maxMismatch": 0.00172
+  },
+  "evoque": {
+    "triangles": 40216,
+    "paintTriangles": 10120,
+    "paintAreaM2": 17.152,
+    "glassTriangles": 398,
+    "uvRatio": 0.81725,
+    "dimensionsMm": [
+      4365,
+      2118,
+      1619
+    ],
+    "wheelbaseMm": 2660,
+    "contactErrorMm": 0.02,
+    "coverage": [
+      0.38397,
+      0.38386,
+      0.68184,
+      0.13493,
+      0.31942,
+      0.76136
+    ],
+    "maxMismatch": 0.00306
+  },
+  "passat": {
+    "triangles": 576901,
+    "paintTriangles": 99080,
+    "paintAreaM2": 12.281,
+    "glassTriangles": 12574,
+    "uvRatio": 0.31717,
+    "dimensionsMm": [
+      4767,
+      2115,
+      1397
+    ],
+    "wheelbaseMm": 2798,
+    "contactErrorMm": 0.01,
+    "coverage": [
+      0.43104,
+      0.43081,
+      0.62842,
+      0.0855,
+      0.37039,
+      0.35831
+    ],
+    "maxMismatch": 0.00621
+  },
+  "roadster": {
+    "triangles": 608850,
+    "paintTriangles": 154242,
+    "paintAreaM2": 8.39,
+    "glassTriangles": 53832,
+    "uvRatio": 0.98181,
+    "dimensionsMm": [
+      4200,
+      1717,
+      1071
+    ],
+    "wheelbaseMm": 2652,
+    "contactErrorMm": 7.97,
+    "coverage": [
+      0.35917,
+      0.36473,
+      0.63051,
+      0.15171,
+      0.35007,
+      0.05438
+    ],
+    "maxMismatch": 0.00196
+  },
+  "a4": {
+    "triangles": 635856,
+    "paintTriangles": 147840,
+    "paintAreaM2": 10.66,
+    "glassTriangles": 6336,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4573,
+      1926,
+      1393
+    ],
+    "wheelbaseMm": 2631,
+    "contactErrorMm": 1.52,
+    "coverage": [
+      0.45058,
+      0.45058,
+      0.6482,
+      0.11545,
+      0.37904,
+      0.07572
+    ],
+    "maxMismatch": 0.00204
+  },
+  "x5m": {
+    "triangles": 319318,
+    "paintTriangles": 37912,
+    "paintAreaM2": 42.511,
+    "glassTriangles": 8134,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4938,
+      2306,
+      1775
+    ],
+    "wheelbaseMm": 2965,
+    "contactErrorMm": 3.13,
+    "coverage": [
+      0.47547,
+      0.47508,
+      0.75395,
+      0.10486,
+      0.341,
+      0.3841
+    ],
+    "maxMismatch": 0.00379
+  },
+  "modelx": {
+    "triangles": 907048,
+    "paintTriangles": 329842,
+    "paintAreaM2": 33.759,
+    "glassTriangles": 21194,
+    "uvRatio": 0.99324,
+    "dimensionsMm": [
+      5037,
+      2147,
+      1676
+    ],
+    "wheelbaseMm": 2916,
+    "contactErrorMm": 2.05,
+    "coverage": [
+      0.43989,
+      0.43975,
+      0.56041,
+      0.20496,
+      0.26328,
+      0.0596
+    ],
+    "maxMismatch": 0.00424
+  },
+  "defender": {
+    "triangles": 359306,
+    "paintTriangles": 56178,
+    "paintAreaM2": 26.246,
+    "glassTriangles": 8168,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      5018,
+      2110,
+      1978
+    ],
+    "wheelbaseMm": 3015,
+    "contactErrorMm": 0.3,
+    "coverage": [
+      0.31185,
+      0.31162,
+      0.62641,
+      0.10561,
+      0.06371,
+      0.72717
+    ],
+    "maxMismatch": 0.00502
+  },
+  "gt3": {
+    "triangles": 239088,
+    "paintTriangles": 27528,
+    "paintAreaM2": 10.979,
+    "glassTriangles": 1410,
+    "uvRatio": 1,
+    "dimensionsMm": [
+      4573,
+      1990,
+      1308
+    ],
+    "wheelbaseMm": 2463,
+    "contactErrorMm": 0.43,
+    "coverage": [
+      0.35195,
+      0.35201,
+      0.68842,
+      0.11751,
+      0.32664,
+      0.4008
+    ],
+    "maxMismatch": 0.00308
+  },
+  "gls580": {
+    "triangles": 361236,
+    "paintTriangles": 106558,
+    "paintAreaM2": 41.571,
+    "glassTriangles": 4846,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      5207,
+      2143,
+      1821
+    ],
+    "wheelbaseMm": 3125,
+    "contactErrorMm": 0.17,
+    "coverage": [
+      0.41473,
+      0.41534,
+      0.6173,
+      0.08851,
+      0.32798,
+      0.23793
+    ],
+    "maxMismatch": 0.00388
+  },
+  "m3-e46": {
+    "triangles": 846922,
+    "paintTriangles": 189352,
+    "paintAreaM2": 12.306,
+    "glassTriangles": 16896,
+    "uvRatio": 0.18572,
+    "dimensionsMm": [
+      4492,
+      1907,
+      1369
+    ],
+    "wheelbaseMm": 2718,
+    "contactErrorMm": 1.71,
+    "coverage": [
+      0.45901,
+      0.459,
+      0.71061,
+      0.15639,
+      0.46387,
+      0.49126
+    ],
+    "maxMismatch": 0.00307
+  },
+  "aventador": {
+    "triangles": 508324,
+    "paintTriangles": 44023,
+    "paintAreaM2": 13.696,
+    "glassTriangles": 4322,
+    "uvRatio": 0.89018,
+    "dimensionsMm": [
+      4943,
+      2275,
+      1144
+    ],
+    "wheelbaseMm": 2721,
+    "contactErrorMm": 2.19,
+    "coverage": [
+      0.31464,
+      0.31466,
+      0.42768,
+      0.10796,
+      0.04865,
+      0.42821
+    ],
+    "maxMismatch": 0.00257
+  },
+  "rs6": {
+    "triangles": 904203,
+    "paintTriangles": 93058,
+    "paintAreaM2": 15.154,
+    "glassTriangles": 13420,
+    "uvRatio": 0.97735,
+    "dimensionsMm": [
+      4995,
+      2117,
+      1494
+    ],
+    "wheelbaseMm": 2928,
+    "contactErrorMm": 0.01,
+    "coverage": [
+      0.41256,
+      0.41211,
+      0.69749,
+      0.06949,
+      0.31242,
+      0.62633
+    ],
+    "maxMismatch": 0.00493
+  },
+  "challenger": {
+    "triangles": 626752,
+    "paintTriangles": 141824,
+    "paintAreaM2": 9.726,
+    "glassTriangles": 20448,
+    "uvRatio": 0.01659,
+    "dimensionsMm": [
+      5027,
+      2170,
+      1380
+    ],
+    "wheelbaseMm": 2957,
+    "contactErrorMm": 0.31,
+    "coverage": [
+      0.41422,
+      0.4162,
+      0.2052,
+      0.13298,
+      0.20949,
+      0.1364
+    ],
+    "maxMismatch": 0.00284
+  },
+  "rx450h": {
+    "triangles": 516320,
+    "paintTriangles": 37216,
+    "paintAreaM2": 13.453,
+    "glassTriangles": 9634,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4770,
+      2079,
+      1683
+    ],
+    "wheelbaseMm": 2752,
+    "contactErrorMm": 4.11,
+    "coverage": [
+      0.44406,
+      0.44419,
+      0.54564,
+      0.14155,
+      0.3357,
+      0.55187
+    ],
+    "maxMismatch": 0.00364
+  },
+  "sf90": {
+    "triangles": 396469,
+    "paintTriangles": 36974,
+    "paintAreaM2": 15.91,
+    "glassTriangles": 8247,
+    "uvRatio": 0.98639,
+    "dimensionsMm": [
+      4710,
+      2221,
+      1292
+    ],
+    "wheelbaseMm": 2651,
+    "contactErrorMm": 1.03,
+    "coverage": [
+      0.32844,
+      0.32844,
+      0.62842,
+      0.09595,
+      0.24753,
+      0.57497
+    ],
+    "maxMismatch": 0.00337
+  },
+  "sportage": {
+    "triangles": 81949,
+    "paintTriangles": 19181,
+    "paintAreaM2": 14,
+    "glassTriangles": 1340,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4440,
+      2075,
+      1772
+    ],
+    "wheelbaseMm": 2685,
+    "contactErrorMm": 0.01,
+    "coverage": [
+      0.38413,
+      0.38414,
+      0.54932,
+      0.0873,
+      0.20943,
+      0.19349
+    ],
+    "maxMismatch": 0.00668
+  },
+  "golf": {
+    "triangles": 803930,
+    "paintTriangles": 257328,
+    "paintAreaM2": 11.888,
+    "glassTriangles": 3296,
+    "uvRatio": 0.88673,
+    "dimensionsMm": [
+      4258,
+      2068,
+      1460
+    ],
+    "wheelbaseMm": 2644,
+    "contactErrorMm": 0.01,
+    "coverage": [
+      0.47013,
+      0.46536,
+      0.67457,
+      0.07094,
+      0.38499,
+      0.70309
+    ],
+    "maxMismatch": 0.00455
+  },
+  "peugeot2008": {
+    "triangles": 361568,
+    "paintTriangles": 43509,
+    "paintAreaM2": 20.549,
+    "glassTriangles": 14340,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4300,
+      1947,
+      1513
+    ],
+    "wheelbaseMm": 2589,
+    "contactErrorMm": 0.01,
+    "coverage": [
+      0.35045,
+      0.35037,
+      0.63151,
+      0.11245,
+      0.23566,
+      0.70473
+    ],
+    "maxMismatch": 0.00463
+  },
+  "lc200": {
+    "triangles": 135184,
+    "paintTriangles": 26780,
+    "paintAreaM2": 18.692,
+    "glassTriangles": 5839,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4950,
+      2296,
+      1896
+    ],
+    "wheelbaseMm": 2839,
+    "contactErrorMm": 0,
+    "coverage": [
+      0.4641,
+      0.46383,
+      0.62697,
+      0.11452,
+      0.35117,
+      0.60964
+    ],
+    "maxMismatch": 0.00579
+  },
+  "cybertruck": {
+    "triangles": 337617,
+    "paintTriangles": 1880,
+    "paintAreaM2": 12.707,
+    "glassTriangles": 72,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      5683,
+      2138,
+      1863
+    ],
+    "wheelbaseMm": 3771,
+    "contactErrorMm": 2.55,
+    "coverage": [
+      0.37328,
+      0.37244,
+      0.32296,
+      0.16447,
+      0.28819,
+      0.03368
+    ],
+    "maxMismatch": 0.0014
+  },
+  "model3-2024-base": {
+    "triangles": 746159,
+    "paintTriangles": 152772,
+    "paintAreaM2": 14.279,
+    "glassTriangles": 13696,
+    "uvRatio": 0.99578,
+    "dimensionsMm": [
+      4720,
+      2115,
+      1442
+    ],
+    "wheelbaseMm": 2875,
+    "contactErrorMm": 0.03,
+    "coverage": [
+      0.46873,
+      0.46873,
+      0.44153,
+      0.18677,
+      0.42719,
+      0.07091
+    ],
+    "maxMismatch": 0.00269
+  },
+  "model3-2024-performance": {
+    "triangles": 755579,
+    "paintTriangles": 152772,
+    "paintAreaM2": 14.266,
+    "glassTriangles": 13696,
+    "uvRatio": 0.99564,
+    "dimensionsMm": [
+      4727,
+      2115,
+      1431
+    ],
+    "wheelbaseMm": 2875,
+    "contactErrorMm": 0.02,
+    "coverage": [
+      0.4612,
+      0.46119,
+      0.44181,
+      0.17075,
+      0.39176,
+      0.07037
+    ],
+    "maxMismatch": 0.00272
+  },
+  "modely-2025-premium": {
+    "triangles": 978183,
+    "paintTriangles": 203448,
+    "paintAreaM2": 10.687,
+    "glassTriangles": 13314,
+    "uvRatio": 1,
+    "dimensionsMm": [
+      4797,
+      2029,
+      1624
+    ],
+    "wheelbaseMm": 2890,
+    "contactErrorMm": 0.19,
+    "coverage": [
+      0.41989,
+      0.41992,
+      0.61133,
+      0.20882,
+      0.29559,
+      0.11965
+    ],
+    "maxMismatch": 0.00359
+  },
+  "modely-l": {
+    "triangles": 978183,
+    "paintTriangles": 203448,
+    "paintAreaM2": 11.355,
+    "glassTriangles": 13314,
+    "uvRatio": 1,
+    "dimensionsMm": [
+      4980,
+      2029,
+      1668
+    ],
+    "wheelbaseMm": 3040,
+    "contactErrorMm": 0.25,
+    "coverage": [
+      0.42906,
+      0.429,
+      0.57221,
+      0.19965,
+      0.29205,
+      0.0994
+    ],
+    "maxMismatch": 0.00388
+  },
+  "modely-2025-performance": {
+    "triangles": 988303,
+    "paintTriangles": 203448,
+    "paintAreaM2": 10.663,
+    "glassTriangles": 13314,
+    "uvRatio": 1,
+    "dimensionsMm": [
+      4796,
+      2029,
+      1611
+    ],
+    "wheelbaseMm": 2890,
+    "contactErrorMm": 0.23,
+    "coverage": [
+      0.41667,
+      0.41671,
+      0.61358,
+      0.20082,
+      0.29573,
+      0.1202
+    ],
+    "maxMismatch": 0.00341
+  },
+  "modely-2025-base": {
+    "triangles": 973983,
+    "paintTriangles": 203448,
+    "paintAreaM2": 10.681,
+    "glassTriangles": 13314,
+    "uvRatio": 1,
+    "dimensionsMm": [
+      4794,
+      2029,
+      1624
+    ],
+    "wheelbaseMm": 2890,
+    "contactErrorMm": 0.2,
+    "coverage": [
+      0.42004,
+      0.42008,
+      0.65322,
+      0.20917,
+      0.3293,
+      0.11986
+    ],
+    "maxMismatch": 0.00391
+  },
+  "models-2021": {
+    "triangles": 192735,
+    "paintTriangles": 35532,
+    "paintAreaM2": 34.868,
+    "glassTriangles": 2000,
+    "uvRatio": 0.29013,
+    "dimensionsMm": [
+      5027,
+      2208,
+      1430
+    ],
+    "wheelbaseMm": 2960,
+    "contactErrorMm": 0.06,
+    "coverage": [
+      0.43002,
+      0.42982,
+      0.68171,
+      0.16932,
+      0.34303,
+      0.09757
+    ],
+    "maxMismatch": 0.00223
+  },
+  "models-2025-plaid": {
+    "triangles": 200407,
+    "paintTriangles": 35532,
+    "paintAreaM2": 34.986,
+    "glassTriangles": 2000,
+    "uvRatio": 0.28926,
+    "dimensionsMm": [
+      5052,
+      2208,
+      1430
+    ],
+    "wheelbaseMm": 2960,
+    "contactErrorMm": 0.09,
+    "coverage": [
+      0.42786,
+      0.42763,
+      0.67608,
+      0.16677,
+      0.32193,
+      0.09613
+    ],
+    "maxMismatch": 0.00281
+  },
+  "modelx-2021": {
+    "triangles": 953550,
+    "paintTriangles": 329842,
+    "paintAreaM2": 33.877,
+    "glassTriangles": 21194,
+    "uvRatio": 0.99381,
+    "dimensionsMm": [
+      5064,
+      2147,
+      1680
+    ],
+    "wheelbaseMm": 2965,
+    "contactErrorMm": 2.03,
+    "coverage": [
+      0.43868,
+      0.43837,
+      0.5422,
+      0.2095,
+      0.24223,
+      0.06042
+    ],
+    "maxMismatch": 0.00269
+  },
+  "model3-highland": {
+    "triangles": 162160,
+    "paintTriangles": 21120,
+    "paintAreaM2": 10.424,
+    "glassTriangles": 3536,
+    "uvRatio": 0.99782,
+    "dimensionsMm": [
+      4720,
+      2088,
+      1444
+    ],
+    "wheelbaseMm": 2876,
+    "contactErrorMm": 1.47,
+    "coverage": [
+      0.45124,
+      0.45113,
+      0.63368,
+      0.19692,
+      0.37671,
+      0.07229
+    ],
+    "maxMismatch": 0.00495
+  },
+  "models-plaid": {
+    "triangles": 220562,
+    "paintTriangles": 42227,
+    "paintAreaM2": 24.472,
+    "glassTriangles": 1906,
+    "uvRatio": 1,
+    "dimensionsMm": [
+      5021,
+      2189,
+      1446
+    ],
+    "wheelbaseMm": 2954,
+    "contactErrorMm": 1.02,
+    "coverage": [
+      0.42966,
+      0.43089,
+      0.67762,
+      0.18983,
+      0.35015,
+      0.08291
+    ],
+    "maxMismatch": 0.00279
+  },
+  "zeekr-7x": {
+    "triangles": 486487,
+    "paintTriangles": 36654,
+    "paintAreaM2": 19.816,
+    "glassTriangles": 851,
+    "uvRatio": 1,
+    "dimensionsMm": [
+      4825,
+      2133,
+      1674
+    ],
+    "wheelbaseMm": 2920,
+    "contactErrorMm": 0.91,
+    "coverage": [
+      0.38176,
+      0.38222,
+      0.61732,
+      0.11374,
+      0.23254,
+      0.11177
+    ],
+    "maxMismatch": 0.00261
+  },
+  "zeekr-x": {
+    "triangles": 90139,
+    "paintTriangles": 17837,
+    "paintAreaM2": 14.176,
+    "glassTriangles": 1593,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4450,
+      2051,
+      1567
+    ],
+    "wheelbaseMm": 2790,
+    "contactErrorMm": 0.01,
+    "coverage": [
+      0.37092,
+      0.37045,
+      0.60386,
+      0.15044,
+      0.28098,
+      0.00861
+    ],
+    "maxMismatch": 0.00425
+  },
+  "haval-dog": {
+    "triangles": 108627,
+    "paintTriangles": 12490,
+    "paintAreaM2": 19.706,
+    "glassTriangles": 443,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4705,
+      2262,
+      1739
+    ],
+    "wheelbaseMm": 2798,
+    "contactErrorMm": 0.02,
+    "coverage": [
+      0.40587,
+      0.4073,
+      0.71658,
+      0.06277,
+      0.36864,
+      0.36283
+    ],
+    "maxMismatch": 0.00419
+  },
+  "su7-ultra": {
+    "triangles": 439918,
+    "paintTriangles": 141952,
+    "paintAreaM2": 11.142,
+    "glassTriangles": 9077,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      5260,
+      2132,
+      1376
+    ],
+    "wheelbaseMm": 2944,
+    "contactErrorMm": 3,
+    "coverage": [
+      0.31682,
+      0.30479,
+      0.52461,
+      0.11358,
+      0.14395,
+      0.04758
+    ],
+    "maxMismatch": 0.00384
+  },
+  "celica": {
+    "triangles": 186307,
+    "paintTriangles": 55017,
+    "paintAreaM2": 10.758,
+    "glassTriangles": 1222,
+    "uvRatio": 0.99915,
+    "dimensionsMm": [
+      4420,
+      1857,
+      1272
+    ],
+    "wheelbaseMm": 2563,
+    "contactErrorMm": 0.11,
+    "coverage": [
+      0.42126,
+      0.42137,
+      0.74751,
+      0.10278,
+      0.39074,
+      0.42597
+    ],
+    "maxMismatch": 0.00348
+  },
+  "e63-wagon": {
+    "triangles": 376971,
+    "paintTriangles": 10872,
+    "paintAreaM2": 18.559,
+    "glassTriangles": 336,
+    "uvRatio": 0.98712,
+    "dimensionsMm": [
+      5005,
+      2048,
+      1497
+    ],
+    "wheelbaseMm": 2932,
+    "contactErrorMm": 0.01,
+    "coverage": [
+      0.4301,
+      0.43013,
+      0.70076,
+      0.10682,
+      0.37338,
+      0.06803
+    ],
+    "maxMismatch": 0.00411
+  },
+  "eqe": {
+    "triangles": 1099820,
+    "paintTriangles": 43804,
+    "paintAreaM2": 10.051,
+    "glassTriangles": 12688,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4964,
+      2194,
+      1533
+    ],
+    "wheelbaseMm": 3094,
+    "contactErrorMm": 0.02,
+    "coverage": [
+      0.383,
+      0.38309,
+      0.63631,
+      0.04457,
+      0.25588,
+      0.08319
+    ],
+    "maxMismatch": 0.00219
+  },
+  "e-w212": {
+    "triangles": 362853,
+    "paintTriangles": 83568,
+    "paintAreaM2": 21.298,
+    "glassTriangles": 3782,
+    "uvRatio": 1,
+    "dimensionsMm": [
+      4868,
+      2145,
+      1448
+    ],
+    "wheelbaseMm": 2863,
+    "contactErrorMm": 0.24,
+    "coverage": [
+      0.4453,
+      0.44526,
+      0.6749,
+      0.1152,
+      0.3548,
+      0.51749
+    ],
+    "maxMismatch": 0.00411
+  },
+  "cayman": {
+    "triangles": 609243,
+    "paintTriangles": 111157,
+    "paintAreaM2": 11.446,
+    "glassTriangles": 3360,
+    "uvRatio": 0.23086,
+    "dimensionsMm": [
+      4372,
+      1939,
+      1293
+    ],
+    "wheelbaseMm": 2434,
+    "contactErrorMm": 0.81,
+    "coverage": [
+      0.39727,
+      0.3976,
+      0.75132,
+      0.11106,
+      0.32493,
+      0.44547
+    ],
+    "maxMismatch": 0.00297
+  },
+  "s90": {
+    "triangles": 379768,
+    "paintTriangles": 78156,
+    "paintAreaM2": 30.551,
+    "glassTriangles": 3946,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4963,
+      1996,
+      1423
+    ],
+    "wheelbaseMm": 2919,
+    "contactErrorMm": 3.05,
+    "coverage": [
+      0.43526,
+      0.43531,
+      0.68656,
+      0.14322,
+      0.38454,
+      0.28301
+    ],
+    "maxMismatch": 0.00444
+  },
+  "range-sport": {
+    "triangles": 256364,
+    "paintTriangles": 26426,
+    "paintAreaM2": 19.101,
+    "glassTriangles": 4121,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4946,
+      2212,
+      1809
+    ],
+    "wheelbaseMm": 3019,
+    "contactErrorMm": 0.45,
+    "coverage": [
+      0.52165,
+      0.52165,
+      0.63746,
+      0.18564,
+      0.33813,
+      0.35332
+    ],
+    "maxMismatch": 0.00384
+  },
+  "kona-ev": {
+    "triangles": 248120,
+    "paintTriangles": 49020,
+    "paintAreaM2": 30.3,
+    "glassTriangles": 812,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4180,
+      2080,
+      1591
+    ],
+    "wheelbaseMm": 2598,
+    "contactErrorMm": 0.4,
+    "coverage": [
+      0.34717,
+      0.34689,
+      0.67903,
+      0.19621,
+      0.22042,
+      0.55183
+    ],
+    "maxMismatch": 0.00461
+  },
+  "g70": {
+    "triangles": 910363,
+    "paintTriangles": 234681,
+    "paintAreaM2": 13.272,
+    "glassTriangles": 29308,
+    "uvRatio": 0.24051,
+    "dimensionsMm": [
+      4685,
+      2087,
+      1365
+    ],
+    "wheelbaseMm": 2810,
+    "contactErrorMm": 0.32,
+    "coverage": [
+      0.43143,
+      0.43137,
+      0.78387,
+      0.08427,
+      0.37514,
+      0.51558
+    ],
+    "maxMismatch": 0.00347
+  },
+  "a7": {
+    "triangles": 900419,
+    "paintTriangles": 167248,
+    "paintAreaM2": 14.216,
+    "glassTriangles": 5896,
+    "uvRatio": 0.9795,
+    "dimensionsMm": [
+      4969,
+      2115,
+      1439
+    ],
+    "wheelbaseMm": 2928,
+    "contactErrorMm": 0.04,
+    "coverage": [
+      0.42306,
+      0.42411,
+      0.69022,
+      0.07582,
+      0.26255,
+      0.54822
+    ],
+    "maxMismatch": 0.00257
+  },
+  "db11": {
+    "triangles": 296071,
+    "paintTriangles": 50192,
+    "paintAreaM2": 13.205,
+    "glassTriangles": 2941,
+    "uvRatio": 0.99742,
+    "dimensionsMm": [
+      4750,
+      2151,
+      1226
+    ],
+    "wheelbaseMm": 2796,
+    "contactErrorMm": 0.03,
+    "coverage": [
+      0.36162,
+      0.36162,
+      0.76942,
+      0.05034,
+      0.23225,
+      0.07931
+    ],
+    "maxMismatch": 0.00249
+  },
+  "mclaren-p1": {
+    "triangles": 231449,
+    "paintTriangles": 26914,
+    "paintAreaM2": 11.072,
+    "glassTriangles": 773,
+    "uvRatio": 0.99512,
+    "dimensionsMm": [
+      4588,
+      2142,
+      1179
+    ],
+    "wheelbaseMm": 2667,
+    "contactErrorMm": 0.18,
+    "coverage": [
+      0.22947,
+      0.22947,
+      0.54995,
+      0.03467,
+      0.05121,
+      0.05357
+    ],
+    "maxMismatch": 0.00205
+  },
+  "mclaren-720s": {
+    "triangles": 676098,
+    "paintTriangles": 8729,
+    "paintAreaM2": 13.775,
+    "glassTriangles": 622,
+    "uvRatio": 0.00542,
+    "dimensionsMm": [
+      4544,
+      2152,
+      1234
+    ],
+    "wheelbaseMm": 2658,
+    "contactErrorMm": 0.44,
+    "coverage": [
+      0.37934,
+      0.37961,
+      0.5731,
+      0.09113,
+      0.10403,
+      0.38868
+    ],
+    "maxMismatch": 0.00192
+  },
+  "180sx": {
+    "triangles": 426233,
+    "paintTriangles": 71830,
+    "paintAreaM2": 15.483,
+    "glassTriangles": 2368,
+    "uvRatio": 0.96921,
+    "dimensionsMm": [
+      4540,
+      1955,
+      1157
+    ],
+    "wheelbaseMm": 2462,
+    "contactErrorMm": 9.18,
+    "coverage": [
+      0.40539,
+      0.40538,
+      0.76734,
+      0.12424,
+      0.46152,
+      0.30294
+    ],
+    "maxMismatch": 0.00339
+  },
+  "legacy-bl": {
+    "triangles": 93604,
+    "paintTriangles": 21558,
+    "paintAreaM2": 23.644,
+    "glassTriangles": 930,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4699,
+      2044,
+      1333
+    ],
+    "wheelbaseMm": 2682,
+    "contactErrorMm": 8.85,
+    "coverage": [
+      0.46036,
+      0.46037,
+      0.63358,
+      0.14657,
+      0.46439,
+      0.51207
+    ],
+    "maxMismatch": 0.00277
+  },
+  "huracan": {
+    "triangles": 725335,
+    "paintTriangles": 78414,
+    "paintAreaM2": 13.067,
+    "glassTriangles": 3256,
+    "uvRatio": 0.99999,
+    "dimensionsMm": [
+      4459,
+      2217,
+      1194
+    ],
+    "wheelbaseMm": 2622,
+    "contactErrorMm": 0.16,
+    "coverage": [
+      0.38862,
+      0.38898,
+      0.54552,
+      0.08317,
+      0.43605,
+      0.59265
+    ],
+    "maxMismatch": 0.00355
+  },
+  "roush": {
+    "triangles": 222371,
+    "paintTriangles": 42307,
+    "paintAreaM2": 18.27,
+    "glassTriangles": 881,
+    "uvRatio": 0.59869,
+    "dimensionsMm": [
+      4789,
+      2067,
+      1364
+    ],
+    "wheelbaseMm": 2698,
+    "contactErrorMm": 4.67,
+    "coverage": [
+      0.40534,
+      0.40533,
+      0.75025,
+      0.08633,
+      0.27257,
+      0.41046
+    ],
+    "maxMismatch": 0.0028
+  },
+  "m3-g80": {
+    "triangles": 415327,
+    "paintTriangles": 146889,
+    "paintAreaM2": 31.9,
+    "glassTriangles": 4098,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4794,
+      2083,
+      1450
+    ],
+    "wheelbaseMm": 2837,
+    "contactErrorMm": 0.24,
+    "coverage": [
+      0.39898,
+      0.39898,
+      0.78822,
+      0.12789,
+      0.33868,
+      0.38174
+    ],
+    "maxMismatch": 0.00557
+  },
+  "porsche-918": {
+    "triangles": 259671,
+    "paintTriangles": 32721,
+    "paintAreaM2": 13.559,
+    "glassTriangles": 552,
+    "uvRatio": 0,
+    "dimensionsMm": [
+      4643,
+      2055,
+      1180
+    ],
+    "wheelbaseMm": 2731,
+    "contactErrorMm": 0.51,
+    "coverage": [
+      0.35081,
+      0.3508,
+      0.72273,
+      0.10162,
+      0.253,
+      0.28317
+    ],
+    "maxMismatch": 0.00597
+  }
+}

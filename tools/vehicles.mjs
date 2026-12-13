@@ -254,6 +254,18 @@ for (const [id, key, make, model, series, length, rotation, roles] of vehicles) 
   for (const skin of root.listSkins())
     if (!root.listNodes().some((node) => node.getSkin() === skin)) skin.dispose()
   if (!credit?.license?.includes('CC-BY-4.0')) throw Error('Confirm GLB license first: ' + name)
+  // CabinWise removed damaged-glass and motion-blur overlays from this copy.
+  if (id === 'model3-highland') {
+    if (
+      createHash('sha256').update(readFileSync(file)).digest('hex') !==
+      '365fa1fa623caacd4bc9442387d6e5398fbec7ff24173ee386391688024ee78d'
+    )
+      throw Error('Unverified Highland geometry')
+    credit.author += ' / Solomon Alemu, CabinWise (https://solomonalemu.com/cabinwise/)'
+  }
+  // Preserve both the original name and the author's current profile.
+  if (id === 'celica') credit.author += ' / 3dmodels.cars (https://sketchfab.com/3dcarsmodels)'
+
   // The SU7 page and embedded author names differ. Retain both as recorded in
   // github.com/caozhangqing85-cyber/su7-3d-configurator/blob/main/ASSET_LICENSES.md.
   if (id === 'su7') credit.author = 'Mona x Supercars (@Car2022) / ' + credit.author
@@ -269,6 +281,72 @@ for (const [id, key, make, model, series, length, rotation, roles] of vehicles) 
       for (const p of mesh.listPrimitives()) p.setMaterial(material)
     }
   }
+  // Undo source-side batching of unrelated materials before flattening.
+  // The table specifies glTF mesh indices, not scene instance indices. This
+  // keeps shared left/right geometry and the complete original topology.
+  const assignments = {
+    'zeekr-x': {
+      glass: [58, 60, 61, 66, 80, 99, 102, 115, 134, 149, 172],
+      light: [33, 35, 55],
+      rear: [158, 163, 164, 165],
+    },
+    'su7-ultra': {
+      // Raised racing graphics and the duplicate rear shell.
+      omit: [18, 21, 35, 41, 63],
+      rim: [85, 90],
+      chrome: [84, 86, 88, 89, 91, 93],
+      rear: [82, 83],
+      dark: [26, 80, 81, 106],
+      trim: [94, 96, 98, 100],
+    },
+    'haval-dog': { rim: [58, 60, 62, 64], chrome: [16, 61, 63], light: [15] },
+    s90: { lens: [108], chrome: [38, 41], dark: [86, 144] },
+  }[id]
+  if (assignments) {
+    for (const [role, indices] of Object.entries(assignments)) {
+      const index = root.listMaterials().length
+      const material = doc.createMaterial('Recovered_' + role)
+      ;(roles[role] ??= []).push(index)
+      for (const n of indices) {
+        const primitives = root.listMeshes()[n]?.listPrimitives()
+        if (!primitives || primitives.length !== 1) throw Error('Unexpected mesh in ' + id)
+        primitives[0].setMaterial(material)
+      }
+    }
+  }
+
+  if (id === 'mclaren-p1') {
+    // Closed panels and front axles are authored in bind coordinates. The
+    // skeleton is only for the exploded-view animation, not static geometry.
+    for (const node of root.listNodes()) node.setSkin(null)
+    for (const skin of root.listSkins()) skin.dispose()
+    for (const mesh of root.listMeshes())
+      for (const p of mesh.listPrimitives())
+        for (const name of p.listSemantics())
+          if (/^(JOINTS|WEIGHTS)_/.test(name)) p.setAttribute(name, null)
+  }
+  if (id === 'db11') {
+    // The right-hand outer door skin is wound inside-out and its normals
+    // also point into the cabin. Mirror just the two original exterior CAD
+    // groups. Keep right-hand glass, badges, controls and interior intact.
+    const nodes = new Map(root.listNodes().map((node) => [root.listMeshes().indexOf(node.getMesh()), node]))
+    for (const [src, dst] of [
+      [100, 119],
+      [101, 120],
+    ]) {
+      const left = nodes.get(src)
+      const right = nodes.get(dst)
+      if (!left || !right || right.getParentNode().getName() !== 'Right Door')
+        throw Error('Unexpected DB11 doors')
+      const tr = new Matrix4()
+        .fromArray(right.getParentNode().getWorldMatrix())
+        .invert()
+        .multiply(new Matrix4().makeScale(-1, 1, 1))
+        .multiply(new Matrix4().fromArray(left.getWorldMatrix()))
+      right.setMesh(left.getMesh()).setMatrix(tr.toArray())
+    }
+  }
+
   root.listMaterials().forEach((m, i) => {
     const role = Object.keys(roles).find((k) => roles[k].includes(i)) || 'standard'
     m.setName(role + '__' + i + '__' + m.getName())
@@ -368,6 +446,17 @@ for (const [id, key, make, model, series, length, rotation, roles] of vehicles) 
   const bounds = new Box3(),
     v = new Vector3(),
     rot = new Matrix4().makeRotationY((rotation * Math.PI) / 180)
+  // Level reconstructed contact patches before measuring world bounds.
+  if (id === 'celica') rot.premultiply(new Matrix4().makeRotationZ(Math.atan2(0.014, 2.563)))
+  if (id === 'models-plaid') {
+    rot.premultiply(new Matrix4().makeRotationX(-Math.atan2(0.005, 1.7)))
+    rot.premultiply(new Matrix4().makeRotationZ(Math.atan2(0.003, 2.95)))
+  }
+  // The G70 was exported with its vertical axis mapped to +Z.
+  if (id === 'g70') rot.multiply(new Matrix4().makeRotationX(-Math.PI / 2))
+  if (id === 'mclaren-720s') rot.premultiply(new Matrix4().makeRotationZ(Math.atan2(0.038, 2.657)))
+  if (id === 'huracan') rot.premultiply(new Matrix4().makeRotationZ(Math.atan2(0.012, 2.622)))
+  if (id === '180sx') rot.premultiply(new Matrix4().makeRotationZ(-Math.atan2(0.012, 2.463)))
   // Source posed with the rear contact patch 74 mm above the front axle.
   if (id === 'challenger') rot.premultiply(new Matrix4().makeRotationZ(-Math.atan2(0.074, 2.964)))
   if (id === 'civic-ek9') rot.premultiply(new Matrix4().makeRotationZ(-Math.atan2(0.027, 2.631)))
@@ -402,11 +491,11 @@ for (const [id, key, make, model, series, length, rotation, roles] of vehicles) 
     prune(keep),
     weld({ overwrite: true }),
     prune(keep),
-    ...(count > 1100000
+    ...(count > 1100000 || id === 'mclaren-720s'
       ? [
           simplify({
             simplifier: MeshoptSimplifier,
-            ratio: 900000 / count,
+            ratio: (id === 'mclaren-720s' ? 600000 : 900000) / count,
             error: 0.0003,
             lockBorder: true,
           }),
@@ -444,6 +533,16 @@ for (const [id, key, make, model, series, length, rotation, roles] of vehicles) 
           ),
       0,
     )
+  // Some authors renamed their profile after the archived export. Keep
+  // the embedded attribution in the GLB and show both in the catalogue.
+  const currentName = {
+    a7: 'Chrisaelus (https://sketchfab.com/chrisaelus)',
+    db11: 'Hari Prasath R (https://sketchfab.com/Haris3D)',
+    roush: '_the.render.box_ (https://sketchfab.com/_the.render.box_)',
+    'porsche-918':
+      'DisneyCars (https://sketchfab.com/3d-models/2015-porsche-918-spyder-e98b813802aa4658a54953ca8fa0d604)',
+  }[id]
+  const displayCredit = currentName ? { ...credit, author: credit.author + ' / ' + currentName } : credit
   const entry = {
     id,
     make,
@@ -462,7 +561,7 @@ for (const [id, key, make, model, series, length, rotation, roles] of vehicles) 
     ...(extraVehicles.some((v) => v[0] === id)
       ? { nativeUV: verifiedAtlases.has(id) || mirroredAtlases.has(id) }
       : {}),
-    credit,
+    credit: displayCredit,
   }
   console.log(id, entry.width, entry.height, count, Math.round(statSync(dest).size / 1000) + ' kB')
   const idx = data.findIndex((c) => c.id === id)

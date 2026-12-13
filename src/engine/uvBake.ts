@@ -7,14 +7,15 @@ import { unwrapPaint } from './bodyUV'
 import type { Vehicle } from './surfaces'
 import type { Prints } from './print'
 import { streamPng } from './large-png'
+import { cropUV, uvMargin } from './uvPadding'
 
-type Body = Pick<Vehicle, 'car' | 'nodes' | 'studioUV'>
+type Body = Pick<Vehicle, 'car' | 'nodes' | 'studioUV'> & Partial<Pick<Vehicle, 'sourceUV'>>
 type Source = HTMLImageElement | HTMLCanvasElement
 type Pixels = Pick<ImageData, 'width' | 'height' | 'data'>
 type Indices = ArrayLike<number>
-type Patch = { points: Float32Array; index: Indices }
+type Patch = { points: Float32Array; index: Indices; original?: Float32Array }
 type Sampler = (u: number, v: number, out: Uint8ClampedArray, i: number, strength: number) => void
-type Layer = { sample: Sampler; native: boolean; strength: number }
+type Layer = { sample: Sampler; native: boolean; strength: number; original?: boolean }
 const stride = 6
 
 // Preserve the original per-corner UV even when the model uses the same
@@ -29,6 +30,10 @@ export function preparePatches(body: Body, size: number) {
     const atlas = body.studioUV ? null : unwrapPaint(g, mesh.matrixWorld, body.car)
     const count = atlas ? atlas.source.length : pos.count
     const points = new Float32Array(count * stride)
+    // A source/GLB split uses two non-projected pairs on the same mesh.
+    // Preserve both for barycentric sampling on centre-crossing triangles.
+    const native = body.sourceUV && !body.studioUV ? g.attributes._nativeuv : undefined
+    const original = native && new Float32Array(count * 2)
     for (let i = 0; i < count; i++) {
       const j = atlas ? atlas.source[i] : i
       const u = atlas ? atlas.uv[2 * i] : g.attributes.uv.getX(i)
@@ -39,13 +44,17 @@ export function preparePatches(body: Body, size: number) {
       points[k + 1] = v * size - 0.5
       points[k + 2] = raw?.getX(j) ?? 0
       points[k + 3] = raw?.getY(j) ?? 0
+      if (original && native) {
+        original[2 * i] = native.getX(j)
+        original[2 * i + 1] = native.getY(j)
+      }
       points[k + 4] = p.z
       // Depth from the outside of this chart. Select the outermost panel
       // where a handle, return lip or body crease projects over another face.
       points[k + 5] = v < 0.235 ? p.z : v < 0.47 ? -p.z : v < 0.75 ? p.y : u < 0.5 ? -p.x : p.x
     }
     const index = atlas?.index ?? g.index?.array ?? Uint32Array.from({ length: count }, (_, i) => i)
-    patches.push({ points, index })
+    patches.push({ points, index, original })
   }
   return patches
 }
@@ -119,31 +128,6 @@ function sampler(source: Source): Sampler {
   }
 }
 
-// Only expand into uncovered mesh edges. A deliberately transparent area or
-// an empty half is still covered, so its neighbour cannot bleed across it.
-function extend(data: Uint32Array, depth: Float32Array, width: number, margin: number) {
-  for (let pass = 0; pass < margin; pass++) {
-    const next = -1e5 - pass
-    for (let i = width + 1; i < data.length - width - 1; i++) {
-      if (depth[i] !== -Infinity || i % width === 0 || i % width === width - 1) continue
-      const from =
-        depth[i - 1] > next
-          ? i - 1
-          : depth[i + 1] > next
-            ? i + 1
-            : depth[i - width] > next
-              ? i - width
-              : depth[i + width] > next
-                ? i + width
-                : -1
-      if (from >= 0) {
-        data[i] = data[from]
-        depth[i] = next
-      }
-    }
-  }
-}
-
 export function rasterizeUnderlay(patches: Patch[], size: number, left?: Layer, right?: Layer) {
   return (x: number, y: number, w: number, h: number, margin = 2, coverage?: Uint16Array) => {
     const width = w + margin * 2,
@@ -153,7 +137,7 @@ export function rasterizeUnderlay(patches: Patch[], size: number, left?: Layer, 
     const pixels = new Uint8ClampedArray(width * height * 4)
     const packed = new Uint32Array(pixels.buffer)
     const depth = new Float32Array(width * height).fill(-Infinity)
-    for (const { points: p, index } of patches) {
+    for (const { points: p, index, original } of patches) {
       for (let k = 0; k < index.length; k += 3) {
         const a = index[k] * stride,
           b = index[k + 1] * stride,
@@ -195,8 +179,16 @@ export function rasterizeUnderlay(patches: Patch[], size: number, left?: Layer, 
             let u = (px + 0.5) / size,
               v = (py + 0.5) / size
             if (layer.native) {
-              u = p[a + 2] * s + p[b + 2] * t + p[c + 2] * r
-              v = p[a + 3] * s + p[b + 3] * t + p[c + 3] * r
+              if (layer.original && original) {
+                const ia = index[k] * 2,
+                  ib = index[k + 1] * 2,
+                  ic = index[k + 2] * 2
+                u = original[ia] * s + original[ib] * t + original[ic] * r
+                v = original[ia + 1] * s + original[ib + 1] * t + original[ic + 1] * r
+              } else {
+                u = p[a + 2] * s + p[b + 2] * t + p[c + 2] * r
+                v = p[a + 3] * s + p[b + 3] * t + p[c + 3] * r
+              }
               if ((u === 0 && v === 0) || !Number.isFinite(u + v)) continue
               u -= Math.floor(u)
               v -= Math.floor(v)
@@ -207,13 +199,7 @@ export function rasterizeUnderlay(patches: Patch[], size: number, left?: Layer, 
       }
     }
     if (!margin) return pixels
-    extend(packed, depth, width, margin)
-    const result = new Uint8ClampedArray(w * h * 4)
-    for (let row = 0; row < h; row++) {
-      const start = ((row + margin) * width + margin) * 4
-      result.set(pixels.subarray(start, start + w * 4), row * w * 4)
-    }
-    return result
+    return cropUV(packed, w, h, margin, depth)
   }
 }
 
@@ -227,9 +213,11 @@ function bake(body: Body, prints: Prints, skin: Skin, size: number) {
       if (!tex.image) throw Error('画布正在更新，请稍后重试')
       sources.set(id, sampler(tex.image as Source))
     }
+    const layout = skinLayoutOn(skin, half)
     return {
       sample: sources.get(id)!,
-      native: skinLayoutOn(skin, half) === 'native',
+      native: layout === 'native' || layout === 'source',
+      original: layout === 'native',
       strength: skinOpacityOn(skin, half),
     }
   }
@@ -250,7 +238,7 @@ export function downloadUnderlay(
   return streamPng(
     size,
     size,
-    (x, y, w, h) => draw(x, y, w, h, Math.max(2, size / 2048)),
+    (x, y, w, h) => draw(x, y, w, h, uvMargin(size)),
     progress ?? (() => {}),
     signal,
   )

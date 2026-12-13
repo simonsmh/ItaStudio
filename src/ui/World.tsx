@@ -1,9 +1,11 @@
 import { t as tr } from '../i18n'
-import { useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   CarFront,
   ChevronDown,
-  ExternalLink,
+  Heart,
+  History,
+  SlidersHorizontal,
   Grid2X2,
   Gauge,
   LampDesk,
@@ -13,9 +15,21 @@ import {
   SearchX,
   Trash2,
 } from 'lucide-react'
-import { supportsTeslaUV, teslaTemplates } from '../engine/tesla'
-import { cars, carById, supportsSkin, layoutsFor } from '../data/library'
+import { cars, carById, layoutsFor } from '../data/library'
 import { brandName, matchVehicle } from '../data/brands'
+import {
+  indexFleet,
+  browseFleet,
+  favoriteVehicle,
+  visitVehicle,
+  parseFleetPreferences,
+  fleetStorageKey,
+  type FleetFilters,
+  type FleetPreferences,
+} from '../studio/fleet'
+import { modelGrades, modelReadiness } from '../studio/modelReadiness'
+import { Grade, ModelCredit, VehicleReadiness } from './VehicleReadiness'
+import './fleet.css'
 import { newScene, sceneInfo } from '../data/scenes'
 import { studio } from '../studio/store'
 import { drive, parkedOptions } from '../studio/drive'
@@ -144,27 +158,42 @@ export function ScenePanel() {
   )
 }
 
+const initialFleet: FleetFilters = { search: '', make: '', scope: 'all', grade: '', uv: 'studio' }
+let sessionFleet: FleetPreferences | undefined
+
+function fleetPreferences() {
+  if (sessionFleet) return sessionFleet
+  try {
+    return parseFleetPreferences(localStorage.getItem(fleetStorageKey))
+  } catch {
+    return parseFleetPreferences(null)
+  }
+}
+
 export function VehiclePanel() {
   const { project, pendingVehicle } = useStudio()
   const small = useMedia(compactQuery + ', (max-height: 775px)')
-  const [filter, search] = useState('')
-  const [make, setMake] = useState('')
-  const [uv, requireUV] = useState<'studio' | 'native' | 'tesla'>('studio')
+  const [filters, setFilters] = useState(initialFleet)
+  const patch = (values: Partial<FleetFilters>) => setFilters((current) => ({ ...current, ...values }))
+  const { make, search, uv, grade, scope } = filters
+  const [more, showMore] = useState(false)
+  const [prefs, setPrefs] = useState(fleetPreferences)
   const car = carById(project)
-  const all = project.cars.concat(cars)
-  const brands = [...new Set(all.map((c) => c.make))].sort((a, b) => a.localeCompare(b, 'en'))
-  const catalog = all.filter((c) => (!make || c.make === make) && matchVehicle(c, filter))
-  const originals = catalog.filter(supportsSkin)
-  const teslas = catalog.filter((c) => supportsTeslaUV(c.id))
-  const list = uv === 'tesla' ? teslas : uv === 'native' ? originals : catalog
-  if (make === 'Tesla' || uv === 'tesla' || (list.length && list.every((c) => c.make === 'Tesla'))) {
-    const position = (id: string) => {
-      const i = teslaTemplates.findIndex((t) => t.id === id || t.carId === id)
-      return i < 0 ? 100 : i
+  // Only a successful switch changes the active ID. Never remember pending
+  // selections that failed, were superseded or were cancelled.
+  useEffect(() => setPrefs((current) => visitVehicle(current, car.id)), [car.id])
+  useEffect(() => {
+    try {
+      localStorage.setItem(fleetStorageKey, JSON.stringify(prefs))
+    } catch {
+      sessionFleet = prefs
     }
-    list.sort((a, b) => position(a.id) - position(b.id))
-  }
-  const guideLayout = layoutsFor(car).includes(uv) ? uv : 'studio'
+  }, [prefs])
+  const { brands, items } = useMemo(() => indexFleet(project.cars.concat(cars)), [project.cars])
+  const { list, counts } = useMemo(() => browseFleet(items, filters, prefs), [items, filters, prefs])
+  const report = items.find((c) => c.car === car)?.report ?? modelReadiness(car)
+  const layouts = layoutsFor(car)
+  const guideLayout = layouts.find((layout) => layout === uv) ?? 'studio'
   const previewNote =
     car.id === 'cybertruck'
       ? '早期概念车外观，车身与量产版有差异。'
@@ -173,185 +202,253 @@ export function VehiclePanel() {
         : car.derivedFrom
           ? '改型预览。灯组、前后杠及车身比例经过调整，车门与内饰沿用基础模型。'
           : ''
-  const name = car.credit.author.split(' (')[0]
-  const info = (
-    <>
-      <Head
-        extra={
-          <small>
-            {(car.triangles / 10000).toFixed(1)} {tr('万三角面')}
-          </small>
-        }
-      >
-        {tr(car.model)}
-        {car.derivedFrom && ' · ' + tr(car.series)}
-      </Head>
-      {previewNote && <p className="variant-note">{tr(previewNote)}</p>}
-      <p>
-        {Math.round(car.length * 1000)} × {Math.round(car.width * 1000)} × {Math.round(car.height * 1000)}{' '}
-        mm <span>{tr('· 模型尺寸')}</span>
-      </p>
-      {car.source ? (
-        <button
-          className="subtle wide"
-          onClick={() => {
-            studio.removeCar(car.id)
-            search('')
-            go('free')
-            studio.notify('已移除本地车型并切换到 Model 3，撤销可恢复')
-          }}
-        >
-          <Trash2 size={16} />
-          {tr('移除本地车型')}
-        </button>
-      ) : (
-        <small>
-          <a href={car.credit.source} target="_blank" rel="noreferrer">
-            {tr(name)} <ExternalLink size={12} />
-          </a>{' '}
-          · CC BY 4.0
-        </small>
-      )}
-    </>
+  const favorites = new Set(prefs.favorites)
+  const extras = (
+    <div className="fleet-tools">
+      <Select<FleetFilters['grade']>
+        label="按模型准备度筛选"
+        value={grade}
+        onChange={(value) => patch({ grade: value })}
+        items={[
+          ['', '准备度'],
+          ...modelGrades.map((value) => [value, tr('准备度') + ' ' + value] as const),
+        ]}
+      />
+      {(['favorites', 'recent'] as const).map((key) => {
+        const label = tr(key === 'recent' ? '最近使用的车型' : '收藏的车型')
+        const Icon = key === 'recent' ? History : Heart
+        return (
+          <button
+            key={key}
+            type="button"
+            aria-label={label}
+            title={label}
+            aria-pressed={scope === key}
+            onClick={() => patch({ scope: scope === key ? 'all' : key })}
+          >
+            <Icon size={16} />
+            {small && tr(key === 'recent' ? '最近车型' : '车型收藏')}
+          </button>
+        )
+      })}
+    </div>
   )
   return (
-    <>
-      <div className={small ? 'garage-search compact' : 'garage-search'}>
-        <SearchBox
-          value={filter}
-          onChange={(v) => {
-            search(v)
-            setMake('')
-          }}
-          placeholder={tr('搜索品牌或车型')}
-        />
-        <div className="brand-menu">
-          <Select
-            label="按品牌筛选"
-            value={make}
-            onChange={(v) => {
-              setMake(v)
-              search('')
+    <div className="fleet-browser">
+      <div className="fleet-list">
+        <div className={small ? 'garage-search compact' : 'garage-search'}>
+          <SearchBox
+            value={search}
+            onChange={(value) => {
+              // Keep a matching brand when refining the query. Explicitly
+              // looking up a different brand should still find it in one step.
+              const brandMatches =
+                !make || items.some(({ car }) => car.make === make && matchVehicle(car, value))
+              patch({ search: value, make: brandMatches ? make : '' })
             }}
-            items={[
-              ['', '全部品牌 · ' + brands.length],
-              ...brands.map((b) => {
-                const label = brandName(b)
-                return [
-                  b,
-                  (label === b ? b : label + ' ' + b) + ' · ' + all.filter((c) => c.make === b).length,
-                ] as const
-              }),
-            ]}
+            placeholder={tr('搜索品牌或车型')}
           />
-          <small>
-            {list.length} {tr('辆')}
-          </small>
+          <div className="brand-menu">
+            <Select
+              label="按品牌筛选"
+              value={make}
+              onChange={(value) => patch({ make: value, search: '' })}
+              items={[
+                ['', '全部品牌 · ' + brands.length],
+                ...brands.map(([b, count]) => {
+                  const label = brandName(b)
+                  return [b, (label === b ? b : label + ' ' + b) + ' · ' + count] as const
+                }),
+              ]}
+            />
+            {!small && extras}
+          </div>
+          {small && (
+            <button
+              className="fleet-expand"
+              type="button"
+              title={tr('更多车型筛选')}
+              aria-label={tr('更多车型筛选')}
+              aria-expanded={more}
+              data-active={scope !== 'all' || grade !== ''}
+              onClick={() => showMore(!more)}
+            >
+              <SlidersHorizontal size={16} />
+            </button>
+          )}
         </div>
-      </div>
-      <div className="segments uv-filter" role="group" aria-label={tr('UV 模板筛选')}>
-        <button
-          type="button"
-          className={uv === 'studio' ? 'on' : ''}
-          aria-pressed={uv === 'studio'}
-          onClick={() => requireUV('studio')}
-        >
-          {tr('独立 UV')} <small>{catalog.length}</small>
-        </button>
-        <button
-          type="button"
-          className={uv === 'native' ? 'on' : ''}
-          aria-label={tr('原车 UV')}
-          aria-pressed={uv === 'native'}
-          title={tr('仅看可直接套用原车 UV 贴图的车型')}
-          onClick={() => requireUV('native')}
-        >
-          {tr('原车 UV')} <small>{originals.length}</small>
-        </button>
-        {(teslas.length > 0 || uv === 'tesla') && (
+        {small && more && extras}
+        <div className="segments uv-filter" role="group" aria-label={tr('UV 模板筛选')}>
           <button
             type="button"
-            className={uv === 'tesla' ? 'on' : ''}
-            title="Tesla Paint Shop"
-            aria-label="Tesla Paint Shop"
-            aria-pressed={uv === 'tesla'}
-            onClick={() => requireUV('tesla')}
+            className={uv === 'studio' ? 'on' : ''}
+            aria-pressed={uv === 'studio'}
+            onClick={() => patch({ uv: 'studio' })}
           >
-            Tesla <small>{teslas.length}</small>
+            {tr('独立 UV')} <small>{counts.studio}</small>
           </button>
-        )}
-      </div>
-      <div className="sections garage" key={make + filter + uv}>
-        <section className="car-grid">
-          {list.map((c) => (
+          <button
+            type="button"
+            className={uv === 'native' ? 'on' : ''}
+            aria-label={tr('原车 UV')}
+            aria-pressed={uv === 'native'}
+            title={tr('仅看可直接套用原车 UV 贴图的车型')}
+            onClick={() => patch({ uv: 'native' })}
+          >
+            {tr('原车 UV')} <small>{counts.native}</small>
+          </button>
+          {(counts.source > 0 || uv === 'source') && (
             <button
-              className={'garage-card' + (c.id === car.id ? ' chosen' : '')}
-              aria-pressed={c.id === car.id}
-              aria-busy={pendingVehicle?.id === c.id}
-              key={c.id}
-              title={[tr(c.make), tr(c.model), tr(c.series), c.derivedFrom ? tr('改型预览') : '']
-                .join(' ')
-                .trim()}
-              onClick={async () => {
-                try {
-                  if (!(await studio.selectVehicle(c.id)) || c.id === car.id) return
-                  go('free')
-                  studio.notify('已切换至 ' + c.make + ' ' + c.model)
-                } catch (error) {
-                  studio.warn(error)
-                }
-              }}
+              type="button"
+              className={uv === 'source' ? 'on' : ''}
+              aria-label={tr('源 UV 重排')}
+              title={tr('源 UV 重排')}
+              aria-pressed={uv === 'source'}
+              onClick={() => patch({ uv: 'source' })}
             >
-              {c.source ? (
-                <CarFront />
-              ) : (
-                <img loading="lazy" src={'./vehicles/thumbs/' + c.id + '.webp'} alt="" />
-              )}
-              <span>
-                <strong>
-                  {tr(c.make)} {tr(c.model)}
-                </strong>
-                <small>{tr(c.series)}</small>
-              </span>
-              {(c.derivedFrom || c.id === 'cybertruck') && (
-                <span className="model-preview">{tr(c.derivedFrom ? '改型预览' : '概念版')}</span>
-              )}
-              {c.id === car.id && <Mark />}
-              {pendingVehicle?.id === c.id && (
-                <span className="check-mark">
-                  <Spinner />
-                </span>
-              )}
+              {tr('重排')} <small>{counts.source}</small>
             </button>
-          ))}
-        </section>
-        {!list.length && (
-          <div className="empty">
-            <SearchX />
-            <strong>{tr('没有已适配的三维模型')}</strong>
+          )}
+          {(counts.tesla > 0 || uv === 'tesla') && (
             <button
+              type="button"
+              className={uv === 'tesla' ? 'on' : ''}
+              title="Tesla Paint Shop"
+              aria-label="Tesla Paint Shop"
+              aria-pressed={uv === 'tesla'}
+              onClick={() => patch({ uv: 'tesla' })}
+            >
+              Tesla <small>{counts.tesla}</small>
+            </button>
+          )}
+        </div>
+        <div className="sections garage" key={JSON.stringify(filters)}>
+          <section className="car-grid">
+            {list.map(({ car: c, report: r }) => {
+              const saved = favorites.has(c.id)
+              const vehicle = [tr(c.make), tr(c.model), tr(c.series)].join(' ')
+              const variant = c.derivedFrom ? tr('改型预览') : r.kind === 'concept' ? tr('概念版') : ''
+              const name = [vehicle, variant, tr('模型准备度 {0}', r.grade)].filter(Boolean).join(' ')
+              const favorite = tr(saved ? '取消收藏车型 {0}' : '收藏车型 {0}', vehicle)
+              return (
+                <div key={c.id} className="fleet-tile">
+                  <button
+                    type="button"
+                    className={'garage-card' + (c.id === car.id ? ' chosen' : '')}
+                    aria-pressed={c.id === car.id}
+                    aria-busy={pendingVehicle?.id === c.id}
+                    title={name}
+                    aria-label={name}
+                    data-grade={r.grade}
+                    onClick={async () => {
+                      try {
+                        if (!(await studio.selectVehicle(c.id)) || c.id === car.id) return
+                        go('free')
+                        studio.notify('已切换至 ' + c.make + ' ' + c.model)
+                      } catch (error) {
+                        studio.warn(error)
+                      }
+                    }}
+                  >
+                    {c.source ? (
+                      <CarFront />
+                    ) : (
+                      <img loading="lazy" src={'./vehicles/thumbs/' + c.id + '.webp'} alt="" />
+                    )}
+                    <span>
+                      <strong>
+                        {tr(c.make)} {tr(c.model)}
+                      </strong>
+                      <small>{tr(c.series)}</small>
+                    </span>
+                    <Grade grade={r.grade} />
+                    {variant && <span className="model-preview">{variant}</span>}
+                    {pendingVehicle?.id === c.id ? (
+                      <span className="check-mark">
+                        <Spinner />
+                      </span>
+                    ) : (
+                      c.id === car.id && <Mark />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    className="fleet-save"
+                    aria-pressed={saved}
+                    aria-label={favorite}
+                    title={favorite}
+                    onClick={() => setPrefs((current) => favoriteVehicle(current, c.id))}
+                  >
+                    <Heart size={15} fill={saved ? 'currentColor' : 'none'} />
+                  </button>
+                </div>
+              )
+            })}
+          </section>
+          {!list.length && (
+            <div className="empty">
+              <SearchX />
+              <strong>
+                {tr(
+                  scope === 'favorites' && !items.some((x) => favorites.has(x.car.id))
+                    ? '点击车型上的爱心即可收藏'
+                    : '没有已适配的三维模型',
+                )}
+              </strong>
+              <button onClick={() => setFilters(initialFleet)}>{tr('清除筛选')}</button>
+              <button onClick={() => studio.ui({ dialog: 'vehicleImport' })}>{tr('导入本地 GLB')}</button>
+            </div>
+          )}
+        </div>
+      </div>
+      <footer className={'model-info fleet-info' + (small ? ' compact' : '')}>
+        <details
+          key={car.id}
+          className="fleet-sheet"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && e.currentTarget.open) {
+              e.stopPropagation()
+              e.currentTarget.open = false
+              e.currentTarget.querySelector('summary')?.focus()
+            }
+          }}
+        >
+          <summary>
+            <Grade grade={report.grade} />
+            <span className="fleet-active">
+              {tr(car.model)} · {tr(car.derivedFrom ? '改型说明' : '车型详情')}
+            </span>
+            <span className="fleet-back">{tr('返回车型库')}</span>
+            <ChevronDown size={14} />
+          </summary>
+          <VehicleReadiness
+            car={car}
+            report={report}
+            sourceUV={layouts.some((layout) => String(layout) === 'source')}
+            previewNote={previewNote}
+          />
+          {car.source && (
+            <button
+              className="subtle wide"
               onClick={() => {
-                search('')
-                setMake('')
-                requireUV('studio')
+                studio.removeCar(car.id)
+                setFilters(initialFleet)
+                go('free')
+                studio.notify('已移除本地车型并切换到 Model 3，撤销可恢复')
               }}
             >
-              {tr('清除筛选')}
+              <Trash2 size={16} />
+              {tr('移除本地车型')}
             </button>
-            <button onClick={() => studio.ui({ dialog: 'vehicleImport' })}>{tr('导入本地 GLB')}</button>
+          )}
+        </details>
+        {!small && (
+          <div className="fleet-brief">
+            <p>
+              {report.dimensionsMm.join(' × ')} mm <span>{tr('· 模型尺寸')}</span>
+            </p>
+            <ModelCredit car={car} />
           </div>
-        )}
-      </div>
-      <footer className="model-info">
-        {small ? (
-          <details key={car.id}>
-            <summary>
-              {tr(car.model)} · {tr(car.derivedFrom ? '改型说明' : '车型详情')} <ChevronDown size={14} />
-            </summary>
-            <div className="model-more">{info}</div>
-          </details>
-        ) : (
-          info
         )}
         <button
           type="button"
@@ -364,6 +461,6 @@ export function VehiclePanel() {
           <small>{guideLayout === 'tesla' ? 'Paint Shop' : '2K – 8K'}</small>
         </button>
       </footer>
-    </>
+    </div>
   )
 }

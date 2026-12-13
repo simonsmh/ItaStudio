@@ -1,4 +1,4 @@
-import { checkTeslaUV } from './tesla'
+import { checkTeslaUV, paintShopId } from './tesla'
 import { fetchMask } from './teslaProjection'
 import { buildTeslaLookup, lookupSize, type UVCar } from './teslaLookup'
 
@@ -8,8 +8,8 @@ let last: { id: string; table: Promise<Uint32Array> } | undefined
 // reuse it when replacing artwork or assigning a second PNG. Retain one
 // 16 MiB map at most. Neither the source PNG nor the project enters a worker.
 async function compile({ id, length, width, height }: UVCar) {
-  const car = { id, length, width, height }
-  const mask = await fetchMask(id)
+  const car = { id: paintShopId(id), length, width, height }
+  const mask = await fetchMask(car.id)
   let worker: Worker | undefined
   try {
     worker = new Worker(new URL('./teslaUV.worker.ts', import.meta.url), { type: 'module' })

@@ -1,0 +1,799 @@
+{
+  "model3-highland": {
+    "model": "Tesla Model 3 2024 · Highland",
+    "file": "61ddcbdbd3854c239e0c95bf60b00022.glb",
+    "url": "https://raw.githubusercontent.com/Franky-01/ModelYMate/b87b8ac4a439b523eb4ce1c52643c63ce66d0233/public/assets/vehicles/model3-2024/model.glb",
+    "sha256": "12d0c1a1fa68f227ef8fef812c7564b8e761002d70a63396cf608e57cde466f9",
+    "bytes": 8025336,
+    "credit": {
+      "author": "tonielpro520 (https://sketchfab.com/tonielpro520)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/2024-tesla-model-3-interior-61ddcbdbd3854c239e0c95bf60b00022",
+      "title": "2024 Tesla Model 3 + Interior"
+    },
+    "sourceTriangles": 167747,
+    "sourceMaterials": 46,
+    "decompress": true,
+    "sourceExtensions": [
+      "EXT_meshopt_compression"
+    ],
+    "decodedSha256": "365fa1fa623caacd4bc9442387d6e5398fbec7ff24173ee386391688024ee78d",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/2024-tesla-model-3-interior-61ddcbdbd3854c239e0c95bf60b00022",
+      "api": "https://api.sketchfab.com/v3/models/61ddcbdbd3854c239e0c95bf60b00022",
+      "title": "2024 Tesla Model 3 + Interior",
+      "author": "tonielpro520",
+      "profile": "https://sketchfab.com/tonielpro520",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 167747,
+      "materials": 46,
+      "relation": "primary"
+    },
+    "mirror": {
+      "credits": "https://github.com/Franky-01/ModelYMate/blob/b87b8ac4a439b523eb4ce1c52643c63ce66d0233/public/assets/vehicles/model3-2024/LICENSE.md",
+      "author": "Solomon Alemu, CabinWise",
+      "page": "https://solomonalemu.com/cabinwise/",
+      "asset": "https://solomonalemu.com/cabinwise/models/model-3-highland.glb",
+      "changes": "CabinWise cleaned glass, removed wheel overlays and adjusted paint. The mirror GLB has 48 active of 51 meshes. ItaStudio keeps the active scene."
+    },
+    "distributionSha256": "6de847bfa67156b85016f46e1e29899bf36a74a87cd3798f514a259cee117ba5"
+  },
+  "models-plaid": {
+    "model": "Tesla Model S Plaid 2021",
+    "file": "9de8855fae324e6cbbb83c9b5288c961.glb",
+    "url": "https://raw.githubusercontent.com/diogopires21-alt/garage-for-tesla/0f34d113be73f64c8b2928826fa99c976c9c6222/models/src/ms_plaid.glb",
+    "sha256": "86a97eb954ecfa5a95adc5c95809c28d07e92244d5082af0d53c424ed6a98233",
+    "bytes": 12537900,
+    "credit": {
+      "author": "ValentunW (https://sketchfab.com/Lals)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/tesla-model-s-plaid-9de8855fae324e6cbbb83c9b5288c961",
+      "title": "Tesla Model S Plaid"
+    },
+    "sourceTriangles": 220562,
+    "sourceMaterials": 20,
+    "decompress": false,
+    "sourceExtensions": [],
+    "decodedSha256": "86a97eb954ecfa5a95adc5c95809c28d07e92244d5082af0d53c424ed6a98233",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/tesla-model-s-plaid-9de8855fae324e6cbbb83c9b5288c961",
+      "api": "https://api.sketchfab.com/v3/models/9de8855fae324e6cbbb83c9b5288c961",
+      "title": "Tesla Model S Plaid",
+      "author": "Valentun",
+      "profile": "https://sketchfab.com/Lals",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 227040,
+      "materials": 20,
+      "relation": "primary"
+    },
+    "distributionSha256": "994e118657b77ebc6da16f6fda28d604fc5e17f56704eb98d893cc53b45ef398"
+  },
+  "zeekr-7x": {
+    "model": "Zeekr 7X 2025",
+    "file": "665a30d4c74048e4aec4749411844062.glb",
+    "url": "https://raw.githubusercontent.com/invoker-karl/zeekr_custom/e5fe34e044b1e983fd1c5761da2b1082eeb81e87/www/zeekr_7x/model/zeekr_7x.glb",
+    "sha256": "73c030b163be8ed59a7a6278378be28a53c90b1d83c650be3c85729143785a64",
+    "bytes": 31281572,
+    "credit": {
+      "author": "ItsDiyor (https://sketchfab.com/ItsDiyor)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/zeekr-7x-2025-665a30d4c74048e4aec4749411844062",
+      "title": "Zeekr 7X 2025"
+    },
+    "sourceTriangles": 486489,
+    "sourceMaterials": 30,
+    "decompress": false,
+    "sourceExtensions": [],
+    "decodedSha256": "73c030b163be8ed59a7a6278378be28a53c90b1d83c650be3c85729143785a64",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/zeekr-7x-2025-665a30d4c74048e4aec4749411844062",
+      "api": "https://api.sketchfab.com/v3/models/665a30d4c74048e4aec4749411844062",
+      "title": "Zeekr 7X 2025",
+      "author": "ItsDiyor",
+      "profile": "https://sketchfab.com/ItsDiyor",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 486507,
+      "materials": 30,
+      "relation": "primary"
+    },
+    "distributionSha256": "db13189e71552c5dd8e03ab24fc1fd57424673214c3be30e55cb737a96ae11c9"
+  },
+  "zeekr-x": {
+    "model": "Zeekr X 2025",
+    "file": "3be1c6c3848e4148995b9b7cc22cd480.glb",
+    "url": "https://raw.githubusercontent.com/eabuntov/ZRace/e827afec99c5be653b06cdbb15601b9b721afd49/assets/cars/vela_x.glb",
+    "sha256": "520f7812a0ba34028c88324b9e92b486e73c2426fcac83396c0e4e7947fbdf51",
+    "bytes": 759216,
+    "credit": {
+      "author": "ItsDiyor (https://sketchfab.com/ItsDiyor)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/zeekr-x-2025-3be1c6c3848e4148995b9b7cc22cd480",
+      "title": "Zeekr X 2025"
+    },
+    "sourceTriangles": 74804,
+    "sourceMaterials": 15,
+    "decompress": true,
+    "sourceExtensions": [
+      "EXT_meshopt_compression",
+      "EXT_texture_webp",
+      "KHR_mesh_quantization"
+    ],
+    "decodedSha256": "d05305628c26071d7e01d2eb7cb880b219bb2e8a5485f4a52127ae9938a10e1e",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/zeekr-x-2025-3be1c6c3848e4148995b9b7cc22cd480",
+      "api": "https://api.sketchfab.com/v3/models/3be1c6c3848e4148995b9b7cc22cd480",
+      "title": "Zeekr X 2025",
+      "author": "ItsDiyor",
+      "profile": "https://sketchfab.com/ItsDiyor",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 390869,
+      "materials": 23,
+      "relation": "primary"
+    },
+    "distributionSha256": "a1264e0ad1853676968f10932ee6ba96fd350b25e204500ae5e5f44a5d597305"
+  },
+  "haval-dog": {
+    "model": "Haval 二代大狗 2024",
+    "file": "e147e86ccad6405dbb3b1a6ed67889cf.glb",
+    "url": "https://raw.githubusercontent.com/eabuntov/ZRace/e827afec99c5be653b06cdbb15601b9b721afd49/assets/cars/mastiff.glb",
+    "sha256": "44c31e733e9af84de3e81d729759a47c16f6b9ff3b7c515fa28c92a739925d83",
+    "bytes": 1352536,
+    "credit": {
+      "author": "ItsDiyor (https://sketchfab.com/ItsDiyor)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/haval-ii-big-dog-2024-e147e86ccad6405dbb3b1a6ed67889cf",
+      "title": "Haval II Big Dog 2024"
+    },
+    "sourceTriangles": 108627,
+    "sourceMaterials": 12,
+    "decompress": true,
+    "sourceExtensions": [
+      "EXT_meshopt_compression",
+      "EXT_texture_webp",
+      "KHR_mesh_quantization"
+    ],
+    "decodedSha256": "556d36ca73e3106a37fc6c8e1c5d3b9b15c61aad1a23efff3b17a25ee10e7a29",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/haval-ii-big-dog-2024-e147e86ccad6405dbb3b1a6ed67889cf",
+      "api": "https://api.sketchfab.com/v3/models/e147e86ccad6405dbb3b1a6ed67889cf",
+      "title": "Haval II Big Dog 2024",
+      "author": "ItsDiyor",
+      "profile": "https://sketchfab.com/ItsDiyor",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 240533,
+      "materials": 12,
+      "relation": "primary"
+    },
+    "distributionSha256": "a0b5d0cb722e324a93ef3ee1df1db64c1c583704fc64c8ac5248c2ef2e19ccda"
+  },
+  "su7-ultra": {
+    "model": "Xiaomi SU7 Ultra 2024 · Nürburgring Prototype",
+    "file": "df6d8c7af9764d31a4ecef61925c13bb.glb",
+    "url": "https://raw.githubusercontent.com/realLoganLuo/su7ultra-sim/2ffd15fc16649944fac9ebb5766ecae810697cdf/public/models/su7ultra.glb",
+    "sha256": "232755945ebab13d8741be591a51d5dab19e6d9143610e584d69515b4af5b33c",
+    "bytes": 7009368,
+    "credit": {
+      "author": "MattDoesBlender (https://sketchfab.com/MattDoesBlender)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/xiaomi-su7-ultra-nurburgring-df6d8c7af9764d31a4ecef61925c13bb",
+      "title": "Xiaomi Su7 Ultra Nurburgring"
+    },
+    "sourceTriangles": 416821,
+    "sourceMaterials": 22,
+    "decompress": true,
+    "sourceExtensions": [
+      "EXT_texture_webp",
+      "KHR_draco_mesh_compression"
+    ],
+    "decodedSha256": "1e8af8dc29b2b20c84a9c45396cad52533d26e54d27e3dd0fb2f68306ac2c6cd",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/xiaomi-su7-ultra-nurburgring-df6d8c7af9764d31a4ecef61925c13bb",
+      "api": "https://api.sketchfab.com/v3/models/df6d8c7af9764d31a4ecef61925c13bb",
+      "title": "Xiaomi Su7 Ultra Nurburgring",
+      "author": "MattDoesBlender",
+      "profile": "https://sketchfab.com/MattDoesBlender",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 469492,
+      "materials": 41,
+      "relation": "primary"
+    },
+    "distributionSha256": "0c0f6dcc5830f4355c16d02a7bd1967aa9194d87b2a87041f4d6671449b43d79"
+  },
+  "celica": {
+    "model": "Toyota Celica GT-Four ST205",
+    "file": "af4fec1626f047339857d98b4f0f7273.glb",
+    "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-073/af4fec1626f047339857d98b4f0f7273.glb",
+    "sha256": "a1d8ddcf7fa94030171830e707f16962530ff1432787eadb25da980c12d14848",
+    "bytes": 8762760,
+    "credit": {
+      "author": "Rtag63 (https://sketchfab.com/Rtag63)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/toyota-celica-st205-gt4-af4fec1626f047339857d98b4f0f7273",
+      "title": "Toyota Celica ST205 GT4"
+    },
+    "sourceTriangles": 186307,
+    "sourceMaterials": 50,
+    "decompress": false,
+    "sourceExtensions": [],
+    "decodedSha256": "a1d8ddcf7fa94030171830e707f16962530ff1432787eadb25da980c12d14848",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/toyota-celica-st205-gt4-af4fec1626f047339857d98b4f0f7273",
+      "api": "https://api.sketchfab.com/v3/models/af4fec1626f047339857d98b4f0f7273",
+      "title": "Toyota Celica ST205 GT4",
+      "author": "3dmodels.cars",
+      "profile": "https://sketchfab.com/3dcarsmodels",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 186451,
+      "materials": 50,
+      "relation": "primary"
+    },
+    "distributionSha256": "c29d40f9fcd9ff37e455992bfa42404b2b21504243d0e2a69222cb11daea38d2"
+  },
+  "e63-wagon": {
+    "model": "Mercedes-Benz AMG E 63 S 2018 · S213",
+    "file": "da7dc289aeee4c8590762a1218b1bc6d.glb",
+    "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-093/da7dc289aeee4c8590762a1218b1bc6d.glb",
+    "sha256": "48c6e7c846d926204c17518f63d88f067f4e6485a2be3f4c4610b80a5a986955",
+    "bytes": 22311544,
+    "credit": {
+      "author": "SINNIK (https://sketchfab.com/sinnik)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/2018-mercedes-benz-e63-amg-s-wagon-da7dc289aeee4c8590762a1218b1bc6d",
+      "title": "2018 Mercedes Benz E63 AMG S Wagon"
+    },
+    "sourceTriangles": 377585,
+    "sourceMaterials": 28,
+    "decompress": false,
+    "sourceExtensions": [],
+    "decodedSha256": "48c6e7c846d926204c17518f63d88f067f4e6485a2be3f4c4610b80a5a986955",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/2018-mercedes-benz-e63-amg-s-wagon-da7dc289aeee4c8590762a1218b1bc6d",
+      "api": "https://api.sketchfab.com/v3/models/da7dc289aeee4c8590762a1218b1bc6d",
+      "title": "2018 Mercedes Benz E63 AMG S Wagon",
+      "author": "SINNIK",
+      "profile": "https://sketchfab.com/sinnik",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 379940,
+      "materials": 28,
+      "relation": "primary"
+    },
+    "distributionSha256": "281b945c37ba6201623bcd327901d94f527f790ad5162c2980949dc4533ad99d"
+  },
+  "eqe": {
+    "model": "Mercedes-Benz AMG EQE V295",
+    "file": "1f1dfa0adfc943039d3870a5b958f069.glb",
+    "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-067/1f1dfa0adfc943039d3870a5b958f069.glb",
+    "sha256": "7ad17c1b2724dde83fa665ee26a8358aa82edfdfc62a979e929842ad64007820",
+    "bytes": 32215424,
+    "credit": {
+      "author": "Casacade Models (https://sketchfab.com/CasacadeOperations)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/mercedes-benz-eqe-amg-1f1dfa0adfc943039d3870a5b958f069",
+      "title": "Mercedes Benz EQE AMG"
+    },
+    "sourceTriangles": 1099820,
+    "sourceMaterials": 15,
+    "decompress": false,
+    "sourceExtensions": [],
+    "decodedSha256": "7ad17c1b2724dde83fa665ee26a8358aa82edfdfc62a979e929842ad64007820",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/mercedes-benz-eqe-amg-1f1dfa0adfc943039d3870a5b958f069",
+      "api": "https://api.sketchfab.com/v3/models/1f1dfa0adfc943039d3870a5b958f069",
+      "title": "Mercedes Benz EQE AMG",
+      "author": "Casacade Models",
+      "profile": "https://sketchfab.com/CasacadeOperations",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 1099820,
+      "materials": 15,
+      "relation": "primary"
+    },
+    "distributionSha256": "c547979dac299aac742e74427972e2c7874c3e931f10b41f900d08581d02483b"
+  },
+  "e-w212": {
+    "model": "Mercedes-Benz E-Class W212",
+    "file": "119c5e10733142b197aa53b86f6aeb04.glb",
+    "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-132/119c5e10733142b197aa53b86f6aeb04.glb",
+    "sha256": "8ed00a65ea18726c512ab2b24c9149fb497bc8ff176f418a341c1d7f1b2fad0e",
+    "bytes": 37334564,
+    "credit": {
+      "author": "Peter_D (https://sketchfab.com/better_peter)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/mercedes-e-class-w212-119c5e10733142b197aa53b86f6aeb04",
+      "title": "Mercedes E Class W212"
+    },
+    "sourceTriangles": 362853,
+    "sourceMaterials": 16,
+    "decompress": false,
+    "sourceExtensions": [],
+    "decodedSha256": "8ed00a65ea18726c512ab2b24c9149fb497bc8ff176f418a341c1d7f1b2fad0e",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/mercedes-e-class-w212-119c5e10733142b197aa53b86f6aeb04",
+      "api": "https://api.sketchfab.com/v3/models/119c5e10733142b197aa53b86f6aeb04",
+      "title": "Mercedes E Class W212",
+      "author": "Peter_D",
+      "profile": "https://sketchfab.com/better_peter",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 362868,
+      "materials": 16,
+      "relation": "primary"
+    },
+    "distributionSha256": "67a37629d0eb20ed5acfde520580fba342a886b564bc68745bdd72da50f925e7"
+  },
+  "cayman": {
+    "model": "Porsche Cayman S 987",
+    "file": "37406df07eba477e898806606ccfeb5e.glb",
+    "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-067/37406df07eba477e898806606ccfeb5e.glb",
+    "sha256": "8681db0510fde5c2dfa61682cd0f1386b310755931fd8e24069e1c56f7d4d706",
+    "bytes": 20171880,
+    "credit": {
+      "author": "David_Holiday (https://sketchfab.com/David_Holiday)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/porsche-cayman-s-37406df07eba477e898806606ccfeb5e",
+      "title": "Porsche Cayman S"
+    },
+    "sourceTriangles": 609243,
+    "sourceMaterials": 29,
+    "decompress": false,
+    "sourceExtensions": [],
+    "decodedSha256": "8681db0510fde5c2dfa61682cd0f1386b310755931fd8e24069e1c56f7d4d706",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/porsche-cayman-s-37406df07eba477e898806606ccfeb5e",
+      "api": "https://api.sketchfab.com/v3/models/37406df07eba477e898806606ccfeb5e",
+      "title": "Porsche Cayman S",
+      "author": "David_Holiday",
+      "profile": "https://sketchfab.com/David_Holiday",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 609254,
+      "materials": 29,
+      "relation": "primary"
+    },
+    "distributionSha256": "c0b26474ec215c75585c14a5f72282acaafbc8af03faeaee6a1f56c380e04121"
+  },
+  "s90": {
+    "model": "Volvo S90 Recharge T8",
+    "file": "9462b07c10244fd4a28d86846dc9e3a9.glb",
+    "url": "https://raw.githubusercontent.com/hashirykw/WRAPPI/36cc8accdd4b5d0edc4f4dd56211ed474d5b0981/car-s90.glb",
+    "sha256": "1c83d2a28990085cf2b45c8199cfa29b750f9a4ea7cad6b682db68ba1b1ca6d3",
+    "bytes": 3969504,
+    "credit": {
+      "title": "Volvo S90 Recharge",
+      "author": "lazercar (https://sketchfab.com/lazercar)",
+      "source": "https://sketchfab.com/3d-models/volvo-s90-recharge-free-9462b07c10244fd4a28d86846dc9e3a9",
+      "license": "CC-BY-4.0",
+      "note": "Optimised for Wrappi; badges and plates removed."
+    },
+    "sourceTriangles": 294403,
+    "sourceMaterials": 44,
+    "decompress": true,
+    "sourceExtensions": [
+      "EXT_meshopt_compression",
+      "EXT_texture_webp",
+      "KHR_mesh_quantization"
+    ],
+    "decodedSha256": "45fb1e2faa6f7a33a74ccd7297bffe9d0dd3df925ab9292353bc93022a3b4ab2",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/volvo-s90-recharge-free-9462b07c10244fd4a28d86846dc9e3a9",
+      "api": "https://api.sketchfab.com/v3/models/9462b07c10244fd4a28d86846dc9e3a9",
+      "title": "Volvo S90 Recharge (Free)",
+      "author": "lazercar",
+      "profile": "https://sketchfab.com/lazercar",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 3274586,
+      "materials": 44,
+      "relation": "primary"
+    },
+    "distributionSha256": "7cbd3dcd007cbe5e17083595f57f1bfad6df16b22982fae5a002e17952ef82fa"
+  },
+  "range-sport": {
+    "model": "Land Rover Range Rover Sport 2023 · L461",
+    "file": "7d8bd24688b54c31a05d7b1a1f850145.glb",
+    "url": "https://raw.githubusercontent.com/hashirykw/WRAPPI/36cc8accdd4b5d0edc4f4dd56211ed474d5b0981/car-rrs.glb",
+    "sha256": "13c7d06e0980b12e9c891928ac6078cc5251f2cde299faf3bd1b31d6948249f3",
+    "bytes": 1917980,
+    "credit": {
+      "title": "2023 Land Rover Range Rover Sport",
+      "author": "tonielpro520 (https://sketchfab.com/tonielpro520)",
+      "source": "https://sketchfab.com/3d-models/2023-land-rover-range-rover-sport-7d8bd24688b54c31a05d7b1a1f850145",
+      "license": "CC-BY-4.0",
+      "note": "Optimised for Wrappi; badges and plates removed."
+    },
+    "sourceTriangles": 256364,
+    "sourceMaterials": 21,
+    "decompress": true,
+    "sourceExtensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "decodedSha256": "bfa53e0436198bf7358f13bd1fd281d6d0583591cbc25619951cae8a360987ee",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/2023-land-rover-range-rover-sport-7d8bd24688b54c31a05d7b1a1f850145",
+      "api": "https://api.sketchfab.com/v3/models/7d8bd24688b54c31a05d7b1a1f850145",
+      "title": "2023 Land Rover Range Rover Sport",
+      "author": "tonielpro520",
+      "profile": "https://sketchfab.com/tonielpro520",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 448581,
+      "materials": 21,
+      "relation": "primary"
+    },
+    "distributionSha256": "56f27a2ebdb6b662c1ca0ae7a63aa19f3d543f2489d939cf3808bc5cc52216c1"
+  },
+  "kona-ev": {
+    "model": "Hyundai Kona Electric 2019 · OS",
+    "file": "20896e8928d943dabcaaf67dbb53c9da.glb",
+    "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-024/20896e8928d943dabcaaf67dbb53c9da.glb",
+    "sha256": "4654d9ded7b654f7a79e958aaecfeb36bf8654eccd80e354bd340ad758b06639",
+    "bytes": 14449596,
+    "credit": {
+      "author": "RADMATTER12 (https://sketchfab.com/RADMATTER12)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/2019-hyundai-kona-20896e8928d943dabcaaf67dbb53c9da",
+      "title": "2019 Hyundai Kona"
+    },
+    "sourceTriangles": 378264,
+    "sourceMaterials": 24,
+    "decompress": false,
+    "sourceExtensions": [],
+    "decodedSha256": "4654d9ded7b654f7a79e958aaecfeb36bf8654eccd80e354bd340ad758b06639",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/2019-hyundai-kona-20896e8928d943dabcaaf67dbb53c9da",
+      "api": "https://api.sketchfab.com/v3/models/20896e8928d943dabcaaf67dbb53c9da",
+      "title": "2019 Hyundai Kona",
+      "author": "RADMATTER12",
+      "profile": "https://sketchfab.com/RADMATTER12",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 248120,
+      "materials": 24,
+      "relation": "primary"
+    },
+    "distributionSha256": "5372d4fb1edab19fc880772cfba92ad12e532c8dfc913c84c06a4493d5e40d18"
+  },
+  "g70": {
+    "model": "Genesis G70 IK",
+    "file": "ded2c8428fb9499ebd2bfc69c5592b02.glb",
+    "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-067/ded2c8428fb9499ebd2bfc69c5592b02.glb",
+    "sha256": "8cc0bc72c525ebc70b31b421b3a34f4ff89dda8a48b82aedd07ca774db22fcac",
+    "bytes": 42092444,
+    "credit": {
+      "author": "Lucas.Karlsmoen (https://sketchfab.com/Lucas.Karlsmoen)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/genesis-g70-ded2c8428fb9499ebd2bfc69c5592b02",
+      "title": "Genesis G70"
+    },
+    "sourceTriangles": 1229907,
+    "sourceMaterials": 49,
+    "decompress": false,
+    "sourceExtensions": [],
+    "decodedSha256": "8cc0bc72c525ebc70b31b421b3a34f4ff89dda8a48b82aedd07ca774db22fcac",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/genesis-g70-ded2c8428fb9499ebd2bfc69c5592b02",
+      "api": "https://api.sketchfab.com/v3/models/ded2c8428fb9499ebd2bfc69c5592b02",
+      "title": "Genesis G70",
+      "author": "Lucas.Karlsmoen",
+      "profile": "https://sketchfab.com/Lucas.Karlsmoen",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 1229961,
+      "materials": 49,
+      "relation": "primary"
+    },
+    "distributionSha256": "54d9b404ab9206085cbfd48c4c952371d6cbfed75b311e0d22fe10ce366bfec8"
+  },
+  "a7": {
+    "model": "Audi A7 Sportback 2018 · 55 TFSI",
+    "file": "8a045bc6d5744992828026d7ff78c735.glb",
+    "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-157/8a045bc6d5744992828026d7ff78c735.glb",
+    "sha256": "dfdf203d8a237532d0e634eb72d9d30aeb41f903a87153728e47e5a9ea18758a",
+    "bytes": 48925344,
+    "credit": {
+      "author": "daelus (https://sketchfab.com/chrisaelus)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/audi-a7-sportback-2018-55-tfsi-8a045bc6d5744992828026d7ff78c735",
+      "title": "Audi A7 Sportback 2018 55 TFSI"
+    },
+    "sourceTriangles": 1284283,
+    "sourceMaterials": 60,
+    "decompress": false,
+    "sourceExtensions": [],
+    "decodedSha256": "dfdf203d8a237532d0e634eb72d9d30aeb41f903a87153728e47e5a9ea18758a",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/audi-a7-sportback-2018-55-tfsi-8a045bc6d5744992828026d7ff78c735",
+      "api": "https://api.sketchfab.com/v3/models/8a045bc6d5744992828026d7ff78c735",
+      "title": "Audi A7 Sportback 2018 55 TFSI",
+      "author": "Chrisaelus",
+      "profile": "https://sketchfab.com/chrisaelus",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 1284802,
+      "materials": 60,
+      "relation": "primary"
+    },
+    "distributionSha256": "8c61d586242f94b844b498529fbecc2b1675077b7e8ed717915f154f39225af7"
+  },
+  "db11": {
+    "model": "Aston Martin DB11 2017 · V12",
+    "file": "936854ba7dde46f09a47d355d433808c.glb",
+    "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-074/936854ba7dde46f09a47d355d433808c.glb",
+    "sha256": "1af0aa86bf059064e3761278d8941eb016dc6fbabcca542922a768ca60647722",
+    "bytes": 14430044,
+    "credit": {
+      "author": "Hari (https://sketchfab.com/Hari31)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/2017-aston-martin-db11-52l-twin-turbo-v12-936854ba7dde46f09a47d355d433808c",
+      "title": "2017 Aston Martin DB11 [5.2L Twin-Turbo V12]"
+    },
+    "sourceTriangles": 296071,
+    "sourceMaterials": 50,
+    "decompress": false,
+    "sourceExtensions": [],
+    "decodedSha256": "1af0aa86bf059064e3761278d8941eb016dc6fbabcca542922a768ca60647722",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/2017-aston-martin-db11-52l-twin-turbo-v12-936854ba7dde46f09a47d355d433808c",
+      "api": "https://api.sketchfab.com/v3/models/936854ba7dde46f09a47d355d433808c",
+      "title": "2017 Aston Martin DB11 [5.2L Twin-Turbo V12]",
+      "author": "Hari Prasath R",
+      "profile": "https://sketchfab.com/Haris3D",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 296094,
+      "materials": 50,
+      "relation": "primary"
+    },
+    "distributionSha256": "4ed72cc277f447df2534d64d984606b2fa70be393eae30fd649753c2ad680ce8"
+  },
+  "mclaren-p1": {
+    "model": "McLaren P1 2013",
+    "file": "e791b5aee5c6497c83994f4e5f1db84b.glb",
+    "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-037/e791b5aee5c6497c83994f4e5f1db84b.glb",
+    "sha256": "25506d474d5a0b6d6cf65f2e082f3bf3bc4b6e795cee3adb5113ad165d0d534d",
+    "bytes": 11355224,
+    "credit": {
+      "author": "hartwelkisaka (https://sketchfab.com/hartwelkisaka)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/mclaren-p1-e791b5aee5c6497c83994f4e5f1db84b",
+      "title": "McLaren P1"
+    },
+    "sourceTriangles": 231449,
+    "sourceMaterials": 52,
+    "decompress": false,
+    "sourceExtensions": [],
+    "decodedSha256": "25506d474d5a0b6d6cf65f2e082f3bf3bc4b6e795cee3adb5113ad165d0d534d",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/mclaren-p1-e791b5aee5c6497c83994f4e5f1db84b",
+      "api": "https://api.sketchfab.com/v3/models/e791b5aee5c6497c83994f4e5f1db84b",
+      "title": "McLaren P1",
+      "author": "hartwelkisaka",
+      "profile": "https://sketchfab.com/hartwelkisaka",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 231449,
+      "materials": 52,
+      "relation": "primary"
+    },
+    "distributionSha256": "dfd0797f06ebb6d3b766335be556638cff7051cb9e24e481b7f3d4d8f64696af"
+  },
+  "mclaren-720s": {
+    "model": "McLaren 720S 2017",
+    "file": "ac20678eb5fc451a98de7ae6b42e66c7.glb",
+    "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-155/ac20678eb5fc451a98de7ae6b42e66c7.glb",
+    "sha256": "2318275164b8014a01a380e2f00154c0e21e4b9b33f4c8c17369b16a55ab59e5",
+    "bytes": 52502248,
+    "credit": {
+      "author": "Andrew Deltoro (https://sketchfab.com/AndrewDeltoro)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/mclaren-720s-ac20678eb5fc451a98de7ae6b42e66c7",
+      "title": "Mclaren 720s"
+    },
+    "sourceTriangles": 888119,
+    "sourceMaterials": 53,
+    "decompress": false,
+    "sourceExtensions": [],
+    "decodedSha256": "2318275164b8014a01a380e2f00154c0e21e4b9b33f4c8c17369b16a55ab59e5",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/mclaren-720s-ac20678eb5fc451a98de7ae6b42e66c7",
+      "api": "https://api.sketchfab.com/v3/models/ac20678eb5fc451a98de7ae6b42e66c7",
+      "title": "Mclaren 720s",
+      "author": "Andrew Deltoro",
+      "profile": "https://sketchfab.com/AndrewDeltoro",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 888289,
+      "materials": 53,
+      "relation": "primary"
+    },
+    "distributionSha256": "4895f217cec0d628944f60179088dd7294dfbfd4c9de66fdfe1b2eb0dad181ad"
+  },
+  "180sx": {
+    "model": "Nissan 180SX 1994 · RPS13",
+    "file": "b37cea6e8a864a2aa602934ddb0e6ff0.glb",
+    "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-052/b37cea6e8a864a2aa602934ddb0e6ff0.glb",
+    "sha256": "39fcc369beddb9756f05575f33cfa3dc1d5c83f4a142fea8fb3ddd9d5af5e4e5",
+    "bytes": 24279308,
+    "credit": {
+      "author": "autoNgraphic (https://sketchfab.com/autoNgraphic)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/nissan-180sx-v1-b37cea6e8a864a2aa602934ddb0e6ff0",
+      "title": "Nissan 180sx v1"
+    },
+    "sourceTriangles": 426233,
+    "sourceMaterials": 48,
+    "decompress": false,
+    "sourceExtensions": [],
+    "decodedSha256": "39fcc369beddb9756f05575f33cfa3dc1d5c83f4a142fea8fb3ddd9d5af5e4e5",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/nissan-180sx-free-b37cea6e8a864a2aa602934ddb0e6ff0",
+      "api": "https://api.sketchfab.com/v3/models/b37cea6e8a864a2aa602934ddb0e6ff0",
+      "title": "Nissan 180sx [FREE]",
+      "author": "autoNgraphic",
+      "profile": "https://sketchfab.com/autoNgraphic",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 426739,
+      "materials": 48,
+      "relation": "primary"
+    },
+    "distributionSha256": "e4b870f62244e9763875fbaf2f6f7f53dfdca42072794be0cf5f1a95fa54e6f7"
+  },
+  "legacy-bl": {
+    "model": "Subaru Legacy 2.5 GT BL",
+    "file": "af6ca49f8e244b78a1c26781d4e82a5d.glb",
+    "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-016/af6ca49f8e244b78a1c26781d4e82a5d.glb",
+    "sha256": "9f94a0acd8d618a45ba94cd1b46c278313d5a4b5b40bf2336a5f35c21a93603c",
+    "bytes": 4440848,
+    "credit": {
+      "author": "caydomonster2 (https://sketchfab.com/caydomonster2)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/subaru-legacy-25-gt-af6ca49f8e244b78a1c26781d4e82a5d",
+      "title": "Subaru legacy 2.5 GT"
+    },
+    "sourceTriangles": 134784,
+    "sourceMaterials": 39,
+    "decompress": false,
+    "sourceExtensions": [],
+    "decodedSha256": "9f94a0acd8d618a45ba94cd1b46c278313d5a4b5b40bf2336a5f35c21a93603c",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/subaru-legacy-25-gt-af6ca49f8e244b78a1c26781d4e82a5d",
+      "api": "https://api.sketchfab.com/v3/models/af6ca49f8e244b78a1c26781d4e82a5d",
+      "title": "Subaru legacy 2.5 GT",
+      "author": "caydomonster2",
+      "profile": "https://sketchfab.com/caydomonster2",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 93604,
+      "materials": 39,
+      "relation": "primary"
+    },
+    "distributionSha256": "e28f19dc161adda3b2fbca83190eaf7cfb7a42f82785f49b6d8eaa32db782c95"
+  },
+  "huracan": {
+    "model": "Lamborghini Huracán LP 610-4",
+    "file": "01d282a83a864974b8798b833e6fedc1.glb",
+    "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-036/01d282a83a864974b8798b833e6fedc1.glb",
+    "sha256": "b7214fac29b585d408a162557c903b14ebdaca8f3dd2850ca4820c3106b1e6ed",
+    "bytes": 24406512,
+    "credit": {
+      "author": "AshotHovsepyan (https://sketchfab.com/20arch05)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/lamborghini-huracan-3d-model-01d282a83a864974b8798b833e6fedc1",
+      "title": "Lamborghini Huracan 3D Model"
+    },
+    "sourceTriangles": 725415,
+    "sourceMaterials": 10,
+    "decompress": false,
+    "sourceExtensions": [],
+    "decodedSha256": "b7214fac29b585d408a162557c903b14ebdaca8f3dd2850ca4820c3106b1e6ed",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/lamborghini-huracan-3d-model-01d282a83a864974b8798b833e6fedc1",
+      "api": "https://api.sketchfab.com/v3/models/01d282a83a864974b8798b833e6fedc1",
+      "title": "Lamborghini Huracan 3D Model",
+      "author": "AshotHovsepyan",
+      "profile": "https://sketchfab.com/20arch05",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 726048,
+      "materials": 10,
+      "relation": "primary"
+    },
+    "distributionSha256": "33d872fa854434d2ab908ea114438675c739556222242159001e04e623d60090"
+  },
+  "roush": {
+    "model": "Ford Mustang ROUSH 2019 · Stage 3",
+    "file": "c3be292e50774be98bac9de749579d80.glb",
+    "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-058/c3be292e50774be98bac9de749579d80.glb",
+    "sha256": "065e270e41118983b7cf54c389ff50170f54daa02644638a6f69970f9d5e4cf7",
+    "bytes": 8847648,
+    "credit": {
+      "author": "monsefzz (https://sketchfab.com/monsefzz)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/ford-mustang-roush-2019-stage-3-c3be292e50774be98bac9de749579d80",
+      "title": "Ford Mustang ROUSH 2019 - Stage 3"
+    },
+    "sourceTriangles": 243677,
+    "sourceMaterials": 27,
+    "decompress": false,
+    "sourceExtensions": [
+      "KHR_materials_pbrSpecularGlossiness"
+    ],
+    "decodedSha256": "065e270e41118983b7cf54c389ff50170f54daa02644638a6f69970f9d5e4cf7",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/ford-mustang-roush-2019-stage-3-c3be292e50774be98bac9de749579d80",
+      "api": "https://api.sketchfab.com/v3/models/c3be292e50774be98bac9de749579d80",
+      "title": "Ford Mustang ROUSH 2019 - Stage 3",
+      "author": "_the.render.box_",
+      "profile": "https://sketchfab.com/_the.render.box_",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 243685,
+      "materials": 27,
+      "relation": "primary"
+    },
+    "distributionSha256": "600453f1e5e220ff475d65d835e1a8e15df29911f47ef266764aaafb17f28cf7"
+  },
+  "m3-g80": {
+    "model": "BMW M3 Competition 2021 · G80",
+    "file": "a9027a26b7ee4da4b564d939b6c27559.glb",
+    "url": "https://raw.githubusercontent.com/jiean2306/car-simulation/3394bdefc5da62c3ef648c4bed07ef149dd232e8/assets/models/bmw_m3_g80.glb",
+    "sha256": "3015e28a61b58a8947f5b4064848f6c7be45ac37c3e06ebb41962378ff3f1226",
+    "bytes": 6243120,
+    "credit": {
+      "author": "DisneyCars (https://sketchfab.com/supercarmodels)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/2021-bmw-m3-competition-g80-a9027a26b7ee4da4b564d939b6c27559",
+      "title": "2021 BMW M3 Competition (G80)"
+    },
+    "sourceTriangles": 415327,
+    "sourceMaterials": 89,
+    "decompress": true,
+    "sourceExtensions": [
+      "EXT_meshopt_compression",
+      "EXT_texture_webp",
+      "KHR_mesh_quantization"
+    ],
+    "decodedSha256": "8b3ea298424997bb342dc964206abec96a15a1580d36b6a6362bd5452498daf7",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/2021-bmw-m3-competition-g80-a9027a26b7ee4da4b564d939b6c27559",
+      "api": "https://api.sketchfab.com/v3/models/a9027a26b7ee4da4b564d939b6c27559",
+      "title": "2021 BMW M3 Competition (G80)",
+      "author": "DisneyCars",
+      "profile": "https://sketchfab.com/supercarmodels",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 415715,
+      "materials": 100,
+      "relation": "primary"
+    },
+    "distributionSha256": "51a7d505ab4d0f020c4c6599bd8625b97b75bf4549bf74133423538ff2f70c51"
+  },
+  "porsche-918": {
+    "model": "Porsche 918 Spyder 2015",
+    "file": "9fb9a088d0704a06ba69a8a6de100f10.glb",
+    "url": "https://raw.githubusercontent.com/jiean2306/car-simulation/3394bdefc5da62c3ef648c4bed07ef149dd232e8/assets/models/porsche_918.glb",
+    "sha256": "92e593f4949e3fa233382000cf66b611d99fcb5c8f8b96d0cbaf1427799e0771",
+    "bytes": 1659048,
+    "credit": {
+      "author": "vecarz (https://sketchfab.com/heynic)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/porsche-918-spyder-2015-wwwvecarzcom-9fb9a088d0704a06ba69a8a6de100f10",
+      "title": "Porsche 918 Spyder 2015 | www.vecarz.com"
+    },
+    "sourceTriangles": 259671,
+    "sourceMaterials": 44,
+    "decompress": true,
+    "sourceExtensions": [
+      "EXT_texture_webp",
+      "KHR_draco_mesh_compression"
+    ],
+    "decodedSha256": "d8d3f0a5c4dfb7d88210830809a09c22c4e8944ac0bece83d097df46509bec4a",
+    "verifiedPage": {
+      "url": "https://sketchfab.com/3d-models/porsche-918-spyder-2015-wwwvecarzcom-9fb9a088d0704a06ba69a8a6de100f10",
+      "api": "https://api.sketchfab.com/v3/models/9fb9a088d0704a06ba69a8a6de100f10",
+      "title": "Porsche 918 Spyder 2015 | www.vecarz.com",
+      "author": "vecarz",
+      "profile": "https://sketchfab.com/heynic",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 259671,
+      "materials": 44,
+      "relation": "primary"
+    },
+    "upstream": {
+      "url": "https://sketchfab.com/3d-models/2015-porsche-918-spyder-e98b813802aa4658a54953ca8fa0d604",
+      "api": "https://api.sketchfab.com/v3/models/e98b813802aa4658a54953ca8fa0d604",
+      "title": "2015 Porsche 918 Spyder",
+      "author": "DisneyCars",
+      "profile": "https://sketchfab.com/supercarmodels",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "triangles": 259671
+    },
+    "distributionSha256": "6852b0ccb548a41723fdb668860ac51bc921f0726a29839f08fa1ec78db8e98b"
+  }
+}

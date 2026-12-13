@@ -100,8 +100,11 @@ try {
   )
   await shot('05-tesla')
   await page.getByPlaceholder('搜索品牌或车型').fill('小米 SU7')
-  assert.equal(await page.locator('.garage-card').count(), 1)
-  await page.locator('.garage-card').first().click()
+  assert.ok((await page.locator('.garage-card').count()) >= 2)
+  await page
+    .locator('.garage-card')
+    .filter({ has: page.getByText('Xiaomi SU7', { exact: true }) })
+    .click()
   await page.locator('.garage-card.chosen').waitFor()
   await ready()
   await view()

@@ -1,3 +1,4 @@
+import { compatibleWheels, wheelCapabilities } from '../studio/wheelCalibration'
 import * as T from 'three'
 import { inflateSync } from 'fflate'
 import type { Vehicle } from './surfaces'
@@ -81,20 +82,20 @@ function bindings(car: Vehicle, data: Uint8Array, local: T.Matrix4) {
 
 // Allocate indices only. All wheels and their stationary body share position,
 // normal, texture and baked light buffers with the original editor geometry.
-function split(source: T.BufferGeometry, mask: Uint8Array) {
-  const sizes = new Uint32Array(9)
+function split(source: T.BufferGeometry, mask: Uint8Array, imported = false) {
+  const sizes = new Uint32Array(imported ? 17 : 9)
   for (const part of mask) sizes[part] += 3
   const makeIndex = source.getAttribute('position').count > 65535 ? Uint32Array : Uint16Array
   const indices = Array.from(sizes, (n) => new makeIndex(n))
-  const original = source.index!.array
-  const cursor = new Uint32Array(9)
+  const original = source.index?.array
+  const cursor = new Uint32Array(sizes.length)
   for (let t = 0; t < mask.length; t++) {
     const k = mask[t],
       out = indices[k],
       start = cursor[k]
-    out[start] = original[t * 3]
-    out[start + 1] = original[t * 3 + 1]
-    out[start + 2] = original[t * 3 + 2]
+    out[start] = original ? original[t * 3] : t * 3
+    out[start + 1] = original ? original[t * 3 + 1] : t * 3 + 1
+    out[start + 2] = original ? original[t * 3 + 2] : t * 3 + 2
     cursor[k] += 3
   }
   return indices.map((index) => {
@@ -111,7 +112,7 @@ function split(source: T.BufferGeometry, mask: Uint8Array) {
 }
 
 export async function rigWheels(car: Vehicle, parked = false): Promise<WheelRig> {
-  if (car.car.source) return stationary
+  if (car.car.source && !wheelCapabilities(car.car).animate) return stationary
   if (car.wheelRig) return car.wheelRig
   const root = new T.Group()
   root.name = 'wheel-rig'
@@ -139,13 +140,19 @@ export async function rigWheels(car: Vehicle, parked = false): Promise<WheelRig>
     mount.length = generated.length = 0
   }
   try {
-    const url = './vehicles/axles/' + car.car.id + '.deflate'
-    const response = await fetch(url)
-    if (!response.ok) throw Error('wheel metadata ' + response.status)
-    const data = inflateSync(new Uint8Array(await response.arrayBuffer()))
+    let data: Uint8Array | undefined
+    const adapter = car.car.source ? await import('./wheelCalibration') : undefined
+    if (!adapter) {
+      const url = './vehicles/axles/' + car.car.id + '.deflate'
+      const response = await fetch(url)
+      if (!response.ok) throw Error('wheel metadata ' + response.status)
+      data = inflateSync(new Uint8Array(await response.arrayBuffer()))
+    }
     car.group.updateWorldMatrix(true, true)
     const local = car.group.matrixWorld.clone().invert()
-    const { hubs, matches } = bindings(car, data, local)
+    const imported = adapter?.importedBindings(car, local)
+    if (adapter && !imported) return stationary
+    const { hubs, matches } = imported ?? bindings(car, data!, local)
     const pivots = [...hubs, ...hubs].map(([x, y, z, , yaw, camber], i) => {
       const pivot = new T.Group()
       pivot.name = (i < 4 ? 'wheel-' : 'caliper-') + (i % 4)
@@ -175,11 +182,14 @@ export async function rigWheels(car: Vehicle, parked = false): Promise<WheelRig>
     for (const { mesh, mask } of matches) {
       const geometry = mesh.geometry,
         visible = mesh.visible
-      const subsets = split(geometry, mask)
+      const subsets = split(geometry, mask, !!imported)
       subsets.forEach((g, i) => {
         if (!g) return
         generated.push(g)
-        if (i) attach(mesh, g, i - 1)
+        // Imported component IDs 9–12 are rubber, 13–16 are the
+        // independently identified alloy. 1–8 retain the original layout.
+        if (i > 8) attach(mesh, g, (i - 1) % 4, i > 12 ? -3 : -2)
+        else if (i) attach(mesh, g, i - 1)
       })
       mount.push((active) => {
         mesh.geometry = active && subsets[0] ? subsets[0] : geometry
@@ -204,6 +214,7 @@ export async function rigWheels(car: Vehicle, parked = false): Promise<WheelRig>
     }
     function apply(spec?: WheelSpec) {
       if (disposed) return
+      spec = compatibleWheels(car.car, spec)
       const next =
         spec && (spec.style !== 'stock' || spec.color || spec.finish !== 'satin') ? spec.style : undefined
       if (next !== style) {
@@ -213,6 +224,7 @@ export async function rigWheels(car: Vehicle, parked = false): Promise<WheelRig>
             pivots.map(({ pivot }) => pivot),
             hubs.map((h) => h[6]),
             parts,
+            imported?.fit,
           )
         rims?.select(next)
         setActive(!parked || !!next)
@@ -253,7 +265,7 @@ export async function rigWheels(car: Vehicle, parked = false): Promise<WheelRig>
   } catch (error) {
     dispose()
     console.warn('Wheel rig unavailable', car.car.id, error)
-    if (parked) throw new Error('轮毂数据加载失败，请检查网络后重试')
+    if (parked && !car.car.source) throw new Error('轮毂数据加载失败，请检查网络后重试')
     return stationary
   }
 }

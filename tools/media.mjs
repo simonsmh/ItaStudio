@@ -22,7 +22,44 @@ const bucket = 'itastudio-media'
 const origin = new URL(process.env.ITA_MEDIA_ORIGIN || 'https://itastudio.simonsmh.workers.dev/')
 const json = (name) => JSON.parse(readFileSync(name, 'utf8'))
 const snapshot = json(file)
-const oldCars = new Set(['amg', 'evo', 'm4', 'model3', 'nsx', 'r8', 'rx7', 'supra', 'taycan', 'turbo'])
+// These GLBs ship with the open-source checkout and Workers Static Assets.
+const staticCars = new Set([
+  'amg',
+  'evo',
+  'm4',
+  'model3',
+  'nsx',
+  'r8',
+  'rx7',
+  'supra',
+  'taycan',
+  'turbo',
+  'model3-highland',
+  'models-plaid',
+  'zeekr-7x',
+  'zeekr-x',
+  'haval-dog',
+  'su7-ultra',
+  'celica',
+  'e63-wagon',
+  'eqe',
+  'e-w212',
+  'cayman',
+  's90',
+  'range-sport',
+  'kona-ev',
+  'g70',
+  'a7',
+  'db11',
+  'mclaren-p1',
+  'mclaren-720s',
+  '180sx',
+  'legacy-bl',
+  'huracan',
+  'roush',
+  'm3-g80',
+  'porsche-918',
+])
 const addresses = [
   ...['ark', 'series'].flatMap((source) =>
     ['art', 'stickers'].flatMap((dir) =>
@@ -30,7 +67,7 @@ const addresses = [
     ),
   ),
   ...json('src/data/cars.json')
-    .filter((car) => !oldCars.has(car.id))
+    .filter((car) => !staticCars.has(car.id))
     .map((car) => '/vehicles/' + car.id + '.glb'),
 ].sort()
 if (new Set(addresses).size !== addresses.length) throw Error('Duplicate asset path')

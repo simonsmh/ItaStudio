@@ -40,7 +40,7 @@ try {
     .evaluate((img) => img.decode())
   await shot('00-garage')
   await click('Tesla Paint Shop')
-  assert.equal(await cards.count(), 12)
+  assert.equal(await cards.count(), 14)
   // Return the first car's guide after the second selection. The old Model 3
   // is still highlighted while a request is pending, so match the exact card.
   const slowURL = '**/vehicles/guides/model3-2024-base.deflate'

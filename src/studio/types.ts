@@ -1,3 +1,4 @@
+import type { WheelCalibration } from './wheelCalibration'
 import type { ProjectFont } from './fonts'
 import type { LayerEffects } from './layerEffects'
 import type { VectorSpec } from './vector'
@@ -57,11 +58,12 @@ export type Dialog =
   | 'proof'
   | 'compare'
 export type Source = 'hero' | 'sticker' | 'custom' | 'pattern' | 'skin'
-export const uvLayouts = ['studio', 'native', 'tesla'] as const
+export const uvLayouts = ['studio', 'native', 'tesla', 'source'] as const
 export type UVLayout = (typeof uvLayouts)[number]
 export const uvNames: Record<UVLayout, string> = {
   studio: 'ItaStudio 展开图',
   native: '模型自带 UV',
+  source: '源 UV 重排',
   tesla: 'Tesla Paint Shop',
 }
 export type UVSide = 'left' | 'right'
@@ -91,9 +93,10 @@ export function skinOpacityOn(skin: Skin | undefined, side: UVSide) {
 // carries both coordinate pairs. Select per fragment, even on the centerline.
 export function nativeUVSide(skin?: Skin) {
   if (!skin?.oppositeId || !skin.side || !skin.oppositeLayout) return 0
-  const left = skinLayoutOn(skin, 'left') === 'native'
-  const right = skinLayoutOn(skin, 'right') === 'native'
-  return left === right ? 0 : left ? 1 : -1
+  const left = skinLayoutOn(skin, 'left')
+  const right = skinLayoutOn(skin, 'right')
+  const auxiliary = left === 'native' || right === 'native' ? 'native' : 'source'
+  return (left === auxiliary ? 1 : 0) - (right === auxiliary ? 1 : 0)
 }
 
 // The renderers share this encoding. The sign identifies the primary side.
@@ -191,6 +194,7 @@ export interface Decal {
   spacing?: number
 }
 export interface Car {
+  wheelCalibration?: WheelCalibration
   id: string
   make: string
   model: string

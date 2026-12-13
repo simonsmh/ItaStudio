@@ -1,5 +1,7 @@
+import { compatibleWheels } from '../studio/wheelCalibration'
 import { model3Trim, plateMaterial } from './trim'
 import * as T from 'three'
+import type { UVMode } from '../data/sourceUV'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { MeshoptDecoder } from 'meshoptimizer/decoder'
@@ -222,6 +224,7 @@ export class Vehicle {
   private disposed = false
   readonly meshes: T.Mesh[] = []
   readonly materialSlots = new WeakMap<T.Mesh, number>()
+  readonly importedMaterials = new WeakMap<T.Mesh, string>()
   readonly nodes: T.Mesh[] = []
   readonly paint = new T.MeshPhysicalMaterial({ clearcoat: 1, metalness: 0.12, roughness: 0.28, ior: 1.48 })
   readonly glass = new T.MeshPhysicalMaterial({
@@ -250,12 +253,24 @@ export class Vehicle {
   readonly trims: T.MeshStandardMaterial[] = []
   readonly optics: T.MeshStandardMaterial[] = []
   readonly car: Car
-  studioUV = false
-  async unwrap() {
-    if (this.studioUV) return
-    const { applyBodyUV } = await import('./bodyUV')
-    applyBodyUV(this)
-    this.studioUV = true
+  uvMode: UVMode = 'native'
+  get studioUV() {
+    return this.uvMode === 'studio' || this.uvMode === 'combined'
+  }
+  get sourceUV() {
+    return this.uvMode === 'source' || this.uvMode === 'combined'
+  }
+  // Called once on a fresh GLB, before indexing or uploading its vertices.
+  async prepareUV(mode: UVMode) {
+    if (mode === 'source' || mode === 'combined') {
+      const { applySourceUV } = await import('./sourceUV')
+      applySourceUV(this)
+    }
+    if (mode === 'studio' || mode === 'combined') {
+      const { applyBodyUV } = await import('./bodyUV')
+      applyBodyUV(this)
+    }
+    this.uvMode = mode
   }
   readonly points: T.Vector3[] = []
   constructor(group: T.Group, car: Car, prints: Prints, roadProbe?: T.CubeTexture) {
@@ -358,6 +373,7 @@ export class Vehicle {
     group.traverse((o) => {
       if (o instanceof T.Light || o instanceof T.Camera) o.visible = false
       if (!(o instanceof T.Mesh)) return
+      if (car.source && !Array.isArray(o.material)) this.importedMaterials.set(o, modelKey(o.material))
       if (!car.source && !Array.isArray(o.material)) {
         const slot = Number(o.material.name.split('__')[1])
         if (Number.isInteger(slot)) this.materialSlots.set(o, slot)
@@ -446,7 +462,8 @@ export class Vehicle {
   // Untouched parked cars use the original merged GLB without downloading
   // axle metadata. A single pending preparation serves rapid paint previews.
   async prepareWheels(spec?: WheelSpec) {
-    if (this.disposed || this.car.source || this.wheelRig || !spec) return
+    spec = compatibleWheels(this.car, spec)
+    if (this.disposed || this.wheelRig || !spec) return
     if (spec.style === 'stock' && !spec.color && spec.finish === 'satin') return
     this.wheelPreparation ??= import('./wheels')
       .then(async ({ rigWheels }) => {

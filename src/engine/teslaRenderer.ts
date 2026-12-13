@@ -1,5 +1,5 @@
 import { assetById, carById } from '../data/library'
-import type { ProjectedUnderlay } from './tesla'
+import { paintShopId, type ProjectedUnderlay } from './tesla'
 import { atlasSide, projectedTexel } from './teslaLookup'
 import { faces, skinOn, skinOpacityOn, type Face, type Project } from '../studio/types'
 import { loadPrintAssets, loadImage, renderPrint } from './print'
@@ -94,7 +94,7 @@ async function projectUnderlay(
   projected?: ProjectedUnderlay,
 ) {
   const skin = p.skin
-  if (!skin || skin.carId !== p.carId || p.carId !== id) return
+  if (!skin || skin.carId !== p.carId || paintShopId(p.carId) !== id) return
   const car = carById(p)
   const paint = Number.parseInt(p.paint.base.slice(1), 16)
   const out = new Uint8ClampedArray(mask.length * 4)

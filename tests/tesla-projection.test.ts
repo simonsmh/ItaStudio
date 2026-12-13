@@ -27,6 +27,8 @@ test('Tesla catalogue matches the published vehicle directories and permits expl
   for (const { id } of teslaTemplates) assert.equal(defaultTeslaTemplate(id), id)
   assert.equal(defaultTeslaTemplate('model3'), 'model3')
   assert.equal(defaultTeslaTemplate('models'), 'models-2021')
+  assert.equal(defaultTeslaTemplate('model3-highland'), 'model3-2024-base')
+  assert.equal(defaultTeslaTemplate('models-plaid'), 'models-2021')
   assert.equal(defaultTeslaTemplate('modelx'), 'modelx-2021')
   assert.equal(defaultTeslaTemplate('other'), 'model3')
   await assert.rejects(renderTeslaWrap(projectTemplate(true), '../../custom'), /未知/)

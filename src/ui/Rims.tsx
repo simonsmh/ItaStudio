@@ -1,3 +1,4 @@
+import { compatibleWheels, wheelCapabilities } from '../studio/wheelCalibration'
 import { t as tr, display } from '../i18n'
 import { memo, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { CarFront, Check, RotateCcw, Undo2, ZoomIn } from 'lucide-react'
@@ -269,14 +270,15 @@ type Picker = (color: string, change: (color: string) => void, original: boolean
 export function Rims({ picker }: { picker: Picker }) {
   const { project } = useStudio()
   const car = carById(project)
-  const spec = project.wheels ?? defaultWheel
+  const caps = wheelCapabilities(car)
+  const spec = compatibleWheels(car, project.wheels) ?? defaultWheel
   const { style, finish } = spec
   const color = spec.color?.toLowerCase()
   const original = style === 'stock' && !color
   const tone = original ? undefined : (color ?? silver)
   const colorName = original ? '原厂色' : (colors.find(([, c]) => c === tone)?.[0] ?? '自定义')
   const change = (patch: Partial<WheelSpec>) => studio.setWheels({ ...spec, ...patch })
-  if (car.source) {
+  if (!caps.color) {
     return (
       <div
         className="sections rims-panel"
@@ -286,8 +288,12 @@ export function Rims({ picker }: { picker: Picker }) {
       >
         <section className="rim-unavailable">
           <Preview style="stock" finish="satin" color={silver} />
-          <Head>{tr('该车型暂不支持轮毂定制')}</Head>
-          <p>{tr('导入的模型缺少轮轴位置和轮胎边界数据。切换到内置车型即可更换轮毂。')}</p>
+          <Head>{tr(caps.animate ? '原厂车轮 · 支持动态路试' : '该车型暂不支持轮毂定制')}</Head>
+          <p>{tr(caps.reason)}</p>
+          {caps.animate && <WheelTools canReset={Boolean(project.wheels)} key={project.carId} />}
+          <button className="subtle wide" onClick={() => studio.ui({ dialog: 'vehicleImport' })}>
+            {tr('导入本地 GLB')}
+          </button>
           <button className="subtle wide" onClick={() => openPanel('vehicles')}>
             <CarFront size={17} />
             {tr('选择内置车型')}
@@ -300,13 +306,21 @@ export function Rims({ picker }: { picker: Picker }) {
     <div className="sections rims-panel" role="tabpanel" id="panel-rims" aria-labelledby="appearance-rims">
       <section>
         <WheelTools canReset={Boolean(project.wheels)} key={project.carId} />
+        {car.source && <p className="hint">{tr(caps.reason)}</p>}
         <div role="group" aria-label={tr('轮毂样式')} className="rim-styles">
           {wheelStyles.map((id) => (
             <button
               key={id}
               aria-pressed={id === style}
+              disabled={id !== 'stock' && !caps.styles}
               onClick={() => change({ style: id })}
-              title={id === 'stock' ? tr('原厂样式以当前车型为准') : tr(profiles[id].name)}
+              title={
+                id === 'stock'
+                  ? tr('原厂样式以当前车型为准')
+                  : !caps.styles
+                    ? tr(caps.reason)
+                    : tr(profiles[id].name)
+              }
             >
               <Preview style={id} color={color ?? (id === 'stock' ? '#646976' : silver)} finish={finish} />
               <span>{tr(profiles[id].name)}</span>

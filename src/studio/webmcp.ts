@@ -1,3 +1,4 @@
+import { checkSourceUV, sourceUVInfo } from './uvTools'
 import { assetName, locale, t } from '../i18n'
 import { editionById, editionForHero, readablePatterns } from '../editions'
 import { trimOpenings } from '../engine/openings'
@@ -14,6 +15,8 @@ import { protectedAt, zonesOn } from './zones'
 import { assetFile, oneSource, sourceError, sourceFields } from './assetImport'
 import { fromFile, saveBlob } from './files'
 import { graphics, qualities } from './graphics'
+import { modelReadiness, modelGrades } from './modelReadiness'
+import { wheelCapabilities, compatibleWheels } from './wheelCalibration'
 import { defaultTeslaTemplate, teslaTemplates, teslaHeight, supportsTeslaUV } from '../engine/tesla'
 import { loadGuide, planningGuide, seams, guideDepth } from '../engine/guides'
 import { carById, cars, heroes, patterns, stickers, supportsSkin, layoutsFor } from '../data/library'
@@ -235,8 +238,10 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
       pendingCarId: store.state.pendingVehicle?.id ?? null,
       mainAsset: store.mainImage()?.assetId || p.hero,
       paint: p.paint,
-      wheels: p.wheels ?? { style: 'stock', finish: 'satin' },
-      canCustomizeWheels: !carById(p).source,
+      wheels: compatibleWheels(carById(p), p.wheels) ?? { style: 'stock', finish: 'satin' },
+      canCustomizeWheels: wheelCapabilities(carById(p)).color,
+      wheelCapabilities: wheelCapabilities(carById(p)),
+      readiness: modelReadiness(carById(p)),
       rendering: graphics.snapshot(),
       teslaTemplate: defaultTeslaTemplate(p.carId),
       scene: p.scene,
@@ -248,7 +253,12 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
       layout: p.settings,
       presetId: editionById(p.settings.edition)?.id,
       skin: p.skin,
-      uv: { layouts: layoutsFor(carById(p)), left: assigned('left'), right: assigned('right') },
+      uv: {
+        layouts: layoutsFor(carById(p)),
+        ...sourceUVInfo(carById(p)),
+        left: assigned('left'),
+        right: assigned('right'),
+      },
       customFocus: p.focuses || [],
       protectedAreas: zonesOn(p),
       layers: p.layers.map(plain),
@@ -288,12 +298,19 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
       z.strictObject({
         query: z.string().max(80).optional(),
         kind: z.enum(['cars', 'scenes', 'assets', 'kits', 'presets', 'colorways', 'all']).optional(),
+        grade: z
+          .enum(modelGrades)
+          .optional()
+          .describe(
+            'Filter car previews by measured readiness S, A, B or C. Grades describe the model and masks, not vehicle manufacturing accuracy.',
+          ),
+        uvLayout: z.enum(uvLayouts).optional().describe('Filter cars by supported UV template.'),
         assetType: z.enum(['hero', 'sticker', 'pattern', 'skin', 'custom']).optional(),
         group: key.optional().describe('Exact work name or sticker category.'),
         offset: z.number().int().min(0).max(100000).optional(),
         limit: z.number().int().min(1).max(100).optional(),
       }),
-      ({ query, kind, offset = 0, limit = 36, assetType, group }) => {
+      ({ query, kind, offset = 0, limit = 36, assetType, group, grade, uvLayout }) => {
         const q = query?.trim().toLowerCase() || ''
         const match = (item: object) =>
           Object.values(item).some((v) => typeof v === 'string' && v.toLowerCase().includes(q))
@@ -334,7 +351,12 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
           cars:
             all || kind === 'cars'
               ? [...cars, ...store.project.cars]
-                  .filter((c) => matchVehicle(c, q))
+                  .filter(
+                    (c) =>
+                      matchVehicle(c, q) &&
+                      (!grade || modelReadiness(c).grade === grade) &&
+                      (!uvLayout || layoutsFor(c).includes(uvLayout)),
+                  )
                   .map((c) => ({
                     id: c.id,
                     make: c.make,
@@ -347,8 +369,12 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
                         ? { approximate: true, concept: true }
                         : {}),
                     independentSides: true,
+                    grade: modelReadiness(c).grade,
+                    wheelCapabilities: wheelCapabilities(c),
+                    ...(supportsTeslaUV(c.id) ? { teslaTemplate: defaultTeslaTemplate(c.id) } : {}),
                     nativeUV: supportsSkin(c),
                     uvLayouts: layoutsFor(c),
+                    ...sourceUVInfo(c),
                   }))
               : undefined,
           scenes:
@@ -591,6 +617,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
           independentSides: true,
           nativeUV: supportsSkin(car),
           uvLayouts: layoutsFor(car),
+          ...sourceUVInfo(car),
           intervals,
           obstructions: map
             ? trimOpenings(map).map(({ x0, y0, x1, y1 }) => ({
@@ -705,7 +732,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     tool(
       'import_asset',
       '导入图片素材',
-      '导入 PNG、JPEG、WebP 或 AVIF 到「我的素材」，可一步贴到车身。Import one image (up to 95 MiB) using exactly one source: dataUrl, base64 with mimeType, or a direct public HTTPS url with CORS. Optional place adds and selects a layer. Alternatively uvLayout=studio, native or tesla (an exact-size Paint Shop image for the current car) imports a matching UV template as a whole-car underlay. Specify uvSide=left or right for independent replacement even on a mirrored GLB. Omit both for library only. Returns assetId, asset metadata and layer or null. Undo removes the import and its optional layer together. No file paths.',
+      '导入 PNG、JPEG、WebP 或 AVIF 到「我的素材」，可一步贴到车身。Import one image (up to 95 MiB) using exactly one source: dataUrl, base64 with mimeType, or a direct public HTTPS url with CORS. Optional place adds and selects a layer. Alternatively uvLayout=studio, native, source (repacked original islands) or tesla (an exact-size Paint Shop image for the current car) imports a matching UV template as a whole-car underlay. Specify uvSide=left or right for independent replacement even on a mirrored GLB. Omit both for library only. Returns assetId, asset metadata and layer or null. Undo removes the import and its optional layer together. No file paths.',
       importSchema,
       async ({ place, uvLayout, uvSide, ...source }, signal) => {
         const current = store.project
@@ -719,6 +746,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
         if (uvLayout && place) throw Error('UV 贴图不能指定贴花落点')
         if (uvLayout === 'tesla' && !supportsTeslaUV(current.carId))
           throw Error('当前车型没有匹配的 Tesla Paint Shop 模板')
+        checkSourceUV(carById(current), uvLayout)
         if (uvLayout === 'native' && !supportsSkin(carById(current))) throw Error('此模型没有可用的原始 UV')
         store.checkUpload(1, !!place)
         if (place) {
@@ -1012,13 +1040,21 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
       z.strictObject({ id: key }),
       async ({ id }, signal) => {
         if (!(await store.selectVehicle(id, signal))) throw Error('设计正在更改，请重新读取后再试')
-        return { carId: id }
+        const car = carById(store.project)
+        return {
+          carId: id,
+          readiness: modelReadiness(car),
+          wheelCapabilities: wheelCapabilities(car),
+          uvLayouts: layoutsFor(car),
+          ...sourceUVInfo(car),
+          ...(supportsTeslaUV(id) ? { teslaTemplate: defaultTeslaTemplate(id) } : {}),
+        }
       },
     ),
     tool(
       'export_uv_template',
       '下载 UV 模板',
-      'Download a PNG guide for the current paint mesh. studio uses separate left, right, top, front and rear islands. native uses original model UVs, if available, which may repeat. tesla downloads the matching Paint Shop mask at its fixed 1024-pixel width without wireframe. Use import_asset with the same uvLayout to apply the edited image. By default the guide is empty. Use underlay=true with layout=studio and wire=false to transfer the currently applied textures and side opacities to one editable PNG without decals or lighting.',
+      'Download a PNG guide for the current paint mesh. studio uses separate left, right, top, front and rear islands. native uses unchanged model UVs, which may repeat. source (源 UV 重排) reorients and packs original islands on audited vehicles for independent lettering. Check uvLayouts first, then import with the exact same layout. tesla downloads the matching Paint Shop mask at its fixed 1024-pixel width without wireframe. Use import_asset with the same uvLayout to apply the edited image. By default the guide is empty. Use underlay=true with layout=studio and wire=false to transfer the currently applied textures and side opacities to one editable PNG without decals or lighting.',
       z.strictObject({
         layout: z.enum(uvLayouts).default('studio'),
         size: z
@@ -1038,6 +1074,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
         const current = store.project
         const engine = stage()
         if (!engine || drive.state.active) throw Error('请先结束当前操作，返回设计界面')
+        checkSourceUV(carById(current), layout)
         if (underlay && (layout !== 'studio' || wire))
           throw Error('已有底图只能展开到 ItaStudio 模板，不能叠加网格')
         const blob = underlay
@@ -1095,7 +1132,7 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
     tool(
       'set_wheels',
       '设置轮毂',
-      'Change the rims on the four wheels of a built-in vehicle. Supply any subset of style, color and finish. Omitted values are preserved. A null color restores the material color. Use reset by itself for the stock wheels. Set focus to inspect the front wheel. One undo step.',
+      'Change the rims on built-in or calibrated GLB vehicles. Inspect wheelCapabilities first. When only color is supported, leave the style as stock. Supply any subset of style, color and finish. Omitted values are preserved. A null color restores the material color. Use reset by itself for the stock wheels. Set focus to inspect the front wheel. One undo step.',
       z.strictObject({
         style: z.enum(wheelStyles).optional(),
         finish: z.enum(wheelFinishes).optional(),
@@ -1107,9 +1144,11 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
         const engine = stage()
         if (reset && (style || finish || color !== undefined)) throw Error('恢复原厂时请勿同时设置轮毂参数')
         if (store.drafting || engine?.isExporting) throw Error('请等待当前操作完成')
-        if (focus && (!engine || drive.state.active || carById(store.project).source))
-          throw Error('请在设计界面使用内置车型查看前轮')
-        const before = store.project.wheels
+        const car = carById(store.project),
+          cap = wheelCapabilities(car)
+        if (focus && (!engine || drive.state.active || !cap.animate))
+          throw Error(cap.reason || '请先返回设计界面')
+        const before = compatibleWheels(car, store.project.wheels)
         if (reset) store.setWheels()
         else if (style || finish || color !== undefined)
           store.setWheels({
@@ -1126,7 +1165,8 @@ export function toolsFor(store: Studio, stage: () => Stage | undefined) {
           ensureCurrent(current, signal)
         }
         return {
-          wheels: current.wheels ?? { style: 'stock', finish: 'satin' },
+          wheels: compatibleWheels(car, current.wheels) ?? { style: 'stock', finish: 'satin' },
+          wheelCapabilities: cap,
           camera: engine?.cameraState,
         }
       },

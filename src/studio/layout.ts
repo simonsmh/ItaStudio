@@ -382,12 +382,11 @@ function fitWord(
         }
         return score
       }
+  // An ideograph can be narrower than the next scale step on a divided
+  // door. Try the exact legibility limit before accepting smaller lettering.
+  const legible = linkedScore ? Math.min(word.width, 0.064, Math.max(0.041, word.width * 0.64)) : 0
   const choose = (sample: Decal[]) => {
-    const score =
-      linkedScore &&
-      ((d: Decal) =>
-        linkedScore(d) +
-        Math.max(0, Math.min(word.width, 0.064, Math.max(0.041, word.width * 0.64)) - d.width) * 120)
+    const score = linkedScore && ((d: Decal) => linkedScore(d) + Math.max(0, legible - d.width) * 120)
     return bestCandidate(g, word, obstacles, sample, undefined, score)
   }
   const candidates = options.flatMap(([x, y]) =>
@@ -395,6 +394,7 @@ function fitWord(
   )
   const best = choose(candidates)
   if (
+    best.width >= legible &&
     (linkedScore?.(best) ?? 0) < 0.3 &&
     coverage(g, best) > 0.96 &&
     seamScore(g, layerBounds(best)) < 0.06 &&
@@ -407,8 +407,15 @@ function fitWord(
       for (const k of [1, 0.85, 0.73, 0.64, 0.56, 0.49])
         candidates.push({ ...word, x, y, width: word.width * k })
     }
-  const fitted = choose(candidates)
+  let fitted = choose(candidates)
+  if (fitted.width < legible) {
+    for (const dx of [0, -0.006, 0.006, -0.012, 0.012])
+      for (const dy of [0, -0.01, 0.01, -0.02, 0.02])
+        candidates.push({ ...fitted, x: fitted.x + dx, y: fitted.y + dy, width: legible })
+    fitted = choose(candidates)
+  }
   if (
+    fitted.width >= legible &&
     (linkedScore?.(fitted) ?? 0) < 0.5 &&
     coverage(g, fitted) > 0.9 &&
     seamScore(g, layerBounds(fitted)) <= 0.135 &&

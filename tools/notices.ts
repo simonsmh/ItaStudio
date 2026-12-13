@@ -21,13 +21,20 @@ const copyright = [
   '',
   '所有车型均可在 ItaStudio 中生成独立展开图。标有“模型”的车型同时保留原作者的 UV 坐标。即使原图重用一片区域，仍可分别替换左右半车。标有“Tesla”的车型可导入对应的 Paint Shop 图片。三维映射用于预览。',
   '',
-  'Model 3、Y、Y L、S 和 X 的新年款为改型预览。它们沿用表内原作的车门、内饰和轮组，调整轴距、车身比例、前后杠和灯组，并重建部分格栅、尾标和饰件。Y L 加长轴距并抬高后部车顶。Cybertruck 以早期概念车为基础，调整轮胎、轮拱和面数。改型不代表厂商提供了新款车辆的网格。',
+  '标注“改型预览”的九个 Model 3、Y、Y L、S 和 X 版本为现有模型改造。它们沿用表内原作的车门、内饰和轮组，调整轴距、车身比例、前后杠和灯组，并重建部分格栅、尾标和饰件。Y L 加长轴距并抬高后部车顶。Cybertruck 以早期概念车为基础，调整轮胎、轮拱和面数。改型不代表厂商提供了新款车辆的网格。',
+  '',
+  'Model 3 Highland 与 Model S Plaid 为独立作品。Highland 采用 tonielpro520 的 [2024 Tesla Model 3 + Interior](https://sketchfab.com/3d-models/61ddcbdbd3854c239e0c95bf60b00022)，由 [Solomon Alemu · CabinWise](https://solomonalemu.com/cabinwise/) 清理玻璃、移除轮罩并调整漆面，详见[上游许可和修改记录](https://github.com/Franky-01/ModelYMate/blob/b87b8ac4a439b523eb4ce1c52643c63ce66d0233/public/assets/vehicles/model3-2024/LICENSE.md)。SU7 Ultra 为原型车，已分离碳纤部件并移除比赛贴片。DB11 以左侧外板修复右门。P1 保留闭合姿态并移除演示骨架。720S、Huracán 和 180SX 按车轮接地点调平，ROUSH 保留一套轮圈，Legacy 修正镜像网格朝向。',
+  '',
+  '“源 UV 重排”沿用模型中可用的原始 UV 图块，拆分重合的两侧并调整方向、大小和位置。它有单独的模板，未映射的部位保留底漆。',
   '',
   '| 文件 | 原作及原始页面 | 原作者 | 许可 | 可用 UV |',
   '| --- | --- | --- | --- | --- |',
   ...cars.map((c) => {
     const { title, source, license, author } = c.credit
-    const link = author.replace(/^(.+) \((https?:.*)\)$/, '[$1]($2)')
+    const link = author
+      .split(' / ')
+      .map((part) => part.replace(/^(.+) \((https?:.*)\)$/, '[$1]($2)'))
+      .join(' / ')
     if (!license.startsWith('CC-BY-4.0')) throw Error(license)
     return (
       '| ' +
@@ -40,7 +47,7 @@ const copyright = [
       link +
       ' | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | ' +
       layoutsFor(c)
-        .map((k) => ({ studio: 'ItaStudio', native: '模型', tesla: 'Tesla' })[k])
+        .map((k) => ({ studio: 'ItaStudio', native: '模型', source: '源 UV 重排', tesla: 'Tesla' })[k])
         .join('、') +
       ' |'
     )

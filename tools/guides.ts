@@ -90,6 +90,8 @@ for (const c of cars) {
       'defender',
       'gls580',
       'crv',
+      'kona-ev',
+      'legacy-bl',
     ].includes(c.id)
       ? parts.map((p) => visibleSurface(p, f))
       : parts

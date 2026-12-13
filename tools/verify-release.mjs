@@ -8,11 +8,13 @@ import assert from 'node:assert/strict'
 const origin = new URL(process.argv[2] || 'https://itastudio.simonsmh.workers.dev/')
 const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 const manifest = JSON.parse(readFileSync('package.json', 'utf8'))
+// Keep independent probes from reusing a pre-rollout response for the same SHA.
+const nonce = Date.now().toString(36)
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
 async function read(path) {
   const url = new URL(path, origin)
   assert.equal(url.origin, origin.origin)
-  url.searchParams.set('verify', head.slice(0, 12))
+  url.searchParams.set('verify', head.slice(0, 12) + '-' + nonce)
   const response = await fetch(url, {
     cache: 'no-store',
     redirect: 'error',

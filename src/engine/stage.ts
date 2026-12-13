@@ -23,7 +23,8 @@ import {
   type UVLayout,
 } from '../studio/types'
 import { focusBox } from '../studio/layout'
-import { assetById, carById, usesStudioUV } from '../data/library'
+import { assetById, carById } from '../data/library'
+import { vehicleUVMode, type UVMode } from '../data/sourceUV'
 import type { Parked } from './roads/parked'
 import { FrameBudget, GpuClock, nextDeadline } from './roads/budget'
 import { sceneInfo } from '../data/scenes'
@@ -72,7 +73,7 @@ export class Stage {
   private car?: Vehicle
   private assets?: Promise<void>
   private indexing?: AbortController
-  private carRequest?: { car: Car; studioUV: boolean; job: Promise<Vehicle> }
+  private carRequest?: { car: Car; uvMode: UVMode; job: Promise<Vehicle> }
   private parked?: Parked
   private parkedKey = ''
   private parkedRequest?: { key: string; job: Promise<Parked> }
@@ -298,14 +299,14 @@ export class Stage {
     this.hooks.status('loading')
     this.invalidate()
   }
-  private loadCar(car: Car, studioUV: boolean) {
+  private loadCar(car: Car, uvMode: UVMode) {
     if (
       this.car &&
-      this.car.studioUV === studioUV &&
+      this.car.uvMode === uvMode &&
       (this.car.car === car || (!car.source && this.car.car.id === car.id))
     )
       return Promise.resolve(this.car)
-    if (this.carRequest?.car === car && this.carRequest.studioUV === studioUV) return this.carRequest.job
+    if (this.carRequest?.car === car && this.carRequest.uvMode === uvMode) return this.carRequest.job
     this.indexing?.abort()
     const indexing = (this.indexing = new AbortController())
     const job = loader(!!car.source)
@@ -317,7 +318,7 @@ export class Stage {
         }
         const loaded = new Vehicle(g.scene, car, this.prints)
         try {
-          if (studioUV) await loaded.unwrap()
+          await loaded.prepareUV(uvMode)
           await indexVehicle(loaded.meshes, indexing.signal)
           return loaded
         } catch (err) {
@@ -325,7 +326,7 @@ export class Stage {
           throw err
         }
       })
-    this.carRequest = { job, car, studioUV }
+    this.carRequest = { job, car, uvMode }
     return job
   }
   private road(key: string, p: Project) {
@@ -353,10 +354,10 @@ export class Stage {
       sceneId = p.scene.scene
     const night = (p.scene.time ?? sceneInfo(sceneId).time) === 'night'
     const key = sceneId + (night ? '-night' : '-day')
-    const studioUV = usesStudioUV(p)
-    const nextCar = this.loadCar(car, studioUV)
+    const uvMode = vehicleUVMode(p)
+    const nextCar = this.loadCar(car, uvMode)
     const nextRoad = this.road(key, p)
-    const loading = this.car?.car !== car || this.car.studioUV !== studioUV || key !== this.parkedKey
+    const loading = this.car?.car !== car || this.car.uvMode !== uvMode || key !== this.parkedKey
     if (loading) {
       this.perf.reset()
       this.pending = true
@@ -843,11 +844,13 @@ export class Stage {
     this.setCamera(offset, true)
   }
   focusWheel() {
-    const axle =
-      this.car &&
-      !this.car.car.source &&
-      (axleData as Record<string, { front: number[] }>)[this.car.car.id]?.front
-    if (!axle || this.pending || this.capturing) throw Error('请等待内置车型加载完成')
+    const car = this.car?.car
+    const imported = car?.wheelCalibration
+    const front = imported && imported.mode !== 'locked' && imported.hubs[0]
+    const axle = car?.source
+      ? front && [front.x, front.y, front.z, front.radius]
+      : car && (axleData as Record<string, { front: number[] }>)[car.id]?.front
+    if (!axle || this.pending || this.capturing) throw Error('请等待车辆加载完成')
     const [x, y, z, radius] = axle
     this.go('left', false)
     this.setCamera({ panX: 0, panY: 0, zoom: 1, angle: 0.17, pitch: 0.046 })

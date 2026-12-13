@@ -87,17 +87,21 @@ function remap(a: T.BufferAttribute | T.InterleavedBufferAttribute, source: Uint
   return new T.BufferAttribute(out, a.itemSize)
 }
 
+export function replacePaintUV(g: T.BufferGeometry, atlas: UVMap) {
+  const mapped = new T.BufferGeometry()
+  for (const [key, attribute] of Object.entries(g.attributes)) {
+    const name = key === 'uv' ? '_nativeuv' : key === '_nativeuv' ? '_originaluv' : key
+    mapped.setAttribute(name, remap(attribute, atlas.source))
+  }
+  mapped.setIndex(new T.BufferAttribute(atlas.index, 1))
+  mapped.setAttribute('uv', new T.BufferAttribute(atlas.uv, 2))
+  mapped.name = g.name
+  return mapped
+}
+
 export function applyBodyUV(vehicle: Pick<Vehicle, 'nodes' | 'car'>) {
   for (const mesh of vehicle.nodes) {
     const g = mesh.geometry
-    const atlas = unwrapPaint(g, mesh.matrixWorld, vehicle.car)
-    const mapped = new T.BufferGeometry()
-    for (const [key, attribute] of Object.entries(g.attributes)) {
-      mapped.setAttribute(key === 'uv' ? '_nativeuv' : key, remap(attribute, atlas.source))
-    }
-    mapped.setIndex(new T.BufferAttribute(atlas.index, 1))
-    mapped.setAttribute('uv', new T.BufferAttribute(atlas.uv, 2))
-    mapped.name = g.name
-    mesh.geometry = mapped
+    mesh.geometry = replacePaintUV(g, unwrapPaint(g, mesh.matrixWorld, vehicle.car))
   }
 }

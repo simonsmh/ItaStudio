@@ -10,8 +10,8 @@ try {
   await start()
   await ready()
   const library = (await call('list_library', { kind: 'cars' })).cars
-  assert.ok(library.length >= 95 && library.every((c) => c.uvLayouts.includes('studio')))
-  assert.equal(library.filter((c) => c.uvLayouts.includes('tesla')).length, 12)
+  assert.ok(library.length >= 120 && library.every((c) => c.uvLayouts.includes('studio')))
+  assert.equal(library.filter((c) => c.uvLayouts.includes('tesla')).length, 14)
   const original = await design()
   await click('导入')
   await click('原车 UV')

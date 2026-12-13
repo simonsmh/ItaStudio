@@ -37,6 +37,26 @@
               "all"
             ]
           },
+          "grade": {
+            "description": "Filter car previews by measured readiness S, A, B or C. Grades describe the model and masks, not vehicle manufacturing accuracy.",
+            "type": "string",
+            "enum": [
+              "S",
+              "A",
+              "B",
+              "C"
+            ]
+          },
+          "uvLayout": {
+            "description": "Filter cars by supported UV template.",
+            "type": "string",
+            "enum": [
+              "studio",
+              "native",
+              "tesla",
+              "source"
+            ]
+          },
           "assetType": {
             "type": "string",
             "enum": [
@@ -614,7 +634,7 @@
     {
       "name": "itasha_import_asset",
       "title": "导入图片素材",
-      "description": "导入 PNG、JPEG、WebP 或 AVIF 到「我的素材」，可一步贴到车身。Import one image (up to 95 MiB) using exactly one source: dataUrl, base64 with mimeType, or a direct public HTTPS url with CORS. Optional place adds and selects a layer. Alternatively uvLayout=studio, native or tesla (an exact-size Paint Shop image for the current car) imports a matching UV template as a whole-car underlay. Specify uvSide=left or right for independent replacement even on a mirrored GLB. Omit both for library only. Returns assetId, asset metadata and layer or null. Undo removes the import and its optional layer together. No file paths.",
+      "description": "导入 PNG、JPEG、WebP 或 AVIF 到「我的素材」，可一步贴到车身。Import one image (up to 95 MiB) using exactly one source: dataUrl, base64 with mimeType, or a direct public HTTPS url with CORS. Optional place adds and selects a layer. Alternatively uvLayout=studio, native, source (repacked original islands) or tesla (an exact-size Paint Shop image for the current car) imports a matching UV template as a whole-car underlay. Specify uvSide=left or right for independent replacement even on a mirrored GLB. Omit both for library only. Returns assetId, asset metadata and layer or null. Undo removes the import and its optional layer together. No file paths.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -658,7 +678,8 @@
             "enum": [
               "studio",
               "native",
-              "tesla"
+              "tesla",
+              "source"
             ]
           },
           "uvSide": {
@@ -3412,7 +3433,7 @@
     {
       "name": "itasha_export_uv_template",
       "title": "下载 UV 模板",
-      "description": "Download a PNG guide for the current paint mesh. studio uses separate left, right, top, front and rear islands. native uses original model UVs, if available, which may repeat. tesla downloads the matching Paint Shop mask at its fixed 1024-pixel width without wireframe. Use import_asset with the same uvLayout to apply the edited image. By default the guide is empty. Use underlay=true with layout=studio and wire=false to transfer the currently applied textures and side opacities to one editable PNG without decals or lighting.",
+      "description": "Download a PNG guide for the current paint mesh. studio uses separate left, right, top, front and rear islands. native uses unchanged model UVs, which may repeat. source (源 UV 重排) reorients and packs original islands on audited vehicles for independent lettering. Check uvLayouts first, then import with the exact same layout. tesla downloads the matching Paint Shop mask at its fixed 1024-pixel width without wireframe. Use import_asset with the same uvLayout to apply the edited image. By default the guide is empty. Use underlay=true with layout=studio and wire=false to transfer the currently applied textures and side opacities to one editable PNG without decals or lighting.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3422,7 +3443,8 @@
             "enum": [
               "studio",
               "native",
-              "tesla"
+              "tesla",
+              "source"
             ]
           },
           "size": {
@@ -3569,7 +3591,7 @@
     {
       "name": "itasha_set_wheels",
       "title": "设置轮毂",
-      "description": "Change the rims on the four wheels of a built-in vehicle. Supply any subset of style, color and finish. Omitted values are preserved. A null color restores the material color. Use reset by itself for the stock wheels. Set focus to inspect the front wheel. One undo step.",
+      "description": "Change the rims on built-in or calibrated GLB vehicles. Inspect wheelCapabilities first. When only color is supported, leave the style as stock. Supply any subset of style, color and finish. Omitted values are preserved. A null color restores the material color. Use reset by itself for the stock wheels. Set focus to inspect the front wheel. One undo step.",
       "inputSchema": {
         "type": "object",
         "properties": {

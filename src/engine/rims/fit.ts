@@ -109,6 +109,40 @@ const profiles: Record<string, Fit> = {
   golf: [246, 9, [14, 15], 16],
   peugeot2008: [246, 0, 1, [3, 4, 5, 7, 8]],
   lc200: [297, 14, 1, [3, 4]],
+  'model3-highland': [272, 4, 28, [22, 23]],
+  'models-plaid': [278, 10, 19, 11],
+  'zeekr-7x': [275, -6, 22, [23, 24, 25]],
+  'zeekr-x': [271, 3, 14, [11, 13]],
+  'haval-dog': [249, 1, 7, [3, 12, 13]],
+  'su7-ultra': [253, 0, 6, 23],
+  celica: [243, 2, 1, 0],
+  'e63-wagon': [278, 9, 27, [15, 16]],
+  eqe: [290, 15, [1, 8], [2, 6]],
+  'e-w212': [255, -8, 13, 12],
+  cayman: [248, -3, 21, 26],
+  s90: [271, -3, 39, 38],
+  'range-sport': [304, 2, [0, 1, 19], 11],
+  'kona-ev': [244, -12, 17, [7, 11]],
+  g70: [228, 1, 25, [26, 27]],
+  a7: [289, 0, 33, [40, 56]],
+  db11: [250, 9, [20, 21], [0, 19]],
+  'mclaren-p1': [253, -3, 37, 38, 259, -6],
+  // The 720S uses a separate material set for each corner.
+  'mclaren-720s': [
+    259,
+    3,
+    [27, 28, 29, 30, 18, 19, 20, 21, 49, 50, 51, 52, 40, 41, 42, 43],
+    [26, 31, 17, 22, 44, 45, 35, 36],
+    288,
+    3,
+  ],
+  '180sx': [249, 4, 43, [45, 47], 249, 5],
+  'legacy-bl': [263, 0, 14, 16],
+  huracan: [283, 2, 5, 8, 300],
+  // Slot 18 is shared. Split at the shoulder, just outside the 278 mm cast lip.
+  roush: [280, 0, 18, 18],
+  'm3-g80': [261, 2, 79, 86],
+  'porsche-918': [277, -1, 39, 42, 297, -4],
 }
 
 // Only these tyres have fasteners, centre caps or a wheel face in the
@@ -135,6 +169,11 @@ const sharedRubber = new Set([
   'rx450h',
   'peugeot2008',
   'lc200',
+  'models-plaid',
+  'su7-ultra',
+  'eqe',
+  'range-sport',
+  'mclaren-p1',
 ])
 
 // Outer edge of the rotor in wheel-local metres where the wheel face and
@@ -143,6 +182,7 @@ const rotorDepth: Partial<Record<string, number>> = {
   r8: 0.079,
   sf90: 0.066,
   brz: 0.002,
+  eqe: 0.102,
 }
 
 export function fitRim(id: string, rear: boolean, width: number) {

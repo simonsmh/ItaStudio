@@ -1,3 +1,4 @@
+import { compatibleWheels, wheelCapabilities } from './wheelCalibration'
 import { letteringRatio } from '../engine/lettering'
 import { loadProjectFonts, validateProjectFonts } from './fonts'
 import { assetName, t } from '../i18n'
@@ -11,6 +12,7 @@ import { waitForShared } from './waitForShared'
 import { titleInk } from '../engine/print'
 import { get, set } from 'idb-keyval'
 import { assetById, cars, heroes, gameLabels, carById, supportsSkin } from '../data/library'
+import { checkSourceUV } from './uvTools'
 import { newScene } from '../data/scenes'
 import { resolveStudio } from '../engine/roads/studioRig'
 import { projectKey, readAutosave } from './sceneMigration'
@@ -384,7 +386,9 @@ export class Studio {
     this.change({ paint: { ...this.project.paint, ...patch } })
   }
   setWheels(spec?: WheelSpec) {
-    if (spec && carById(this.project).source) throw Error('导入车型缺少轮轴定位数据，请选择内置车型')
+    const car = carById(this.project),
+      cap = wheelCapabilities(car)
+    if (spec && (!cap.color || (!cap.styles && spec.style !== 'stock'))) throw Error(cap.reason)
     const wheels = spec?.style === 'stock' && !spec.color && spec.finish === 'satin' ? undefined : spec
     const before = this.project.wheels
     if (
@@ -457,7 +461,14 @@ export class Studio {
     if (![...cars, ...this.project.cars].some((c) => c.id === id)) throw Error('车型不存在')
     if (id !== this.project.carId) {
       const layers = refitVehicle(this.project, id)
-      this.change({ carId: id, layers }, null)
+      this.change(
+        {
+          carId: id,
+          layers,
+          wheels: compatibleWheels(carById({ ...this.project, carId: id }), this.project.wheels),
+        },
+        null,
+      )
     }
   }
   addCar(car: Car) {
@@ -465,6 +476,7 @@ export class Studio {
     this.change(
       {
         cars: [...this.project.cars, car],
+        wheels: compatibleWheels(car, this.project.wheels),
         carId: car.id,
         layers: refitVehicle(this.project, car.id),
       },
@@ -705,6 +717,7 @@ export class Studio {
     if (asset.uvCarId && asset.uvCarId !== car.id) throw Error('这张贴图属于其他车型，请先切回对应车辆')
     const layout = asset.uvLayout ?? 'native'
     if (layout === 'native' && !supportsSkin(car)) throw Error('此模型没有可用的原始 UV')
+    checkSourceUV(car, layout)
     if (layout === 'tesla') checkTeslaUV(car.id, asset.width, asset.height)
     const current = this.activeSkin()
     const amount = clamp(opacity ?? (side && skinOn(current, side) ? skinOpacityOn(current, side) : 1))

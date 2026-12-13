@@ -234,6 +234,32 @@ for (const car of cars) {
   for (const p of parts) {
     if (/^(paint|glass|red|light|rear|lens)__/.test(p.name)) continue
     Object.assign(p, components(p))
+    // Each sidewall of the S213 is split into many tread arcs. Group all
+    // vertices of that tyre by quadrant when fitting the rolling radius.
+    // Keep the original islands and exact indices for the drive sidecar.
+    if (id === 'e63-wagon' && p.name.startsWith('rubber__27__')) {
+      const groups = new Map()
+      for (let i = 0; i < p.xyz.length; i += 3) {
+        const x = p.xyz[i],
+          y = p.xyz[i + 1],
+          z = p.xyz[i + 2]
+        const key = (x < 0 ? 0 : 2) + (z < 0 ? 1 : 0)
+        let box = groups.get(key)
+        if (!box) {
+          box = { x0: x, x1: x, y0: y, y1: y, z0: z, z1: z, vertices: [] }
+          groups.set(key, box)
+        }
+        box.x0 = Math.min(x, box.x0)
+        box.x1 = Math.max(x, box.x1)
+        box.y0 = Math.min(y, box.y0)
+        box.y1 = Math.max(y, box.y1)
+        box.z0 = Math.min(z, box.z0)
+        box.z1 = Math.max(z, box.z1)
+        box.vertices.push(i)
+        p.labels[i / 3] = key
+      }
+      p.boxes = groups
+    }
   }
   try {
     const centres = [fit(parts, -1, 1), fit(parts, -1, -1), fit(parts, 1, 1), fit(parts, 1, -1)]

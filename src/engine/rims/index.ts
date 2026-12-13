@@ -1,3 +1,4 @@
+import type { WheelHub } from '../../studio/wheelCalibration'
 import * as T from 'three'
 import type { WheelSpec } from '../../studio/types'
 import type { Vehicle } from '../surfaces'
@@ -54,8 +55,18 @@ export class Rims {
     private pivots: T.Group[],
     widths: number[],
     parts: WheelPart[],
+    measured?: WheelHub[],
   ) {
-    this.fits = widths.map((w, i) => fitRim(car.car.id, i >= 2, w))
+    this.fits = measured
+      ? measured.map(({ bead, depth }) => ({
+          radius: bead,
+          depth,
+          sharedRubber: false,
+          rotorDepth: undefined,
+          isTyre: (slot: number) => slot === -2,
+          isSpoke: (slot: number) => slot === -3,
+        }))
+      : widths.map((w, i) => fitRim(car.car.id, i >= 2, w))
     this.materials = {
       face: wheelMetal(car, 'rim-alloy'),
       trim: wheelMetal(car, 'rim-machined', true),

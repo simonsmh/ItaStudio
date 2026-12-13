@@ -113,13 +113,16 @@ try {
   await btn('返回原视角').tap()
   assert.deepEqual((await design()).camera, before.camera)
 
-  // A local GLB may resemble a built-in car, but has no matching axle masks.
+  // Explicitly opt out of calibration. Even a model that resembles a built-in
+  // car must stay locked to its original wheels in this case.
   await page.setViewportSize({ width: 1280, height: 780 })
   await page.locator('button[title="选择车型"]').click()
   await click('导入')
   await page.locator('dialog input[type=file]').setInputFiles('public/vehicles/model3.glb')
   await page.getByLabel('品牌', { exact: true }).fill('本地')
   await page.getByLabel('车型', { exact: true }).fill('导入车型')
+  await page.locator('dialog .wheel-check summary').click()
+  await page.getByRole('switch', { name: '启用轮轴适配' }).click()
   await click('添加并切换车型')
   await page.getByRole('dialog').waitFor({ state: 'hidden' })
   await ready()

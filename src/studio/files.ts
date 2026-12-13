@@ -4,11 +4,14 @@ import { vectorSchema } from './vector'
 import { layerEffectsSchema } from './layerEffects'
 import { paintEffects } from '../engine/paintEffect'
 import { restorePortraits } from '../data/portraits'
-import { Box3, Mesh, Vector3 } from 'three'
-import { disposeObject, loader, modelKey } from '../engine/surfaces'
+import { disposeObject, loader } from '../engine/surfaces'
+import { inspectGeometry, dimensions, type InspectionFacts } from '../engine/modelInspection'
+import { scanWheels, assessWheels, type WheelSource } from '../engine/wheelCalibration'
+import { wheelCalibrationSchema, type WheelAdjustment } from './wheelCalibration'
 import { checkTeslaUV } from '../engine/tesla'
 import { loadImage } from '../engine/print'
 import { assetById, cars } from '../data/library'
+import { checkSourceUV } from './uvTools'
 import { restoreScene, savedLocation } from './sceneMigration'
 import { sample } from './colors'
 import { decodeDds, decodeTga, checkSize } from './texture'
@@ -95,6 +98,7 @@ const decal = z.object({
   spacing: z.number().min(-6).max(24).optional(),
 })
 const car = z.object({
+  wheelCalibration: wheelCalibrationSchema.optional(),
   id,
   make: z.string().max(60),
   model: z.string().max(90),
@@ -216,6 +220,11 @@ export function parseProject(data: unknown): Project & { camera?: CameraState } 
       const uv = assetById(key, p)
       if (uv?.type !== 'skin') throw Error('缺少主图或车身贴图')
       const layout = (i && p.skin.oppositeLayout) || p.skin.layout || 'native'
+      if (layout === 'source')
+        checkSourceUV(
+          vehicles.find((c) => c.id === p.skin?.carId),
+          layout,
+        )
       if (layout === 'tesla') checkTeslaUV(p.skin.carId, uv.width, uv.height)
       if ((uv.uvCarId && uv.uvCarId !== p.skin.carId) || (uv.uvLayout ?? 'native') !== layout)
         throw Error('贴图与车型或 UV 模板不匹配')
@@ -386,50 +395,41 @@ export async function importImages(list: FileList | File[], point?: SurfacePoint
   if ((point || nativeUV) && vehicle !== studio.project.carId) throw Error('车型已切换，请重新选择放置位置')
   studio.upload(assets, point, nativeUV)
 }
-export type ModelInspection = {
+export type ModelInspection = InspectionFacts & {
   source: string
-  size: number[]
-  triangles: number
   name: string
-  materials: { name: string; triangles: number; blocked: boolean; uv: boolean }[]
+  bytes: number
+  wheelSource: WheelSource
 }
 export async function inspectCar(file: File): Promise<ModelInspection> {
   if (file.size > 110 * MB) throw Error('建议先将模型优化到 110 MB 以内')
-  const signature = new DataView(await file.slice(0, 12).arrayBuffer())
-  if (file.size < 12 || signature.getUint32(0, true) !== 0x46546c67 || signature.getUint32(4, true) !== 2)
+  const signature = new DataView(await file.slice(0, 20).arrayBuffer())
+  if (file.size < 20 || signature.getUint32(0, true) !== 0x46546c67 || signature.getUint32(4, true) !== 2)
     throw Error('请选择 GLB 2.0 二进制模型')
-  const source = await readData(new Blob([file], { type: 'model/gltf-binary' }))
+  if (
+    signature.getUint32(8, true) !== file.size ||
+    signature.getUint32(16, true) !== 0x4e4f534a ||
+    signature.getUint32(12, true) > file.size - 20
+  )
+    throw Error('GLB 文件不完整或格式错误，请重新导出模型')
+  // Parse the original bytes directly, retaining one data URL only for the
+  // portable project. The local manager rejects external textures and buffers.
   const g = await loader(true)
-    .loadAsync(source)
+    .parseAsync(await file.arrayBuffer(), '')
     .catch(() => {
       throw Error('模型读取失败，请内嵌纹理，使用无压缩或 Meshopt 压缩的 GLB')
     })
   try {
-    const counters = new Map<string, number>()
-    const missingUV = new Set<string>()
-    let triangles = 0
-    g.scene.traverse((o) => {
-      if (!(o instanceof Mesh) || Array.isArray(o.material)) return
-      const name = modelKey(o.material)
-      if (!o.geometry.attributes.uv) missingUV.add(name)
-      const n = Math.floor((o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3)
-      counters.set(name, n + (counters.get(name) || 0))
-      triangles += n
-    })
-    const size = new Box3().setFromObject(g.scene, true).getSize(new Vector3()).toArray()
-    if (!triangles || !size.every((n) => n > 0)) throw Error('找不到三维车身网格')
-    const materials = [...counters]
-      .map(([name, triangles]) => ({
-        name,
-        triangles,
-        uv: !missingUV.has(name),
-        blocked:
-          /glass|windshield|mirror|window|plate|lamp|light|tire|tyre|rubber|wheel|玻璃|车窗|车牌|轮胎|灯具/i.test(
-            name,
-          ),
-      }))
-      .sort((a, b) => b.triangles - a.triangles)
-    return { source, name: file.name.replace(/\.glb$/i, '').slice(0, 80), triangles, size, materials }
+    const analysis = await inspectGeometry(g.scene)
+    const wheelSource = scanWheels(g.scene)
+    const source = await readData(new Blob([file], { type: 'model/gltf-binary' }))
+    return {
+      ...analysis,
+      source,
+      bytes: file.size,
+      name: file.name.replace(/\.glb$/i, '').slice(0, 80),
+      wheelSource,
+    }
   } finally {
     disposeObject(g.scene)
   }
@@ -441,32 +441,35 @@ export function carFromModel(
   rotation: number,
   body: string[],
   make = '自定义',
+  adjustment?: WheelAdjustment,
 ): Car {
-  const [x, y, z] = info.size
-  const alongZ = Math.abs(rotation) === 90
-  const scale = length / (alongZ ? z : x)
+  if (![0, -90, 90, 180].includes(rotation)) throw Error('请选择原模型车头朝向')
   if (length < 1 || length > 20 || !Number.isFinite(length)) throw Error('车长范围为 1 到 20 米')
   if (!model.trim() || !body.length) throw Error('请填写车型并指定车身材质')
   if (body.length > 180 || body.some((v) => v.length > 240))
     throw Error('请将可贴材质合并到 180 项以内，材质名最长 240 个字符')
-  if (Math.max((alongZ ? x : z) * scale, y * scale) > 30)
+  const { width, height } = dimensions(info.size, rotation, length)
+  if (Math.max(width, height) > 30 || !(width > 0 && height > 0))
     throw Error('车身宽度或高度异常，请检查车头朝向和实际车长')
   if (make.length > 60 || model.trim().length > 90) throw Error('品牌或车型名称过长')
-  if (body.some((name) => !info.materials.some((m) => !m.blocked && m.name === name)))
-    throw Error('请选择车身钣金材质')
+  const selected = new Set(body)
+  const checked = info.materials.filter((m) => selected.has(m.name))
+  if (checked.length !== selected.size || checked.some((m) => m.blocked)) throw Error('请选择车身钣金材质')
+  const keys = [...selected]
   return {
     id: uid(),
     make,
     model: model.trim(),
     series: '本地模型',
     length,
-    width: (alongZ ? x : z) * scale,
-    height: y * scale,
+    width,
+    height,
     triangles: info.triangles,
     source: info.source,
     rotation,
-    body,
-    nativeUV: body.every((name) => info.materials.some((m) => m.name === name && m.uv)),
+    body: keys,
+    nativeUV: checked.every((m) => m.uv),
+    wheelCalibration: assessWheels(info.wheelSource, rotation, length, keys, adjustment),
     credit: { author: '本地导入', license: '请遵守原模型许可', source: '', title: model },
   }
 }

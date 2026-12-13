@@ -1,3 +1,4 @@
+import { sourceUVProfile, vehicleUVMode } from './sourceUV'
 import { editionPatterns, featured } from '../editions'
 import { portraitCollection } from './portraits'
 import legacyMotifs from './legacy-motifs.json'
@@ -120,11 +121,8 @@ export function assetById(id: string, p?: Pick<Project, 'uploads' | 'focuses'>) 
 export const carById = (p: Pick<Project, 'carId' | 'cars'>) =>
   cars.find((c) => c.id === p.carId) ?? p.cars.find((c) => c.id === p.carId) ?? cars[0]
 export function usesStudioUV(project: Pick<Project, 'skin' | 'carId'>) {
-  const { skin } = project
-  return (
-    skin?.carId === project.carId &&
-    ((skin.layout ?? 'native') !== 'native' || (!!skin.oppositeLayout && skin.oppositeLayout !== 'native'))
-  )
+  const mode = vehicleUVMode(project)
+  return mode === 'studio' || mode === 'combined'
 }
 // The model's original texture coordinates (including legacy projects).
 // Every paint mesh can also be unwrapped to an independent ItaStudio UV set.
@@ -135,5 +133,6 @@ export function layoutsFor(car: Car): UVLayout[] {
   const layouts: UVLayout[] = ['studio']
   if (supportsTeslaUV(car.id)) layouts.push('tesla')
   if (supportsSkin(car)) layouts.push('native')
+  if (sourceUVProfile(car)) layouts.push('source')
   return layouts
 }

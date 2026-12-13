@@ -1,4 +1,4 @@
-import { renderTeslaWrap, teslaTemplates } from '../engine/tesla'
+import { renderTeslaWrap, teslaTemplates, paintShopId } from '../engine/tesla'
 import { encodeTeslaWrap, wrapArchive, wrapFilename } from '../engine/wrapFile'
 import type { Project } from './types'
 import type { Stage } from '../engine/stage'
@@ -72,7 +72,7 @@ export async function composeTeslaFile(
     const { skin, carId } = project
     const needProjection =
       !base &&
-      templateId === carId &&
+      templateId === paintShopId(carId) &&
       skin?.carId === carId &&
       (skin.layout !== 'tesla' || (skin.oppositeLayout !== undefined && skin.oppositeLayout !== 'tesla'))
     if (needProjection && !stage) throw Error('三维视图尚未就绪')

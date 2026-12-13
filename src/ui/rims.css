@@ -204,3 +204,12 @@
     height: 3rem;
   }
 }
+.rim-styles > button:disabled {
+  opacity: 0.38;
+  filter: grayscale(1);
+  cursor: not-allowed;
+  box-shadow: inset 0 0 0 1px #ffffff0d;
+}
+.rim-unavailable .rim-toolbar {
+  width: 100%;
+}

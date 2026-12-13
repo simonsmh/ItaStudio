@@ -1,7 +1,7 @@
 import { t as tr, display } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { Archive, Check, ChevronRight, Download, FolderPlus, ImagePlus, Maximize2, X } from 'lucide-react'
-import { defaultTeslaTemplate, teslaTemplates } from '../engine/tesla'
+import { defaultTeslaTemplate, teslaTemplates, paintShopId } from '../engine/tesla'
 import { wrapFilename } from '../engine/wrapFile'
 import {
   composeTeslaFile,
@@ -189,7 +189,7 @@ export function TeslaExport() {
       wait(false)
     }
   }
-  const exact = project.carId === template
+  const exact = paintShopId(project.carId) === template
   const skin = project.skin?.carId === project.carId ? project.skin : null
   const nativeUV = skin && ((skin.layout ?? 'native') === 'native' || skin.oppositeLayout === 'native')
   return (

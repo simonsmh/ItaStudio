@@ -13,6 +13,8 @@ import {
   Plus,
   X,
 } from 'lucide-react'
+import type { Angle } from '../engine/modelPreview'
+import type { WheelAdjustment } from '../studio/wheelCalibration'
 import { photoSize } from '../studio/photography'
 import { PhotoQuality } from './PhotoQuality'
 import type { PhotoSamples } from '../engine/photo'
@@ -592,26 +594,31 @@ function MirrorDialog({ start }: Props) {
     </>
   )
 }
+const ModelReview = lazy(() =>
+  import('./ModelReview').then((m) => ({ default: m.ModelReview })).catch(unavailable),
+)
 function VehicleImportDialog({ start, busy, progress, loading }: Props) {
   const [catalog, setCatalog] = useState<Record<string, string[]>>({})
   const [info, put] = useState<ModelInspection>()
   const [make, brand] = useState(''),
     [model, name] = useState('')
-  const [length, size] = useState('4.694'),
-    [rotation, turn] = useState('-90')
+  const [length, size] = useState('')
+  const [rotation, turn] = useState<Angle>(0)
   const [body, choose] = useState<string[]>([])
+  const [adjustment, setAdjustment] = useState<WheelAdjustment>()
+  const previousName = useRef('')
   function files(raw: File[]) {
     start(async () => {
       if (raw.length !== 1) throw Error('请每次选择一个模型')
-      progress('正在检查车身材质…')
+      progress('正在检查模型、材质和 UV…')
       const result = await inspectCar(raw[0])
       put(result)
-      if (!model) name(result.name)
-      turn(result.size[2] > result.size[0] ? '-90' : '0')
-      const a = result.materials.filter(
-        (m) => !m.blocked && /paint|body|car[_ ]?colou?r|exterior|车身|车漆/i.test(m.name),
-      )
-      choose(a.length ? [a[0].name] : [])
+      if (!model.trim() || model === previousName.current) name(result.name)
+      previousName.current = result.name
+      turn(result.heading.angle)
+      size(String(result.estimate.length ?? ''))
+      choose(result.materials.filter((m) => m.recommend).map((m) => m.name))
+      setAdjustment(undefined)
     })
   }
   useEffect(() => {
@@ -634,42 +641,23 @@ function VehicleImportDialog({ start, busy, progress, loading }: Props) {
   const submit = () =>
     start(async () => {
       if (!info) return
-      const car = carFromModel(info, model, Number(length), Number(rotation), body, make.trim() || '自定义')
+      const car = carFromModel(
+        info,
+        model,
+        Number(length),
+        rotation,
+        body,
+        make.trim() || '自定义',
+        adjustment,
+      )
       studio.addCar(car)
       studio.ui({ panel: 'vehicles', dialog: null })
       go('free')
       studio.notify(tr('已导入 {0}，请确认车头朝向和保护区域', car.model))
     })
   const matches = Object.entries(catalog).find(([k]) => k.toLowerCase() === make.toLowerCase())?.[1] || []
-  return (
+  const metadata = (
     <>
-      {info ? (
-        <button className="subtle wide" onClick={() => put(undefined)}>
-          <CarFront size={18} />
-          <span className="file-label">{info.name}.glb</span> · {Math.round(info.triangles / 1000)}
-          {tr('k 面 · 更换')}
-        </button>
-      ) : (
-        <FileArea
-          label="点选或拖入 .glb 文件"
-          caption={
-            <>
-              {tr('GLB 2.0 · 内嵌纹理 · Y 轴向上')}
-              <br />
-              {tr('支持 Meshopt 或未压缩网格，最大 110 MB')}
-            </>
-          }
-          accept=".glb,model/gltf-binary"
-          onFiles={files}
-          disabled={busy}
-        />
-      )}
-      {busy && (
-        <p className="result">
-          <Spinner />
-          {tr(loading)}
-        </p>
-      )}
       <div className="pair">
         <label>
           {tr('品牌')}
@@ -708,68 +696,58 @@ function VehicleImportDialog({ start, busy, progress, loading }: Props) {
           <option key={k} value={k} />
         ))}
       </datalist>
+    </>
+  )
+  return (
+    <>
+      {info ? (
+        <button className="subtle wide model-file" onClick={() => put(undefined)}>
+          <CarFront size={18} />
+          <span className="file-label">{info.name}.glb</span> · {(info.bytes / 1048576).toFixed(1)} MB ·{' '}
+          {tr('更换')}
+        </button>
+      ) : (
+        <FileArea
+          label="点选或拖入 .glb 文件"
+          caption={
+            <>
+              {tr('GLB 2.0 · 内嵌纹理 · Y 轴向上')}
+              <br />
+              {tr('支持 Meshopt 或未压缩网格，最大 110 MB')}
+            </>
+          }
+          accept=".glb,model/gltf-binary"
+          onFiles={files}
+          disabled={busy}
+        />
+      )}
+      {busy && (
+        <p className="result">
+          <Spinner />
+          {tr(loading)}
+        </p>
+      )}
       {info ? (
         <>
-          <div className="pair">
-            <label>
-              {tr('实际车长（米）')}
-              <input
-                type="number"
-                className="field"
-                aria-label={tr('实际车长')}
-                value={length}
-                min={1}
-                max={20}
-                step=".001"
-                onChange={(e) => size(e.target.value)}
-              />
-            </label>
-            <label>
-              {tr('原模型车头朝向')}
-              <Select
-                value={rotation}
-                label="原模型车头朝向"
-                onChange={turn}
-                items={[
-                  ['-90', '+Z'],
-                  ['90', '−Z'],
-                  ['0', '−X'],
-                  ['180', '+X'],
-                ]}
-              />
-            </label>
-          </div>
-          <Head
-            extra={
-              <small>
-                {tr('已选')} {body.length} {tr('项')}
-              </small>
-            }
+          <ModelReview
+            info={info}
+            body={body}
+            choose={choose}
+            length={length}
+            size={size}
+            rotation={rotation}
+            turn={(angle) => {
+              turn(angle)
+              setAdjustment(undefined)
+            }}
+            adjustment={adjustment}
+            setAdjustment={setAdjustment}
           >
-            {tr('指定可贴图的车漆材质')}
-          </Head>
-          <div className="materials">
-            {info.materials.map((m) => (
-              <label key={m.name} className={m.blocked ? 'blocked' : ''}>
-                <input
-                  type="checkbox"
-                  disabled={m.blocked}
-                  checked={body.includes(m.name)}
-                  onChange={(e) =>
-                    choose(e.target.checked ? [...body, m.name] : body.filter((n) => n !== m.name))
-                  }
-                />
-                <span>{m.name}</span>
-                <small>{m.blocked ? tr('已保护') : m.triangles.toLocaleString() + tr(' 面')}</small>
-              </label>
-            ))}
-          </div>
-          <p className="hint">
-            {tr('只选择钣金。车窗、车牌、轮胎等部件应使用独立材质。保存前请检查模型已去除地板和摄影棚。')}
-          </p>
+            {metadata}
+          </ModelReview>
           <button
             className="primary wide"
-            disabled={!body.length || !model.trim() || busy}
+            disabled={!body.length || !model.trim() || busy || !(+length >= 1 && +length <= 20)}
             onClick={submit}
           >
             <Plus size={18} />
@@ -777,15 +755,18 @@ function VehicleImportDialog({ start, busy, progress, loading }: Props) {
           </button>
         </>
       ) : (
-        <p className="hint">
-          {tr('品牌和型号支持手动输入。')}
-          {Object.keys(catalog).length > 0
-            ? tr('内置 NHTSA vPIC 的 ') +
-              Object.keys(catalog).length +
-              tr(' 个品牌索引，用于填写车型信息。')
-            : ''}
-          {tr('三维网格由你导入的模型提供。')}
-        </p>
+        <>
+          {metadata}
+          <p className="hint">
+            {tr('品牌和型号支持手动输入。')}
+            {Object.keys(catalog).length > 0
+              ? tr('内置 NHTSA vPIC 的 ') +
+                Object.keys(catalog).length +
+                tr(' 个品牌索引，用于填写车型信息。')
+              : ''}
+            {tr('三维网格由你导入的模型提供。')}
+          </p>
+        </>
       )}
     </>
   )
