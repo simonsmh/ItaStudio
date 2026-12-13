@@ -13,6 +13,21 @@ const sha =
   process.env.GITHUB_SHA ||
   spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout?.trim()
 const files = readdirSync(root, { recursive: true }).filter((f) => statSync(join(root, f)).isFile())
+// Direct-upload and remote builds must both fit Workers Static Assets.
+const oversized = files.filter((name) => statSync(join(root, name)).size > 25 * 1024 ** 2)
+if (oversized.length) throw Error('Static files above 25 MiB: ' + oversized.join(', '))
+for (const file of files) {
+  if (/(^|[/\\])(?:\.env(?:\..*)?|\.git|\.wrangler|node_modules)(?:[/\\]|$)/i.test(file)) {
+    throw Error('Unexpected private or development file in release: ' + file)
+  }
+}
+if (process.env.WORKERS_CI_COMMIT_SHA) {
+  console.log('Workers Builds — running pre-deployment tests')
+  const check = spawnSync(process.execPath, ['--import', 'tsx', '--test', 'tests/*.test.ts'], {
+    stdio: 'inherit',
+  })
+  if (check.status !== 0) throw Error('Checks failed. Deployment cancelled.')
+}
 const html = read('index.html').toString()
 const js = html.match(/<script[^>]+src="\.?\/(assets\/[^"]+\.js)"/)?.[1]
 if (!js || !files.includes(js)) throw Error('Production entry script missing')
