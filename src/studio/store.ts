@@ -1,0 +1,628 @@
+import { boundZone } from './zones'
+import { titleInk } from '../engine/print'
+import { get, set } from 'idb-keyval'
+import { assetById, cars, heroes, gameLabels, carById, supportsSkin } from '../data/library'
+import { newScene, allScenes } from '../data/scenes'
+import {
+  applyLayout,
+  character,
+  imageDecal,
+  projectTemplate,
+  textDecal,
+  transfer,
+  fitCharacter,
+  suggestPlacement,
+  refitVehicle,
+} from './layout'
+import {
+  clamp,
+  opposite,
+  uid,
+  isSide,
+  faceNames,
+  checkMediaSize,
+  type State,
+  type CameraState,
+  type Focus,
+  type Zone,
+  type Project,
+  type Decal,
+  type Asset,
+  type Face,
+  type SurfacePoint,
+  type Settings,
+  type Paint,
+  type Environment,
+  type Panorama,
+  type Car,
+} from './types'
+
+export type Poster = { image: string; aspect: number }
+const PROJECT_KEY = 'itastudio:active:v1'
+export type Change = Partial<Project>
+const baseState = (): State => ({
+  project: projectTemplate(),
+  selection: null,
+  face: 'left',
+  favorites: [],
+  recent: [],
+  canUndo: false,
+  canRedo: false,
+  panel: 'library',
+  dialog: null,
+  preview: false,
+  save: 'saved',
+  ready: false,
+  tab: 'characters',
+  mcp: '正在连接',
+  notice: null,
+})
+const maxHistory = 75
+const limit = 240
+const ensureRoom = (layers: number) => {
+  if (layers > limit) throw Error('添加后将超过 240 层，请先移除部分图层')
+}
+const errorText = (e: unknown) => (e instanceof Error ? e.message : '操作失败')
+export class Studio {
+  resumed = false
+  firstFrame?: Poster
+  restoreView?: CameraState
+  cameraProvider?: () => CameraState
+  previewProvider?: (p: Project) => Poster | undefined
+  private data: State = baseState()
+  private subscriptions = new Set<() => void>()
+  private previous: Project[] = []
+  private future: Project[] = []
+  private draft: Project | null = null
+  private saveTimer?: ReturnType<typeof setTimeout>
+  private toastTimer?: ReturnType<typeof setTimeout>
+  private serial = 0
+  private saveChain = Promise.resolve()
+  get state() {
+    return this.data
+  }
+  get project() {
+    return this.data.project
+  }
+  get selected() {
+    return this.project.layers.find((l) => l.id === this.data.selection)
+  }
+  mainImage(face = this.data.face) {
+    return this.project.layers.find(
+      (l) =>
+        l.face === face &&
+        l.generated &&
+        l.kind === 'image' &&
+        (l.slot === 'main' || (!l.slot && l.assetId === this.project.hero)),
+    )
+  }
+  get drafting() {
+    return this.draft !== null
+  }
+  snapshot = () => this.data
+  subscribe = (fn: () => void) => {
+    this.subscriptions.add(fn)
+    return () => this.subscriptions.delete(fn)
+  }
+  ui(patch: Partial<Omit<State, 'project'>>) {
+    this.data = { ...this.data, ...patch }
+    this.subscriptions.forEach((fn) => fn())
+  }
+  async start() {
+    try {
+      const saved = await get<{
+        project: Project
+        favorites: string[]
+        recent: string[]
+        poster?: Poster
+        camera?: CameraState
+      }>(PROJECT_KEY)
+      if (saved?.project?.version === 1) {
+        const { project, favorites, recent, poster } = saved
+        this.data = { ...this.data, project, favorites: favorites || [], recent: recent || [] }
+        this.resumed = true
+        this.restoreView = saved.camera
+        if (poster?.image.startsWith('data:image/webp;')) this.firstFrame = poster
+      }
+    } catch {
+      this.ui({ save: 'unsaved' })
+    }
+    this.ui({ ready: true })
+    if (typeof window !== 'undefined') {
+      window.addEventListener('pagehide', () => {
+        if (this.data.save === 'saving') void this.persist()
+      })
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && this.data.save === 'saving') void this.persist()
+      })
+    }
+  }
+  notify(message: string, error = false) {
+    clearTimeout(this.toastTimer)
+    this.ui({ notice: { message, error, serial: ++this.serial } })
+    this.toastTimer = setTimeout(() => this.ui({ notice: null }), error ? 4200 : 2250)
+  }
+  warn(e: unknown) {
+    this.notify(errorText(e), true)
+  }
+  private schedule() {
+    clearTimeout(this.saveTimer)
+    this.saveTimer = setTimeout(() => void this.persist(), 470)
+  }
+  async persist() {
+    clearTimeout(this.saveTimer)
+    const { project, favorites, recent } = this.data
+    const camera = this.cameraProvider?.()
+    this.saveChain = this.saveChain.then(async () => {
+      try {
+        let poster: Poster | undefined
+        try {
+          poster = this.previewProvider?.(project)
+        } catch {
+          /* Preview failures must not block saving the project. */
+        }
+        await set(PROJECT_KEY, { project, favorites, recent, poster, camera })
+        if (this.project === project) this.ui({ save: 'saved' })
+      } catch {
+        this.ui({ save: 'unsaved' })
+      }
+    })
+    await this.saveChain
+  }
+  private adopt(project: Project, selection = this.data.selection) {
+    this.data = { ...this.data, project }
+    const layer = project.layers.find((l) => l.id === selection)
+    this.ui({
+      canUndo: this.previous.length > 0,
+      canRedo: this.future.length > 0,
+      selection: layer?.id ?? null,
+      face: layer?.face ?? this.data.face,
+      save: 'saving',
+    })
+    if (!this.draft) this.schedule()
+  }
+  private record(p: Project) {
+    this.previous.push(p)
+    if (this.previous.length > maxHistory) this.previous.shift()
+    this.future = []
+  }
+  begin() {
+    if (!this.draft) this.draft = this.project
+  }
+  finish(cancel = false) {
+    if (!this.draft) return
+    const before = this.draft
+    this.draft = null
+    if (this.project === before) return
+    if (!cancel) this.record(before)
+    this.adopt(cancel ? before : this.project)
+  }
+  change(patch: Change, selection = this.data.selection) {
+    const next = { ...this.project, ...patch }
+    if (patch.uploads || patch.cars || patch.worlds) checkMediaSize(next)
+    if (!this.draft) this.record(this.project)
+    this.adopt(next, selection)
+  }
+  undo() {
+    this.finish()
+    const old = this.previous.pop()
+    if (!old) return false
+    this.future.push(this.project)
+    this.adopt(old)
+    return true
+  }
+  redo() {
+    this.finish()
+    const next = this.future.pop()
+    if (!next) return false
+    this.previous.push(this.project)
+    this.adopt(next)
+    return true
+  }
+  replace(p: Project) {
+    this.finish()
+    this.record(this.project)
+    this.ui({ tab: 'characters', face: 'left', panel: 'library', dialog: null, preview: false })
+    this.adopt(p, null)
+  }
+  reset(blank: boolean) {
+    const { uploads, cars, worlds } = this.project
+    this.replace({ ...projectTemplate(blank), uploads, cars, worlds })
+  }
+  toggleFavorite(id: string) {
+    const fav = this.data.favorites
+    this.ui({ favorites: fav.includes(id) ? fav.filter((f) => f !== id) : [id, ...fav] })
+    this.schedule()
+  }
+  rememberColor(color: string) {
+    this.ui({ recent: [color, ...this.data.recent.filter((c) => c !== color)].slice(0, 7) })
+    this.schedule()
+  }
+  select(id: string | null) {
+    const layer = this.project.layers.find((l) => l.id === id)
+    this.ui({ selection: layer?.id ?? null, face: layer?.face ?? this.data.face })
+  }
+  face(face: Face) {
+    this.ui({ face, selection: this.selected?.face === face ? this.data.selection : null })
+  }
+  paint(patch: Partial<Paint>) {
+    this.change({ paint: { ...this.project.paint, ...patch } })
+  }
+  environment(patch: Partial<Environment>) {
+    if (patch.scene && !allScenes(this.project).some((s) => s.id === patch.scene))
+      throw Error('找不到这个场景')
+    const old =
+      patch.scene && patch.scene !== this.project.scene.scene
+        ? newScene(patch.scene, this.project)
+        : this.project.scene
+    const weather = patch.weather
+    const wetness =
+      patch.wetness ??
+      (weather && old.weather !== weather
+        ? weather === 'rain'
+          ? 0.9
+          : weather === 'sun'
+            ? 0.04
+            : 0.2
+        : old.wetness)
+    this.change({ scene: { ...old, ...patch, wetness } })
+  }
+  addWorld(world: Panorama) {
+    if ((this.project.worlds?.length || 0) >= 16) throw Error('单个工程最多保存 16 个本地场景')
+    const worlds = [world, ...(this.project.worlds || [])]
+    this.change({ worlds, scene: newScene(world.id, { worlds }) })
+  }
+  removeWorld(id: string) {
+    if (!this.project.worlds?.some((s) => s.id === id)) throw Error('本地场景不存在')
+    const worlds = this.project.worlds.filter((s) => s.id !== id)
+    this.change({ worlds, scene: this.project.scene.scene === id ? newScene('neon') : this.project.scene })
+  }
+  vehicle(id: string) {
+    if (![...cars, ...this.project.cars].some((c) => c.id === id)) throw Error('车型不存在')
+    if (id !== this.project.carId) {
+      const layers = refitVehicle(this.project, id)
+      this.change({ carId: id, layers }, null)
+    }
+  }
+  addCar(car: Car) {
+    if (this.project.cars.length >= 50) throw Error('每个工程支持 50 台本地车辆')
+    this.change(
+      { cars: [...this.project.cars, car], carId: car.id, layers: refitVehicle(this.project, car.id) },
+      null,
+    )
+  }
+  removeCar(id: string) {
+    const p = this.project
+    if (!p.cars.some((c) => c.id === id)) throw Error('只能移除本地导入的车型')
+    const active = p.carId === id
+    this.change(
+      {
+        cars: p.cars.filter((c) => c.id !== id),
+        carId: active ? 'model3' : p.carId,
+        layers: active ? refitVehicle(p, 'model3') : p.layers,
+        zones: p.zones?.filter((z) => z.carId !== id),
+        skin: p.skin?.carId === id ? undefined : p.skin,
+      },
+      active ? null : this.data.selection,
+    )
+  }
+  asset(id: string) {
+    const a = assetById(id, this.project)
+    if (!a) throw Error('素材不存在')
+    return a
+  }
+  layer(id: string) {
+    const l = this.project.layers.find((d) => d.id === id)
+    if (!l) throw Error('图层不存在')
+    return l
+  }
+  update(id: string, patch: Partial<Omit<Decal, 'id' | 'kind'>>) {
+    const old = this.layer(id)
+    if (old.locked && Object.keys(patch).some((k) => k !== 'visible' && k !== 'locked'))
+      throw Error('图层已锁定，请先解锁')
+    if (patch.width !== undefined) patch.width = clamp(patch.width, 0.005, 3)
+    if (patch.x !== undefined) patch.x = clamp(patch.x, -1, 2)
+    if (patch.y !== undefined) patch.y = clamp(patch.y, -2, 3)
+    if (patch.opacity !== undefined) patch.opacity = clamp(patch.opacity)
+    if (old.kind === 'text' && patch.text !== undefined) {
+      patch.ratio = textDecal(patch.text, old.face).ratio
+      patch.name ??= patch.text || '文字'
+    }
+    const l = { ...old, ...patch }
+    if (
+      l.fitOrigin &&
+      (['x', 'y', 'width', 'ratio', 'rotation', 'face', 'flipX', 'flipY'] as const).some(
+        (k) => old[k] !== l[k],
+      )
+    )
+      delete l.fitOrigin
+    const layers = this.project.layers.map((item) => (item.id === id ? l : item))
+    this.change({ layers })
+    return l
+  }
+  remove(id: string) {
+    if (this.layer(id).locked) throw Error('图层已锁定，请先解锁')
+    this.change({ layers: this.project.layers.filter((l) => l.id !== id) })
+  }
+  duplicate(id: string) {
+    const original = this.layer(id)
+    const d = {
+      ...original,
+      id: uid(),
+      name: original.name.slice(0, 197) + ' 副本',
+      x: clamp(original.x + 0.025, -1, 2),
+      y: clamp(original.y + 0.04, -2, 3),
+      generated: false,
+      locked: false,
+      slot: undefined,
+      fitOrigin: undefined,
+    }
+    this.insert(d)
+    return d
+  }
+  reorder(id: string, index: number) {
+    const l = this.layer(id)
+    if (l.locked) throw Error('图层已锁定，请先解锁')
+    const layers = this.project.layers.filter((d) => d !== l)
+    layers.splice(clamp(index, 0, layers.length), 0, l)
+    this.change({ layers }, id)
+  }
+  insert(d: Decal, patch: Change = {}) {
+    if (this.project.layers.length >= 240) throw Error('已达图层上限，请先清理隐藏或重复图层')
+    this.change({ ...patch, layers: [...this.project.layers, d] }, d.id)
+    return d
+  }
+  addText(text: string, face = this.data.face, params: Partial<Decal> = {}) {
+    if (!text.trim()) throw Error('请先输入文字')
+    const layer = textDecal(text.trim().slice(0, 96), face, params)
+    return this.insert(
+      params.x === undefined && params.y === undefined ? suggestPlacement(this.project, layer) : layer,
+    )
+  }
+  focusImage(assetId: string, point: Omit<Focus, 'assetId'> | null) {
+    const asset = this.asset(assetId)
+    if (asset.type !== 'custom' && asset.type !== 'hero') throw Error('请先选择角色或导入图片')
+    const focuses = (this.project.focuses || []).filter((f) => f.assetId !== assetId)
+    if (point)
+      focuses.push({ assetId, x: clamp(point.x), y: clamp(point.y), width: clamp(point.width, 0.02, 1) })
+    this.change({ focuses })
+    return { assetId, focus: this.asset(assetId).focus || null }
+  }
+  protect(area: Omit<Zone, 'carId' | 'id'>, id?: string) {
+    const { carId, zones = [] } = this.project
+    const target = id ? zones.find((z) => z.id === id && z.carId === carId) : undefined
+    if (id && !target) throw Error('当前车型中没有该保护区')
+    if (!target && zones.length >= 240) throw Error('单个工程最多保存 240 个保护区')
+    const zone = boundZone({ ...area, id: target?.id || uid(), carId })
+    this.change({ zones: target ? zones.map((z) => (z === target ? zone : z)) : [...zones, zone] })
+    return zone
+  }
+  unprotect(id: string) {
+    const { carId, zones = [] } = this.project
+    const keep = zones.filter((z) => z.id !== id || z.carId !== carId)
+    if (zones.length === keep.length) throw Error('当前车型中没有该保护区')
+    this.change({ zones: keep })
+    return { removed: id }
+  }
+  place(id: string, point: SurfacePoint, width?: number) {
+    const asset = this.asset(id)
+    if (asset.type === 'skin') throw Error('原车 UV 贴图应通过车漆面板套用')
+    const d = imageDecal(asset, point, width)
+    return this.insert(d)
+  }
+  replaceAsset(layerId: string, withAsset: string | Asset, all = false) {
+    const original = this.layer(layerId)
+    const p = this.project
+    if (original.kind !== 'image') throw Error('只能替换图片图层')
+    if (original.locked) throw Error('请先解锁要替换的图层')
+    const asset = typeof withAsset === 'string' ? this.asset(withAsset) : withAsset
+    if (!['hero', 'custom', 'sticker'].includes(asset.type)) throw Error('请选择人物图、贴纸或已导入的图片')
+    if (asset.type === 'sticker' && original.slot === 'main') throw Error('请选择角色或导入图片替换主图')
+    if (asset.id === original.assetId) throw Error('新旧素材相同')
+    const uploads = typeof withAsset === 'string' ? p.uploads : [asset, ...p.uploads]
+    if (uploads.length > 500) throw Error('个人素材上限为 500 张')
+    const updated: Decal[] = []
+    const layers = p.layers.map((l) => {
+      if (l !== original && (!all || l.kind !== 'image' || l.locked || l.assetId !== original.assetId))
+        return l
+      if (asset.type === 'sticker' && l.slot === 'main') throw Error('请选择角色或导入图片替换主图')
+      const next = { ...l, assetId: asset.id, name: asset.name, ratio: asset.width / asset.height }
+      if (Math.abs(next.ratio - l.ratio) > 0.01) delete next.fitOrigin
+      updated.push(next)
+      return next
+    })
+    const hero =
+      updated.some((d) => d.slot === 'main' || (d.generated && !d.slot && original.assetId === p.hero)) &&
+      asset.type !== 'sticker'
+        ? asset.id
+        : p.hero
+    let focuses = p.focuses
+    const source = this.asset(original.assetId)
+    // A high-resolution scan of the same drawing can keep its original focal point.
+    if (
+      typeof withAsset !== 'string' &&
+      source.focus &&
+      Math.abs(original.ratio - asset.width / asset.height) < 0.01
+    ) {
+      const [x, y, width] = source.focus
+      focuses = [...(p.focuses || []), { assetId: asset.id, x, y, width }]
+    }
+    this.change({ layers, uploads, hero, focuses }, layerId)
+    return updated
+  }
+  setSkin(assetId?: string, opacity = 1) {
+    const carId = this.project.carId
+    if (assetId) {
+      if (!supportsSkin(carById(this.project))) throw Error('当前车型缺少可用的整车 UV，请使用分面贴图')
+      if (this.asset(assetId).type !== 'skin') throw Error('请指定已导入的原车 UV 贴图')
+    }
+    const skin = assetId ? { carId, assetId, opacity: clamp(opacity) } : undefined
+    this.change({ skin })
+    return skin ?? null
+  }
+  choose(id: string) {
+    const asset = this.asset(id)
+    const p = this.project
+    if (asset.type === 'skin') {
+      this.setSkin(id)
+      return
+    }
+    if (asset.type !== 'hero') {
+      const initial = imageDecal(asset, { face: this.state.face, x: 0.46, y: 0.5 })
+      const d = this.insert(asset.type === 'pattern' ? initial : suggestPlacement(p, initial))
+      this.notify('已添加「' + d.name + '」，拖动可调整位置')
+      return
+    }
+    const face = this.data.face
+    const current = this.mainImage(face)
+    if (current?.assetId === id) {
+      this.select(current.id)
+      this.ui({ panel: 'layers' })
+      return
+    }
+    if (current?.locked) throw Error('此面的主图已锁定，请先解锁或拖入新图层')
+    const old = assetById(current?.assetId ?? p.hero, p)
+    const priorLayers = p.layers.filter(
+      (l) => l.generated && l.kind === 'image' && (l.slot === 'main' || l.assetId === p.hero) && !l.locked,
+    )
+    const targets = priorLayers.filter(
+      (l) => l.face === face || (isSide(face) && p.settings.mirror && isSide(l.face)),
+    )
+    if (!targets.length) {
+      const d = fitCharacter(
+        asset,
+        character(asset, p.settings.mode, face),
+        p.carId,
+        [],
+        p.zones,
+        p.settings.mirror ? 'mirror' : 'normal',
+      )
+      const layers = [...p.layers, d]
+      if (
+        isSide(face) &&
+        p.settings.mirror &&
+        !p.layers.some((l) => l.face === opposite(face) && l.locked && l.slot === 'main')
+      )
+        layers.push(transfer(d, opposite(face)))
+      ensureRoom(layers.length)
+      this.change({ layers, hero: id }, null)
+    } else {
+      const layers = p.layers.map((l) => {
+        if (targets.includes(l)) {
+          const d = fitCharacter(
+            asset,
+            character(asset, p.settings.mode, l.face),
+            p.carId,
+            [],
+            p.zones,
+            p.settings.mirror ? 'mirror' : 'normal',
+          )
+          return { ...d, id: l.id, rotation: l.rotation, opacity: l.opacity }
+        }
+        if (
+          l.generated &&
+          !l.locked &&
+          l.kind === 'text' &&
+          (l.slot === 'title' || l.text === old?.label) &&
+          targets.some((t) => t.face === l.face)
+        ) {
+          return {
+            ...l,
+            text: asset.label,
+            fitOrigin: undefined,
+            name: asset.label || asset.name,
+            subtitle: gameLabelsSafe(asset),
+            width: clamp((asset.label?.length || 6) * 0.029, 0.137, 0.228),
+            ratio: clamp((asset.label?.length || 6) * 0.55, 1.85, 4.1),
+          }
+        }
+        return l
+      })
+      if (!current)
+        layers.push(
+          fitCharacter(
+            asset,
+            character(asset, p.settings.mode, face),
+            p.carId,
+            [],
+            p.zones,
+            p.settings.mirror ? 'mirror' : 'normal',
+          ),
+        )
+      ensureRoom(layers.length)
+      const projectName = old && p.name === old.name + ' · 霓虹夜行' ? asset.name + ' · 霓虹夜行' : p.name
+      this.change({ hero: id, layers, name: projectName }, null)
+    }
+  }
+  layout(settings: Settings, assetId?: string, side?: Face, colors?: string[]) {
+    const id = assetId || this.project.hero || heroes[0].id
+    const asset = this.asset(id)
+    if (!['hero', 'custom'].includes(asset.type)) throw Error('请选择一张角色或导入图片作为主图')
+    const face = side ?? (this.data.face === 'right' ? 'right' : 'left')
+    const next = applyLayout(this.project, asset, settings, face, colors ?? asset.colors)
+    const original = new Set(this.project.layers.map((l) => l.id))
+    next.layers = next.layers.map((l) =>
+      l.slot === 'title' && !l.locked && !original.has(l.id) ? { ...l, ...titleInk(next, l) } : l,
+    )
+    this.change(next, null)
+    this.notify(settings.mirror ? '已完成双侧布局，文字保持正读' : '已完成' + faceNames[face] + '布局')
+  }
+  copySide(from: Face, mirror: boolean, replace: boolean, onlyId?: string, readable = true) {
+    if (!isSide(from)) throw Error('请在左侧或右侧执行双向复制')
+    const to = opposite(from)
+    const targets = this.project.layers.filter((l) => l.face === from && (!onlyId || l.id === onlyId))
+    if (!targets.length) throw Error('当前侧没有可复制的图层')
+    const extra = targets.map((l) => ({
+      ...transfer(l, to, mirror, readable),
+      generated: false,
+      slot: undefined,
+      fitOrigin: undefined,
+    }))
+    if (onlyId && replace) throw Error('单层复制不支持替换整侧')
+    const layers = this.project.layers.filter((l) => !replace || l.face !== to || l.locked)
+    if (layers.length + extra.length > 240) throw Error('图层过多，请先清理再复制')
+    this.change({ layers: layers.concat(extra) }, onlyId ? extra[0].id : null)
+    this.face(to)
+    this.notify('已将 ' + targets.length + ' 个图层' + (mirror ? '镜像' : '复制') + '到' + faceNames[to])
+    return extra
+  }
+  upload(assets: Asset[], pt?: SurfacePoint, nativeUV = false) {
+    const p = this.project
+    if (!assets.length) return
+    if (assets.length + p.uploads.length > 500) throw Error('个人素材上限为 500 张')
+    const uploads = assets.concat(p.uploads)
+    const extra: Change = { uploads }
+    let selection: string | null = null
+    if (nativeUV) {
+      if (!supportsSkin(carById(p))) throw Error('当前车型缺少可用的整车 UV，请使用分面贴图')
+      extra.skin = { assetId: assets[0].id, carId: p.carId, opacity: 1 }
+    } else if (pt) {
+      const layers = assets.map((a, i) => imageDecal(a, { ...pt, x: clamp(pt.x + i * 0.065, 0.02, 0.98) }))
+      ensureRoom(p.layers.length + layers.length)
+      extra.layers = p.layers.concat(layers)
+      selection = layers[0].id
+    }
+    this.change(extra, selection)
+    this.ui({ tab: 'uploads', dialog: null, panel: pt ? 'layers' : nativeUV ? 'paint' : 'library' })
+    this.notify(
+      nativeUV
+        ? '已按车型原始 UV 应用贴图'
+        : pt
+          ? '图片已贴到' + faceNames[pt.face]
+          : '已加入我的素材，可直接拖到车身',
+    )
+  }
+  removeAsset(id: string) {
+    if (this.project.layers.some((l) => l.assetId === id) || this.project.skin?.assetId === id)
+      throw Error('这个素材正在使用，请先移除对应图层')
+    this.change({
+      uploads: this.project.uploads.filter((a) => a.id !== id),
+      focuses: this.project.focuses?.filter((f) => f.assetId !== id),
+      hero: this.project.hero === id ? '' : this.project.hero,
+    })
+  }
+}
+function gameLabelsSafe(asset: Asset) {
+  return gameLabels[asset.game] || 'ITA STUDIO'
+}
+export const studio = new Studio()

@@ -1,0 +1,9 @@
+node_modules
+dist
+shared
+public
+scratch
+generated_images
+library-files
+src/data/*.json
+package-lock.json

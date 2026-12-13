@@ -1,0 +1,467 @@
+import { z } from 'zod'
+import { Box3, Mesh, Vector3 } from 'three'
+import { disposeObject, loader, modelKey } from '../engine/surfaces'
+import { loadImage } from '../engine/print'
+import { assetById, cars } from '../data/library'
+import { scenes, allScenes } from '../data/scenes'
+import { readHDR, checkPanorama } from '../engine/panorama'
+import { sample } from './colors'
+import { decodeDds, decodeTga, checkSize } from './texture'
+import {
+  uid,
+  views,
+  type CameraState,
+  faces,
+  layouts,
+  schemes,
+  finishes,
+  weathers,
+  checkMediaSize,
+  maxFileBytes,
+  type Asset,
+  type Car,
+  type Project,
+  type Panorama,
+  type SurfacePoint,
+} from './types'
+import { studio } from './store'
+import { validZone } from './zones'
+
+const MB = 1024 * 1024
+const id = z.string().min(1).max(100)
+const hex = z.string().regex(/^#[a-fA-F0-9]{6}$/)
+const proportion = z.number().min(0).max(1)
+const img = z
+  .string()
+  .startsWith('data:image/')
+  .refine((s) => /^data:image\/(png|jpeg|webp|avif);base64,/.test(s))
+const asset = z.object({
+  id,
+  name: z.string().max(150),
+  game: z.string().max(50),
+  type: z.enum(['custom', 'skin']),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  image: img,
+  thumb: img,
+  colors: z.array(hex).max(5).optional(),
+})
+const decal = z.object({
+  id,
+  name: z.string().max(200),
+  kind: z.enum(['image', 'text', 'pattern']),
+  face: z.enum(faces),
+  assetId: z.string().max(100),
+  x: z.number().min(-4).max(4),
+  y: z.number().min(-4).max(4),
+  width: z.number().min(0.001).max(3),
+  ratio: z.number().positive().max(16384),
+  rotation: z.number().min(-3600).max(3600),
+  opacity: proportion,
+  flipX: z.boolean(),
+  flipY: z.boolean(),
+  visible: z.boolean(),
+  locked: z.boolean(),
+  generated: z.boolean(),
+  slot: z.string().max(32).optional(),
+  fitOrigin: z
+    .object({
+      carId: id,
+      x: z.number().min(-4).max(4),
+      y: z.number().min(-4).max(4),
+      width: z.number().min(0.001).max(3),
+    })
+    .optional(),
+  text: z.string().max(96).optional(),
+  subtitle: z.string().max(60).optional(),
+  font: z.enum(['sans', 'serif', 'race', 'narrow']).optional(),
+  color: hex.optional(),
+  stroke: hex.optional(),
+  outline: z.number().min(0).max(18).optional(),
+  spacing: z.number().min(-6).max(24).optional(),
+})
+const car = z.object({
+  id,
+  make: z.string().max(60),
+  model: z.string().max(90),
+  series: z.string().max(60),
+  length: z.number().min(1).max(20),
+  width: z.number().positive().max(30),
+  height: z.number().positive().max(30),
+  triangles: z.number().int().positive(),
+  source: z.string().startsWith('data:model/gltf-binary;base64,'),
+  rotation: z.number().min(-360).max(360),
+  nativeUV: z.boolean().optional(),
+  body: z.array(z.string().max(240)).min(1).max(180),
+  credit: z.object({ author: z.string(), license: z.string(), source: z.literal(''), title: z.string() }),
+})
+const panorama = z.object({
+  id,
+  name: z.string().min(1).max(36),
+  time: z.enum(['studio', 'day', 'night']),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  hdr: z.boolean(),
+  thumb: img,
+  src: z.union([img, z.string().startsWith('data:application/octet-stream;base64,')]),
+})
+const projectSchema = z.object({
+  // Optional framing was added to v1 without changing the editable project.
+  camera: z
+    .object({
+      view: z.enum(views),
+      angle: z.number().min(-1e7).max(1e7),
+      pitch: z
+        .number()
+        .min(-0.07)
+        .max(Math.PI / 2),
+      zoom: z.number().min(0.42).max(5),
+      panX: z.number().min(-2.5).max(2.5),
+      panY: z.number().min(-2.5).max(2.5),
+    })
+    .optional(),
+  version: z.literal(1),
+  name: z.string().min(1).max(70),
+  carId: id,
+  hero: z.string().max(100),
+  paint: z.object({
+    base: hex,
+    primary: hex,
+    accent: hex,
+    line: hex,
+    coat: proportion,
+    metal: proportion,
+    finish: z.enum(finishes),
+  }),
+  scene: z.object({
+    scene: id,
+    rotation: z.number().min(-180).max(180).optional(),
+    backgroundBlur: proportion.optional(),
+    cameraHeight: z.number().min(0.6).max(4).optional(),
+    weather: z.enum(weathers),
+    exposure: z.number().min(-2).max(2),
+    wetness: proportion,
+    lights: z.boolean(),
+    intensity: z.number().min(0.1).max(2),
+  }),
+  settings: z.object({
+    mode: z.enum(layouts),
+    scheme: z.enum(schemes),
+    mirror: z.boolean(),
+    avoid: z.boolean(),
+    recolor: z.boolean(),
+    decoration: z.boolean(),
+  }),
+  focuses: z
+    .array(z.object({ assetId: id, x: proportion, y: proportion, width: proportion.min(0.02) }))
+    .max(600)
+    .optional(),
+  zones: z
+    .array(
+      z
+        .object({
+          id,
+          carId: id,
+          face: z.enum(faces),
+          x: proportion,
+          y: proportion,
+          width: proportion.min(0.001),
+          height: proportion.min(0.001),
+          shape: z.enum(['rect', 'ellipse']),
+        })
+        .refine(validZone),
+    )
+    .max(240)
+    .optional(),
+  layers: z.array(decal).max(240),
+  uploads: z.array(asset).max(500),
+  cars: z.array(car).max(50),
+  worlds: z.array(panorama).max(16).optional(),
+  skin: z.object({ assetId: id, opacity: proportion, carId: id }).optional(),
+})
+export function parseProject(data: unknown): Project & { camera?: CameraState } {
+  const parsed = projectSchema.safeParse(data)
+  if (!parsed.success) throw Error('无法读取设计文件，请选择本工作室导出的 .ita 文件')
+  const p = parsed.data
+  checkMediaSize(p)
+  for (const a of p.uploads) checkSize(a.width, a.height)
+  for (const w of p.worlds ?? []) {
+    checkPanorama(w.width, w.height, w.hdr)
+    if (w.src.startsWith('data:application/') !== w.hdr || scenes.some((s) => s.id === w.id))
+      throw Error('工程中的全景格式有误')
+  }
+  if (!allScenes(p).some((s) => s.id === p.scene.scene)) throw Error('找不到这个场景')
+  const vehicles = [...cars, ...p.cars]
+  if (!vehicles.some((c) => c.id === p.carId) || (p.skin && !vehicles.some((c) => c.id === p.skin?.carId)))
+    throw Error('找不到这个车型')
+  if (
+    (p.hero && !['custom', 'hero'].includes(assetById(p.hero, p)?.type || '')) ||
+    (p.skin && assetById(p.skin.assetId, p)?.type !== 'skin')
+  )
+    throw Error('缺少主图或车身贴图')
+  if (
+    p.layers.some((l) =>
+      l.kind === 'text'
+        ? l.assetId !== ''
+        : l.kind === 'pattern'
+          ? assetById(l.assetId, p)?.type !== 'pattern'
+          : !['hero', 'custom', 'sticker'].includes(assetById(l.assetId, p)?.type || ''),
+    )
+  )
+    throw Error('图层素材缺失')
+  if (
+    p.focuses &&
+    (new Set(p.focuses.map((f) => f.assetId)).size !== p.focuses.length ||
+      p.focuses.some((f) => !['hero', 'custom'].includes(assetById(f.assetId, p)?.type || '')))
+  )
+    throw Error('工程中的焦点素材有误')
+  if (p.zones?.some((z) => !vehicles.some((c) => c.id === z.carId))) throw Error('保护区对应的车型不存在')
+  for (const group of [p.uploads, p.layers, vehicles, p.worlds || [], p.zones || []]) {
+    if (new Set(group.map((a) => a.id)).size !== group.length) throw Error('设计文件包含重复编号')
+  }
+  if (p.uploads.some((a) => assetById(a.id))) throw Error('文件素材编号与内置素材冲突')
+  return p
+}
+export async function readProject(file: File) {
+  if (file.size > maxFileBytes) throw Error('设计文件过大，请选择 280 MB 以内的文件')
+  let json
+  try {
+    json = JSON.parse(await file.text())
+  } catch {
+    throw Error('设计文件损坏或格式不符')
+  }
+  return parseProject(json)
+}
+export function saveBlob(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name.replace(/[\\/:*?"<>|]/g, '-')
+  document.body.append(a)
+  a.click()
+  a.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 30000)
+}
+export function saveProject(p: Project) {
+  const file = { ...p, camera: studio.cameraProvider?.() }
+  saveBlob(new Blob([JSON.stringify(file)], { type: 'application/json' }), p.name + '.ita')
+}
+function readData(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(new Error('文件无法读取'))
+    reader.readAsDataURL(blob)
+  })
+}
+const textureRE = /\.(dds|tga)$/i
+export const acceptImages = 'image/png,image/jpeg,image/webp,image/avif,.tga,.dds'
+export async function fromFile(file: File, nativeUV = false): Promise<Asset> {
+  if (file.size > 95 * MB) throw Error('单个素材最大支持 95 MB')
+  let image: string
+  const name = (file.name.replace(/\.[^.]+$/, '') || '我的图片').slice(0, 80)
+  if (textureRE.test(file.name)) {
+    const bytes = await file.arrayBuffer()
+    const { width, height, data } = (/\.dds$/i.test(file.name) ? decodeDds : decodeTga)(bytes)
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    canvas.getContext('2d')!.putImageData(new ImageData(data, width, height), 0, 0)
+    image = canvas.toDataURL('image/png')
+    canvas.width = 1
+  } else {
+    const mime =
+      file.type ||
+      (
+        {
+          png: 'image/png',
+          jpg: 'image/jpeg',
+          jpeg: 'image/jpeg',
+          webp: 'image/webp',
+          avif: 'image/avif',
+        } as Record<string, string>
+      )[file.name.split('.').pop()?.toLowerCase() || '']
+    if (!/^image\/(png|jpeg|webp|avif)$/.test(mime)) throw Error('支持 PNG、JPG、WebP、AVIF、TGA 或 DDS')
+    image = await readData(new Blob([file], { type: mime }))
+  }
+  const el = await loadImage(image).catch(() => {
+    throw Error('图片无法解码，请检查文件是否完整')
+  })
+  const width = el.naturalWidth,
+    height = el.naturalHeight
+  checkSize(width, height)
+  const ratio = Math.min(1, 432 / Math.max(width, height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.max(1, Math.round(width * ratio))
+  canvas.height = Math.max(1, Math.round(height * ratio))
+  const ctx = canvas.getContext('2d')!
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(el, 0, 0, canvas.width, canvas.height)
+  return {
+    id: uid(),
+    name,
+    game: nativeUV ? '原车 UV' : width + ' × ' + height,
+    type: nativeUV ? 'skin' : 'custom',
+    image,
+    width,
+    height,
+    thumb: canvas.toDataURL('image/webp', 0.92),
+    colors: sample(el),
+  }
+}
+export async function importImages(list: FileList | File[], point?: SurfacePoint, nativeUV = false) {
+  const files = Array.from(list)
+  if (!files.length) return
+  if (files.length > 24 || files.reduce((sum, f) => sum + f.size, 0) > 150 * MB)
+    throw Error('单次最多导入 24 张图片，合计不超过 150 MB')
+  if (studio.project.uploads.length + files.length > 500) throw Error('我的素材已满，请先移除未使用的图片')
+  if (point && studio.project.layers.length + files.length > 240) throw Error('添加后将超过 240 个图层')
+  if (nativeUV && files.length !== 1) throw Error('请选择一张对应当前车型的 UV 贴图')
+  const assets: Asset[] = []
+  const vehicle = studio.project.carId
+  for (const f of files) assets.push(await fromFile(f, nativeUV))
+  if ((point || nativeUV) && vehicle !== studio.project.carId) throw Error('车型已切换，请重新选择放置位置')
+  studio.upload(assets, point, nativeUV)
+}
+export type ModelInspection = {
+  source: string
+  size: number[]
+  triangles: number
+  name: string
+  materials: { name: string; triangles: number; blocked: boolean; uv: boolean }[]
+}
+export async function inspectCar(file: File): Promise<ModelInspection> {
+  if (file.size > 110 * MB) throw Error('建议先将模型优化到 110 MB 以内')
+  const signature = new DataView(await file.slice(0, 12).arrayBuffer())
+  if (file.size < 12 || signature.getUint32(0, true) !== 0x46546c67 || signature.getUint32(4, true) !== 2)
+    throw Error('请选择 GLB 2.0 二进制模型')
+  const source = await readData(new Blob([file], { type: 'model/gltf-binary' }))
+  const g = await loader(true)
+    .loadAsync(source)
+    .catch(() => {
+      throw Error('模型读取失败，请内嵌纹理，使用无压缩或 Meshopt 压缩的 GLB')
+    })
+  try {
+    const counters = new Map<string, number>()
+    const missingUV = new Set<string>()
+    let triangles = 0
+    g.scene.traverse((o) => {
+      if (!(o instanceof Mesh) || Array.isArray(o.material)) return
+      const name = modelKey(o.material)
+      if (!o.geometry.attributes.uv) missingUV.add(name)
+      const n = Math.floor((o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3)
+      counters.set(name, n + (counters.get(name) || 0))
+      triangles += n
+    })
+    const size = new Box3().setFromObject(g.scene, true).getSize(new Vector3()).toArray()
+    if (!triangles || !size.every((n) => n > 0)) throw Error('找不到三维车身网格')
+    const materials = [...counters]
+      .map(([name, triangles]) => ({
+        name,
+        triangles,
+        uv: !missingUV.has(name),
+        blocked:
+          /glass|windshield|mirror|window|plate|lamp|light|tire|tyre|rubber|wheel|玻璃|车窗|车牌|轮胎|灯具/i.test(
+            name,
+          ),
+      }))
+      .sort((a, b) => b.triangles - a.triangles)
+    return { source, name: file.name.replace(/\.glb$/i, '').slice(0, 80), triangles, size, materials }
+  } finally {
+    disposeObject(g.scene)
+  }
+}
+export function carFromModel(
+  info: ModelInspection,
+  model: string,
+  length: number,
+  rotation: number,
+  body: string[],
+  make = '自定义',
+): Car {
+  const [x, y, z] = info.size
+  const alongZ = Math.abs(rotation) === 90
+  const scale = length / (alongZ ? z : x)
+  if (length < 1 || length > 20 || !Number.isFinite(length)) throw Error('车长范围为 1 到 20 米')
+  if (!model.trim() || !body.length) throw Error('请填写车型并指定车身材质')
+  if (body.length > 180 || body.some((v) => v.length > 240))
+    throw Error('请将可贴材质合并到 180 项以内，材质名最长 240 个字符')
+  if (Math.max((alongZ ? x : z) * scale, y * scale) > 30)
+    throw Error('车身宽度或高度异常，请检查车头朝向和实际车长')
+  if (make.length > 60 || model.trim().length > 90) throw Error('品牌或车型名称过长')
+  if (body.some((name) => !info.materials.some((m) => !m.blocked && m.name === name)))
+    throw Error('请选择车身钣金材质')
+  return {
+    id: uid(),
+    make,
+    model: model.trim(),
+    series: '本地模型',
+    length,
+    width: (alongZ ? x : z) * scale,
+    height: y * scale,
+    triangles: info.triangles,
+    source: info.source,
+    rotation,
+    body,
+    nativeUV: body.every((name) => info.materials.some((m) => m.name === name && m.uv)),
+    credit: { author: '本地导入', license: '请遵守原模型许可', source: '', title: model },
+  }
+}
+
+export async function importWorld(file: File, time: Panorama['time'], name: string): Promise<Panorama> {
+  if (file.size > 95 * MB) throw Error('单个全景文件最大支持 95 MB')
+  const hdr = /\.hdr$/i.test(file.name)
+  let img: HTMLCanvasElement | HTMLImageElement, src: string
+  if (hdr) {
+    const data = readHDR(await file.arrayBuffer(), time)
+    data.probe.dispose()
+    img = data.canvas
+    src = await readData(new Blob([file], { type: 'application/octet-stream' }))
+  } else {
+    const mime =
+      file.type ||
+      (
+        {
+          png: 'image/png',
+          jpg: 'image/jpeg',
+          jpeg: 'image/jpeg',
+          webp: 'image/webp',
+          avif: 'image/avif',
+        } as Record<string, string>
+      )[file.name.split('.').pop()?.toLowerCase() || '']
+    if (!/^image\/(png|jpeg|webp|avif)$/.test(mime)) throw Error('请选择全景图片或 HDR 文件')
+    src = await readData(new Blob([file], { type: mime }))
+    img = new Image()
+    img.src = src
+    await img.decode().catch(() => {
+      throw Error('全景图片无法解码')
+    })
+    checkPanorama(img.width, img.height)
+  }
+  const canvas = document.createElement('canvas')
+  canvas.width = 380
+  canvas.height = 236
+  const ctx = canvas.getContext('2d')!
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(
+    img,
+    img.width * 0.39,
+    img.height * 0.364,
+    img.width * 0.22,
+    img.height * 0.272,
+    0,
+    0,
+    380,
+    236,
+  )
+  return {
+    id: uid(),
+    name: (name.trim() || file.name.replace(/\.[^.]+$/, '') || '我的全景').slice(0, 36),
+    width: img.width,
+    height: img.height,
+    time,
+    hdr,
+    src,
+    thumb: canvas.toDataURL('image/webp', 0.91),
+  }
+}

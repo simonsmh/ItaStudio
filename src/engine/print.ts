@@ -1,0 +1,270 @@
+import { CanvasTexture, SRGBColorSpace, Texture } from 'three'
+import { maskZones, protectedAt, zonesOn } from '../studio/zones'
+import { assetById } from '../data/library'
+import {
+  faces,
+  printRatios,
+  isSide,
+  type Project,
+  type Face,
+  type Decal,
+  type SurfacePoint,
+} from '../studio/types'
+import { drawLetters, pattern } from './graphics'
+import { labelContrast } from '../studio/colors'
+const images = new Map<string, Promise<HTMLImageElement>>()
+const loaded = new Map<string, HTMLImageElement>()
+export function loadImage(src: string): Promise<HTMLImageElement> {
+  if (!images.has(src)) {
+    const image = new Image()
+    image.decoding = 'async'
+    image.src = src
+    const p = image
+      .decode()
+      .then(() => {
+        loaded.set(src, image)
+        return image
+      })
+      .catch((e) => {
+        images.delete(src)
+        throw e
+      })
+    images.set(src, p)
+  }
+  return images.get(src)!
+}
+export function clearUnused(p: Project) {
+  const urls = new Set(
+    [...p.layers.map((l) => l.assetId), p.hero, p.skin?.assetId].map((id) => assetById(id || '', p)?.image),
+  )
+  // Keep only a small pool of decoded, inactive artwork. Counting pixels also
+  // bounds the cache for 8K imports where one decoded image can exceed 250 MiB.
+  let idle = 0,
+    px = 0
+  for (const [url, img] of Array.from(loaded).reverse()) {
+    if (urls.has(url)) continue
+    const cost = img.naturalWidth * img.naturalHeight
+    if (idle >= 10 || px + cost > 16 * 1024 * 1024) {
+      images.delete(url)
+      loaded.delete(url)
+    } else {
+      idle++
+      px += cost
+    }
+  }
+}
+let printFonts: Promise<unknown> | undefined
+function loadFonts() {
+  if (!printFonts)
+    printFonts = Promise.allSettled(
+      [
+        'italic 900 136px "Playfair Display"',
+        'italic 800 48px "Barlow Condensed"',
+        '800 135px "Barlow Condensed"',
+        '850 135px "Inter Variable"',
+      ].map((font) => document.fonts.load(font, 'LILY 123')),
+    )
+  return printFonts
+}
+export function loadPrintAssets(project: Project) {
+  const sources = new Set(project.layers.filter((l) => l.visible).map((l) => l.assetId))
+  if (project.skin && project.skin.carId === project.carId) sources.add(project.skin.assetId)
+  return Promise.all([
+    loadFonts(),
+    ...[...sources]
+      .map((id) => assetById(id, project)?.image)
+      .filter((v): v is string => !!v)
+      .map(loadImage),
+  ])
+}
+
+export function drawLayer(
+  ctx: CanvasRenderingContext2D,
+  p: Project,
+  l: Decal,
+  frame: { width: number; height: number } = ctx.canvas,
+) {
+  const W = frame.width,
+    H = frame.height,
+    w = W * l.width,
+    h = w / l.ratio
+  ctx.save()
+  ctx.translate(W * l.x, H * l.y)
+  ctx.rotate((l.rotation * Math.PI) / 180)
+  ctx.scale(l.flipX ? -1 : 1, l.flipY ? -1 : 1)
+  ctx.translate(-w * 0.5, -h * 0.5)
+  ctx.globalAlpha = l.opacity
+  if (l.kind === 'pattern') pattern(ctx, l.assetId, p.paint, w, h)
+  if (l.kind === 'text') drawLetters(ctx, l, w, h)
+  if (l.kind === 'image') {
+    const src = assetById(l.assetId, p)?.image
+    const img = src && loaded.get(src)
+    if (img) ctx.drawImage(img, 0, 0, w, h)
+  }
+  ctx.restore()
+}
+
+// Inspect the art directly under the title. A dark ribbon can cross white
+// paint, and the two sides may have different artwork. Sample the rotated
+// title rectangle at print aspect ratio, independent of camera and lighting.
+export function titleInk(p: Project, title: Decal) {
+  const samples: number[][] = []
+  if (typeof document === 'undefined') return labelContrast(p.paint, samples)
+  const c = document.createElement('canvas')
+  c.width = 512
+  c.height = Math.round(c.width / printRatios[title.face])
+  const ctx = c.getContext('2d', { willReadFrequently: true })
+  if (!ctx) return labelContrast(p.paint, samples)
+  ctx.fillStyle = p.paint.base
+  ctx.fillRect(0, 0, c.width, c.height)
+  for (const l of p.layers) {
+    if (l.id === title.id) break
+    if (l.visible && l.face === title.face) drawLayer(ctx, p, l)
+  }
+  const rgba = ctx.getImageData(0, 0, c.width, c.height).data
+  const theta = (title.rotation * Math.PI) / 180
+  const cos = Math.cos(theta),
+    sin = Math.sin(theta)
+  const w = title.width * c.width,
+    h = w / title.ratio
+  for (let row = 0; row < 10; row++) {
+    for (let column = 0; column < 26; column++) {
+      const dx = ((column + 0.5) / 26 - 0.5) * w
+      const dy = ((row + 0.5) / 10 - 0.5) * h
+      const x = Math.floor(c.width * title.x + dx * cos - dy * sin)
+      const y = Math.floor(c.height * title.y + dx * sin + dy * cos)
+      if (x < 0 || x >= c.width || y < 0 || y >= c.height) continue
+      const offset = (y * c.width + x) * 4
+      samples.push([rgba[offset], rgba[offset + 1], rgba[offset + 2]])
+    }
+  }
+  return labelContrast(p.paint, samples)
+}
+
+export function renderPrint(
+  p: Project,
+  face: Face,
+  width: number,
+  includePaint = false,
+  canvas = document.createElement('canvas'),
+) {
+  const height = Math.round(width / printRatios[face])
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width
+    canvas.height = height
+  }
+  const ctx = canvas.getContext('2d')!
+  ctx.clearRect(0, 0, width, height)
+  paintRegion(ctx, p, face, includePaint, canvas)
+  return canvas
+}
+export function paintRegion(
+  ctx: CanvasRenderingContext2D,
+  p: Project,
+  face: Face,
+  includePaint: boolean,
+  frame: { width: number; height: number },
+) {
+  if (includePaint) {
+    ctx.fillStyle = p.paint.base
+    ctx.fillRect(0, 0, frame.width, frame.height)
+  }
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
+  for (const l of p.layers) if (l.face === face && l.visible) drawLayer(ctx, p, l, frame)
+  maskZones(ctx, p, face, frame)
+}
+export function locateLayer(p: Project, pt: SurfacePoint) {
+  if (protectedAt(p, pt)) return undefined
+  const sample = document.createElement('canvas')
+  sample.width = sample.height = 1
+  const ctx = sample.getContext('2d', { willReadFrequently: true })!
+  for (let i = p.layers.length - 1; i >= 0; i--) {
+    const l = p.layers[i]
+    if (l.face !== pt.face || !l.visible || l.locked || l.opacity < 0.02) continue
+    const a = (-l.rotation * Math.PI) / 180,
+      dx = pt.x - l.x,
+      dy = (pt.y - l.y) / printRatios[l.face]
+    const u = ((dx * Math.cos(a) - dy * Math.sin(a)) / l.width) * (l.flipX ? -1 : 1) + 0.5
+    const v = ((dx * Math.sin(a) + dy * Math.cos(a)) / l.width) * l.ratio * (l.flipY ? -1 : 1) + 0.5
+    if (u < 0 || u > 1 || v < 0 || v > 1) continue
+    if (l.kind === 'text') return l
+    ctx.clearRect(0, 0, 1, 1)
+    if (l.kind === 'image') {
+      const img = loaded.get(assetById(l.assetId, p)?.image || '')
+      if (!img) continue
+      ctx.drawImage(img, Math.floor(u * img.width), Math.floor(v * img.height), 1, 1, 0, 0, 1, 1)
+    } else {
+      ctx.save()
+      ctx.scale(512, 512 / l.ratio)
+      ctx.translate(-u, -v)
+      pattern(ctx, l.assetId, p.paint, 1, 1)
+      ctx.restore()
+    }
+    if (ctx.getImageData(0, 0, 1, 1).data[3] > 30) return l
+  }
+  return undefined
+}
+
+export class Prints {
+  readonly textures = {} as Record<Face, CanvasTexture>
+  readonly skin = new Texture()
+  private keys = new Map<Face, string>()
+  private uploads?: Project['uploads']
+  private skinURL = ''
+  private max: number
+  constructor(quality: number, aniso: number, readPixels = false) {
+    this.max = quality
+    for (const face of faces) {
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = 2
+      if (readPixels) canvas.getContext('2d', { willReadFrequently: true })
+      const t = new CanvasTexture(canvas)
+      t.flipY = false
+      t.anisotropy = Math.min(8, aniso)
+      t.colorSpace = SRGBColorSpace
+      this.textures[face] = t
+    }
+    this.skin.flipY = false
+    this.skin.colorSpace = SRGBColorSpace
+    this.skin.anisotropy = Math.min(8, aniso)
+  }
+  update(p: Project, draft = false, forceWidth?: number) {
+    if (p.uploads !== this.uploads) {
+      // Two versions of the same portable project may reuse layer and asset IDs.
+      this.keys.clear()
+      this.uploads = p.uploads
+    }
+    for (const face of faces) {
+      const layers = p.layers.filter((l) => l.face === face && l.visible)
+      const k = JSON.stringify([layers, zonesOn(p, face), p.paint.primary, p.paint.accent, p.paint.line])
+      const t = this.textures[face]
+      const w = layers.length
+        ? (isSide(face) ? 1 : face === 'roof' ? 0.25 : 0.5) * (forceWidth || this.max)
+        : 8
+      if (this.keys.get(face) === k && (draft || t.image.width === w)) continue
+      this.keys.set(face, k)
+      const width = draft ? Math.min(w, isSide(face) ? 1536 : 1024) : w
+      if (t.image.width !== width) t.dispose()
+      renderPrint(p, face, width, false, t.image)
+      t.needsUpdate = true
+    }
+    const url = p.skin?.carId === p.carId ? assetById(p.skin.assetId, p)?.image : ''
+    if (url && url !== this.skinURL) {
+      this.skin.dispose()
+      this.skinURL = url
+      this.skin.image = loaded.get(url)
+      this.skin.needsUpdate = true
+    }
+    if (!url && this.skinURL) {
+      this.skin.dispose()
+      this.skinURL = ''
+      this.skin.image = null
+    }
+    clearUnused(p)
+  }
+  dispose() {
+    Object.values(this.textures).forEach((t) => t.dispose())
+    this.skin.dispose()
+  }
+}

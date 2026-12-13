@@ -1,0 +1,885 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  AlertCircle,
+  Camera,
+  CarFront,
+  Check,
+  CloudUpload,
+  Download,
+  FileDown,
+  FlipHorizontal2,
+  Layers,
+  Plus,
+  X,
+} from 'lucide-react'
+import { ProofDialog } from './Proof'
+import { CompareDialog } from './Compare'
+import { studio } from '../studio/store'
+import {
+  faceNames,
+  opposite,
+  faces,
+  printRatios,
+  type Dialog,
+  type Face,
+  type Asset,
+  type Panorama,
+} from '../studio/types'
+import { carById, supportsSkin } from '../data/library'
+import {
+  acceptImages,
+  importWorld,
+  carFromModel,
+  inspectCar,
+  fromFile,
+  saveBlob,
+  saveProject,
+  type ModelInspection,
+} from '../studio/files'
+import { exportFlat, printWidth } from '../studio/output'
+import { panelWidth } from '../studio/inspection'
+import { makeLayer } from '../studio/layout'
+import { FaceSelect, Head, IconButton, Segments, Select, Spinner, Toggle } from './Common'
+import { go, preserveFace, useStudio, viewport } from './session'
+
+const titles: Record<Dialog, string> = {
+  export: '导出设计',
+  import: '导入素材',
+  vehicleImport: '导入车辆',
+  sceneImport: '导入全景环境',
+  new: '新建设计',
+  rename: '重命名工程',
+  transfer: '双侧布局',
+  proof: '分面校对',
+  compare: '对比漆面',
+}
+type Props = {
+  start: (fn: (signal: AbortSignal) => Promise<void>, cancelable?: boolean) => void
+  busy: boolean
+  progress: (s: string) => void
+  loading: string
+}
+function close() {
+  studio.ui({ dialog: null })
+}
+function FileArea({
+  label,
+  caption,
+  accept,
+  multiple = false,
+  onFiles,
+  disabled = false,
+}: {
+  label: string
+  caption: ReactNode
+  accept: string
+  multiple?: boolean
+  onFiles: (files: File[]) => void
+  disabled?: boolean
+}) {
+  const [drag, set] = useState(false)
+  const ref = useRef<HTMLInputElement>(null)
+  return (
+    <>
+      <input
+        aria-label={label}
+        hidden
+        type="file"
+        multiple={multiple}
+        accept={accept}
+        ref={ref}
+        onChange={(e) => {
+          const a = Array.from(e.target.files || [])
+          if (a.length) onFiles(a)
+          e.target.value = ''
+        }}
+      />
+      <button
+        type="button"
+        className={'file-area' + (drag ? ' over' : '')}
+        disabled={disabled}
+        onClick={() => ref.current?.click()}
+        onDragOver={(e) => {
+          e.preventDefault()
+          set(true)
+        }}
+        onDragLeave={() => set(false)}
+        onDrop={(e) => {
+          e.preventDefault()
+          set(false)
+          if (e.dataTransfer.files.length && !disabled) onFiles(Array.from(e.dataTransfer.files))
+        }}
+      >
+        <CloudUpload />
+        <strong>{label}</strong>
+        <span>{caption}</span>
+      </button>
+    </>
+  )
+}
+type ImportMode = 'assets' | 'flat' | 'skin'
+const imports: [ImportMode, string][] = [
+  ['assets', '图片素材'],
+  ['flat', '分面贴图'],
+  ['skin', '原车 UV'],
+]
+function ImportDialog({ start, busy, progress }: Props) {
+  const { project, face: active, panel } = useStudio()
+  const [mode, choose] = useState<ImportMode>(panel === 'paint' ? 'skin' : 'assets')
+  const [face, set] = useState<Face>(active)
+  const car = carById(project)
+  const blocked = mode === 'skin' && !supportsSkin(car)
+  const select = (files: File[]) =>
+    start(async () => {
+      if (mode !== 'assets' && files.length > 1) throw Error('请选择一张贴图')
+      if (files.length > 24 || files.reduce((n, f) => n + f.size, 0) > 150 * 1024 ** 2)
+        throw Error('单次最多 24 张，总计不超过 150 MB')
+      if (files.length + studio.project.uploads.length > 500) throw Error('请先移除不再使用的素材')
+      const assets: Asset[] = []
+      for (const f of files) {
+        progress('读取素材 ' + (assets.length + 1) + ' / ' + files.length)
+        assets.push(await fromFile(f, mode === 'skin'))
+      }
+      if (mode === 'flat') {
+        const a = assets[0]
+        if (studio.project.layers.length >= 240) throw Error('已达 240 层上限，请先移除部分图层')
+        const l = makeLayer({
+          name: a.name,
+          assetId: a.id,
+          face,
+          width: 1,
+          ratio: printRatios[face],
+          x: 0.5,
+          y: 0.5,
+        })
+        studio.insert(l, { uploads: [a, ...studio.project.uploads] })
+        studio.ui({ dialog: null, panel: 'layers', tab: 'uploads' })
+        preserveFace(face)
+        studio.notify('已适配到' + faceNames[face] + '整个投影面')
+      } else studio.upload(assets, undefined, mode === 'skin')
+    })
+  const desc =
+    mode === 'assets'
+      ? '保留透明通道和原图分辨率。导入后从「我的素材」拖到车身，或在智能布局中选作主图。'
+      : mode === 'flat'
+        ? '图片会铺满当前投影面，车窗、轮胎等区域由模型遮罩保护。建议使用 ' +
+          printWidth(face, 4096) +
+          ' × ' +
+          Math.round(printWidth(face, 4096) / printRatios[face]) +
+          ' px。'
+        : '套用到 ' +
+          car.make +
+          ' ' +
+          car.model +
+          ' 的原始 UV。贴图必须与这一模型的展开方式一致。UV 底图在所有设计图层下方。'
+  return (
+    <>
+      <Segments value={mode} items={imports} onChange={choose} label="素材用途" />
+      {mode === 'flat' && <Head extra={<FaceSelect face={face} onChange={set} />}>车身区域</Head>}
+      <FileArea
+        accept={acceptImages}
+        label={mode === 'assets' ? '点选或拖入透明 PNG' : '点选或拖入贴图'}
+        caption={
+          <>
+            PNG、JPG、WebP、AVIF、TGA、DDS
+            <br />
+            {mode === 'assets' ? '支持多选 · ' : ''}单个文件最大 95 MB
+          </>
+        }
+        multiple={mode === 'assets'}
+        disabled={busy || blocked}
+        onFiles={select}
+      />
+      <p className={'hint' + (blocked ? ' caution' : '')}>
+        {blocked ? '此车的原始 UV 坐标不足以套用整车贴图，请使用「分面贴图」或「图片素材」。' : desc}
+      </p>
+      <p className="fine-print">仅处理本机文件。请使用有权使用的素材。</p>
+    </>
+  )
+}
+type Kind = 'photo' | 'flat' | 'project'
+const outputs: [Kind, string][] = [
+  ['photo', '渲染照片'],
+  ['flat', '分面图'],
+  ['project', '工程文件'],
+]
+const aspectOptions = [
+  ['16:9', '16∶9  横屏'],
+  ['3:2', '3∶2  摄影'],
+  ['1:1', '1∶1  方形'],
+  ['4:5', '4∶5  竖幅'],
+  ['9:16', '9∶16  手机壁纸'],
+] as const
+const widths = [
+  ['1920', '全高清 · 1920'],
+  ['2560', '2K · 2560'],
+  ['3840', '4K · 3840'],
+  ['7680', '8K · 7680'],
+] as const
+const flatWidths = [
+  ['2048', '2K · 2048'],
+  ['4096', '4K · 4096'],
+  ['8192', '8K · 8192'],
+  ['16384', '16K · 16384'],
+  ['32768', '32K · 32768'],
+] as const
+function maxFlat(face: Face | 'all') {
+  return face === 'all' ? 8192 : face === 'left' || face === 'right' ? 32768 : 16384
+}
+function ExportDialog({ start, progress, loading, busy }: Props) {
+  const { project, face: active } = useStudio()
+  const [kind, tab] = useState<Kind>('photo')
+  const [aspect, shape] = useState<string>('16:9')
+  const [size, quality] = useState<string>('3840')
+  const [flat, res] = useState<string>('4096')
+  const [format, mime] = useState<'png' | 'jpg'>('png')
+  const [face, set] = useState<Face | 'all'>(active)
+  const [paint, include] = useState(false)
+  const [clip, contour] = useState(false)
+  const [w, h] = aspect.split(':').map(Number)
+  const W = Math.round((+size * w) / Math.max(w, h)),
+    H = Math.round((+size * h) / Math.max(w, h))
+  const width = face === 'all' ? 0 : printWidth(face, +flat)
+  const dpi =
+    face === 'all' ? 0 : Math.round((width * 0.0254) / (carById(project).length * panelWidth[face]))
+  const run = () =>
+    start(async (signal) => {
+      if (kind === 'photo') {
+        const stage = viewport.stage
+        if (!stage) throw Error('三维视图尚未就绪')
+        progress('正在渲染 ' + W + ' × ' + H + '…')
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        saveBlob(
+          await stage.snapshot(W, H, format === 'png' ? 'image/png' : 'image/jpeg', progress),
+          project.name + '-' + W + 'x' + H + '.' + format,
+        )
+      } else if (kind === 'flat') {
+        await exportFlat(project, face, +flat, paint, progress, clip, signal)
+      } else saveProject(project)
+      close()
+      studio.notify(
+        kind === 'photo'
+          ? '已生成 ' + W + ' × ' + H + ' 照片'
+          : kind === 'flat'
+            ? '分面图已生成'
+            : '工程已打包',
+      )
+    }, kind === 'flat')
+  return (
+    <>
+      <Segments value={kind} items={outputs} onChange={tab} label="导出类型" />
+      {kind === 'photo' ? (
+        <>
+          <label className="labeled">
+            画面比例
+            <Select label="画面比例" items={aspectOptions} value={aspect} onChange={shape} />
+          </label>
+          <label className="labeled">
+            最长边
+            <Select label="渲染尺寸" items={widths} value={size} onChange={quality} />
+          </label>
+          <label className="labeled">
+            图片格式
+            <Segments
+              label="图片格式"
+              items={[
+                ['png', 'PNG'],
+                ['jpg', 'JPEG'],
+              ]}
+              value={format}
+              onChange={mime}
+            />
+          </label>
+          <div className="output-total">
+            <Camera size={23} />
+            <strong>
+              {W} × {H}
+            </strong>
+            px
+          </div>
+          <p className="hint">
+            保留当前视角和缩放，自动去除界面并按所选比例重新构图。
+            {Number(size) > 3840 ? '8K 导出占用较多显存，建议使用桌面显卡。' : ''}
+          </p>
+        </>
+      ) : kind === 'flat' ? (
+        <>
+          <label className="labeled">
+            车身区域
+            <Select
+              value={face}
+              onChange={(next) => {
+                set(next)
+                res(String(Math.min(+flat, maxFlat(next))))
+              }}
+              label="要导出的区域"
+              items={[['all', '全部六面 · ZIP'], ...faces.map((f) => [f, faceNames[f]] as const)]}
+            />
+          </label>
+          <label className="labeled">
+            最长边
+            <Select
+              label="分面尺寸"
+              value={flat}
+              onChange={res}
+              items={flatWidths.filter(([n]) => +n <= maxFlat(face))}
+            />
+          </label>
+          <Toggle
+            checked={paint}
+            label="包含底漆"
+            onChange={include}
+            caption={paint ? '图层铺在当前底漆上' : '保留透明背景'}
+          />
+          <Toggle
+            checked={clip}
+            label="按可贴区域裁切"
+            onChange={contour}
+            caption={clip ? '根据当前车型的投影轮廓保留钣金图案' : '保留图层的全部出血区域'}
+          />
+          <div className="output-total">
+            <Layers size={23} />
+            <strong>
+              {face === 'all'
+                ? '6 张 PNG + 布局信息'
+                : width + ' × ' + Math.round(width / printRatios[face]) + ' px'}
+            </strong>
+          </div>
+          {face !== 'all' && (
+            <p className="hint">
+              按模型投影尺寸估算约 {dpi} PPI。
+              {+flat > 8192
+                ? '分块绘制后合成一张 PNG，建议使用桌面浏览器。'
+                : '图像细节受原始素材分辨率限制。'}
+            </p>
+          )}
+          <p className="hint">
+            原车 UV、光影和漆面反射不参与平面导出。投影轮廓仅供校对，施工前需按实车模板调整。
+          </p>
+        </>
+      ) : (
+        <>
+          <div className="output-total">
+            <FileDown />
+            <strong>{project.name}.ita</strong>
+          </div>
+          <p className="hint">
+            工程文件包含 {project.layers.length} 个图层、{project.uploads.length} 张导入图片、
+            {project.cars.length} 个本地模型、{project.worlds?.length ?? 0}{' '}
+            个全景、当前视角，以及车漆和环境设置。内置资源按编号引用。
+          </p>
+          <p className="hint">点击顶部工程名，选择「打开工程」可继续编辑。</p>
+        </>
+      )}
+      <button className="primary wide" disabled={busy} onClick={run}>
+        {busy ? (
+          <>
+            <Spinner />
+            {loading || '生成中…'}
+          </>
+        ) : (
+          <>
+            <Download size={18} />
+            导出
+            {kind === 'photo'
+              ? format.toUpperCase()
+              : kind === 'flat'
+                ? face === 'all'
+                  ? ' ZIP'
+                  : ' PNG'
+                : '工程'}
+          </>
+        )}
+      </button>
+    </>
+  )
+}
+function MirrorDialog({ start }: Props) {
+  const { face } = useStudio(),
+    l = studio.selected
+  const [scope, setScope] = useState<'all' | 'one'>(l ? 'one' : 'all')
+  const [mirror, toggle] = useState(true)
+  const [replace, setReplace] = useState(false)
+  const [readable, read] = useState(true)
+  const other = opposite(face)
+  const submit = () =>
+    start(async () => {
+      studio.copySide(
+        face,
+        mirror,
+        scope === 'all' && replace,
+        scope === 'one' ? l?.id : undefined,
+        readable,
+      )
+      close()
+      go(other)
+    })
+  return (
+    <>
+      <div className="output-total">
+        <strong>{faceNames[face]}</strong>
+        <FlipHorizontal2 />
+        <strong>{faceNames[other]}</strong>
+      </div>
+      {l && (
+        <Segments
+          label="复制范围"
+          value={scope}
+          items={[
+            ['one', '选中图层'],
+            ['all', '整侧图层'],
+          ]}
+          onChange={setScope}
+        />
+      )}
+      <Toggle
+        checked={mirror}
+        onChange={toggle}
+        label="镜像图案"
+        caption={mirror ? '翻转水平位置、图案和角度' : '复制原有位置、图案和角度'}
+      />
+      {mirror && (
+        <Toggle checked={readable} onChange={read} label="保持文字正读" caption="仅适用于可编辑的文字层" />
+      )}
+      {scope === 'all' && (
+        <Toggle
+          checked={replace}
+          onChange={setReplace}
+          label={'替换' + faceNames[other] + '已有图层'}
+          caption="已锁定的图层将会保留"
+        />
+      )}
+      <button className="primary wide" onClick={submit}>
+        {mirror ? '镜像' : '复制'}
+        {scope === 'all' ? '整侧' : '所选图层'}到{faceNames[other]}
+      </button>
+    </>
+  )
+}
+function SceneImportDialog({ start, busy, progress, loading }: Props) {
+  const [time, light] = useState<Panorama['time']>('day')
+  const [name, label] = useState('')
+  const [source, pick] = useState<File>()
+  const change = (files: File[]) => {
+    const file = files[0]
+    if (!file) return
+    pick(file)
+    label(file.name.replace(/\.[^.]+$/, '').slice(0, 36))
+  }
+  const add = () =>
+    start(async () => {
+      if (!source) return
+      progress('读取全景与环境光…')
+      const pano = await importWorld(source, time, name)
+      studio.addWorld(pano)
+      close()
+      studio.notify('已载入「' + pano.name + '」，可以旋转背景方向')
+    })
+  return (
+    <>
+      <FileArea
+        onFiles={change}
+        disabled={busy}
+        accept=".hdr,image/jpeg,image/webp,image/png,image/avif"
+        label={source ? '更换全景图' : '点选或拖入全景图'}
+        caption={
+          source ? (
+            <span className="file-label">
+              {source.name} · {(source.size / 1048576).toFixed(1)} MB
+            </span>
+          ) : (
+            <>
+              横向 2∶1 · 等距柱状投影
+              <br />
+              Radiance HDR、JPG、PNG、WebP、AVIF
+            </>
+          )
+        }
+      />
+      <label className="labeled">
+        场景名称
+        <input
+          className="field"
+          aria-label="场景名称"
+          maxLength={36}
+          placeholder="我的全景"
+          value={name}
+          onChange={(e) => label(e.target.value)}
+        />
+      </label>
+      <label className="labeled">
+        照明预设
+        <Segments
+          value={time}
+          label="照明预设"
+          items={[
+            ['day', '日间'],
+            ['night', '夜景'],
+            ['studio', '摄影棚'],
+          ]}
+          onChange={light}
+        />
+      </label>
+      <p className="hint">
+        推荐在空旷路面拍摄完整 360° 全景。HDR
+        保留线性光照，普通图片会估算环境反射。地平线和车轮接地位置可用「拍摄高度」调整。
+      </p>
+      <p className="fine-print">
+        保存在本机。单张最大 95 MB，普通全景不超过 8192 × 4096，HDR 最多 1600 万像素。
+      </p>
+      <button className="primary wide" disabled={busy || !source} onClick={add}>
+        {busy ? (
+          <>
+            <Spinner />
+            {loading}
+          </>
+        ) : (
+          <>
+            <Plus size={19} />
+            添加并使用全景
+          </>
+        )}
+      </button>
+    </>
+  )
+}
+function VehicleImportDialog({ start, busy, progress, loading }: Props) {
+  const [catalog, setCatalog] = useState<Record<string, string[]>>({})
+  const [info, put] = useState<ModelInspection>()
+  const [make, brand] = useState(''),
+    [model, name] = useState('')
+  const [length, size] = useState('4.694'),
+    [rotation, turn] = useState('-90')
+  const [body, choose] = useState<string[]>([])
+  function files(raw: File[]) {
+    start(async () => {
+      if (raw.length !== 1) throw Error('请每次选择一个模型')
+      progress('正在检查车身材质…')
+      const result = await inspectCar(raw[0])
+      put(result)
+      if (!model) name(result.name)
+      turn(result.size[2] > result.size[0] ? '-90' : '0')
+      const a = result.materials.filter(
+        (m) => !m.blocked && /paint|body|car[_ ]?colou?r|exterior|车身|车漆/i.test(m.name),
+      )
+      choose(a.length ? [a[0].name] : [])
+    })
+  }
+  useEffect(() => {
+    let stop = false
+    fetch('./vehicles/catalog.json')
+      .then((r) => r.json())
+      .then((catalog) => {
+        if (!stop) setCatalog(catalog)
+      })
+      .catch(() => {})
+    if (viewport.pendingGLB) {
+      const f = viewport.pendingGLB
+      viewport.pendingGLB = undefined
+      files([f])
+    }
+    return () => {
+      stop = true
+    }
+  }, [])
+  const submit = () =>
+    start(async () => {
+      if (!info) return
+      const car = carFromModel(info, model, Number(length), Number(rotation), body, make.trim() || '自定义')
+      studio.addCar(car)
+      studio.ui({ panel: 'vehicles', dialog: null })
+      go('free')
+      studio.notify('已导入 ' + car.model + '，请确认车头朝向和保护区域')
+    })
+  const matches = Object.entries(catalog).find(([k]) => k.toLowerCase() === make.toLowerCase())?.[1] || []
+  return (
+    <>
+      {info ? (
+        <button className="subtle wide" onClick={() => put(undefined)}>
+          <CarFront size={18} />
+          <span className="file-label">{info.name}.glb</span> · {Math.round(info.triangles / 1000)}k 面 ·
+          更换
+        </button>
+      ) : (
+        <FileArea
+          label="点选或拖入 .glb 文件"
+          caption={
+            <>
+              GLB 2.0 · 内嵌纹理 · Y 轴向上
+              <br />
+              支持 Meshopt 或未压缩网格，最大 110 MB
+            </>
+          }
+          accept=".glb,model/gltf-binary"
+          onFiles={files}
+          disabled={busy}
+        />
+      )}
+      {busy && (
+        <p className="result">
+          <Spinner />
+          {loading}
+        </p>
+      )}
+      <div className="pair">
+        <label>
+          品牌
+          <input
+            className="field"
+            maxLength={60}
+            list="vehicle-makes"
+            placeholder="输入或选择品牌"
+            aria-label="品牌"
+            value={make}
+            onChange={(e) => brand(e.target.value)}
+          />
+        </label>
+        <label>
+          车型
+          <input
+            className="field"
+            maxLength={80}
+            list="vehicle-models"
+            placeholder="输入或选择车型"
+            aria-label="车型"
+            value={model}
+            onChange={(e) => name(e.target.value)}
+          />
+        </label>
+      </div>
+      <datalist id="vehicle-makes">
+        {Object.keys(catalog)
+          .sort()
+          .map((k) => (
+            <option key={k} value={k} />
+          ))}
+      </datalist>
+      <datalist id="vehicle-models">
+        {matches.map((k) => (
+          <option key={k} value={k} />
+        ))}
+      </datalist>
+      {info ? (
+        <>
+          <div className="pair">
+            <label>
+              实际车长（米）
+              <input
+                type="number"
+                className="field"
+                aria-label="实际车长"
+                value={length}
+                min={1}
+                max={20}
+                step=".001"
+                onChange={(e) => size(e.target.value)}
+              />
+            </label>
+            <label>
+              原模型车头朝向
+              <Select
+                value={rotation}
+                label="原模型车头朝向"
+                onChange={turn}
+                items={[
+                  ['-90', '+Z'],
+                  ['90', '−Z'],
+                  ['0', '−X'],
+                  ['180', '+X'],
+                ]}
+              />
+            </label>
+          </div>
+          <Head extra={<small>已选 {body.length} 项</small>}>指定可贴图的车漆材质</Head>
+          <div className="materials">
+            {info.materials.map((m) => (
+              <label key={m.name} className={m.blocked ? 'blocked' : ''}>
+                <input
+                  type="checkbox"
+                  disabled={m.blocked}
+                  checked={body.includes(m.name)}
+                  onChange={(e) =>
+                    choose(e.target.checked ? [...body, m.name] : body.filter((n) => n !== m.name))
+                  }
+                />
+                <span>{m.name}</span>
+                <small>{m.blocked ? '已保护' : m.triangles.toLocaleString() + ' 面'}</small>
+              </label>
+            ))}
+          </div>
+          <p className="hint">
+            只选择钣金。车窗、车牌、轮胎等部件应使用独立材质。保存前请检查模型已去除地板和摄影棚。
+          </p>
+          <button
+            className="primary wide"
+            disabled={!body.length || !model.trim() || busy}
+            onClick={submit}
+          >
+            <Plus size={18} />
+            添加并切换车型
+          </button>
+        </>
+      ) : (
+        <p className="hint">
+          品牌和型号支持手动输入。
+          {Object.keys(catalog).length > 0
+            ? '内置 NHTSA vPIC 的 ' + Object.keys(catalog).length + ' 个品牌索引，用于填写车型信息。'
+            : ''}
+          三维网格由你导入的模型提供。
+        </p>
+      )}
+    </>
+  )
+}
+function RenameDialog() {
+  const [name, input] = useState(studio.project.name)
+  return (
+    <form
+      className="form-stack"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (name.trim()) {
+          studio.change({ name: name.trim() })
+          close()
+        }
+      }}
+    >
+      <input
+        className="field"
+        aria-label="工程名称"
+        autoFocus
+        onFocus={(e) => e.target.select()}
+        value={name}
+        maxLength={56}
+        onChange={(e) => input(e.target.value)}
+      />
+      <button type="submit" disabled={!name.trim()} className="primary wide">
+        <Check size={17} />
+        保存名称
+      </button>
+    </form>
+  )
+}
+function NewDialog() {
+  const create = (blank: boolean) => {
+    studio.reset(blank)
+    go('free')
+    studio.notify('已新建设计，撤销可返回上一个工程')
+  }
+  return (
+    <>
+      <p className="hint">
+        新的设计会替换本机的自动保存。已导入的素材、车型和全景会保留。切换前可以先下载当前工程。
+      </p>
+      <button className="subtle wide" onClick={() => saveProject(studio.project)}>
+        <FileDown size={18} />
+        下载当前工程
+      </button>
+      <div className="two-buttons">
+        <button className="subtle" onClick={() => create(false)}>
+          从莉莉示例开始
+        </button>
+        <button className="primary" onClick={() => create(true)}>
+          <Plus />
+          新建空白设计
+        </button>
+      </div>
+    </>
+  )
+}
+const components: Partial<Record<Dialog, React.ComponentType<Props>>> = {
+  proof: ProofDialog,
+  compare: CompareDialog,
+  sceneImport: SceneImportDialog,
+  vehicleImport: VehicleImportDialog,
+  import: ImportDialog,
+  export: ExportDialog,
+  transfer: MirrorDialog,
+  rename: RenameDialog,
+  new: NewDialog,
+}
+function Surface({ kind }: { kind: Dialog }) {
+  const [busy, wait] = useState(false),
+    [loading, progress] = useState(''),
+    [error, warn] = useState('')
+  const node = useRef<HTMLDialogElement>(null)
+  const task = useRef<AbortController | null>(null)
+  const Panel = components[kind]
+  const closeDialog = () => {
+    if (!busy) close()
+  }
+  useEffect(() => {
+    const d = node.current!
+    d.showModal()
+    return () => {
+      task.current?.abort()
+      d.close()
+    }
+  }, [])
+  function start(fn: (signal: AbortSignal) => Promise<void>, cancelable = false) {
+    if (busy) return
+    const handle = new AbortController()
+    task.current = cancelable ? handle : null
+    warn('')
+    wait(true)
+    void fn(handle.signal)
+      .catch((e) => {
+        if (handle.signal.aborted) studio.notify('已取消导出')
+        else warn(e instanceof Error ? e.message : '处理失败，请检查文件内容并重试')
+      })
+      .finally(() => {
+        task.current = null
+        wait(false)
+        progress('')
+      })
+  }
+  return (
+    <dialog
+      className={'modal modal-' + kind}
+      ref={node}
+      aria-label={titles[kind]}
+      onCancel={(e) => {
+        e.preventDefault()
+        if (task.current) {
+          task.current.abort()
+          return
+        }
+        closeDialog()
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) closeDialog()
+      }}
+    >
+      <div className="modal-inner">
+        <div className="modal-head">
+          <h2>{titles[kind]}</h2>
+          <IconButton disabled={busy} label="关闭对话框" icon={X} onClick={closeDialog} />
+        </div>
+        <fieldset className="form-stack" disabled={busy}>
+          {Panel && <Panel start={start} busy={busy} progress={progress} loading={loading} />}
+        </fieldset>
+        {busy && task.current && (
+          <button type="button" className="subtle wide" onClick={() => task.current?.abort()}>
+            取消导出
+          </button>
+        )}
+        {busy && kind === 'import' && (
+          <p className="result">
+            <Spinner />
+            {loading}
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="error-message">
+            <AlertCircle size={17} />
+            {error}
+          </p>
+        )}
+      </div>
+    </dialog>
+  )
+}
+export function Dialogs() {
+  const { dialog } = useStudio()
+  return dialog ? <Surface key={dialog} kind={dialog} /> : null
+}

@@ -1,0 +1,647 @@
+[
+  {
+    "id": "lily",
+    "name": "莉莉",
+    "game": "鸣潮",
+    "width": 1774,
+    "height": 887,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/lily-68b9efef.webp",
+    "variant": "illustration",
+    "focus": [
+      0.265,
+      0.46,
+      0.34
+    ],
+    "label": "LILY"
+  },
+  {
+    "id": "yae",
+    "name": "八重神子",
+    "game": "原神",
+    "width": 512,
+    "height": 512,
+    "src": "https://patchwiki.biligame.com/images/ys/3/3d/hy9x8mzx00o8oj5iysddzh36r460eo5.png",
+    "variant": "illustration",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ],
+    "label": "YAE MIKO"
+  },
+  {
+    "id": "acheron",
+    "name": "黄泉",
+    "game": "崩坏：星穹铁道",
+    "width": 512,
+    "height": 512,
+    "src": "https://patchwiki.biligame.com/images/sr/7/71/fud590c54lodhhcj2bji0zucih5dzm5.png",
+    "variant": "illustration",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ],
+    "label": "ACHERON"
+  },
+  {
+    "id": "ellen",
+    "name": "艾莲",
+    "game": "绝区零",
+    "width": 512,
+    "height": 512,
+    "src": "https://patchwiki.biligame.com/images/zzz/b/b1/0zf0pp4ougzv7n6rnvimn1bckp9ywdx.png",
+    "variant": "illustration",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ],
+    "label": "ELLEN"
+  },
+  {
+    "id": "firefly",
+    "name": "流萤",
+    "game": "崩坏：星穹铁道",
+    "width": 512,
+    "height": 512,
+    "src": "https://patchwiki.biligame.com/images/sr/d/d3/k7g0ja362py1shisgib2uxl5s5kzbfw.png",
+    "variant": "illustration",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ],
+    "label": "FIREFLY"
+  },
+  {
+    "id": "yinlin",
+    "name": "吟霖",
+    "game": "鸣潮",
+    "width": 512,
+    "height": 512,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/yinlin-adece05c.png",
+    "variant": "illustration",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ],
+    "label": "YINLIN"
+  },
+  {
+    "id": "raiden",
+    "name": "雷电将军",
+    "game": "原神",
+    "width": 1774,
+    "height": 887,
+    "src": "https://patchwiki.biligame.com/images/ys/4/40/p6nf0fmeur6uyzo9b2njc0eah85iqez.png",
+    "variant": "illustration",
+    "focus": [
+      0.25,
+      0.41,
+      0.35
+    ],
+    "label": "RAIDEN"
+  },
+  {
+    "id": "changli",
+    "name": "长离",
+    "game": "鸣潮",
+    "width": 869,
+    "height": 1117,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/changli-0a88e386.png",
+    "variant": "public",
+    "focus": [
+      0.55,
+      0.12,
+      0.27
+    ],
+    "label": "CHANGLI"
+  },
+  {
+    "id": "perlica",
+    "name": "佩丽卡",
+    "game": "明日方舟：终末地",
+    "width": 929,
+    "height": 921,
+    "src": "https://patchwiki.biligame.com/images/zmd/8/88/5bh5tuwy2oloxisg1jg9ezzfe9foupm.png",
+    "variant": "public",
+    "focus": [
+      0.55,
+      0.37,
+      0.24
+    ],
+    "label": "PERLICA"
+  },
+  {
+    "id": "texas",
+    "name": "德克萨斯",
+    "game": "明日方舟",
+    "width": 505,
+    "height": 1317,
+    "src": "https://media.prts.wiki/f/fc/立绘_德克萨斯_1.png",
+    "variant": "public",
+    "focus": [
+      0.58,
+      0.13,
+      0.49
+    ],
+    "label": "TEXAS"
+  },
+  {
+    "id": "kafka",
+    "name": "卡芙卡",
+    "game": "崩坏：星穹铁道",
+    "width": 512,
+    "height": 512,
+    "src": "https://patchwiki.biligame.com/images/sr/4/40/ohzhieftz25z05ftzetqds1km8cph4x.png",
+    "variant": "illustration",
+    "focus": [
+      0.5,
+      0.5,
+      1
+    ],
+    "label": "KAFKA"
+  },
+  {
+    "id": "elysia",
+    "name": "真我·人之律者",
+    "game": "崩坏3",
+    "width": 1198,
+    "height": 1056,
+    "src": "https://patchwiki.biligame.com/images/bh3/2/27/pe2qmj8wfhayp8fc9frnntqcqfekwv9.png",
+    "variant": "public",
+    "focus": [
+      0.55,
+      0.21,
+      0.34
+    ],
+    "label": "ELYSIA"
+  },
+  {
+    "id": "hutao",
+    "name": "胡桃",
+    "game": "原神",
+    "width": 1401,
+    "height": 1021,
+    "src": "https://patchwiki.biligame.com/images/ys/f/f8/81z6247pn39kw3iyhss34977vlkxgvd.png",
+    "variant": "public",
+    "focus": [
+      0.61,
+      0.29,
+      0.24
+    ],
+    "label": "HU TAO"
+  },
+  {
+    "id": "jinhsi",
+    "name": "今汐",
+    "game": "鸣潮",
+    "width": 777,
+    "height": 1116,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/jinxi-422f1400.png",
+    "variant": "public",
+    "focus": [
+      0.54,
+      0.1,
+      0.3
+    ],
+    "label": "JINHSI"
+  },
+  {
+    "id": "anby",
+    "name": "安比",
+    "game": "绝区零",
+    "width": 844,
+    "height": 1143,
+    "src": "https://patchwiki.biligame.com/images/zzz/2/2c/b2nsjfpzj7zunvpzhd6elagevtv5rw3.png",
+    "variant": "public",
+    "focus": [
+      0.7,
+      0.12,
+      0.33
+    ],
+    "label": "ANBY"
+  },
+  {
+    "id": "amiya",
+    "name": "阿米娅",
+    "game": "明日方舟",
+    "width": 490,
+    "height": 992,
+    "src": "https://media.prts.wiki/d/dd/立绘_阿米娅_1.png",
+    "variant": "public",
+    "focus": [
+      0.44,
+      0.22,
+      0.35
+    ],
+    "label": "AMIYA"
+  },
+  {
+    "id": "chen",
+    "name": "陈千语",
+    "game": "明日方舟：终末地",
+    "width": 922,
+    "height": 891,
+    "src": "https://patchwiki.biligame.com/images/zmd/0/0a/7oc2v8kqfgzaltfwm42og404l57kha4.png",
+    "variant": "public",
+    "focus": [
+      0.51,
+      0.33,
+      0.19
+    ],
+    "label": "CHEN"
+  },
+  {
+    "id": "furina",
+    "name": "芙宁娜",
+    "game": "原神",
+    "width": 1610,
+    "height": 1022,
+    "src": "https://patchwiki.biligame.com/images/ys/a/ac/4elolwtt2g03t8qbql9uuh6vzexv1jo.png",
+    "variant": "public",
+    "focus": [
+      0.55,
+      0.28,
+      0.18
+    ],
+    "label": "FURINA"
+  },
+  {
+    "id": "mei",
+    "name": "雷之律者",
+    "game": "崩坏3",
+    "width": 960,
+    "height": 654,
+    "src": "https://patchwiki.biligame.com/images/bh3/e/e7/tpi4cqwogx8418jbd17zpq3ajr3k6hp.png",
+    "variant": "public",
+    "focus": [
+      0.56,
+      0.26,
+      0.32
+    ],
+    "label": "MEI"
+  },
+  {
+    "id": "jiyan",
+    "name": "忌炎",
+    "game": "鸣潮",
+    "width": 996,
+    "height": 1009,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/jiyan-53f0b628.png",
+    "variant": "public",
+    "focus": [
+      0.53,
+      0.092,
+      0.18
+    ],
+    "label": "JIYAN"
+  },
+  {
+    "id": "zhuyuan",
+    "name": "朱鸢",
+    "game": "绝区零",
+    "width": 516,
+    "height": 1172,
+    "src": "https://patchwiki.biligame.com/images/zzz/4/42/gkirfsh1cg7uj2mvhzgqsftlgzpxv1q.png",
+    "variant": "public",
+    "focus": [
+      0.52,
+      0.135,
+      0.42
+    ],
+    "label": "ZHU YUAN"
+  },
+  {
+    "id": "kazuha",
+    "name": "枫原万叶",
+    "game": "原神",
+    "width": 1246,
+    "height": 872,
+    "src": "https://patchwiki.biligame.com/images/ys/2/2e/8axspmt9skhra6q0k1jy5kv2atswoqu.png",
+    "variant": "public",
+    "focus": [
+      0.5,
+      0.15,
+      0.21
+    ],
+    "label": "KAZUHA"
+  },
+  {
+    "id": "sirin",
+    "name": "空之律者",
+    "game": "崩坏3",
+    "width": 671,
+    "height": 657,
+    "src": "https://patchwiki.biligame.com/images/bh3/3/35/o28bzup9wjtwg2gvghkzivid6346git.png",
+    "variant": "public",
+    "focus": [
+      0.47,
+      0.23,
+      0.4
+    ],
+    "label": "SIRIN"
+  },
+  {
+    "id": "exusiai",
+    "name": "能天使",
+    "game": "明日方舟",
+    "width": 472,
+    "height": 996,
+    "src": "https://media.prts.wiki/b/bd/立绘_能天使_1.png",
+    "variant": "public",
+    "focus": [
+      0.5,
+      0.13,
+      0.46
+    ],
+    "label": "EXUSIAI"
+  },
+  {
+    "id": "sparkle",
+    "name": "花火",
+    "game": "崩坏：星穹铁道",
+    "width": 1803,
+    "height": 1994,
+    "src": "https://patchwiki.biligame.com/images/sr/b/b5/7zgd5kv12cw5nkj37vb2wn9u6p7fbbb.png",
+    "variant": "public",
+    "focus": [
+      0.42,
+      0.39,
+      0.2
+    ],
+    "label": "SPARKLE"
+  },
+  {
+    "id": "endmin",
+    "name": "管理员",
+    "game": "明日方舟：终末地",
+    "width": 862,
+    "height": 1000,
+    "src": "https://patchwiki.biligame.com/images/zmd/c/ca/ofikhhgdqb65qfrhl42dm0fdd08fwpd.png",
+    "variant": "public",
+    "focus": [
+      0.44,
+      0.34,
+      0.24
+    ],
+    "label": "ENDMIN"
+  },
+  {
+    "id": "skadi",
+    "name": "斯卡蒂",
+    "game": "明日方舟",
+    "width": 721,
+    "height": 999,
+    "src": "https://media.prts.wiki/4/45/立绘_斯卡蒂_1.png",
+    "variant": "public",
+    "focus": [
+      0.5,
+      0.12,
+      0.33
+    ],
+    "label": "SKADI"
+  },
+  {
+    "id": "kiana",
+    "name": "薪炎之律者",
+    "game": "崩坏3",
+    "width": 1071,
+    "height": 1119,
+    "src": "https://patchwiki.biligame.com/images/bh3/c/c2/1jy8sgwsgzxvlhcb8o8947yxiuoic29.png",
+    "variant": "public",
+    "focus": [
+      0.49,
+      0.29,
+      0.42
+    ],
+    "label": "KIANA"
+  },
+  {
+    "id": "jingliu",
+    "name": "镜流",
+    "game": "崩坏：星穹铁道",
+    "width": 2017,
+    "height": 1934,
+    "src": "https://patchwiki.biligame.com/images/sr/7/75/shqgamdstfb3fqluonzq7alip7wbjm6.png",
+    "variant": "public",
+    "focus": [
+      0.5,
+      0.26,
+      0.19
+    ],
+    "label": "JINGLIU"
+  },
+  {
+    "id": "march",
+    "name": "三月七",
+    "game": "崩坏：星穹铁道",
+    "width": 1935,
+    "height": 1988,
+    "src": "https://patchwiki.biligame.com/images/sr/e/ec/0nrtu7s6jqlq00wzcqqoyjl1doukder.png",
+    "variant": "public",
+    "focus": [
+      0.49,
+      0.34,
+      0.19
+    ],
+    "label": "MARCH 7"
+  },
+  {
+    "id": "danheng",
+    "name": "丹恒",
+    "game": "崩坏：星穹铁道",
+    "width": 2013,
+    "height": 1938,
+    "src": "https://patchwiki.biligame.com/images/sr/2/24/mr59xxu5f8bf7ych9p761lw9w3clr48.png",
+    "variant": "public",
+    "focus": [
+      0.55,
+      0.42,
+      0.21
+    ],
+    "label": "DAN HENG"
+  },
+  {
+    "id": "ardelia",
+    "name": "艾尔黛拉",
+    "game": "明日方舟：终末地",
+    "width": 1000,
+    "height": 822,
+    "src": "https://patchwiki.biligame.com/images/zmd/4/44/eu4b8cro6olz1661ukgxo9hsyzi4vd9.png",
+    "variant": "public",
+    "focus": [
+      0.47,
+      0.3,
+      0.29
+    ],
+    "label": "ARDELIA"
+  },
+  {
+    "id": "kaltsit",
+    "name": "凯尔希",
+    "game": "明日方舟",
+    "width": 542,
+    "height": 1820,
+    "src": "https://media.prts.wiki/7/72/立绘_凯尔希_1.png",
+    "variant": "public",
+    "focus": [
+      0.45,
+      0.14,
+      0.48
+    ],
+    "label": "KAL'TSIT"
+  },
+  {
+    "id": "black-swan",
+    "name": "黑天鹅",
+    "game": "崩坏：星穹铁道",
+    "width": 2012,
+    "height": 1617,
+    "src": "https://patchwiki.biligame.com/images/sr/a/af/payusvzxpo9mso33fml1trp9qtr39j5.png",
+    "variant": "public",
+    "focus": [
+      0.45,
+      0.28,
+      0.21
+    ],
+    "label": "BLACK SWAN"
+  },
+  {
+    "id": "lily-full",
+    "name": "莉莉 · 立绘",
+    "game": "鸣潮",
+    "width": 982,
+    "height": 1141,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/lily-68b9efef.webp",
+    "variant": "public",
+    "focus": [
+      0.59,
+      0.14,
+      0.36
+    ],
+    "label": "LILY"
+  },
+  {
+    "id": "lily-splash",
+    "name": "莉莉 · 幻境",
+    "game": "鸣潮",
+    "width": 1235,
+    "height": 1069,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/lily-c8ae9c57.webp",
+    "variant": "public",
+    "focus": [
+      0.55,
+      0.43,
+      0.19
+    ],
+    "label": "LILY"
+  },
+  {
+    "id": "raiden-full",
+    "name": "雷电将军 · 立绘",
+    "game": "原神",
+    "width": 1123,
+    "height": 1005,
+    "src": "https://patchwiki.biligame.com/images/ys/4/40/p6nf0fmeur6uyzo9b2njc0eah85iqez.png",
+    "variant": "public",
+    "focus": [
+      0.47,
+      0.245,
+      0.2
+    ],
+    "label": "RAIDEN"
+  },
+  {
+    "id": "yae-full",
+    "name": "八重神子 · 立绘",
+    "game": "原神",
+    "width": 1005,
+    "height": 946,
+    "src": "https://patchwiki.biligame.com/images/ys/3/3d/hy9x8mzx00o8oj5iysddzh36r460eo5.png",
+    "variant": "public",
+    "focus": [
+      0.54,
+      0.18,
+      0.26
+    ],
+    "label": "YAE MIKO"
+  },
+  {
+    "id": "acheron-full",
+    "name": "黄泉 · 立绘",
+    "game": "崩坏：星穹铁道",
+    "width": 1793,
+    "height": 2009,
+    "src": "https://patchwiki.biligame.com/images/sr/7/71/fud590c54lodhhcj2bji0zucih5dzm5.png",
+    "variant": "public",
+    "focus": [
+      0.48,
+      0.24,
+      0.18
+    ],
+    "label": "ACHERON"
+  },
+  {
+    "id": "ellen-full",
+    "name": "艾莲 · 立绘",
+    "game": "绝区零",
+    "width": 958,
+    "height": 1128,
+    "src": "https://patchwiki.biligame.com/images/zzz/b/b1/0zf0pp4ougzv7n6rnvimn1bckp9ywdx.png",
+    "variant": "public",
+    "focus": [
+      0.6,
+      0.13,
+      0.27
+    ],
+    "label": "ELLEN"
+  },
+  {
+    "id": "firefly-full",
+    "name": "流萤 · 立绘",
+    "game": "崩坏：星穹铁道",
+    "width": 1861,
+    "height": 2028,
+    "src": "https://patchwiki.biligame.com/images/sr/d/d3/k7g0ja362py1shisgib2uxl5s5kzbfw.png",
+    "variant": "public",
+    "focus": [
+      0.445,
+      0.45,
+      0.17
+    ],
+    "label": "FIREFLY"
+  },
+  {
+    "id": "yinlin-full",
+    "name": "吟霖 · 立绘",
+    "game": "鸣潮",
+    "width": 651,
+    "height": 1130,
+    "src": "https://wutheringwaves.kurogames.com/static4.0/assets/yinlin-adece05c.png",
+    "variant": "public",
+    "focus": [
+      0.54,
+      0.13,
+      0.31
+    ],
+    "label": "YINLIN"
+  },
+  {
+    "id": "kafka-full",
+    "name": "卡芙卡 · 立绘",
+    "game": "崩坏：星穹铁道",
+    "width": 2040,
+    "height": 1921,
+    "src": "https://patchwiki.biligame.com/images/sr/4/40/ohzhieftz25z05ftzetqds1km8cph4x.png",
+    "variant": "public",
+    "focus": [
+      0.48,
+      0.32,
+      0.18
+    ],
+    "label": "KAFKA"
+  }
+]

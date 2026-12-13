@@ -1,0 +1,1177 @@
+{
+  "tools": [
+    {
+      "name": "itasha_get_design",
+      "title": "读取设计",
+      "description": "Inspect the current vehicle, visible camera, paint, weather and all layer IDs. Use before editing. Returns object metadata without user file contents.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_list_library",
+      "title": "查找素材与车型",
+      "description": "List supported cars, scenes and graphic asset IDs. Search by Chinese name, game, label or ID, for example 莉莉 or lily.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cars",
+              "scenes",
+              "assets",
+              "all"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_get_surface",
+      "title": "查询可贴区域",
+      "description": "Read measured horizontal paintable intervals in normalized coordinates on a car face, excluding glass, wheels and trim. Supply x,y together to suggest a position. A measured guide is available on supported models after loading. Seams are inferred from depth valleys.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "face": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right",
+              "hood",
+              "front",
+              "rear",
+              "roof"
+            ]
+          },
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "width": {
+            "type": "number",
+            "minimum": 0.005,
+            "maximum": 1
+          },
+          "ratio": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 12
+          }
+        },
+        "required": [
+          "face"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_check_layout",
+      "title": "校对图层与投影",
+      "description": "Check image placement and text for possible panel clipping or door gaps. Returns estimated projected dimensions in mm, effective PPI and focus coverage. These estimates are not a cutting template.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "face": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right",
+              "hood",
+              "front",
+              "rear",
+              "roof"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_set_focus",
+      "title": "标记主图焦点",
+      "description": "Mark the eye center or important area within the original unflipped character or custom image for auto_layout and check_layout. Width is the subject width relative to the source image. Pass null to reset. Does not move the layer.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "focus": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "横向中心，0 左边界，1 右边界"
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "纵向中心，0 顶边，1 底边"
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 0.02,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "width"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "assetId",
+          "focus"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_recommend_paint",
+      "title": "提取配色建议",
+      "description": "Read dominant colors of a character or imported image. Returns three paint profiles each for contrast and analogous colors. Each profile can be used with set_paint. No changes are made.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_replace_asset",
+      "title": "原位替换图片",
+      "description": "Replace one image layer with an existing image asset ID. Keep center, width, rotation, opacity and flips. Height follows the new aspect ratio. Set all to replace all unlocked uses of the same original image across faces.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "layerId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "assetId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "all": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "layerId",
+          "assetId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_protect_area",
+      "title": "添加或调整保护区",
+      "description": "Mask a rectangular or elliptical area from all graphic layers on one face of this vehicle. Coordinates and dimensions are relative to that face. x and y mark the center, clamped so the area stays inside the face. Pass an existing id to modify. Does not change paint or UV skin.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "face": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right",
+              "hood",
+              "front",
+              "rear",
+              "roof"
+            ]
+          },
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "横向中心，0 左边界，1 右边界"
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "纵向中心，0 顶边，1 底边"
+          },
+          "width": {
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 1
+          },
+          "height": {
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 1
+          },
+          "shape": {
+            "type": "string",
+            "enum": [
+              "rect",
+              "ellipse"
+            ]
+          }
+        },
+        "required": [
+          "face",
+          "x",
+          "y",
+          "width",
+          "height",
+          "shape"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_unprotect_area",
+      "title": "移除自定义保护区",
+      "description": "Remove a user-defined exclusion from the current car, by area ID. Built-in geometry protections stay enabled.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_place_asset",
+      "title": "放置图案",
+      "description": "Add a built-in illustration, sticker, pattern or previously imported image at a point on a paintable face. Width is a fraction of that face. The center of each door is near y=0.5.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "face": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right",
+              "hood",
+              "front",
+              "rear",
+              "roof"
+            ]
+          },
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "横向中心，0 左边界，1 右边界"
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "纵向中心，0 顶边，1 底边"
+          },
+          "width": {
+            "type": "number",
+            "minimum": 0.005,
+            "maximum": 3
+          },
+          "rotation": {
+            "type": "number",
+            "minimum": -360,
+            "maximum": 360
+          },
+          "opacity": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "flipX": {
+            "type": "boolean"
+          },
+          "flipY": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "assetId",
+          "face",
+          "x",
+          "y"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_add_text",
+      "title": "添加车身文字",
+      "description": "Add a text layer. A race font with subtitle creates a motorsport wordmark. Use a CSS hex color like #FFFFFF.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96
+          },
+          "face": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right",
+              "hood",
+              "front",
+              "rear",
+              "roof"
+            ]
+          },
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "横向中心，0 左边界，1 右边界"
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "纵向中心，0 顶边，1 底边"
+          },
+          "font": {
+            "type": "string",
+            "enum": [
+              "race",
+              "sans",
+              "serif",
+              "narrow"
+            ]
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "stroke": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "outline": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 18
+          },
+          "spacing": {
+            "type": "number",
+            "minimum": -6,
+            "maximum": 24
+          },
+          "width": {
+            "type": "number",
+            "minimum": 0.005,
+            "maximum": 3
+          },
+          "rotation": {
+            "type": "number",
+            "minimum": -360,
+            "maximum": 360
+          },
+          "opacity": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "flipX": {
+            "type": "boolean"
+          },
+          "flipY": {
+            "type": "boolean"
+          },
+          "subtitle": {
+            "type": "string",
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "text",
+          "face",
+          "x",
+          "y"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_edit_layer",
+      "title": "调整图层",
+      "description": "Move, resize, rotate, recolor, hide or lock a layer by its ID. Provide only changed fields. Unlock a locked layer in a separate step.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "face": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right",
+              "hood",
+              "front",
+              "rear",
+              "roof"
+            ]
+          },
+          "x": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 2
+          },
+          "y": {
+            "type": "number",
+            "minimum": -2,
+            "maximum": 3
+          },
+          "width": {
+            "type": "number",
+            "minimum": 0.005,
+            "maximum": 3
+          },
+          "rotation": {
+            "type": "number",
+            "minimum": -360,
+            "maximum": 360
+          },
+          "opacity": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "flipX": {
+            "type": "boolean"
+          },
+          "flipY": {
+            "type": "boolean"
+          },
+          "font": {
+            "type": "string",
+            "enum": [
+              "race",
+              "sans",
+              "serif",
+              "narrow"
+            ]
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "stroke": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "outline": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 18
+          },
+          "spacing": {
+            "type": "number",
+            "minimum": -6,
+            "maximum": 24
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96
+          },
+          "subtitle": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "locked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_edit_layout",
+      "title": "批量排版",
+      "description": "Edit multiple layers together. All changes are validated and committed as one undoable action. Failure rolls the entire batch back.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "changes": {
+            "minItems": 1,
+            "maxItems": 80,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "face": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right",
+                    "hood",
+                    "front",
+                    "rear",
+                    "roof"
+                  ]
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 2
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -2,
+                  "maximum": 3
+                },
+                "width": {
+                  "type": "number",
+                  "minimum": 0.005,
+                  "maximum": 3
+                },
+                "rotation": {
+                  "type": "number",
+                  "minimum": -360,
+                  "maximum": 360
+                },
+                "opacity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "flipX": {
+                  "type": "boolean"
+                },
+                "flipY": {
+                  "type": "boolean"
+                },
+                "font": {
+                  "type": "string",
+                  "enum": [
+                    "race",
+                    "sans",
+                    "serif",
+                    "narrow"
+                  ]
+                },
+                "color": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "stroke": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "outline": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 18
+                },
+                "spacing": {
+                  "type": "number",
+                  "minimum": -6,
+                  "maximum": 24
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 96
+                },
+                "subtitle": {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "visible": {
+                  "type": "boolean"
+                },
+                "locked": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "changes"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_manage_layer",
+      "title": "管理图层",
+      "description": "Select, duplicate, delete or reorder one layer. Index 0 is the back. All document changes can be undone.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "select",
+              "copy",
+              "delete",
+              "reorder"
+            ]
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_mirror_side",
+      "title": "复制或镜像两侧",
+      "description": "Copy layers from the left or right side to the opposite side. Default: mirror the graphics, keep text legible and append to the target. Set replace to replace unlocked target layers. Optionally copy only one layer.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right"
+            ]
+          },
+          "mirror": {
+            "type": "boolean"
+          },
+          "replace": {
+            "type": "boolean"
+          },
+          "layerId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "readableText": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "from"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_auto_layout",
+      "title": "智能布局",
+      "description": "Arrange a character with optional graphics, a title adapted to the underlying colors, and matching paint. Rebuilds generated layers, keeping manual and locked layers. Uses main asset if omitted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "from": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "sprint",
+              "flow",
+              "clean"
+            ]
+          },
+          "scheme": {
+            "type": "string",
+            "enum": [
+              "contrast",
+              "analogous"
+            ]
+          },
+          "mirror": {
+            "type": "boolean"
+          },
+          "avoid": {
+            "type": "boolean"
+          },
+          "decoration": {
+            "type": "boolean"
+          },
+          "recolor": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_set_vehicle",
+      "title": "切换车辆",
+      "description": "Switch the actual 3D car using an ID from itasha_list_library, keeping the current layout.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_set_uv",
+      "title": "套用原车贴图",
+      "description": "Use a previously imported skin asset ID on the current vehicle. Requires usable native UV coordinates. Pass null to remove the active skin. All decals remain above the skin.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "opacity": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "assetId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_set_paint",
+      "title": "设置车漆",
+      "description": "Set the paint base, racing graphic primary and accent colors, line color, finish, clearcoat and metalness. Colors must be #RRGGBB.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "base": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "primary": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "accent": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "line": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "finish": {
+            "type": "string",
+            "enum": [
+              "gloss",
+              "satin",
+              "matte"
+            ]
+          },
+          "coat": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "metal": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_set_scene",
+      "title": "设置环境",
+      "description": "Change the scene ID and weather, lighting, exposure, road wetness or headlights. For panoramic scenes, rotation is in degrees and cameraHeight in meters. Selecting a new scene loads its defaults before explicit overrides.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "weather": {
+            "type": "string",
+            "enum": [
+              "sun",
+              "cloud",
+              "rain"
+            ]
+          },
+          "rotation": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "backgroundBlur": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "cameraHeight": {
+            "type": "number",
+            "minimum": 0.6,
+            "maximum": 4
+          },
+          "wetness": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "intensity": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 2
+          },
+          "exposure": {
+            "type": "number",
+            "minimum": -2,
+            "maximum": 2
+          },
+          "lights": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_inspect_view",
+      "title": "检查渲染与落点",
+      "description": "Check the current rendered frame and camera. Optionally pass a point normalized to the canvas (0,0 top left). Raycast returns its paintable face, normalized placement coordinates, and editable layer ID. No pixels or files leave the page.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "point": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_focus_layer",
+      "title": "放大查看图层",
+      "description": "Center the camera on a layer, using the original image focal point if present. Set subject to false to fit the whole layer instead. Use set_camera with view free to reset.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "subject": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_set_camera",
+      "title": "调整视角",
+      "description": "Inspect the livery from a preset view or set precise camera azimuth/elevation in degrees. Zoom 1 is 100%. Pan offsets are fractions of the workspace, increasing right and down. Preview hides floating controls.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "view": {
+            "type": "string",
+            "enum": [
+              "free",
+              "left",
+              "right",
+              "front",
+              "rear",
+              "hood",
+              "roof",
+              "backCorner"
+            ]
+          },
+          "azimuth": {
+            "type": "number",
+            "minimum": -360,
+            "maximum": 360
+          },
+          "elevation": {
+            "type": "number",
+            "minimum": -3,
+            "maximum": 90
+          },
+          "zoom": {
+            "type": "number",
+            "minimum": 0.42,
+            "maximum": 5
+          },
+          "panX": {
+            "type": "number",
+            "minimum": -2.5,
+            "maximum": 2.5
+          },
+          "panY": {
+            "type": "number",
+            "minimum": -2.5,
+            "maximum": 2.5
+          },
+          "preview": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "itasha_history",
+      "title": "撤销或重做",
+      "description": "Undo or redo one manual or agent edit on the shared project history.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "undo",
+              "redo"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "untrustedContentHint": true
+      }
+    }
+  ]
+}

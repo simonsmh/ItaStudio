@@ -1,0 +1,425 @@
+import { useEffect, useRef, useState } from 'react'
+import { Check, Heart, ImagePlus, SearchX, SlidersHorizontal, Sparkles, Trash2 } from 'lucide-react'
+import { heroes, patterns, stickers, assetById, gameLabels } from '../data/library'
+import { studio } from '../studio/store'
+import { importImages } from '../studio/files'
+import { type Asset, type State, type Settings, type Scheme, type Layout } from '../studio/types'
+import { Head, IconButton, Mark, PatternArt, SearchBox, Segments, Select, Spinner, Toggle } from './Common'
+import { assetMime, activeHero, autoLayout, openPanel, run, safe, useOutside, useStudio } from './session'
+import { FocusPicker } from './FocusPicker'
+import { dropAsset } from './Viewport'
+
+type Tab = State['tab']
+const tabs: [Tab, string][] = [
+  ['characters', '角色立绘'],
+  ['stickers', '装饰贴纸'],
+  ['uploads', '我的素材'],
+]
+const allDecor = [...stickers, ...patterns]
+const works = Object.keys(gameLabels)
+function Card({ a, selected, favorite }: { a: Asset; selected: boolean; favorite: boolean }) {
+  const long = useRef<{
+    id: number
+    time: number
+    x: number
+    y: number
+    ghost?: HTMLElement
+    cleanup: () => void
+  } | null>(null)
+  const suppress = useRef(false)
+  const cancel = () => {
+    const l = long.current
+    if (!l) return
+    clearTimeout(l.time)
+    l.cleanup()
+    l.ghost?.remove()
+    long.current = null
+  }
+  useEffect(() => cancel, [])
+  const down = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType !== 'touch') return
+    suppress.current = false
+    const { clientX: x, clientY: y, pointerId: id, currentTarget: target } = e
+    // Let ordinary swipes scroll, then claim the touch only when a hold has
+    // opened a drag preview. React's delegated touchmove listener is passive.
+    target.draggable = false
+    const take = (event: TouchEvent) => {
+      if (long.current?.ghost && event.cancelable) event.preventDefault()
+    }
+    target.addEventListener('touchmove', take, { passive: false })
+    const cleanup = () => {
+      target.removeEventListener('touchmove', take)
+      target.draggable = true
+    }
+    const time = window.setTimeout(() => {
+      if (!long.current) return
+      if (!target.hasPointerCapture(id))
+        try {
+          target.setPointerCapture(id)
+        } catch {
+          cancel()
+          return
+        }
+      const ghost = document.createElement('div')
+      ghost.className = 'ghost'
+      ghost.style.left = x + 'px'
+      ghost.style.top = y + 'px'
+      const image = document.createElement('img')
+      if (a.thumb) {
+        image.src = a.thumb
+        ghost.append(image)
+      } else ghost.textContent = a.name
+      document.body.append(ghost)
+      long.current.ghost = ghost
+      suppress.current = true
+    }, 310)
+    long.current = { id, time, x, y, cleanup }
+  }
+  const move = (e: React.PointerEvent) => {
+    const l = long.current
+    if (!l) return
+    if (!l.ghost) {
+      if (Math.hypot(e.clientX - l.x, e.clientY - l.y) > 7) cancel()
+      return
+    }
+    l.ghost.style.left = e.clientX + 'px'
+    l.ghost.style.top = e.clientY + 'px'
+  }
+  const up = (e: React.PointerEvent) => {
+    if (long.current?.ghost) {
+      e.preventDefault()
+      dropAsset(a.id, e.clientX, e.clientY)
+    }
+    cancel()
+  }
+  const choose = () => {
+    if (suppress.current) {
+      suppress.current = false
+      return
+    }
+    safe(() => {
+      studio.choose(a.id)
+      if (a.type === 'skin') openPanel('paint')
+    })
+  }
+  return (
+    <article className={'asset-card ' + a.type + (selected ? ' selected' : '')}>
+      <button
+        className="asset-tile"
+        aria-label={a.name + ' · ' + a.game}
+        aria-pressed={selected}
+        draggable
+        onClick={choose}
+        onDragStart={(e) => {
+          if (long.current) {
+            e.preventDefault()
+            return
+          }
+          e.dataTransfer.effectAllowed = 'copy'
+          e.dataTransfer.setData(assetMime, a.id)
+        }}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={cancel}
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        {a.type === 'pattern' ? (
+          <PatternArt asset={a} />
+        ) : (
+          <img
+            alt=""
+            className={a.id === 'lily' ? 'lily-portrait' : undefined}
+            src={a.id === 'lily' ? a.image : a.thumb}
+            loading="lazy"
+            draggable={false}
+            decoding="async"
+          />
+        )}
+        <span className="tile-name">
+          <strong>{a.name}</strong>
+          <small>{a.game}</small>
+        </span>
+        {selected && <Mark />}
+      </button>
+      <button
+        className={'heart' + (favorite ? ' favorite' : '')}
+        aria-pressed={favorite}
+        aria-label={(favorite ? '取消收藏' : '收藏') + a.name}
+        onClick={() => studio.toggleFavorite(a.id)}
+      >
+        <Heart fill={favorite ? 'currentColor' : 'none'} />
+      </button>
+      {(a.type === 'custom' || a.type === 'skin') && (
+        <IconButton
+          icon={Trash2}
+          className="remove-asset"
+          size={15}
+          label={'删除' + a.name}
+          onClick={() => safe(() => studio.removeAsset(a.id))}
+        />
+      )}
+    </article>
+  )
+}
+export function Library() {
+  const { tab, project, favorites, selection } = useStudio()
+  const [search, setSearch] = useState('')
+  const [work, setWork] = useState('')
+  const [favoritesOnly, setFav] = useState(false)
+  const [filters, setFilters] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [drag, setDrag] = useState(false)
+  const filter = useOutside<HTMLDivElement>(filters, () => setFilters(false))
+  const list = useRef<HTMLDivElement>(null)
+  const data = tab === 'characters' ? heroes : tab === 'stickers' ? allDecor : project.uploads
+  const choices = tab === 'characters' ? works : [...new Set(data.map((a) => a.game))]
+  const items = data.filter(
+    (a) =>
+      (!work || a.game === work) &&
+      (!favoritesOnly || favorites.includes(a.id)) &&
+      [a.name, a.game, a.label, a.id].join(' ').toLowerCase().includes(search.trim().toLowerCase()),
+  )
+  const change = (tab: Tab) => {
+    setSearch('')
+    setWork('')
+    setFav(false)
+    setFilters(false)
+    studio.ui({ tab })
+  }
+  useEffect(() => {
+    if (list.current) list.current.scrollTop = 0
+  }, [search, tab, work, favoritesOnly])
+  const start = () => {
+    setBusy(true)
+    void run(() => autoLayout(project.settings)).finally(() => setBusy(false))
+  }
+  const selectedAsset = studio.selected?.assetId
+  const mainId = studio.mainImage()?.assetId || project.hero
+  const empty = tab === 'uploads' && !data.length
+  return (
+    <>
+      <div className="library-tabs" role="tablist" aria-label="素材分类">
+        {tabs.map(([v, label]) => (
+          <button role="tab" aria-selected={tab === v} key={v} onClick={() => change(v)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <SearchBox
+        value={search}
+        onChange={setSearch}
+        placeholder={
+          tab === 'characters' ? '搜索角色或作品' : tab === 'stickers' ? '搜索贴纸或图形' : '搜索我的素材'
+        }
+      >
+        <div ref={filter} className="filter">
+          <IconButton
+            label="筛选素材"
+            icon={SlidersHorizontal}
+            size={23}
+            className={work || favoritesOnly ? 'filtering' : ''}
+            aria-expanded={filters}
+            onClick={() => setFilters(!filters)}
+          />
+          {filters && (
+            <div className="glass menu filter-menu">
+              <Toggle checked={favoritesOnly} label="只看收藏" icon={Heart} onChange={setFav} />
+              {tab !== 'uploads' &&
+                ['', ...choices].map((q) => (
+                  <button
+                    key={q}
+                    className={q === work ? 'chosen' : ''}
+                    onClick={() => {
+                      setWork(q)
+                      setFilters(false)
+                    }}
+                  >
+                    {q || (tab === 'characters' ? '全部作品' : '全部类别')}
+                    {q === work && <Check size={16} />}
+                  </button>
+                ))}
+            </div>
+          )}
+        </div>
+      </SearchBox>
+      <div
+        className={'asset-grid' + (drag ? ' file-over' : '')}
+        ref={list}
+        role="tabpanel"
+        aria-label={tabs.find((t) => t[0] === tab)?.[1]}
+        onDragOver={(e) => {
+          if (e.dataTransfer.types.includes('Files')) {
+            e.preventDefault()
+            setDrag(true)
+          }
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrag(false)
+        }}
+        onDrop={(e) => {
+          setDrag(false)
+          if (e.dataTransfer.files.length) {
+            e.preventDefault()
+            const files = Array.from(e.dataTransfer.files)
+            change('uploads')
+            void run(() => importImages(files))
+          }
+        }}
+      >
+        {items.map((a) => (
+          <Card
+            key={a.id}
+            a={a}
+            favorite={favorites.includes(a.id)}
+            selected={
+              a.type === 'hero'
+                ? mainId === a.id
+                : a.type === 'skin'
+                  ? project.skin?.assetId === a.id && project.skin.carId === project.carId
+                  : (!!selection && selectedAsset === a.id) || a.id === mainId
+            }
+          />
+        ))}
+        {!items.length &&
+          (empty ? (
+            <button className="drop-zone" onClick={() => studio.ui({ dialog: 'import' })}>
+              <ImagePlus />
+              <strong>导入你的素材</strong>
+              <span>
+                把透明 PNG 拖到车身
+                <br />
+                或拖到这里加入素材库
+              </span>
+            </button>
+          ) : (
+            <div className="empty">
+              <SearchX />
+              <strong>没有匹配的素材</strong>
+              <button onClick={() => change(tab)}>清除筛选</button>
+            </div>
+          ))}
+      </div>
+      <div className="split primary">
+        <button disabled={busy} onClick={start}>
+          {busy ? <Spinner /> : <Sparkles />}智能布局
+        </button>
+        <IconButton label="智能布局设置" icon={SlidersHorizontal} onClick={() => openPanel('auto')} />
+      </div>
+    </>
+  )
+}
+const modes: [Layout, string][] = [
+  ['sprint', '疾速'],
+  ['flow', '流线'],
+  ['clean', '极简'],
+]
+export const schemesText: [Scheme, string][] = [
+  ['contrast', '对比色'],
+  ['analogous', '相近色'],
+]
+export function AutoPanel() {
+  const { project, face } = useStudio()
+  const [settings, set] = useState<Settings>(project.settings)
+  const [id, setId] = useState(() => activeHero().id)
+  const [side, choose] = useState<'left' | 'right'>(face === 'right' ? 'right' : 'left')
+  const [busy, wait] = useState(false)
+  const a = assetById(id, project) || heroes[0]
+  const patch = (patch: Partial<Settings>) => set({ ...settings, ...patch })
+  const options = project.uploads
+    .filter((a) => a.type === 'custom')
+    .concat(heroes)
+    .map((a) => [a.id, a.name + ' · ' + a.game] as const)
+  return (
+    <>
+      <div className="sections">
+        <section>
+          <Head>主图</Head>
+          <div className="main-asset">
+            <img src={a.thumb} alt="" />
+            <Select value={a.id} onChange={setId} items={options} label="选择主图" />
+          </div>
+          <FocusPicker key={a.id} asset={a} />
+          <Head>起始面</Head>
+          <Segments
+            label="起始面"
+            items={[
+              ['left', '左侧'],
+              ['right', '右侧'],
+            ]}
+            value={side}
+            onChange={choose}
+          />
+          <Head>布局风格</Head>
+          <div className="layout-modes">
+            {modes.map(([key, label]) => (
+              <button
+                key={key}
+                className={settings.mode === key ? 'chosen' : ''}
+                onClick={() => patch({ mode: key })}
+              >
+                <span className={'mini-wrap ' + key}>
+                  <img src={a.thumb} alt="" />
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                {label}
+              </button>
+            ))}
+          </div>
+        </section>
+        <section>
+          <Toggle
+            label="从主图提取配色"
+            checked={settings.recolor}
+            onChange={(recolor) => patch({ recolor })}
+          />
+          {settings.recolor && (
+            <Segments
+              label="配色策略"
+              value={settings.scheme}
+              items={schemesText}
+              onChange={(scheme) => patch({ scheme })}
+            />
+          )}
+          <Toggle
+            label="自动装饰"
+            caption="搭配标题、图形和点缀贴纸"
+            checked={settings.decoration}
+            onChange={(decoration) => patch({ decoration })}
+          />
+          <Toggle
+            label="避开已有图案"
+            caption="减少主图和标题与手动贴纸的重叠"
+            checked={settings.avoid}
+            onChange={(avoid) => patch({ avoid })}
+          />
+          <Toggle
+            label="同步镜像到另一侧"
+            caption="保持文字正读"
+            checked={settings.mirror}
+            onChange={(mirror) => patch({ mirror })}
+          />
+        </section>
+        <p className="hint">
+          应用后会重新排列自动生成的图层，保留手动添加和锁定的图层。
+          {!settings.mirror && '另一侧的图层保持原样。'}
+        </p>
+      </div>
+      <button
+        className="primary panel-action"
+        disabled={busy}
+        onClick={() => {
+          wait(true)
+          void run(async () => {
+            await autoLayout(settings, a, side)
+            openPanel('library')
+          }).finally(() => wait(false))
+        }}
+      >
+        {busy ? <Spinner /> : <Sparkles />}应用布局
+      </button>
+    </>
+  )
+}

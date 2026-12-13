@@ -1,0 +1,162 @@
+[
+  {
+    "id": "model3",
+    "make": "Tesla",
+    "model": "Model 3",
+    "series": "2017–2023",
+    "length": 4.694,
+    "height": 1.403,
+    "width": 2.115,
+    "triangles": 737161,
+    "credit": {
+      "author": "David_Holiday (https://sketchfab.com/David_Holiday)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/tesla-model-3-bcecd9bf5ffe43d7bac744332fc12d82",
+      "title": "Tesla Model 3"
+    }
+  },
+  {
+    "id": "taycan",
+    "make": "Porsche",
+    "model": "Taycan",
+    "series": "2019",
+    "length": 4.963,
+    "height": 1.413,
+    "width": 2.145,
+    "triangles": 369603,
+    "credit": {
+      "author": "David_Holiday (https://sketchfab.com/David_Holiday)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/2019-porsche-taycan-010308f940c342ae919abc776dac13e9",
+      "title": "2019 porsche taycan"
+    }
+  },
+  {
+    "id": "supra",
+    "make": "Toyota",
+    "model": "GR Supra",
+    "series": "A90 · 宽体",
+    "length": 4.38,
+    "height": 1.241,
+    "width": 2.001,
+    "triangles": 270745,
+    "credit": {
+      "author": "David_Holiday (https://sketchfab.com/David_Holiday)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/toyota-gr-supra-widebody-e669453ec515472c99a2c9828c9324e2",
+      "title": "Toyota GR Supra Widebody"
+    }
+  },
+  {
+    "id": "rx7",
+    "make": "Mazda",
+    "model": "RX-7",
+    "series": "FD3S",
+    "length": 4.285,
+    "height": 1.265,
+    "width": 2.027,
+    "triangles": 361450,
+    "credit": {
+      "author": "wallon (https://sketchfab.com/realwallon)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/mazda-rx-7-45cb02e634ed477a9a04bb19813443f2",
+      "title": "Mazda RX-7"
+    }
+  },
+  {
+    "id": "evo",
+    "make": "Mitsubishi",
+    "model": "Lancer Evolution",
+    "series": "IX",
+    "length": 4.49,
+    "height": 1.517,
+    "width": 1.982,
+    "triangles": 325729,
+    "credit": {
+      "author": "Benit Kibabu (https://sketchfab.com/benitkibabu)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/mitsubishi-lancer-evolution-ix-ee88ad9414884bdabaf0658943ac339b",
+      "title": "Mitsubishi Lancer Evolution IX"
+    }
+  },
+  {
+    "id": "amg",
+    "make": "Mercedes-Benz",
+    "model": "AMG GT R",
+    "series": "2017",
+    "length": 4.55,
+    "height": 1.303,
+    "width": 2.023,
+    "triangles": 114667,
+    "credit": {
+      "author": "SimonStrikesBack (https://sketchfab.com/SimonStrikesBack)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/mercedes-benz-amg-gt-r-2017-2c21b97ff3dc4fc3b1ef9e4bb0164318",
+      "title": "Mercedes-Benz AMG GT-R (2017)"
+    }
+  },
+  {
+    "id": "nsx",
+    "make": "Honda",
+    "model": "NSX",
+    "series": "1990 · NA1",
+    "length": 4.43,
+    "height": 1.165,
+    "width": 1.962,
+    "triangles": 100362,
+    "credit": {
+      "author": "Lexyc16 (https://sketchfab.com/Lexyc16)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/honda-nsx-1990-1cc15628a00a4739a6b6c01128927c8d",
+      "title": "Honda NSX 1990"
+    }
+  },
+  {
+    "id": "r8",
+    "make": "Audi",
+    "model": "R8",
+    "series": "Type 42",
+    "length": 4.43,
+    "height": 1.244,
+    "width": 2.048,
+    "triangles": 792026,
+    "credit": {
+      "author": "lotus_overlord (https://sketchfab.com/lotus_overlord)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/audi-r8-2dee503c05f940739ff6f9e2b3562337",
+      "title": "Audi R8"
+    }
+  },
+  {
+    "id": "turbo",
+    "make": "Porsche",
+    "model": "911 Turbo",
+    "series": "1975 · 930",
+    "length": 4.29,
+    "height": 1.644,
+    "width": 1.907,
+    "triangles": 197545,
+    "credit": {
+      "author": "Karol Miklas (https://sketchfab.com/karolmiklas)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/free-1975-porsche-911-930-turbo-8568d9d14a994b9cae59499f0dbed21e",
+      "title": "FREE 1975 Porsche 911 (930) Turbo"
+    }
+  },
+  {
+    "id": "m4",
+    "make": "BMW",
+    "model": "M4",
+    "series": "2021 · G82",
+    "length": 4.794,
+    "height": 1.429,
+    "width": 2.086,
+    "triangles": 275391,
+    "credit": {
+      "author": "eldaaar (https://sketchfab.com/eldaaar)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/bmw-m4-cs-g82-2021-sapphire-black-metallic-a05107b16891426c98d0ab4b271acf03",
+      "title": "BMW M4 CS G82 2021 (Sapphire Black Metallic)"
+    }
+  }
+]

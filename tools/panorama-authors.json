@@ -1,0 +1,70 @@
+{
+  "shanghai_bund": {
+    "name": "Shanghai Bund",
+    "authors": [
+      "Greg Zaal"
+    ]
+  },
+  "modern_evening_street": {
+    "name": "Modern Evening Street",
+    "authors": [
+      "Grzegorz Wronkowski"
+    ]
+  },
+  "cloudy_cliffside_road": {
+    "name": "Cloudy Cliffside Road",
+    "authors": [
+      "Greg Zaal",
+      "Rico Cilliers"
+    ]
+  },
+  "goegap_road": {
+    "name": "Goegap Road",
+    "authors": [
+      "Greg Zaal",
+      "James Ray Cock"
+    ]
+  },
+  "umhlanga_sunrise": {
+    "name": "Umhlanga Sunrise",
+    "authors": [
+      "Greg Zaal"
+    ]
+  },
+  "hansaplatz": {
+    "name": "Hansaplatz",
+    "authors": [
+      "Greg Zaal"
+    ]
+  },
+  "shanghai_riverside": {
+    "name": "Shanghai Riverside",
+    "authors": [
+      "Alex Radosnov"
+    ]
+  },
+  "studio_small_08": {
+    "name": "Studio Small 08",
+    "authors": [
+      "Sergej Majboroda"
+    ]
+  },
+  "urban_street_01": {
+    "name": "Urban Street 01",
+    "authors": [
+      "Andreas Mischok"
+    ]
+  },
+  "autoshop_01": {
+    "name": "Autoshop 01",
+    "authors": [
+      "Oliksiy Yakovlyev"
+    ]
+  },
+  "alps_field": {
+    "name": "Alps Field",
+    "authors": [
+      "Andreas Mischok"
+    ]
+  }
+}

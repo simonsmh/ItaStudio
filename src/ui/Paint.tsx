@@ -1,0 +1,346 @@
+import { useEffect, useRef, useState } from 'react'
+import { Check, Copy, Pipette, RotateCcw, Sparkles, Trash2, Upload, Columns2 } from 'lucide-react'
+import { assetById } from '../data/library'
+import { hex, rgb, recommendations } from '../studio/colors'
+import { initialPaint } from '../studio/layout'
+import { clamp, finishNames, type Finish, type Scheme } from '../studio/types'
+import { studio } from '../studio/store'
+import { Head, IconButton, Segments, Slider } from './Common'
+import { activeHero, colorsFor, copyText, useStudio } from './session'
+import { schemesText } from './Library'
+
+type Slot = 'base' | 'primary' | 'accent' | 'line'
+const slots: [Slot, string][] = [
+  ['base', '底漆'],
+  ['primary', '主色'],
+  ['accent', '辅色'],
+  ['line', '描线'],
+]
+const finishes = Object.entries(finishNames) as [Finish, string][]
+const startColors = ['#6a21d3', '#a273ef', '#d1bcff', '#f8f6ff', '#ef95d1', '#281c50', '#171622']
+export function fromHsv(h: number, s: number, v: number) {
+  const chan = (n: number) => {
+    const k = (n + h / 60) % 6
+    return 255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1)))
+  }
+  return hex([chan(5), chan(3), chan(1)])
+}
+export function toHsv(value: string, prev = 266) {
+  const [r, g, b] = rgb(value).map((x) => x / 255)
+  const v = Math.max(r, g, b),
+    min = Math.min(r, g, b),
+    d = v - min
+  const h = d
+    ? ((v === r ? (g - b) / d : v === g ? 2 + (b - r) / d : 4 + (r - g) / d) * 60 + 360) % 360
+    : prev
+  return [h, v ? d / v : 0, v]
+}
+function ColorPicker({
+  value,
+  label,
+  change,
+}: {
+  value: string
+  label: string
+  change: (c: string) => void
+}) {
+  const [[h, s, v], set] = useState(() => toHsv(value))
+  const [code, input] = useState<string | null>(null)
+  const latest = useRef(value)
+  const picker = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (value !== latest.current) {
+      set(([h]) => toHsv(value, h))
+      latest.current = value
+    }
+  }, [value])
+  const color = (h: number, s: number, v: number) => {
+    const c = fromHsv(h, s, v)
+    set([h, s, v])
+    latest.current = c
+    if (c !== value) change(c)
+  }
+  const move = (e: React.PointerEvent) => {
+    const el = e.currentTarget,
+      r = el.getBoundingClientRect()
+    color(h, clamp((e.clientX - r.left) / r.width), clamp((r.bottom - e.clientY) / r.height))
+  }
+  const finish = () => {
+    studio.finish()
+    studio.rememberColor(latest.current)
+  }
+  const submit = (raw: string) => {
+    const text = raw.trim().replace('#', '')
+    if (!/^[a-fA-F0-9]{6}$/.test(text)) {
+      studio.notify('请输入 6 位十六进制颜色值', true)
+      input(null)
+      return
+    }
+    const c = '#' + text.toLowerCase()
+    if (c !== value) {
+      change(c)
+      studio.rememberColor(c)
+    }
+    input(null)
+  }
+  const eyedrop = async () => {
+    const Eye = (window as Window & { EyeDropper?: new () => { open: () => Promise<{ sRGBHex: string }> } })
+      .EyeDropper
+    if (!Eye) {
+      picker.current?.click()
+      return
+    }
+    try {
+      submit((await new Eye().open()).sRGBHex)
+    } catch {
+      /* picker cancelled */
+    }
+  }
+  return (
+    <>
+      <div
+        className="color-square"
+        role="application"
+        aria-label={'调整' + label + '饱和度和明度'}
+        style={{ backgroundColor: 'hsl(' + h + ' 100% 50%)' }}
+        onPointerDown={(e) => {
+          if (e.button === 0) {
+            e.currentTarget.setPointerCapture(e.pointerId)
+            studio.begin()
+            move(e)
+          }
+        }}
+        onPointerMove={(e) => {
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) move(e)
+        }}
+        onLostPointerCapture={finish}
+      >
+        <i style={{ backgroundColor: value, left: s * 100 + '%', top: (1 - v) * 100 + '%' }} />
+      </div>
+      <input
+        type="range"
+        className="hue-range"
+        min="0"
+        max="360"
+        step="1"
+        value={h}
+        aria-label="色相"
+        onChange={(e) => color(Number(e.target.value), s, v)}
+        onPointerDown={(e) => {
+          studio.begin()
+          e.currentTarget.setPointerCapture(e.pointerId)
+        }}
+        onLostPointerCapture={finish}
+      />
+      <div className="hex-row">
+        <label className="field">
+          <span>#</span>
+          <input
+            value={code ?? value.slice(1).toUpperCase()}
+            spellCheck={false}
+            maxLength={7}
+            aria-label={label + '色值'}
+            onFocus={(e) => e.target.select()}
+            onChange={(e) => input(e.target.value)}
+            onBlur={(e) => {
+              if (code !== null) submit(e.target.value)
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') e.currentTarget.blur()
+              if (e.key === 'Escape') {
+                e.preventDefault()
+                input(null)
+              }
+            }}
+          />
+          <IconButton
+            icon={Copy}
+            label="复制色值"
+            size={16}
+            onClick={() => void copyText(value.toUpperCase())}
+          />
+        </label>
+        <input
+          type="color"
+          ref={picker}
+          className="native-color"
+          hidden
+          value={value}
+          onChange={(e) => submit(e.target.value)}
+        />
+        <IconButton
+          className="subtle"
+          icon={Pipette}
+          label="从屏幕取色或打开系统选色器"
+          size={17}
+          onClick={() => void eyedrop()}
+        />
+      </div>
+    </>
+  )
+}
+export function PaintPanel() {
+  const { project, recent } = useStudio()
+  const { paint, skin } = project
+  const [slot, choose] = useState<Slot>('base')
+  const [scheme, setScheme] = useState<Scheme>(project.settings.scheme)
+  const [colors, put] = useState<string[]>([])
+  const [swatch, select] = useState<string>()
+  const a = activeHero()
+  useEffect(() => {
+    let canceled = false
+    void colorsFor(a)
+      .then((data) => {
+        if (!canceled) {
+          put(data)
+          select(data[0])
+        }
+      })
+      .catch(() => put([paint.primary]))
+    return () => {
+      canceled = true
+    }
+  }, [a])
+  function change(value: string) {
+    studio.paint({ [slot]: value })
+  }
+  const choices = recommendations(swatch || colors[0] || paint.primary, scheme)
+  const current = skin && skin.carId === project.carId ? assetById(skin.assetId, project) : null
+  return (
+    <div className="sections paint-panel">
+      <section>
+        <Segments
+          value={paint.finish}
+          label="漆面质感"
+          items={finishes}
+          onChange={(finish) => studio.paint({ finish })}
+        />
+        <button className="subtle wide" onClick={() => studio.ui({ dialog: 'compare' })}>
+          <Columns2 size={16} />
+          对比漆面
+        </button>
+        <div className="color-slots">
+          {slots.map(([key, label]) => (
+            <button aria-pressed={slot === key} key={key} onClick={() => choose(key)}>
+              <i style={{ background: paint[key] }} />
+              {label}
+            </button>
+          ))}
+        </div>
+        <ColorPicker
+          key={slot}
+          label={slots.find((k) => k[0] === slot)![1]}
+          value={paint[slot]}
+          change={change}
+        />
+        <Head
+          extra={
+            <IconButton
+              label="重置车漆"
+              size={16}
+              icon={RotateCcw}
+              onClick={() => studio.paint(initialPaint)}
+            />
+          }
+        >
+          {recent.length ? '最近使用' : '常用色'}
+        </Head>
+        <div className="swatches">
+          {[...new Set([...recent, ...startColors])].slice(0, 7).map((c) => (
+            <button
+              key={c}
+              style={{ background: c }}
+              title={c}
+              className={paint[slot] === c ? 'used' : ''}
+              onClick={() => {
+                change(c)
+                studio.rememberColor(c)
+              }}
+            />
+          ))}
+        </div>
+      </section>
+      <section>
+        <Slider label="清漆强度" value={paint.coat} onChange={(coat) => studio.paint({ coat })} />
+        <Slider label="金属质感" value={paint.metal} onChange={(metal) => studio.paint({ metal })} />
+      </section>
+      <section>
+        <Head extra={<Segments label="推荐配色" items={schemesText} value={scheme} onChange={setScheme} />}>
+          配色推荐
+        </Head>
+        <div className="palettes">
+          {choices.map((colors, i) => {
+            const match =
+              paint.primary === colors.primary &&
+              paint.accent === colors.accent &&
+              paint.base === colors.base
+            return (
+              <button
+                title={['浅色底漆', '深色底漆', '彩色底漆'][i]}
+                className={'subtle' + (match ? ' chosen' : '')}
+                key={i}
+                onClick={() =>
+                  studio.change({
+                    paint: { ...paint, ...colors },
+                    settings: { ...project.settings, scheme },
+                  })
+                }
+              >
+                <i style={{ background: colors.primary }} />
+                <i style={{ background: colors.accent }} />
+                <i className="base" style={{ background: colors.base }} />
+                {match && <Check size={13} />}
+              </button>
+            )
+          })}
+        </div>
+        <div className="source-palette">
+          <span>
+            <Sparkles size={14} />
+            {a.name}
+          </span>
+          <div className="swatches">
+            {colors.map((c) => (
+              <button
+                key={c}
+                style={{ background: c }}
+                className={swatch === c ? 'used' : ''}
+                title={'提取色 ' + c}
+                onClick={() => select(c)}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+      <section>
+        <Head
+          extra={
+            <IconButton
+              label="导入 UV 贴图"
+              icon={Upload}
+              onClick={() => studio.ui({ dialog: 'import' })}
+            />
+          }
+        >
+          原车 UV 贴图
+        </Head>
+        {current && skin ? (
+          <>
+            <div className="skin">
+              <img src={current.thumb} alt="" />
+              <span>{current.name}</span>
+              <IconButton icon={Trash2} label="移除原车贴图" onClick={() => studio.setSkin()} />
+            </div>
+            <Slider
+              label="贴图强度"
+              value={skin.opacity}
+              onChange={(opacity) => studio.setSkin(skin.assetId, opacity)}
+            />
+          </>
+        ) : (
+          <p className="hint">导入与当前模型 UV 展开对应的整车贴图，图层将绘制在贴图上方。</p>
+        )}
+      </section>
+    </div>
+  )
+}
